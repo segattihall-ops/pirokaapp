@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070707">
+<title>PIROKA — See who's ready. Right now, near you.</title>
+<meta name="description" content="A new live map that shows which guys near you are ready now. Join the PIROKA waitlist in Dallas, Houston, San Francisco, Chicago, Miami, Orlando, New York, or Oakland and get 2 months of Plus free.">
+<style>
+  :root{
+    /* Piroka app theme, matched to the live app: near-black #070707, emerald #34d399 */
+    --bg:#070707;
+    --surface:#1a1a1a;
+    --text:#e5e7eb;
+    --muted:#9ca3af;
+    --border:#262626;
+    --accent:#34d399;
+    --accent-2:#34d399;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:24px 20px 56px}
+  .brand{
+    display:flex;align-items:center;gap:10px;padding:8px 0 20px;
+    font-weight:800;font-size:22px;letter-spacing:.5px;
+  }
+  .brand .pi{
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    background:var(--accent);
+    color:#070707;font-size:20px;
+  }
+  .rainbow{height:5px;border-radius:99px;background:var(--accent);margin-bottom:28px}
+  h1{font-size:38px;line-height:1.08;letter-spacing:-.5px;margin-bottom:14px}
+  h1 .grad{color:var(--accent)}
+  .sub{font-size:17px;color:var(--muted);margin-bottom:26px}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:22px 20px;box-shadow:0 6px 24px rgba(0,0,0,.45);margin-bottom:20px;
+  }
+  .card h2{font-size:18px;margin-bottom:8px}
+  .card p{font-size:15px;color:var(--muted)}
+  .perks{list-style:none;margin-top:6px}
+  .perks li{padding:10px 0;border-bottom:1px solid var(--border);font-size:15px;display:flex;gap:10px}
+  .perks li:last-child{border-bottom:none}
+  .perks b{color:var(--text)}
+  label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+  label:first-of-type{margin-top:4px}
+  input[type="text"],input[type="email"],input[type="tel"],select{
+    width:100%;padding:13px 14px;font-size:16px;border:1px solid var(--border);
+    border-radius:12px;background:#262626;color:var(--text);appearance:none;
+  }
+  input:focus,select:focus{outline:2px solid var(--accent-2);outline-offset:1px;border-color:transparent}
+  .hint{font-size:13px;color:var(--muted);margin-top:5px}
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:14px;font-weight:400}
+  .check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}
+  button{
+    width:100%;margin-top:22px;padding:15px;font-size:17px;font-weight:700;color:#070707;
+    border:none;border-radius:12px;cursor:pointer;
+    background:var(--accent);
+  }
+  button:active{transform:scale(.99)}
+  .fineprint{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+  .error{display:none;background:#2a1210;border:1px solid #7f2d22;color:#fca5a5;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:16px}
+  .soon{display:none;text-align:center;padding:10px 0 4px}
+  .soon .big{font-size:22px;font-weight:800;margin-bottom:8px}
+  .soon p{color:var(--muted);font-size:15px}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
+  @media (min-width:640px){ h1{font-size:46px} .wrap{padding-top:40px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand"><span class="pi">&pi;</span> PIROKA</div>
+  <div class="rainbow"></div>
+
+  <h1>See who's ready.<br><span class="grad">Right now, near you.</span></h1>
+  <p class="sub">A new live map that shows which guys near you are ready now. Verified profiles, private by default, intent first. That is PIROKA, and it is not opening empty: each city opens only when its first 300 verified profiles are ready, so your first night is already full.</p>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <ul class="perks">
+      <li><span>1.</span><span><b>Join the list</b> for your city. Browsing and the map stay locked for now, on purpose.</span></li>
+      <li><span>2.</span><span><b>Your city opens at 300.</b> Dallas, Houston, San Francisco, Chicago, Miami, Orlando, New York, and Oakland each open when 300 verified profiles there are ready. Dallas, with Oak Lawn first, is the first push.</span></li>
+      <li><span>3.</span><span><b>2 months of Plus free.</b> Everyone who joins the waitlist gets 2 months of Plus free, no card required.</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Get on the list</h2>
+    <p>Adults only. Pick your city below.</p>
+
+    <!--
+      Backend wiring (2026-12-14): this form POSTs to the public.waitlist
+      table in the Piroka Supabase project (ref vgnqwdpsoosgatvrqvuo).
+      Before deploy, replace SUPABASE_ANON_KEY in the script below with the
+      project's real anon/publishable key (Project Settings > API in the
+      Supabase dashboard). Until that key is set, submitting shows the
+      honest "list is opening soon" state and saves nothing.
+      After setting the key, send one test submission and confirm the row
+      lands in public.waitlist before driving any traffic to this page.
+    -->
+    <form id="waitlist-form" novalidate>
+      <label for="name">First name</label>
+      <input type="text" id="name" name="first_name" autocomplete="given-name" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+
+      <label for="phone">Mobile phone</label>
+      <input type="tel" id="phone" name="phone" autocomplete="tel" required>
+      <p class="hint">So we can text you the moment your city opens.</p>
+
+      <label for="city">City</label>
+      <select id="city" name="city" required>
+        <option value="" disabled selected>Choose your city</option>
+        <option value="Dallas">Dallas</option>
+        <option value="Houston">Houston</option>
+        <option value="San Francisco">San Francisco</option>
+        <option value="Chicago">Chicago</option>
+        <option value="Miami">Miami</option>
+        <option value="Orlando">Orlando</option>
+        <option value="New York">New York</option>
+        <option value="Oakland">Oakland</option>
+      </select>
+
+      <label for="neighborhood">Neighborhood</label>
+      <input type="text" id="neighborhood" name="neighborhood" placeholder="e.g. Oak Lawn">
+      <p class="hint">Optional. Helps us measure density where it matters.</p>
+
+      <label class="check" for="age">
+        <input type="checkbox" id="age" name="age_confirmed" required>
+        <span>I confirm I am 18 or older.</span>
+      </label>
+
+      <label class="check" for="consent">
+        <input type="checkbox" id="consent" name="contact_consent" required>
+        <span>I agree to be contacted about the PIROKA launch.</span>
+      </label>
+
+      <div class="error" id="form-error">Please fill in every required field, confirm you are 18 or older, and agree to be contacted about the launch.</div>
+
+      <button type="submit" id="submit-btn">Join the waitlist</button>
+      <p class="fineprint">No card. No spam. One message when your city opens.</p>
+    </form>
+
+    <div class="soon" id="success-state">
+      <p class="big">You are on the list.</p>
+      <p id="success-detail">We will email and text you when your city opens. Your 2 months of Plus free starts at launch.</p>
+    </div>
+
+    <div class="soon" id="soon-state">
+      <p class="big">The list is opening soon.</p>
+      <p>Signups are not live just yet. Check back here in a few days. Join the waitlist when it opens and you still get 2 months of Plus free.</p>
+    </div>
+  </div>
+
+  <footer>PIROKA · Dallas · Houston · San Francisco · Chicago · Miami · Orlando · New York · Oakland · 18+ only · Verified profiles only</footer>
+
+</div>
+
+<script>
+  // ============================================================
+  // PIROKA WAITLIST — SUPABASE CONFIG (set before deploy)
+  // Project: piroka (ref vgnqwdpsoosgatvrqvuo)
+  // Replace SUPABASE_ANON_KEY with the project's real anon /
+  // publishable key: Supabase dashboard > Project Settings > API.
+  // Do NOT use the service-role key here; this page is public and
+  // public.waitlist RLS allows anonymous INSERT only.
+  // ============================================================
+  var SUPABASE_URL = "https://vgnqwdpsoosgatvrqvuo.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_A5CNT7l2hxpwbAwsYO1WlA_U-Wa2xqY";
+  var WAITLIST_ENDPOINT = SUPABASE_URL + "/rest/v1/waitlist";
+
+  function waitlistSource() {
+    var params = new URLSearchParams(window.location.search);
+    return (params.get("source") || params.get("utm_source") || "web").slice(0, 60);
+  }
+
+  document.getElementById("waitlist-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("name").value.trim();
+    var email = document.getElementById("email").value.trim();
+    var phone = document.getElementById("phone").value.trim();
+    var city = document.getElementById("city").value;
+    var neighborhood = document.getElementById("neighborhood").value.trim();
+    var ageOk = document.getElementById("age").checked;
+    var consentOk = document.getElementById("consent").checked;
+    var errorBox = document.getElementById("form-error");
+    var button = document.getElementById("submit-btn");
+
+    if (!name || !email || !phone || !city || !ageOk || !consentOk ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errorBox.textContent = "Please fill in every required field, use a valid email, confirm you are 18 or older, and agree to be contacted about the launch.";
+      errorBox.style.display = "block";
+      return;
+    }
+    errorBox.style.display = "none";
+
+    if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.indexOf("PASTE_") === 0) {
+      // Anon key not set yet: be honest, save nothing, show "opening soon".
+      document.getElementById("waitlist-form").style.display = "none";
+      document.getElementById("soon-state").style.display = "block";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Joining...";
+
+    fetch(WAITLIST_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({
+        first_name: name,
+        email: email,
+        phone: phone,
+        city: city,
+        neighborhood: neighborhood || null,
+        age_confirmed: ageOk,
+        contact_consent: consentOk,
+        source: waitlistSource(),
+        status: "waiting"
+      })
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (body) { throw new Error(body || ("HTTP " + res.status)); });
+      }
+      return res.json().catch(function () { return null; });
+    }).then(function (data) {
+      document.getElementById("waitlist-form").style.display = "none";
+      var row = Array.isArray(data) ? data[0] : data;
+      var detail = "We will email and text you when " + city + " opens. Your 2 months of Plus free starts at launch.";
+      // Position/count are shown only if the endpoint actually returns them.
+      // (Anonymous INSERT-only RLS normally returns just the inserted row,
+      // so no position is invented here.)
+      if (row && (row.position || row.waitlist_position)) {
+        detail = "You are #" + (row.position || row.waitlist_position) + " on the " + city + " list. " + detail;
+      }
+      if (row && (row.city_count || row.total)) {
+        detail += " " + (row.city_count || row.total) + " people are on the " + city + " list so far.";
+      }
+      document.getElementById("success-detail").textContent = detail;
+      document.getElementById("success-state").style.display = "block";
+    }).catch(function () {
+      button.disabled = false;
+      button.textContent = "Join the waitlist";
+      errorBox.textContent = "Something went wrong and your signup was not saved. Please try again.";
+      errorBox.style.display = "block";
+    });
+  });
+</script>
+</body>
+</html>
