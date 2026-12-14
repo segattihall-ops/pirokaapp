@@ -69,6 +69,19 @@
   .soon{display:none;text-align:center;padding:10px 0 4px}
   .soon .big{font-size:22px;font-weight:800;margin-bottom:8px}
   .soon p{color:var(--muted);font-size:15px}
+  .invited{display:none;background:#12291f;border:1px solid var(--accent);color:var(--text);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+  .btn-small{width:auto;padding:11px 18px;font-size:15px;margin-top:12px}
+  .share-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+  .share-row a{
+    color:var(--accent);border:1px solid var(--accent);border-radius:12px;
+    padding:10px 14px;font-size:14px;font-weight:600;text-decoration:none;
+  }
+  .share-row button{margin-top:0}
+  .ref-block{display:none;text-align:left;margin-top:20px;border-top:1px solid var(--border);padding-top:6px}
+  .status-lines{margin-top:6px}
+  .status-lines p{font-size:15px;color:var(--text);padding:7px 0;border-bottom:1px solid var(--border)}
+  .status-lines p:last-child{border-bottom:none}
+  .status-lines b{color:var(--accent)}
   footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
   @media (min-width:640px){ h1{font-size:46px} .wrap{padding-top:40px} }
 </style>
@@ -94,6 +107,7 @@
   <div class="card">
     <h2>Get on the list</h2>
     <p>Adults only. Pick your city below.</p>
+    <p class="invited" id="invited-note">You were invited — your signup also boosts your inviter's priority.</p>
 
     <!--
       Backend wiring (2026-12-14): this form POSTs to the public.waitlist
@@ -152,12 +166,48 @@
     <div class="soon" id="success-state">
       <p class="big">You are on the list.</p>
       <p id="success-detail">We will email and text you when your city opens. Your 2 months of Plus free starts at launch.</p>
+      <div id="my-status" class="status-lines"></div>
+      <div class="ref-block" id="referral-block">
+        <label for="referral-link">Your personal link</label>
+        <input type="text" id="referral-link" readonly>
+        <button type="button" class="btn-small" id="copy-link-btn" data-copy="referral-link">Copy link</button>
+        <div class="share-row">
+          <a id="share-whatsapp" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+          <a id="share-x" href="#" target="_blank" rel="noopener">Share on X</a>
+          <button type="button" class="btn-small" id="share-native" style="display:none">Share</button>
+        </div>
+        <p class="hint">Every confirmed signup through your link moves you up the priority queue for your city.</p>
+      </div>
     </div>
 
     <div class="soon" id="soon-state">
       <p class="big">The list is opening soon.</p>
       <p>Signups are not live just yet. Check back here in a few days. Join the waitlist when it opens and you still get 2 months of Plus free.</p>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>Move up the list</h2>
+    <p>Every confirmed referral moves you up the priority queue for your city. Your city opens at 300 verified profiles.</p>
+    <ul class="perks">
+      <li><span><b>1 referral</b> — Behind-the-scenes updates</span></li>
+      <li><span><b>3 referrals</b> — Early beta window</span></li>
+      <li><span><b>5 referrals</b> — Founder onboarding</span></li>
+      <li><span><b>10 referrals</b> — Founding-member status</span></li>
+    </ul>
+    <p style="margin-top:10px">The prize is access, not stuff: the more guys you bring in, the earlier you get in.</p>
+  </div>
+
+  <div class="card">
+    <h2>Check your status</h2>
+    <p>Already on the list? Enter your email to see your position, your referrals, and your personal link.</p>
+    <form id="status-form" novalidate>
+      <label for="status-email">Email</label>
+      <input type="email" id="status-email" name="status_email" autocomplete="email" required>
+      <div class="error" id="status-error"></div>
+      <button type="submit" id="status-btn">Check my status</button>
+    </form>
+    <div id="status-result" class="status-lines" style="display:none"></div>
   </div>
 
   <footer>PIROKA · Dallas · Houston · San Francisco · Chicago · Miami · Orlando · New York · Oakland · 18+ only · Verified profiles only</footer>
@@ -176,11 +226,168 @@
   var SUPABASE_URL = "https://vgnqwdpsoosgatvrqvuo.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_A5CNT7l2hxpwbAwsYO1WlA_U-Wa2xqY";
   var WAITLIST_ENDPOINT = SUPABASE_URL + "/rest/v1/waitlist";
+  var STATUS_ENDPOINT = SUPABASE_URL + "/rest/v1/rpc/waitlist_status";
+
+  var SHARE_TEXT = "See who's ready, right now, near you — a new live map for guys nearby. Join the waitlist with my link and we both move up. 2 months of Plus free.";
+
+  // Referral ladder: access is the prize.
+  var TIERS = [
+    { count: 1, label: "Behind-the-scenes updates" },
+    { count: 3, label: "Early beta window" },
+    { count: 5, label: "Founder onboarding" },
+    { count: 10, label: "Founding-member status" }
+  ];
 
   function waitlistSource() {
     var params = new URLSearchParams(window.location.search);
     return (params.get("source") || params.get("utm_source") || "web").slice(0, 60);
   }
+
+  // If this visitor arrived through someone's personal link (?ref=CODE),
+  // remember whose link it was so the signup can credit them.
+  var INVITED_BY = (new URLSearchParams(window.location.search).get("ref") || "").trim().slice(0, 60) || null;
+  if (INVITED_BY) {
+    document.getElementById("invited-note").style.display = "block";
+  }
+
+  function supabaseHeaders() {
+    return {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY
+    };
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  // 10 characters from an unambiguous alphabet (no 0/O/1/l/I).
+  function generateReferralCode() {
+    var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    var code = "";
+    var i;
+    if (window.crypto && window.crypto.getRandomValues) {
+      var values = new Uint8Array(10);
+      window.crypto.getRandomValues(values);
+      for (i = 0; i < 10; i++) code += alphabet[values[i] % alphabet.length];
+    } else {
+      for (i = 0; i < 10; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+    }
+    return code;
+  }
+
+  function referralLink(code) {
+    return window.location.origin + window.location.pathname + "?ref=" + code;
+  }
+
+  function saveSignup(email, code, city) {
+    try {
+      window.localStorage.setItem("piroka_waitlist", JSON.stringify({
+        email: email, referral_code: code, city: city
+      }));
+    } catch (err) { /* private mode etc.: saving locally is optional */ }
+  }
+
+  function loadSignup() {
+    try {
+      return JSON.parse(window.localStorage.getItem("piroka_waitlist") || "null");
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function nextTierText(referrals) {
+    for (var i = 0; i < TIERS.length; i++) {
+      if (referrals < TIERS[i].count) {
+        var needed = TIERS[i].count - referrals;
+        return needed + " more referral" + (needed === 1 ? "" : "s") + " to " + TIERS[i].label;
+      }
+    }
+    return "Top tier reached: Founding-member status";
+  }
+
+  function renderStatus(row, container) {
+    var referrals = Number(row.referrals) || 0;
+    var html = "";
+    html += "<p>City: <b>" + escapeHtml(row.city) + "</b></p>";
+    if (row.effective_position != null) {
+      html += "<p>Your position: <b>#" + escapeHtml(row.effective_position) + "</b>" +
+        (row.total_city != null ? " of " + escapeHtml(row.total_city) + " in line in your city" : "") + "</p>";
+    }
+    html += "<p>Your referrals: <b>" + referrals + "</b></p>";
+    html += "<p>" + escapeHtml(nextTierText(referrals)) + "</p>";
+    if (row.referral_code) {
+      var link = referralLink(row.referral_code);
+      html += "<label for=\"status-ref-link\">Your personal link</label>" +
+        "<input type=\"text\" id=\"status-ref-link\" readonly value=\"" + escapeHtml(link) + "\">" +
+        "<button type=\"button\" class=\"btn-small\" data-copy=\"status-ref-link\">Copy link</button>";
+    }
+    container.innerHTML = html;
+    container.style.display = "block";
+  }
+
+  // Calls the waitlist_status RPC for an email and renders the result.
+  // opts.quiet: stay silent (no error box) when nothing is found, used
+  // for the automatic checks on page load.
+  function checkStatus(email, container, errorBox, opts) {
+    opts = opts || {};
+    var headers = supabaseHeaders();
+    return fetch(STATUS_ENDPOINT, {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify({ p_email: email })
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (body) { throw new Error(body || ("HTTP " + res.status)); });
+      }
+      return res.json();
+    }).then(function (rows) {
+      var row = Array.isArray(rows) ? rows[0] : rows;
+      if (!row) {
+        container.style.display = "none";
+        if (!opts.quiet && errorBox) {
+          errorBox.textContent = "We could not find that email on the list yet.";
+          errorBox.style.display = "block";
+        }
+        return null;
+      }
+      if (errorBox) errorBox.style.display = "none";
+      renderStatus(row, container);
+      return row;
+    }).catch(function () {
+      if (!opts.quiet && errorBox) {
+        errorBox.textContent = "Something went wrong checking your status. Please try again.";
+        errorBox.style.display = "block";
+      }
+      return null;
+    });
+  }
+
+  // Copy buttons (success screen and status result) via delegation.
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
+    if (!btn) return;
+    var input = document.getElementById(btn.getAttribute("data-copy"));
+    if (!input) return;
+    var original = btn.textContent;
+    var done = function () {
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = original; }, 2000);
+    };
+    input.select();
+    if (window.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(input.value).then(done, function () {
+        try { document.execCommand("copy"); } catch (err) {}
+        done();
+      });
+    } else {
+      try { document.execCommand("copy"); } catch (err) {}
+      done();
+    }
+  });
 
   document.getElementById("waitlist-form").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -212,14 +419,13 @@
     button.disabled = true;
     button.textContent = "Joining...";
 
+    var myReferralCode = generateReferralCode();
+    var headers = supabaseHeaders();
+    headers["Prefer"] = "return=minimal";
+
     fetch(WAITLIST_ENDPOINT, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_ANON_KEY,
-        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-        "Prefer": "return=minimal"
-      },
+      headers: headers,
       body: JSON.stringify({
         first_name: name,
         email: email,
@@ -229,7 +435,9 @@
         age_confirmed: ageOk,
         contact_consent: consentOk,
         source: waitlistSource(),
-        status: "waiting"
+        status: "waiting",
+        referral_code: myReferralCode,
+        referred_by: INVITED_BY
       })
     }).then(function (res) {
       if (!res.ok) {
@@ -251,6 +459,29 @@
       }
       document.getElementById("success-detail").textContent = detail;
       document.getElementById("success-state").style.display = "block";
+
+      // Personal referral link + sharing, and remember this signup
+      // on this device so the status check can run automatically.
+      saveSignup(email, myReferralCode, city);
+      var myLink = referralLink(myReferralCode);
+      document.getElementById("referral-link").value = myLink;
+      document.getElementById("share-whatsapp").href =
+        "https://wa.me/?text=" + encodeURIComponent(SHARE_TEXT + " " + myLink);
+      document.getElementById("share-x").href =
+        "https://twitter.com/intent/tweet?text=" + encodeURIComponent(SHARE_TEXT) +
+        "&url=" + encodeURIComponent(myLink);
+      var nativeBtn = document.getElementById("share-native");
+      if (window.navigator && typeof navigator.share === "function") {
+        nativeBtn.style.display = "";
+        nativeBtn.addEventListener("click", function () {
+          navigator.share({ title: "PIROKA", text: SHARE_TEXT, url: myLink })
+            .catch(function () { /* user closed the share sheet */ });
+        });
+      }
+      document.getElementById("referral-block").style.display = "block";
+
+      // Show the real position/referral counts from the backend.
+      checkStatus(email, document.getElementById("my-status"), null, { quiet: true });
     }).catch(function () {
       button.disabled = false;
       button.textContent = "Join the waitlist";
@@ -258,6 +489,35 @@
       errorBox.style.display = "block";
     });
   });
+
+  document.getElementById("status-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("status-email").value.trim();
+    var errorBox = document.getElementById("status-error");
+    var result = document.getElementById("status-result");
+    var button = document.getElementById("status-btn");
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      result.style.display = "none";
+      errorBox.textContent = "Please enter a valid email.";
+      errorBox.style.display = "block";
+      return;
+    }
+    errorBox.style.display = "none";
+    button.disabled = true;
+    button.textContent = "Checking...";
+    checkStatus(email, result, errorBox).then(function () {
+      button.disabled = false;
+      button.textContent = "Check my status";
+    });
+  });
+
+  // Returning visitor on this device: prefill and auto-check status.
+  var savedSignup = loadSignup();
+  if (savedSignup && savedSignup.email) {
+    document.getElementById("status-email").value = savedSignup.email;
+    checkStatus(savedSignup.email, document.getElementById("status-result"), null, { quiet: true });
+  }
 </script>
 </body>
 </html>
