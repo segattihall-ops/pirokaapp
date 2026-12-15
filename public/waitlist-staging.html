@@ -353,7 +353,7 @@
 
       <label for="phone">Mobile phone</label>
       <input type="tel" id="phone" name="phone" autocomplete="tel" required>
-      <p class="hint">So we can text you the moment your city opens.</p>
+      <p class="hint">Optional: if you check the text box below, we can text you the moment your city opens.</p>
 
       <label for="state">State</label>
       <select id="state" name="state" required>
@@ -377,7 +377,12 @@
 
       <label class="check" for="consent">
         <input type="checkbox" id="consent" name="contact_consent" required>
-        <span>I agree to be contacted about the PIROKA launch.</span>
+        <span>I agree that πroka may email me about the launch at the address I gave, including my signup confirmation, launch updates, and the alert when my city opens. I can unsubscribe at any time from any email.</span>
+      </label>
+
+      <label class="check" for="sms-consent">
+        <input type="checkbox" id="sms-consent" name="sms_consent">
+        <span>Text me about the launch. I agree that πroka may send me text messages at the mobile number I gave, including the alert when my city opens and occasional launch updates. Message and data rates may apply. I can reply STOP at any time to stop texts. Joining the list does not require this box.</span>
       </label>
 
       <label class="check" for="ambassador">
@@ -385,15 +390,15 @@
         <span>Optional: I want to be considered as a local anti-scam ambassador when my city opens.</span>
       </label>
 
-      <div class="error" id="form-error">Please fill in every required field, confirm you are 18 or older, and agree to be contacted about the launch.</div>
+      <div class="error" id="form-error">Please fill in every required field, confirm you are 18 or older, and agree to receive launch emails.</div>
 
       <button type="submit" id="submit-btn">Join the waitlist</button>
-      <p class="fineprint">No card. No spam. One message when your city opens.</p>
+      <p class="fineprint">No card. A confirmation email, launch updates, and one alert when your city opens. No spam, and you can opt out at any time.</p>
     </form>
 
     <div class="soon" id="success-state">
       <p class="big">You are on the list.</p>
-      <p id="success-detail">We will email and text you when your city opens. Your 2 months of Plus free starts at launch.</p>
+      <p id="success-detail">We will email you when your city opens. Your 2 months of Plus free starts at launch.</p>
       <div id="my-status" class="status-lines"></div>
       <div class="ref-block" id="referral-block">
         <div class="ref-panel">
@@ -726,12 +731,13 @@
     var neighborhood = document.getElementById("neighborhood").value.trim();
     var ageOk = document.getElementById("age").checked;
     var consentOk = document.getElementById("consent").checked;
+    var smsOk = document.getElementById("sms-consent").checked;
     var errorBox = document.getElementById("form-error");
     var button = document.getElementById("submit-btn");
 
     if (!name || !email || !phone || !city || !ageOk || !consentOk ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errorBox.textContent = "Please fill in every required field, use a valid email, confirm you are 18 or older, and agree to be contacted about the launch.";
+      errorBox.textContent = "Please fill in every required field, use a valid email, confirm you are 18 or older, and agree to receive launch emails.";
       errorBox.style.display = "block";
       return;
     }
@@ -762,6 +768,7 @@
         neighborhood: neighborhood || null,
         age_confirmed: ageOk,
         contact_consent: consentOk,
+        sms_consent: smsOk,
         source: waitlistSource() + (document.getElementById("ambassador").checked ? "+ambassador" : ""),
         status: "waiting",
         referral_code: myReferralCode,
@@ -775,7 +782,9 @@
     }).then(function (data) {
       document.getElementById("waitlist-form").style.display = "none";
       var row = Array.isArray(data) ? data[0] : data;
-      var detail = "We will email and text you when " + city + " opens. Your 2 months of Plus free starts at launch.";
+      var detail = smsOk
+        ? "We will email and text you when " + city + " opens. Your 2 months of Plus free starts at launch."
+        : "We will email you when " + city + " opens. Your 2 months of Plus free starts at launch.";
       // Position/count are shown only if the endpoint actually returns them.
       // (Anonymous INSERT-only RLS normally returns just the inserted row,
       // so no position is invented here.)
