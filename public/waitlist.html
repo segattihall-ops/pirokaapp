@@ -294,7 +294,7 @@
       </span>
     </div>
     <div class="progress-bar"><div class="progress-fill" id="progress-bar-fill"></div></div>
-    <p class="progress-label" id="progress-label">Founding list progress — opens at 300 verified</p>
+    <p class="progress-label" id="progress-label">Founding list progress. The goal is 300 verified profiles to open.</p>
   </div>
 
   <div class="panel">
@@ -302,7 +302,7 @@
     <p>πroka is a live map for guys who are ready now. Not a feed to scroll, not profiles from last year: a map of who is around you, verified, and looking for the same thing as you, tonight.</p>
     <ul class="perks">
       <li><span>1.</span><span><b>Go ready.</b> Flip Ready when you are. You appear on the map in real time, and you disappear the second you turn it off.</span></li>
-      <li><span>2.</span><span><b>Everyone is verified.</b> No anonymous profiles. Every guy on the map passed ID and age verification before he shows up.</span></li>
+      <li><span>2.</span><span><b>Everyone will be verified.</b> No anonymous profiles. πroka is being built so every guy on the map passes photo, identity, and age verification before he shows up. That check runs before a city opens, not at waitlist signup.</span></li>
       <li><span>3.</span><span><b>Intent first.</b> Date, Connect, or Friends. You say what you want up front, so you only match guys who want the same thing.</span></li>
     </ul>
   </div>
@@ -311,7 +311,7 @@
     <h2>How it works</h2>
     <ul class="perks">
       <li><span>1.</span><span><b>Join the list</b> for your city. Browsing and the map stay locked for now, on purpose.</span></li>
-      <li><span>2.</span><span><b>Your city opens at 300.</b> Dallas, Houston, San Francisco, Chicago, Miami, Orlando, New York, and Oakland each open when 300 verified profiles there are ready. Dallas, with Oak Lawn first, is the first push.</span></li>
+      <li><span>2.</span><span><b>Your city opens at 300 verified.</b> The goal for Dallas, Houston, San Francisco, Chicago, Miami, Orlando, New York, and Oakland is the same: a city opens when 300 profiles there have completed verification and are ready. Joining the list today reserves your spot in line for that verification.</span></li>
       <li><span>3.</span><span><b>2 months of Plus free.</b> Everyone who joins the waitlist gets 2 months of Plus free, no card required.</span></li>
     </ul>
   </div>
@@ -320,8 +320,8 @@
     <h2>Built against scams</h2>
     <p>Other apps let anonymous profiles flood the map, and scams follow. PIROKA is built the other way:</p>
     <div class="scam-list">
-      <div class="scam-row"><span class="num">1</span><span><b>No anonymous profiles.</b> Photo, identity, and age verified before anyone appears on the map.</span></div>
-      <div class="scam-row"><span class="num">2</span><span><b>Reports get answered.</b> Every report gets a response, and local anti-scam ambassadors help flag patterns in their city.</span></div>
+      <div class="scam-row"><span class="num">1</span><span><b>No anonymous profiles.</b> Photo, identity, and age verification for everyone before anyone appears on the map is a launch requirement we are building now. It is not part of waitlist signup.</span></div>
+      <div class="scam-row"><span class="num">2</span><span><b>Reports get answered is the commitment.</b> The plan is a response for every report once the app is open, with local anti scam ambassadors helping flag patterns in their city. No report system is live during the waitlist.</span></div>
       <div class="scam-row"><span class="num">3</span><span><b>Private by default.</b> Approximate location, under your control. Nothing public unless you open it.</span></div>
       <div class="scam-row"><span class="num">4</span><span><b>Only real guys, ready now.</b> No fake profiles inflating the map, and intent that expires instead of going stale.</span></div>
       <div class="scam-row"><span class="num">5</span><span><b>Honest pricing.</b> No hidden commitment, no buried auto-renew. Cancel easily, and the basics work without paying.</span></div>
@@ -426,7 +426,7 @@
         <p>Invite friends. Unlock early access and more.</p>
       </span>
     </div>
-    <p style="margin-top:12px">Every confirmed referral moves you up the priority queue for your city. Your city opens at 300 verified profiles.</p>
+    <p style="margin-top:12px">Every confirmed referral moves you up the priority queue for your city. Your city is planned to open at 300 verified profiles, and referrals move you up the line toward verification and entry.</p>
     <div class="timeline">
       <div class="tier-row">
         <span class="tier-dot"><span></span></span>
@@ -493,7 +493,7 @@
   </div>
   <div class="home-bar"></div>
 
-  <footer>PIROKA · Dallas · Houston · San Francisco · Chicago · Miami · Orlando · New York · Oakland · 18+ only · Verified profiles only<br><a href="/vs-sniffies.html" style="color:#9fc4ae">πroka vs Sniffies</a></footer>
+  <footer>PIROKA · Dallas · Houston · San Francisco · Chicago · Miami · Orlando · New York · Oakland · Adults 18 and older only. Verification for every profile is part of the launch plan.<br><a href="/vs-sniffies.html" style="color:#9fc4ae">πroka vs Sniffies</a></footer>
 
 </div>
 </div>
@@ -865,7 +865,7 @@
     document.getElementById("progress-count").textContent = count + " / 300";
     document.getElementById("progress-bar-fill").style.width = pct + "%";
     document.getElementById("progress-label").textContent =
-      "Founding list progress — opens at 300 verified";
+      "Founding list progress. The goal is 300 verified profiles to open.";
   }
 
   function hideCityProgressNumbers(city) {
@@ -874,7 +874,7 @@
     document.getElementById("progress-count").textContent = "";
     document.getElementById("progress-bar-fill").style.width = "0%";
     document.getElementById("progress-label").textContent =
-      "Founding list — opens at 300 verified profiles";
+      "Founding list progress. The goal is 300 verified profiles to open.";
   }
 
   function updateCityProgress(city) {
