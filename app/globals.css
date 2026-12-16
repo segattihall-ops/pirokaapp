@@ -108,6 +108,19 @@
   .eyebrow {
     @apply text-eyebrow uppercase text-green;
   }
+
+  /* Hero glass: the mockups' main-card treatment — a brighter green edge light and a deeper
+     outer glow than .glass, for the one card a screen is built around (Discovery's profile card). */
+  .glass-hero {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02) 50%), rgba(12, 12, 12, 0.92);
+    border: 1px solid rgba(1, 251, 157, 0.38);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 0 44px rgba(1, 251, 157, 0.14);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
 }
 
 /* Keyframes referenced by arbitrary animate-[...] utilities (homepage, chat, face check). */
@@ -247,6 +260,22 @@
 .pin-root[data-selected-pin='true'] {
   scale: 1.13;
   filter: drop-shadow(0 0 16px rgba(1, 251, 157, 0.5));
+}
+
+/* Discovery recreation: the profile card slides in from the right with a soft settle when the
+   deck advances (the section remounts per person). Standalone translate/scale + opacity only,
+   so it stays on the compositor; the global reduced-motion rule above flattens it. */
+@keyframes discCardIn {
+  from {
+    opacity: 0;
+    translate: 26px 0;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
 }
 
 /* Mutual reveal confetti: marks fall from the top and fade. */

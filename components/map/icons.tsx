@@ -100,3 +100,22 @@ export const ShieldIcon = ({ size }: { size?: number }) => (
 export const ChatIcon = ({ size }: { size?: number }) => <Icon size={size} d={NAV_ICON_PATHS.chats} />;
 
 export const PersonIcon = ({ size }: { size?: number }) => <Icon size={size} d={NAV_ICON_PATHS.me} />;
+
+/** Compass: the Discovery segmented control's mark (added for the Discovery recreation). */
+export const CompassIcon = ({ size }: { size?: number }) => (
+  <Icon
+    size={size}
+    d={['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z']}
+  />
+);
+
+/** Heart: the Discovery like action (added for the Discovery recreation). */
+export const HeartIcon = ({ size }: { size?: number }) => (
+  <Icon
+    size={size}
+    d="M12 20.3C6.9 16.4 3.6 13.2 3.6 9.7 3.6 7 5.5 5.1 8 5.1c1.6 0 3.1.8 4 2.2.9-1.4 2.4-2.2 4-2.2 2.5 0 4.4 1.9 4.4 4.6 0 3.5-3.3 6.7-8.4 10.6z"
+  />
+);
+
+/** Check: the selected intent chip's mark (added for the Discovery recreation). */
+export const CheckIcon = ({ size }: { size?: number }) => <Icon size={size} d="M5 12.5l4.5 4.5L19 7.5" />;
