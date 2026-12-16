@@ -43,6 +43,17 @@ export function placePinElement(p: DemoPlace): HTMLButtonElement {
   return el;
 }
 
+const GROUP_GLYPH = MAP_ICON_PATHS.group;
+
+/** Group pin: emerald disc with the people glyph and a real member-count badge. */
+export function groupPinElement(g: { name: string; members: number }): HTMLButtonElement {
+  const el = baseButton(`${g.name} · group · ${g.members} member${g.members === 1 ? '' : 's'}`);
+  el.innerHTML = `
+    <span style="position:absolute;inset:0;border-radius:999px;background:radial-gradient(120% 100% at 30% 18%,#0d2b1e,#04150d 72%);border:1.5px solid rgba(1,251,157,.8);display:flex;align-items:center;justify-content:center;color:#01FB9D;box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 14px rgba(1,251,157,.25)">${svg(GROUP_GLYPH, 'currentColor', 'none', 20)}</span>
+    <span style="position:absolute;top:-6px;right:-9px;min-width:20px;height:18px;padding:0 5px;border-radius:999px;background:#01FB9D;color:#04150d;font:700 10px/18px Geist,sans-serif;text-align:center;box-shadow:0 0 0 2px #070707">${g.members}</span>`;
+  return el;
+}
+
 /** Tonight's event pin: calendar glyph with a time badge. */
 export function eventPinElement(e: DemoEvent): HTMLButtonElement {
   const el = baseButton(`${e.name} · ${e.time} · ${e.going} going`);

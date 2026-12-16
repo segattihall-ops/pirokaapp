@@ -33,7 +33,8 @@ import {
 import { Wordmark } from '@/components/logo';
 import { NotificationBell } from '@/components/notifications/bell';
 import { SkylineBackdrop } from './skyline';
-import { placePinElement, eventPinElement, arrivalPinElement, hotspotLabelElement, flagUrl } from './place-pins';
+import { placePinElement, eventPinElement, groupPinElement, arrivalPinElement, hotspotLabelElement, flagUrl } from './place-pins';
+import type { MapGroup } from '@/app/api/groups/map/route';
 import { DemoProfileSheet } from './demo-profile-sheet';
 import { demoWorld, type DemoArrival, type DemoEvent, type DemoPlace } from '@/lib/demo/presence';
 import { promosFor, type Promo } from './promos';
@@ -109,6 +110,7 @@ export function MapScreen({ userId }: { userId: string }) {
   const [people, setPeople] = useState<NearbyPerson[]>([]);
   const [hotspots, setHotspots] = useState<{ lat: number; lon: number; count: number; up?: boolean }[]>([]);
   const [places, setPlaces] = useState<DemoPlace[]>([]);
+  const [mapGroups, setMapGroups] = useState<MapGroup[]>([]);
   const [events, setEvents] = useState<DemoEvent[]>([]);
   const [arrivals, setArrivals] = useState<DemoArrival[]>([]);
   const [demo, setDemo] = useState(false);
@@ -232,6 +234,7 @@ export function MapScreen({ userId }: { userId: string }) {
         setPeople(w.people);
         setHotspots(w.hotspots);
         setPlaces(w.places);
+        setMapGroups([]);
         setEvents(w.events);
         setArrivals(w.arrivals);
         setVisitors(
@@ -274,12 +277,21 @@ export function MapScreen({ userId }: { userId: string }) {
       // Real place and event pins, from the APIs that already carry coordinates. Fire-and-forget so this never
       // delays the caller (the startup sequence attaches the visibilitychange listener right after refresh).
       void (async () => {
-        const [pr, ev] = await Promise.all([
+        const [pr, ev, gr] = await Promise.all([
           fetch(`/api/places?lat=${c.lat}&lon=${c.lon}&radius=${RADIUS_M}`, { cache: 'no-store' }).catch(
             () => null,
           ),
           fetch(`/api/events?lat=${c.lat}&lon=${c.lon}&radius=6`, { cache: 'no-store' }).catch(() => null),
+          fetch(`/api/groups/map?lat=${c.lat}&lng=${c.lon}&radius=${Math.ceil(RADIUS_M / 1000)}`, {
+            cache: 'no-store',
+          }).catch(() => null),
         ]);
+        if (gr?.ok) {
+          const gj = (await gr.json().catch(() => ({}))) as { groups?: MapGroup[] };
+          setMapGroups(gj.groups ?? []);
+        } else {
+          setMapGroups([]);
+        }
         if (pr?.ok) {
           const pj = (await pr.json().catch(() => ({}))) as {
             places?: {
@@ -709,6 +721,15 @@ export function MapScreen({ userId }: { userId: string }) {
           build: () => eventPinElement(ev),
           onClick: () => router.push('/app/places?tab=events'),
         });
+      for (const g of mapGroups)
+        specs.push({
+          id: `group:${g.id}`,
+          lat: g.lat,
+          lon: g.lon,
+          label: `${g.name} · group · ${g.members} member${g.members === 1 ? '' : 's'}`,
+          build: () => groupPinElement(g),
+          onClick: () => router.push(`/app/groups/${g.id}`),
+        });
     }
     for (const a of arrivals)
       specs.push({
@@ -755,7 +776,7 @@ export function MapScreen({ userId }: { userId: string }) {
               .addTo(map),
           )
       : [];
-  }, [places, events, arrivals, hotspots, showPlaces, layers.activity, router]);
+  }, [places, events, mapGroups, arrivals, hotspots, showPlaces, layers.activity, router]);
 
   // Free members see their 2-mile reach ring; it clears when travelling.
   useEffect(() => {
