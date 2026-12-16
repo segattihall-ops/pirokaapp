@@ -413,15 +413,22 @@ export function MapScreen({ userId }: { userId: string }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => alive && j && setDesperate(j))
       .catch(() => {});
-    // Your own handle and main photo, for the self-pin "Your profile" card.
-    fetch(`/api/users/${userId}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (!alive || !j) return;
-        const main = (j.photos ?? []).find((x: { slot: number }) => x.slot === 0);
-        setSelfCard({ handle: j.handle ?? null, photo: main?.url ?? null, visibility: j.visibility ?? null });
-      })
-      .catch(() => {});
+    // Your own handle and main photo, for the self-pin "Your profile" card. A fresh anonymous session's
+    // users row is created lazily (ensureUserRow, via the parallel status call), so a first 404 is
+    // retried once before giving up; the self pin itself no longer waits on this fetch (see below).
+    const loadSelfCard = async (attempt: number): Promise<void> => {
+      const r = await fetch(`/api/users/${userId}`, { cache: 'no-store' }).catch(() => null);
+      if (!alive) return;
+      if (!r?.ok) {
+        if (attempt === 0) setTimeout(() => void loadSelfCard(1), 1500);
+        return;
+      }
+      const j = await r.json().catch(() => null);
+      if (!alive || !j) return;
+      const main = (j.photos ?? []).find((x: { slot: number }) => x.slot === 0);
+      setSelfCard({ handle: j.handle ?? null, photo: main?.url ?? null, visibility: j.visibility ?? null });
+    };
+    void loadSelfCard(0);
     return () => {
       alive = false;
       if (refreshTimer) clearInterval(refreshTimer);
@@ -520,8 +527,9 @@ export function MapScreen({ userId }: { userId: string }) {
       });
     });
     const you = youElement();
-    // Default invisible until the self-only visibility preference is loaded.
-    you.style.display = 'none';
+    // Painted immediately at the product-default visibility; the self-pin effect below re-applies the
+    // loaded preference (an explicit Hidden choice hides it) as soon as the self profile lands.
+    you.style.display = isSelfPinVisible(selfCard.visibility) ? '' : 'none';
     youRef.current = new maplibregl.Marker({ element: you }).setLngLat([pos.lon, pos.lat]).addTo(map);
     you.setAttribute('aria-label', 'You (approximate)');
     you.addEventListener('click', (e) => {
@@ -541,7 +549,10 @@ export function MapScreen({ userId }: { userId: string }) {
   }, [pos]);
 
   // Self pin reflects your current intent ring and the red Desperate ring.
-  // A Hidden location (or an unknown visibility on API failure) shows no dot at all.
+  // An explicit Hidden location choice shows no pin at all; an unknown visibility (profile still
+  // loading, or the row not yet created for a fresh anonymous session) falls back to the product
+  // default and the hero pin renders at the approximate position. The pin is a local marker: what
+  // other members see stays governed server-side by nearby_users and the visibility value.
   useEffect(() => {
     const el = youRef.current?.getElement();
     if (!el) return;
@@ -952,8 +963,8 @@ export function MapScreen({ userId }: { userId: string }) {
 
       {/* Branded zero state: an intentional Dallas composition, never an empty gray utility map. */}
       {pos && loaded && configured && people.length === 0 && (
-        <div className="pointer-events-none absolute inset-x-0 top-[36%] flex justify-center px-4">
-          <div className="glass pointer-events-auto flex flex-col items-center gap-1.5 rounded-card px-5 py-4 text-center">
+        <div className="pointer-events-none absolute inset-x-0 top-[36%] flex justify-center pl-4 pr-[76px]">
+          <div className="glass pointer-events-auto flex w-full max-w-[440px] flex-col items-center gap-1.5 rounded-card px-5 py-4 text-center">
             <Wordmark size={19} />
             <p className="text-[13px] text-fg-2">No one nearby yet. Set your intent so people can find you.</p>
             <button
@@ -1433,8 +1444,10 @@ export function MapScreen({ userId }: { userId: string }) {
         />
       )}
 
-      {/* Bottom composition: the large Ready now pill over the stacked-avatar summary card. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-5 flex flex-col items-center gap-2.5 px-3">
+      {/* Bottom composition: the large Ready now pill over the stacked-avatar summary card. bottom-8
+          (not bottom-5) so the summary card's lower corners clear the MapLibre attribution pill,
+          which hugs the map's bottom-right corner at ~27px tall. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-2.5 px-3">
         {scrubOpen ? (
           <div className="glass pointer-events-auto flex w-[min(520px,100%)] flex-col gap-2 rounded-sheet px-4 py-3">
             <div className="flex items-center justify-between">

@@ -46,10 +46,10 @@ test('five distinct active on-site votes are required for a red flame', () => {
   expect(isPopping(4.5)).toBe(false);
 });
 
-test('Hidden and missing visibility never paint a self pin', () => {
+test('Only an explicit Hidden choice suppresses the self pin; unknown falls back to the default', () => {
   expect(isSelfPinVisible('hidden')).toBe(false);
-  expect(isSelfPinVisible(null)).toBe(false);
-  expect(isSelfPinVisible(undefined)).toBe(false);
+  expect(isSelfPinVisible(null)).toBe(true);
+  expect(isSelfPinVisible(undefined)).toBe(true);
   expect(isSelfPinVisible('neighborhood')).toBe(true);
   expect(isSelfPinVisible('area')).toBe(true);
 });

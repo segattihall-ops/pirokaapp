@@ -122,7 +122,14 @@ export function isPopping(activeOnSiteVotes: number): boolean {
   return Number.isInteger(activeOnSiteVotes) && activeOnSiteVotes >= 5;
 }
 
-/** Even the owner's pin must not appear when the owner selected Hidden visibility. */
+/**
+ * Even the owner's pin must not appear when the owner selected Hidden visibility. But the self pin is a
+ * local marker only: it paints the owner's own device position on the owner's own screen and publishes
+ * nothing (what other members see is governed server-side by nearby_users and the same visibility value).
+ * An unknown visibility (profile not loaded yet, or the users row not yet created for a fresh anonymous
+ * session) therefore falls back to the product default, 'neighborhood' (the schema and onboarding
+ * default), instead of suppressing the hero pin for the whole session. Only an explicit 'hidden' hides it.
+ */
 export function isSelfPinVisible(visibility: string | null | undefined): boolean {
-  return visibility === 'neighborhood' || visibility === 'area';
+  return visibility !== 'hidden';
 }

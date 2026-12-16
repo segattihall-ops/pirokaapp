@@ -3,20 +3,26 @@
  * and the DALLAS / DOWNTOWN scene typography from the owner mockups, anchored to the bottom of the map
  * behind the controls. Purely decorative and screen-space (it does not move with the basemap); a polished
  * illustrated skyline asset can replace this component without touching the map.
+ *
+ * Placement notes (round 1b): the band floats above the bottom composition (Ready now pill + summary
+ * card, ~158px tall) with its base tucked just behind the pill, because anchored at bottom-0 the whole
+ * band sat hidden behind that stack. The scene scales with preserveAspectRatio "meet" so the DALLAS
+ * lettering (left) and Reunion Tower (right) are never cropped away at phone widths, where "slice"
+ * scaled on height and cut both off. The mask fades the top into the map and the base into the stack.
  */
 export function SkylineBackdrop() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[150px] overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 bottom-[150px] h-[150px] overflow-hidden"
       style={{
-        maskImage: 'linear-gradient(180deg, transparent, black 42%)',
-        WebkitMaskImage: 'linear-gradient(180deg, transparent, black 42%)',
+        maskImage: 'linear-gradient(180deg, transparent, black 34%, black 86%, transparent)',
+        WebkitMaskImage: 'linear-gradient(180deg, transparent, black 34%, black 86%, transparent)',
       }}
     >
       <svg
         viewBox="0 0 1440 220"
-        preserveAspectRatio="xMidYMax slice"
+        preserveAspectRatio="xMidYMax meet"
         className="h-full w-full"
         style={{ filter: 'drop-shadow(0 0 16px rgba(1,251,157,0.22))' }}
       >
