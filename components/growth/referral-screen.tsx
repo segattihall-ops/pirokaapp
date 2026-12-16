@@ -1,0 +1,327 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+type Invite = { code: string | null; url: string | null; joined: number };
+
+/**
+ * The founding ladder, as defined in the product: referral counts unlock access and status
+ * rewards. The Plus promise is separate, the founding offer in the hero pill.
+ */
+const LADDER: { count: number; reward: string; icon: React.ReactNode }[] = [
+  {
+    count: 1,
+    reward: 'Behind the scenes updates',
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="2" />
+        <path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8" />
+      </>
+    ),
+  },
+  {
+    count: 3,
+    reward: 'Early beta window',
+    icon: (
+      <>
+        <path d="M9 3h6M10 3v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.5V3" />
+        <path d="M7.5 14h9" />
+      </>
+    ),
+  },
+  {
+    count: 5,
+    reward: 'Founder onboarding',
+    icon: <path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" />,
+  },
+  {
+    count: 10,
+    reward: 'Founding member status',
+    icon: <path d="M2.5 18h19M3 18l-1-9 5.5 4L12 5l4.5 8L22 9l-1 9H3z" />,
+  },
+];
+
+const FOUNDING_MEMBER_COUNT = LADDER[LADDER.length - 1].count;
+
+/**
+ * Dedicated Referrals screen (Mockup 3). Every dynamic value comes from /api/referrals/me,
+ * the same source the ME card uses: the member's own code, invite URL and joined count.
+ * There is no city founding goal in the codebase, so no city count, percentage or progress
+ * bar is shown; the founding progress below is the member's own joined count against the
+ * real ladder's final stage.
+ */
+export function ReferralScreen() {
+  const [data, setData] = useState<Invite | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [copied, setCopied] = useState<'code' | 'url' | null>(null);
+
+  useEffect(() => {
+    fetch('/api/referrals/me', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setData(j))
+      .catch(() => setData(null))
+      .finally(() => setLoaded(true));
+  }, []);
+
+  const url = data?.url ?? null;
+  const code = data?.code ?? null;
+  const joined = data?.joined ?? 0;
+
+  const copyText = async (text: string, which: 'code' | 'url') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(which);
+      setTimeout(() => setCopied(null), 2000);
+    } catch {}
+  };
+
+  const share = () => {
+    if (!url) return;
+    if (navigator.share) navigator.share({ title: 'πroka', url }).catch(() => {});
+    else void copyText(url, 'url');
+  };
+
+  const nextStage = LADDER.find((stage) => joined < stage.count);
+  const progressPct = Math.min(100, (joined / FOUNDING_MEMBER_COUNT) * 100);
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Hero */}
+      <section
+        aria-label="Referrals"
+        className="glass relative overflow-hidden rounded-hero p-6 sm:p-7"
+        style={{
+          background:
+            'radial-gradient(120% 90% at 50% 112%, rgba(1,251,157,0.3), rgba(1,251,157,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(1,251,157,0.07), rgba(10,10,10,0.92) 62%), rgba(10,10,10,0.94)',
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.35)]"
+          style={{ boxShadow: '0 0 60px rgba(1,251,157,0.25), inset 0 0 40px rgba(1,251,157,0.12)' }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.18)]"
+        />
+        <div className="relative flex flex-col items-start gap-4">
+          <h1 className="text-h1">
+            See who&apos;s ready.
+            <span className="block text-green">Right now, near you.</span>
+          </h1>
+          <span className="inline-flex items-center gap-2 rounded-chip border border-sel-border bg-ink-900/80 px-3.5 py-1.5 text-[13px] font-bold text-green shadow-glow">
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M2.5 18h19M3 18l-1-9 5.5 4L12 5l4.5 8L22 9l-1 9H3z" />
+            </svg>
+            2 months of Plus free
+          </span>
+          <p className="text-[14px] leading-[1.55] text-fg-2">
+            Invite friends. Unlock early access and more.
+          </p>
+        </div>
+      </section>
+
+      {!loaded ? (
+        <p className="text-[13px] text-fg-3">Loading your invite…</p>
+      ) : !url ? (
+        <p className="text-[13px] text-fg-3">Your invite link is not available yet. Try again later.</p>
+      ) : (
+        <>
+          {/* Founding progress, from the member's real joined count */}
+          <section aria-label="Your founding progress" className="glass flex flex-col gap-3 rounded-hero p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[16px] font-bold">Your founding progress</p>
+                <p className="mt-0.5 text-[13px] text-fg-3">
+                  {joined === 1 ? '1 friend has' : `${joined} friends have`} joined through your link
+                </p>
+              </div>
+              <span className="shrink-0 rounded-chip bg-sel-fill px-2.5 py-1 text-[12px] font-bold text-green">
+                {joined} joined
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={joined}
+              aria-valuemin={0}
+              aria-valuemax={FOUNDING_MEMBER_COUNT}
+              aria-label={`Referrals toward founding member status: ${joined} of ${FOUNDING_MEMBER_COUNT}`}
+              className="h-2.5 overflow-hidden rounded-full bg-ink-750"
+            >
+              <div
+                className="h-full rounded-full bg-green shadow-glow transition-all"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <p className="text-[13px] text-fg-2">
+              {nextStage
+                ? `${nextStage.count - joined} more to unlock: ${nextStage.reward.toLowerCase()}`
+                : 'Founding member status unlocked.'}
+            </p>
+          </section>
+
+          {/* Referral Rewards ladder */}
+          <section aria-label="Referral Rewards" className="flex flex-col gap-3">
+            <div>
+              <h2 className="text-[20px] font-bold">Referral Rewards</h2>
+              <p className="mt-0.5 text-[13px] text-fg-3">Invite friends. Unlock early access and more.</p>
+            </div>
+            <ol className="relative flex flex-col gap-2.5">
+              <span
+                aria-hidden="true"
+                className="absolute bottom-6 left-[13px] top-6 w-px bg-[rgba(1,251,157,0.3)]"
+              />
+              {LADDER.map((stage) => {
+                const reached = joined >= stage.count;
+                return (
+                  <li
+                    key={stage.count}
+                    className={`glass relative flex items-center gap-3.5 rounded-card px-4 py-3.5 ${
+                      reached ? 'shadow-glow' : ''
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${
+                        reached
+                          ? 'border-transparent bg-green shadow-[0_0_16px_rgba(1,251,157,0.6)]'
+                          : 'border-[rgba(1,251,157,0.55)] bg-ink-900'
+                      }`}
+                    >
+                      {reached && (
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#070707"
+                          strokeWidth={3.2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                      )}
+                    </span>
+                    <span className="w-[104px] shrink-0 text-[14px] font-bold">
+                      <span className="text-green">{stage.count}</span>{' '}
+                      {stage.count === 1 ? 'referral' : 'referrals'}
+                    </span>
+                    <span aria-hidden="true" className="hidden h-8 w-px bg-line-2 sm:block" />
+                    <svg
+                      aria-hidden="true"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#01FB9D"
+                      strokeWidth={1.8}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="shrink-0"
+                    >
+                      {stage.icon}
+                    </svg>
+                    <span className="min-w-0 flex-1 text-[14px] font-medium leading-[1.4] text-fg">
+                      {stage.reward}
+                    </span>
+                    <span
+                      className={`shrink-0 text-[11px] font-bold uppercase tracking-[0.08em] ${
+                        reached ? 'text-green' : 'text-fg-4'
+                      }`}
+                    >
+                      {reached ? 'Unlocked' : 'Locked'}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          {/* Referral code card */}
+          {code && (
+            <section aria-label="Your referral code" className="glass flex flex-col gap-2 rounded-hero p-5 sm:p-6">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-fg-3">Your referral code</p>
+              <div className="flex items-center justify-between gap-3">
+                <span className="min-w-0 truncate text-[28px] font-bold tracking-[0.08em] text-fg">{code}</span>
+                <button
+                  type="button"
+                  onClick={() => copyText(code, 'code')}
+                  aria-label="Copy referral code"
+                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-sel-border bg-ink-900 px-3.5 text-[13px] font-semibold text-green transition-colors hover:border-green"
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="9" y="9" width="12" height="12" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  {copied === 'code' ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate text-[12px] text-fg-4">{url}</span>
+                <button
+                  type="button"
+                  onClick={() => copyText(url, 'url')}
+                  className="shrink-0 text-[12px] font-semibold text-green"
+                >
+                  {copied === 'url' ? 'Copied' : 'Copy link'}
+                </button>
+              </div>
+            </section>
+          )}
+
+          {/* Actions */}
+          <div className="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={share}
+              className="tap inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-green px-6 text-[16px] font-bold text-ink-950 shadow-glow transition-colors hover:bg-green-hover"
+            >
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 15V3M7 8l5-5 5 5" />
+                <path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7" />
+              </svg>
+              Share &amp; Invite Friends
+            </button>
+            <a
+              href="https://pirokaapp.com"
+              className="tap-link text-[14px] font-medium text-fg-2 underline underline-offset-4 hover:text-fg"
+            >
+              View Waitlist
+            </a>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
