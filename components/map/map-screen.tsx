@@ -4,7 +4,7 @@ import maplibregl from 'maplibre-gl';
 import { CARTO_FALLBACK_STYLE, PIROKA_BASEMAP_STYLE } from './basemap-style';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getPosition, intentMeta, type Position } from '@/lib/geo/client';
 import { LOCATION_REFRESH_MS, PRESENCE_HEARTBEAT_MS } from '@/lib/geo/presence';
 import { INTENT_CHIPS, fmtDur, matchesIntentChip, type IntentChip } from '@/lib/intent';
@@ -32,15 +32,35 @@ import {
 } from './pins';
 import { Wordmark } from '@/components/logo';
 import { NotificationBell } from '@/components/notifications/bell';
+import {
+  BoltIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  CloseIcon,
+  MinusIcon,
+  PeopleIcon,
+  PinIcon,
+  PlusIcon,
+  SlidersIcon,
+  TargetIcon,
+} from './icons';
 import { SkylineBackdrop } from './skyline';
-import { placePinElement, eventPinElement, groupPinElement, arrivalPinElement, hotspotLabelElement, flagUrl } from './place-pins';
+import {
+  placePinElement,
+  eventPinElement,
+  groupPinElement,
+  arrivalPinElement,
+  hotspotLabelElement,
+  flagUrl,
+} from './place-pins';
 import type { MapGroup } from '@/app/api/groups/map/route';
-import { DemoProfileSheet } from './demo-profile-sheet';
-import { demoWorld, type DemoArrival, type DemoEvent, type DemoPlace } from '@/lib/demo/presence';
+import type { DemoArrival, DemoEvent, DemoPlace } from '@/lib/demo/presence';
 import { promosFor, type Promo } from './promos';
 
 const ESRI_STYLE = PIROKA_BASEMAP_STYLE;
 const CARTO_STYLE = CARTO_FALLBACK_STYLE;
+/** The launch market. The Dallas skyline and label are only honest while the map is on Dallas. */
+const DALLAS_CENTER = { lat: 32.7767, lon: -96.797 };
 const RADIUS_M = 5000;
 const FREE_M = 3219; // 2 miles — Free members open profiles within this ring (prototype FREE_M).
 const REFRESH_MS = 60_000;
@@ -63,6 +83,15 @@ type DesperateState = {
   active: { until: string; reached: number } | null;
   nextAt: string | null;
 };
+
+/** Great-circle distance in metres, for the pan-refetch threshold. */
+function haversineM(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLon = (lon2 - lon1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(a));
+}
 
 /** At a scrubbed time T, is this person on the map? Looking people always; others when their window covers T. */
 function availableAt(p: NearbyPerson, T: number, scrubbed: boolean): boolean {
@@ -113,7 +142,14 @@ export function MapScreen({ userId }: { userId: string }) {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
   const placeMarkersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
-  const hotspotMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const hotspotMarkersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
+  // Last "lng,lat" each person marker was positioned at, so a re-render only calls setLngLat on
+  // pins that actually moved (setLngLat re-projects the marker on the map canvas).
+  const pinPosRef = useRef<Map<string, string>>(new Map());
+  // The centre the nearby data on screen was fetched for; pan refetches and the periodic refresh
+  // both key off it, so the data follows where the user is actually looking.
+  const fetchCenterRef = useRef<{ lat: number; lon: number } | null>(null);
+  const refreshRef = useRef<(p: { lat: number; lon: number } | null) => Promise<void>>(async () => {});
   const youRef = useRef<maplibregl.Marker | null>(null);
   const [pos, setPos] = useState<Position | null>(null);
   const [people, setPeople] = useState<NearbyPerson[]>([]);
@@ -122,10 +158,12 @@ export function MapScreen({ userId }: { userId: string }) {
   const [mapGroups, setMapGroups] = useState<MapGroup[]>([]);
   const [events, setEvents] = useState<DemoEvent[]>([]);
   const [arrivals, setArrivals] = useState<DemoArrival[]>([]);
-  const [demo, setDemo] = useState(false);
-  const [interested, setInterested] = useState<NearbyPerson | null>(null);
   const [realInterest, setRealInterest] = useState(0);
-  const [selfCard, setSelfCard] = useState<{ handle: string | null; photo: string | null; visibility: string | null }>({
+  const [selfCard, setSelfCard] = useState<{
+    handle: string | null;
+    photo: string | null;
+    visibility: string | null;
+  }>({
     handle: null,
     photo: null,
     visibility: null,
@@ -139,8 +177,11 @@ export function MapScreen({ userId }: { userId: string }) {
   const [demand, setDemand] = useState(false);
   const [showPlaces, setShowPlaces] = useState(true);
   const router = useRouter();
-  const [layersOpen, setLayersOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // Declutter (round 3): the intent prompt and the zero state card are dismissible and never
+  // permanently occupy the map once dismissed (per session).
+  const [intentDismissed, setIntentDismissed] = useState(false);
+  const [zeroDismissed, setZeroDismissed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [scrub, setScrub] = useState(0); // minutes 0..360
   const [scrubOpen, setScrubOpen] = useState(false);
@@ -154,11 +195,13 @@ export function MapScreen({ userId }: { userId: string }) {
   const [showMyCard, setShowMyCard] = useState(false);
   const [notice, setNotice] = useState('');
   const [configured, setConfigured] = useState(true);
+  // The map's real centre (updated once per pan gesture) and the reverse-geocoded city name for
+  // it. The city pill and the skyline key off these, never off a hard-coded launch city.
+  const [mapCenter, setMapCenter] = useState<{ lat: number; lon: number } | null>(null);
+  const [areaLabel, setAreaLabel] = useState<string | null>(null);
+  const areaPointRef = useRef<{ lat: number; lon: number } | null>(null);
   const [view, setView] = useState<TravelView | null>(null);
   const viewRef = useRef<TravelView | null>(null);
-  const layersButtonRef = useRef<HTMLButtonElement>(null);
-  const layersMenuRef = useRef<HTMLDivElement>(null);
-  const layersInitialFocusRef = useRef<'first' | 'last'>('first');
   const [showTravel, setShowTravel] = useState(false);
   const [visitors, setVisitors] = useState<Visitor[]>([]);
   const [showVisitors, setShowVisitors] = useState(false);
@@ -168,8 +211,9 @@ export function MapScreen({ userId }: { userId: string }) {
   const promoSeenRef = useRef<Set<string>>(new Set());
   const ethnicityEnabled = useFlag('ethnicity_filter', true);
   const params = useSearchParams();
-  // Simulated presence is a development aid; production never paints fake people over the live map.
-  const forceDemo = process.env.NODE_ENV !== 'production' && params.get('demo') === '1';
+  // The map is live-only: it renders real people from /api/nearby and nothing else. There is no
+  // demo mode, no query param and no fallback that can paint simulated people (owner decision,
+  // 2026-12-15: "não quero mais com demo").
 
   const scrubbed = scrub > 0;
   const T = now + scrub * 60_000;
@@ -187,18 +231,6 @@ export function MapScreen({ userId }: { userId: string }) {
     if (u && /^[0-9a-f-]{36}$/i.test(u)) setSelected({ id: u, distanceM: null });
     if (params.get('travel') === '1') setShowTravel(true);
   }, [params]);
-
-  useEffect(() => {
-    if (!layersOpen) return;
-    const frame = requestAnimationFrame(() => {
-      const items = Array.from(
-        layersMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemcheckbox"]') ?? [],
-      );
-      const target = layersInitialFocusRef.current === 'last' ? items[items.length - 1] : items[0];
-      target?.focus();
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [layersOpen]);
 
   // 1) position → publish (fuzzed server-side) → fetch nearby
   const locate = useCallback(async (ask: boolean) => {
@@ -219,151 +251,141 @@ export function MapScreen({ userId }: { userId: string }) {
     if (r?.status === 503) setConfigured(false);
   }, []);
 
-  const refresh = useCallback(
-    async (p: Position | null) => {
-      const c = viewRef.current ?? p;
-      if (!c) return;
-      const r = await fetch(`/api/nearby?lat=${c.lat}&lon=${c.lon}&radius=${RADIUS_M}`, {
-        cache: 'no-store',
-      }).catch(() => null);
-      const j = r?.ok
-        ? ((await r.json()) as {
-            configured: boolean;
-            people: NearbyPerson[];
-            hotspots: typeof hotspots;
-            visitors?: Visitor[];
-          })
-        : { configured: false, people: [], hotspots: [], visitors: [] };
+  const refresh = useCallback(async (p: { lat: number; lon: number } | null) => {
+    const c = viewRef.current ?? p;
+    if (!c) return;
+    fetchCenterRef.current = { lat: c.lat, lon: c.lon };
+    const r = await fetch(`/api/nearby?lat=${c.lat}&lon=${c.lon}&radius=${RADIUS_M}`, {
+      cache: 'no-store',
+    }).catch(() => null);
+    const j = r?.ok
+      ? ((await r.json()) as {
+          configured: boolean;
+          people: NearbyPerson[];
+          hotspots: typeof hotspots;
+          visitors?: Visitor[];
+        })
+      : { configured: false, people: [], hotspots: [], visitors: [] };
 
-      // No backend (or ?demo=1) → fill the map with simulated presence instead of leaving it empty.
-      if (forceDemo || !j.configured) {
-        const w = demoWorld({ lat: c.lat, lon: c.lon });
-        setDemo(true);
-        setConfigured(true);
-        setPeople(w.people);
-        setHotspots(w.hotspots);
-        setPlaces(w.places);
+    // Backend unconfigured (or the fetch failed): the map stays honestly empty and the notice
+    // explains why. Nothing simulated is ever painted in its place.
+    if (!j.configured) {
+      setConfigured(false);
+      setPeople([]);
+      setHotspots([]);
+      setPlaces([]);
+      setMapGroups([]);
+      setEvents([]);
+      setArrivals([]);
+      setVisitors([]);
+      setLoaded(true);
+      return;
+    }
+
+    setConfigured(true);
+    setPeople(j.people);
+    setHotspots(j.hotspots);
+    setVisitors(j.visitors ?? []);
+    setArrivals(
+      (j.visitors ?? [])
+        .filter((v) => v.lat != null && v.lon != null)
+        .map((v) => ({
+          id: v.id,
+          handle: v.handle ?? '',
+          lat: v.lat as number,
+          lon: v.lon as number,
+          originCode: v.originCode ?? null,
+          when: tripText({
+            arriveOn: v.arriveOn,
+            nights: v.nights,
+            arrivalTime: v.arrivalTime,
+            departOn: v.departOn,
+            departureTime: v.departureTime,
+          }),
+        })),
+    );
+    setNow(Date.now());
+    setLoaded(true);
+
+    // Real place and event pins, from the APIs that already carry coordinates. Fire-and-forget so this never
+    // delays the caller (the startup sequence attaches the visibilitychange listener right after refresh).
+    void (async () => {
+      const [pr, ev, gr] = await Promise.all([
+        fetch(`/api/places?lat=${c.lat}&lon=${c.lon}&radius=${RADIUS_M}`, { cache: 'no-store' }).catch(
+          () => null,
+        ),
+        fetch(`/api/events?lat=${c.lat}&lon=${c.lon}&radius=6`, { cache: 'no-store' }).catch(() => null),
+        fetch(`/api/groups/map?lat=${c.lat}&lng=${c.lon}&radius=${Math.ceil(RADIUS_M / 1000)}`, {
+          cache: 'no-store',
+        }).catch(() => null),
+      ]);
+      if (gr?.ok) {
+        const gj = (await gr.json().catch(() => ({}))) as { groups?: MapGroup[] };
+        setMapGroups(gj.groups ?? []);
+      } else {
         setMapGroups([]);
-        setEvents(w.events);
-        setArrivals(w.arrivals);
-        setVisitors(
-          w.arrivals.map((a) => ({
-            id: a.id,
-            handle: a.handle,
-            city: '',
-            arriveOn: '',
-            nights: 0,
-            photo: null,
-            lat: a.lat,
-            lon: a.lon,
+      }
+      if (pr?.ok) {
+        const pj = (await pr.json().catch(() => ({}))) as {
+          places?: {
+            id: string;
+            name: string;
+            kind: string;
+            lat: number;
+            lon: number;
+            here: number;
+            going: number;
+            popVotes?: number;
+            votes?: number;
+            peakHint?: string | null;
+          }[];
+        };
+        setPlaces(
+          (pj.places ?? []).map((x) => ({
+            id: x.id,
+            name: x.name,
+            kind: normalizeKind(x.kind),
+            lat: x.lat,
+            lon: x.lon,
+            here: x.here,
+            arriving: x.going,
+            popping: isPopping(x.popVotes ?? x.votes ?? 0),
+            popCount: x.popVotes ?? x.votes ?? 0,
+            peak: x.peakHint ?? '',
           })),
         );
-        setNow(Date.now());
-        setLoaded(true);
-        return;
+      } else {
+        setPlaces([]);
       }
-
-      setDemo(false);
-      setConfigured(true);
-      setPeople(j.people);
-      setHotspots(j.hotspots);
-      setVisitors(j.visitors ?? []);
-      setArrivals(
-        (j.visitors ?? [])
-          .filter((v) => v.lat != null && v.lon != null)
-          .map((v) => ({
-            id: v.id,
-            handle: v.handle ?? '',
-            lat: v.lat as number,
-            lon: v.lon as number,
-            originCode: v.originCode ?? null,
-            when: tripText({ arriveOn: v.arriveOn, nights: v.nights, arrivalTime: v.arrivalTime, departOn: v.departOn, departureTime: v.departureTime }),
-          })),
-      );
-      setNow(Date.now());
-      setLoaded(true);
-
-      // Real place and event pins, from the APIs that already carry coordinates. Fire-and-forget so this never
-      // delays the caller (the startup sequence attaches the visibilitychange listener right after refresh).
-      void (async () => {
-        const [pr, ev, gr] = await Promise.all([
-          fetch(`/api/places?lat=${c.lat}&lon=${c.lon}&radius=${RADIUS_M}`, { cache: 'no-store' }).catch(
-            () => null,
-          ),
-          fetch(`/api/events?lat=${c.lat}&lon=${c.lon}&radius=6`, { cache: 'no-store' }).catch(() => null),
-          fetch(`/api/groups/map?lat=${c.lat}&lng=${c.lon}&radius=${Math.ceil(RADIUS_M / 1000)}`, {
-            cache: 'no-store',
-          }).catch(() => null),
-        ]);
-        if (gr?.ok) {
-          const gj = (await gr.json().catch(() => ({}))) as { groups?: MapGroup[] };
-          setMapGroups(gj.groups ?? []);
-        } else {
-          setMapGroups([]);
-        }
-        if (pr?.ok) {
-          const pj = (await pr.json().catch(() => ({}))) as {
-            places?: {
-              id: string;
-              name: string;
-              kind: string;
-              lat: number;
-              lon: number;
-              here: number;
-              going: number;
-              popVotes?: number;
-              votes?: number;
-              peakHint?: string | null;
-            }[];
-          };
-          setPlaces(
-            (pj.places ?? []).map((x) => ({
-              id: x.id,
-              name: x.name,
-              kind: normalizeKind(x.kind),
-              lat: x.lat,
-              lon: x.lon,
-              here: x.here,
-              arriving: x.going,
-              popping: isPopping(x.popVotes ?? x.votes ?? 0),
-              popCount: x.popVotes ?? x.votes ?? 0,
-              peak: x.peakHint ?? '',
+      if (ev?.ok) {
+        const ej = (await ev.json().catch(() => ({}))) as {
+          events?: {
+            id: string;
+            title: string;
+            lat?: number;
+            lon?: number;
+            starts_at: string;
+            attendee_count?: number;
+          }[];
+        };
+        const today = new Date().toDateString();
+        setEvents(
+          (ej.events ?? [])
+            .filter((e) => e.lat != null && e.lon != null && new Date(e.starts_at).toDateString() === today)
+            .map((e) => ({
+              id: e.id,
+              name: e.title,
+              lat: e.lat as number,
+              lon: e.lon as number,
+              time: new Date(e.starts_at).toLocaleTimeString([], { hour: 'numeric' }),
+              going: e.attendee_count ?? 0,
             })),
-          );
-        } else {
-          setPlaces([]);
-        }
-        if (ev?.ok) {
-          const ej = (await ev.json().catch(() => ({}))) as {
-            events?: {
-              id: string;
-              title: string;
-              lat?: number;
-              lon?: number;
-              starts_at: string;
-              attendee_count?: number;
-            }[];
-          };
-          const today = new Date().toDateString();
-          setEvents(
-            (ej.events ?? [])
-              .filter((e) => e.lat != null && e.lon != null && new Date(e.starts_at).toDateString() === today)
-              .map((e) => ({
-                id: e.id,
-                name: e.title,
-                lat: e.lat as number,
-                lon: e.lon as number,
-                time: new Date(e.starts_at).toLocaleTimeString([], { hour: 'numeric' }),
-                going: e.attendee_count ?? 0,
-              })),
-          );
-        } else {
-          setEvents([]);
-        }
-      })();
-    },
-    [forceDemo],
-  );
+        );
+      } else {
+        setEvents([]);
+      }
+    })();
+  }, []);
 
   const travelTo = useCallback(
     (v: TravelView | null) => {
@@ -385,7 +407,9 @@ export function MapScreen({ userId }: { userId: string }) {
     let currentPosition: Position | null = null;
 
     const refreshVisible = () => {
-      if (alive && document.visibilityState === 'visible') void refresh(currentPosition);
+      // Refetch for the centre on screen (which follows pans), falling back to the device position.
+      if (alive && document.visibilityState === 'visible')
+        void refresh(fetchCenterRef.current ?? currentPosition);
     };
     const heartbeatVisible = () => {
       if (alive && document.visibilityState === 'visible') void heartbeat();
@@ -459,6 +483,33 @@ export function MapScreen({ userId }: { userId: string }) {
     };
   }, [heartbeat, locate, refresh, userId]);
 
+  // Keep a live handle on refresh for the map's own move handler (the init effect below runs once).
+  useEffect(() => {
+    refreshRef.current = refresh;
+  }, [refresh]);
+
+  // Name the city the map is centred on (reverse geocode, city level). Refetched only when the
+  // centre has moved more than 5 km from the last named point; in a travel view the view's own
+  // label is the city, so no lookup runs.
+  useEffect(() => {
+    if (view || !mapCenter) return;
+    const last = areaPointRef.current;
+    if (last && haversineM(last.lat, last.lon, mapCenter.lat, mapCenter.lon) < 5000) return;
+    areaPointRef.current = mapCenter;
+    let cancelled = false;
+    void (async () => {
+      const r = await fetch(`/api/geocode?lat=${mapCenter.lat}&lon=${mapCenter.lon}`, {
+        cache: 'no-store',
+      }).catch(() => null);
+      if (cancelled || !r?.ok) return;
+      const j = (await r.json().catch(() => null)) as { name?: string | null } | null;
+      if (!cancelled && j?.name) setAreaLabel(j.name);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [mapCenter, view]);
+
   // 2) map
   useEffect(() => {
     if (!containerRef.current || mapRef.current || !pos) return;
@@ -474,7 +525,10 @@ export function MapScreen({ userId }: { userId: string }) {
     // viewport edge and covered by the Ask πroka button (round 1c). globals.css insets the corner.
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     map.on('error', (e) => {
-      if (String(e.error?.message ?? '').includes('style') && map.getStyle()?.name === 'Piroka Esri Dark Gray')
+      if (
+        String(e.error?.message ?? '').includes('style') &&
+        map.getStyle()?.name === 'Piroka Esri Dark Gray'
+      )
         map.setStyle(CARTO_STYLE);
     });
     map.on('load', () => {
@@ -559,8 +613,27 @@ export function MapScreen({ userId }: { userId: string }) {
       e.stopPropagation();
       setShowMyCard(true);
     });
+    // Pan refetch: when the user explores, the nearby data follows the map centre. moveend only
+    // fires once per gesture (never per pixel), the handler is debounced, and it refetches only
+    // when the centre has moved more than 1 km from the centre the data was fetched for. In a
+    // travel view the viewed city owns the centre, so pans there do not refetch.
+    let panTimer: ReturnType<typeof setTimeout> | undefined;
+    map.on('moveend', () => {
+      const center = map.getCenter();
+      // The displayed city follows the map's real centre (label + skyline derive from this).
+      setMapCenter({ lat: center.lat, lon: center.lng });
+      if (viewRef.current) return;
+      if (panTimer) clearTimeout(panTimer);
+      panTimer = setTimeout(() => {
+        const last = fetchCenterRef.current;
+        if (last && haversineM(last.lat, last.lon, center.lat, center.lng) < 1000) return;
+        void refreshRef.current({ lat: center.lat, lon: center.lng });
+      }, 600);
+    });
+    setMapCenter({ lat: pos.lat, lon: pos.lon });
     mapRef.current = map;
     return () => {
+      if (panTimer) clearTimeout(panTimer);
       map.remove();
       mapRef.current = null;
     };
@@ -625,19 +698,27 @@ export function MapScreen({ userId }: { userId: string }) {
       if (!visibleIds.has(id)) {
         marker.remove();
         markersRef.current.delete(id);
+        pinPosRef.current.delete(id);
       }
     }
 
     if (layers.people) {
+      // New pins in this pass drop in with a slight stagger (capped), never all in one pop.
+      let enterIndex = 0;
       for (const p of shown) {
         const existing = markersRef.current.get(p.id);
         if (existing) {
           const el = existing.getElement() as HTMLButtonElement;
           updatePinElement(el, withPos(p, showPosition), now, layers.labels);
-          existing.setLngLat([p.lon, p.lat]);
+          // Reposition only when the public position actually changed; setLngLat re-projects.
+          const key = `${p.lon},${p.lat}`;
+          if (pinPosRef.current.get(p.id) !== key) {
+            pinPosRef.current.set(p.id, key);
+            existing.setLngLat([p.lon, p.lat]);
+          }
           continue;
         }
-        const el = pinElement(withPos(p, showPosition), now, layers.labels);
+        const el = pinElement(withPos(p, showPosition), now, layers.labels, Math.min(enterIndex++ * 45, 540));
         el.addEventListener('click', (e) => {
           e.stopPropagation();
           const target = e.currentTarget as HTMLButtonElement;
@@ -654,7 +735,7 @@ export function MapScreen({ userId }: { userId: string }) {
         const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
           .setLngLat([p.lon, p.lat])
           .addTo(map);
-        updatePinElement(el, withPos(p, showPosition), now, layers.labels);
+        pinPosRef.current.set(p.id, `${p.lon},${p.lat}`);
         markersRef.current.set(p.id, marker);
       }
     }
@@ -695,6 +776,17 @@ export function MapScreen({ userId }: { userId: string }) {
       dm.setData({ type: 'FeatureCollection', features });
     }
   }, [shown, hotspots, layers, demand, showPosition, now]);
+
+  // Selected pin: the .pin-root rule eases its scale and glow in (globals.css); this only flips
+  // the marker's data attribute and stacking, no element is rebuilt.
+  useEffect(() => {
+    for (const [id, marker] of markersRef.current) {
+      const el = marker.getElement() as HTMLButtonElement;
+      const on = selected?.id === id;
+      el.dataset.selectedPin = on ? 'true' : 'false';
+      el.style.zIndex = on ? '6' : '';
+    }
+  }, [selected, shown]);
 
   // Place / event / arrival markers + hotspot count labels. Gated behind the "Places & events" layer so the
   // design's neutral white place pins, tonight's events and traveler arrivals sit beside the person pins.
@@ -775,16 +867,37 @@ export function MapScreen({ userId }: { userId: string }) {
       placeMarkersRef.current.set(s.id, marker);
     }
 
-    for (const m of hotspotMarkersRef.current) m.remove();
-    hotspotMarkersRef.current = layers.activity
-      ? hotspots
-          .filter((h) => (h.count ?? 0) >= 3)
-          .map((h) =>
-            new maplibregl.Marker({ element: hotspotLabelElement(h.count, h.up ?? true), anchor: 'center' })
-              .setLngLat([h.lon, h.lat])
-              .addTo(map),
-          )
-      : [];
+    // Hotspot count labels are diffed by position + count + direction, like the other markers:
+    // an unchanged label keeps its marker instead of being torn down and rebuilt every pass.
+    const wantedLabels = new Map<string, { lat: number; lon: number; count: number; up: boolean }>();
+    if (layers.activity) {
+      for (const h of hotspots) {
+        if ((h.count ?? 0) < 3) continue;
+        const up = h.up ?? true;
+        wantedLabels.set(`${h.lon.toFixed(4)},${h.lat.toFixed(4)}|${h.count}|${up}`, {
+          lat: h.lat,
+          lon: h.lon,
+          count: h.count,
+          up,
+        });
+      }
+    }
+    for (const [key, marker] of hotspotMarkersRef.current) {
+      if (!wantedLabels.has(key)) {
+        marker.remove();
+        hotspotMarkersRef.current.delete(key);
+      }
+    }
+    for (const [key, h] of wantedLabels) {
+      if (hotspotMarkersRef.current.has(key)) continue;
+      const marker = new maplibregl.Marker({
+        element: hotspotLabelElement(h.count, h.up),
+        anchor: 'center',
+      })
+        .setLngLat([h.lon, h.lat])
+        .addTo(map);
+      hotspotMarkersRef.current.set(key, marker);
+    }
   }, [places, events, mapGroups, arrivals, hotspots, showPlaces, layers.activity, router]);
 
   // Free members see their 2-mile reach ring; it clears when travelling.
@@ -849,27 +962,11 @@ export function MapScreen({ userId }: { userId: string }) {
     return () => clearTimeout(t);
   }, [promo]);
 
-  // "Someone nearby is interested" — simulated in demo mode; real mode is driven by the backend nudge below.
-  useEffect(() => {
-    if (!demo || interested || selected || aiOpen) return;
-    const t = setTimeout(() => {
-      const live = people.filter((p) => p.intent && p.intent !== 'looking' && p.distanceM < 2500);
-      if (live.length) setInterested(live[Math.floor(Math.random() * live.length)]);
-    }, 9000);
-    return () => clearTimeout(t);
-  }, [demo, interested, selected, aiOpen, people]);
-
-  useEffect(() => {
-    if (!interested) return;
-    const t = setTimeout(() => setInterested(null), 10_000);
-    return () => clearTimeout(t);
-  }, [interested]);
-
-  // Real mode: an anonymous nudge when members have liked me. Count only — the identities live behind
+  // An anonymous nudge when members have liked me. Count only — the identities live behind
   // the premium "who liked you" screen, so the nudge taps through there instead of revealing anyone.
   const interestNudgedRef = useRef(false);
   useEffect(() => {
-    if (demo || !configured || interestNudgedRef.current || selected || aiOpen) return;
+    if (!configured || interestNudgedRef.current || selected || aiOpen) return;
     let cancelled = false;
     const t = setTimeout(async () => {
       const r = await fetch('/api/interest/received', { cache: 'no-store' }).catch(() => null);
@@ -884,7 +981,7 @@ export function MapScreen({ userId }: { userId: string }) {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [demo, configured, selected, aiOpen]);
+  }, [configured, selected, aiOpen]);
 
   useEffect(() => {
     if (!realInterest) return;
@@ -902,41 +999,35 @@ export function MapScreen({ userId }: { userId: string }) {
       searchFiltered.filter((p) => matchesIntentChip(p.intent, 'now') && availableAt(p, T, scrubbed)).length,
     [searchFiltered, T, scrubbed],
   );
-  const mine = intentMeta(status?.intent);
   const filterCount = activeFilterCount(filters);
-  const activeLayerCount = Object.values(layers).filter(Boolean).length;
+  // Per-chip counts for the intent chips, which now live in the FilterSheet (round 3 declutter).
+  const chipCounts = useMemo(() => {
+    const counts = {} as Record<IntentChip, number>;
+    for (const c of INTENT_CHIPS)
+      counts[c.key] = searchFiltered.filter(
+        (p) =>
+          matchesIntentChip(p.intent, c.key) &&
+          availableAt(p, T, scrubbed) &&
+          (c.key !== 'all' || p.intent !== 'looking'),
+      ).length;
+    return counts;
+  }, [searchFiltered, T, scrubbed]);
   const hovered = hoverId ? shown.find((p) => p.id === hoverId) : null;
-
-  const closeLayersMenu = () => {
-    setLayersOpen(false);
-    requestAnimationFrame(() => layersButtonRef.current?.focus());
-  };
-
-  const onLayersMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const items = Array.from(
-      layersMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemcheckbox"]') ?? [],
-    );
-    if (!items.length) return;
-    const current = items.indexOf(document.activeElement as HTMLButtonElement);
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeLayersMenu();
-      return;
-    }
-    if (event.key === 'Tab') {
-      setLayersOpen(false);
-      return;
-    }
-    let next: number | null = null;
-    if (event.key === 'ArrowDown') next = current < 0 ? 0 : (current + 1) % items.length;
-    if (event.key === 'ArrowUp')
-      next = current < 0 ? items.length - 1 : (current - 1 + items.length) % items.length;
-    if (event.key === 'Home') next = 0;
-    if (event.key === 'End') next = items.length - 1;
-    if (next === null) return;
-    event.preventDefault();
-    items[next]?.focus();
-  };
+  // The displayed city tracks the map's real centre: the Dallas skyline only renders while the
+  // map is actually on Dallas (within ~40 km), and the pill names the viewed city, else the
+  // reverse-geocoded city the map is on, else Dallas only when the centre is Dallas, else a
+  // neutral label. The pill never claims a city the map is not showing.
+  const areaCenter = view ?? mapCenter ?? pos;
+  const onDallas = areaCenter
+    ? haversineM(areaCenter.lat, areaCenter.lon, DALLAS_CENTER.lat, DALLAS_CENTER.lon) < 40_000
+    : true;
+  const cityLabel = view
+    ? view.label.split(',')[0]
+    : areaLabel
+      ? areaLabel.split(',')[0]
+      : onDallas
+        ? 'Dallas'
+        : 'Your area';
 
   const sendDesperate = async () => {
     if (!premium) {
@@ -973,6 +1064,7 @@ export function MapScreen({ userId }: { userId: string }) {
     setChip(c);
   };
 
+  const zeroVisible = Boolean(pos && loaded && configured && people.length === 0 && !zeroDismissed);
   const despActive = Boolean(desperate?.active);
   const despLeftMin = desperate?.active
     ? Math.max(0, Math.ceil((new Date(desperate.active.until).getTime() - now) / 60_000))
@@ -986,30 +1078,10 @@ export function MapScreen({ userId }: { userId: string }) {
       <div className="absolute inset-0">
         <div ref={containerRef} className="h-full w-full" />
       </div>
-      {(!view || view.label.startsWith('Dallas')) && <SkylineBackdrop />}
+      {onDallas && <SkylineBackdrop />}
       {!pos && (
         <div className="absolute inset-0 flex items-center justify-center text-[13px] text-fg-3">
           Finding your area…
-        </div>
-      )}
-
-      {/* Branded zero state: an intentional Dallas composition, never an empty gray utility map.
-          Anchored above the map centre with a 92px gap: the hero self pin sits at the centre and its
-          outermost glow ring reaches 70px above it, so the card never covers the pin (round 1c), and
-          the right padding keeps it clear of the vertically centred zoom column. */}
-      {pos && loaded && configured && people.length === 0 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-1/2 mb-[92px] flex justify-center pl-4 pr-[76px]">
-          <div className="glass pointer-events-auto flex w-full max-w-[440px] flex-col items-center gap-1.5 rounded-card px-5 py-4 text-center">
-            <Wordmark size={19} />
-            <p className="text-[13px] text-fg-2">No one nearby yet. Set your intent so people can find you.</p>
-            <button
-              type="button"
-              onClick={() => setShowStatus(true)}
-              className="tap-link text-[13px] font-semibold text-green"
-            >
-              Set your intent
-            </button>
-          </div>
         </div>
       )}
 
@@ -1031,42 +1103,28 @@ export function MapScreen({ userId }: { userId: string }) {
         >
           <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-danger">Alert sent</p>
           <p className="text-[13px] text-fg-2">
-            Nearby for 30 minutes. {alertSent.reached} {alertSent.reached === 1 ? 'person' : 'people'} in reach.
+            Nearby for 30 minutes. {alertSent.reached} {alertSent.reached === 1 ? 'person' : 'people'} in
+            reach.
           </p>
         </div>
       )}
 
       {/* Top overlay */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2.5 p-3.5 pt-[calc(14px+var(--safe-top))]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex animate-[piFade_.5s_ease-out_both] flex-col gap-2.5 p-3.5 pt-[calc(14px+var(--safe-top))]">
         {/* Brand header: round glass bell at the left, the centred chrome wordmark, round glass tune at the right. */}
         <div className="pointer-events-none relative flex items-start justify-between">
           <NotificationBell className="pointer-events-auto" />
           <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <Wordmark size={23} />
+            <Wordmark size={25} />
           </span>
           <button
             type="button"
             aria-expanded={filtersOpen}
-            aria-label="Tune the map: filters"
-            onClick={() => {
-              setFiltersOpen(true);
-              setLayersOpen(false);
-            }}
+            aria-label="Tune the map: filters and layers"
+            onClick={() => setFiltersOpen(true)}
             className="glass tap pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-full text-fg-2 hover:text-fg"
           >
-            <svg
-              width="19"
-              height="19"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-            >
-              <path d="M4 8h10M18 8h2M4 16h4M12 16h8" />
-              <circle cx="16" cy="8" r="2.2" />
-              <circle cx="10" cy="16" r="2.2" />
-            </svg>
+            <SlidersIcon size={19} />
             {filterCount > 0 && (
               <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-green px-1 text-[10px] font-bold text-ink-950">
                 {filterCount}
@@ -1090,234 +1148,79 @@ export function MapScreen({ userId }: { userId: string }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMode(m.key)}
-                className={`tap flex min-h-[36px] items-center rounded-chip px-4 text-[12.5px] font-semibold transition-all ${
+                className={`tap flex min-h-[40px] items-center gap-1.5 rounded-chip px-4 text-[13px] font-semibold transition-all duration-200 ${
                   active
                     ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]'
                     : 'text-fg-3 hover:text-fg'
                 }`}
               >
+                {m.key === 'map' ? (
+                  <PinIcon size={14} />
+                ) : m.key === 'nearby' ? (
+                  <PeopleIcon size={15} />
+                ) : (
+                  <BoltIcon size={14} />
+                )}
                 {m.label}
               </button>
             );
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowStatus(true)}
-            className="tap pointer-events-auto flex min-w-0 items-center gap-2.5 whitespace-nowrap rounded-btn border border-line-2 bg-ink-850/90 px-4 text-[13px] font-semibold backdrop-blur-md"
-          >
-            <span
-              className="h-2 w-2 shrink-0 rounded-full"
-              style={{ background: mine?.color ?? 'transparent', border: mine ? 0 : '1px solid #666' }}
-            />
-            <span className="truncate">
-              {mine ? `You: ${mine.label}` : 'Set your intent'}
-              {status?.intent === 'travel' && status.travel_mi ? ` · ${status.travel_mi} mi` : ''}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={despActive ? stopDesperate : sendDesperate}
-            aria-label="Desperate alert"
-            title={
-              premium
-                ? 'Send a red alert to people nearby (Premium · every 3 hours)'
-                : 'Desperate alerts are part of Premium'
-            }
-            className={`tap pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-chip border px-3.5 text-[12px] font-bold backdrop-blur-md ${
-              despActive ? 'border-danger bg-[rgba(239,68,68,0.16)] text-fg' : 'border-line-2 bg-ink-850/90'
-            }`}
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#ef4444"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 22c4 0 7-3 7-7 0-3-2-5.5-3.5-7-.2 2-1.3 3.3-2.5 3.8C13.5 8.5 12 5 9 2c.3 3-1.5 5.5-3 7.5A7.9 7.9 0 0 0 5 15c0 4 3 7 7 7z" />
-            </svg>
-            <span className={despActive ? '' : 'hidden sm:inline'}>
-              {despActive ? `Desperate · ${despLeftMin}m` : 'Desperate'}
-            </span>
-            {!premium && !despActive && (
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#999"
-                strokeWidth={2.4}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" />
-              </svg>
+        {/* Intent prompt: shown only until an intent is set or the prompt is dismissed; it never
+            permanently occupies the map (round 3 declutter). Your live intent rides on your own
+            pin's label and is edited from your profile card. Desperate moved to that card too. */}
+        {(!status?.intent && !intentDismissed) || (pos && !pos.precise && !view) ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {!status?.intent && !intentDismissed && (
+              <span className="glass pointer-events-auto flex items-center gap-1 rounded-chip py-1 pl-4 pr-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowStatus(true)}
+                  className="tap-link text-[13px] font-semibold"
+                >
+                  Set your intent
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIntentDismissed(true)}
+                  aria-label="Dismiss the intent prompt"
+                  className="tap flex h-8 w-8 items-center justify-center rounded-full text-fg-3 hover:text-fg"
+                >
+                  <CloseIcon size={13} />
+                </button>
+              </span>
             )}
-          </button>
-          <span className="pointer-events-none hidden min-h-11 items-center gap-2 rounded-btn border border-line-2 bg-ink-850/90 px-3 text-[12px] text-fg-3 backdrop-blur-md rail:flex">
-            Near you <strong className="font-semibold text-green">{liveCount} ready</strong>
-          </span>
-          {pos && !pos.precise && !view && (
-            <button
-              type="button"
-              onClick={() => locate(true).then(refresh)}
-              className="tap pointer-events-auto shrink-0 rounded-[14px] border border-line-2 bg-ink-850/90 px-4 text-[13px] font-medium text-green backdrop-blur-md"
-            >
-              Use my location
-            </button>
-          )}
-        </div>
+            {pos && !pos.precise && !view && (
+              <button
+                type="button"
+                onClick={() => locate(true).then(refresh)}
+                className="tap pointer-events-auto shrink-0 rounded-[14px] border border-line-2 bg-ink-850/90 px-4 text-[13px] font-medium text-green backdrop-blur-md"
+              >
+                Use my location
+              </button>
+            )}
+          </div>
+        ) : null}
 
         <div className="pointer-events-auto flex items-center gap-2">
-          {/* City selector pill: shows the city being browsed and opens the city picker. */}
+          {/* City selector pill: names the city the map is actually on (see cityLabel) and opens
+              the city picker. It is the only element left in this row (round 3 declutter): the
+              Layers menu and the approximate-locations note moved into the FilterSheet. */}
           <button
             type="button"
             onClick={() => setShowTravel(true)}
             aria-label="Choose a city"
             className="glass tap flex h-10 shrink-0 items-center gap-1.5 rounded-chip px-3.5 text-[12.5px] font-semibold"
           >
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#01FB9D"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-              <circle cx="12" cy="10" r="2.5" />
-            </svg>
-            <span className="max-w-[130px] truncate">{view ? view.label.split(',')[0] : 'Dallas'}</span>
-            <svg
-              width="11"
-              height="11"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="text-fg-3"
-            >
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </button>
-          <div className="relative">
-            <button
-              ref={layersButtonRef}
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={layersOpen}
-              aria-controls="map-layers-menu"
-              onClick={() => {
-                layersInitialFocusRef.current = 'first';
-                setLayersOpen((v) => !v);
-                setFiltersOpen(false);
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-                event.preventDefault();
-                layersInitialFocusRef.current = event.key === 'ArrowUp' ? 'last' : 'first';
-                setLayersOpen(true);
-                setFiltersOpen(false);
-              }}
-              className={`tap flex h-10 items-center gap-2 rounded-[14px] border bg-ink-850/90 px-3.5 text-[12px] font-semibold backdrop-blur-md ${
-                layersOpen ? 'border-sel-border text-green' : 'border-line-2'
-              }`}
-            >
-              Layers
-              <span className="text-[10px] text-fg-3">{activeLayerCount}/3</span>
-            </button>
-            {layersOpen && (
-              <div
-                ref={layersMenuRef}
-                id="map-layers-menu"
-                role="menu"
-                aria-label="Map layers"
-                onKeyDown={onLayersMenuKeyDown}
-                className="absolute left-0 top-12 z-30 w-[230px] rail:left-auto rail:right-0 rounded-[16px] border border-line-2 bg-ink-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
-              >
-                {(
-                  [
-                    ['people', 'People pins'],
-                    ['activity', 'Activity glow'],
-                    ['labels', 'Pin labels'],
-                  ] as [keyof MapLayers, string][]
-                ).map(([key, label]) => {
-                  const on = layers[key];
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      role="menuitemcheckbox"
-                      aria-checked={on}
-                      onClick={() => setLayers((cur) => ({ ...cur, [key]: !cur[key] }))}
-                      className="tap flex h-11 w-full items-center justify-between rounded-[11px] px-3 text-left text-[13px] hover:bg-white/5"
-                    >
-                      <span>{label}</span>
-                      <span className={on ? 'font-bold text-green' : 'font-bold text-fg-4'}>
-                        {on ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-                  );
-                })}
-                <span className="mx-3 my-1 block h-px bg-line-1" />
-                <button
-                  type="button"
-                  onClick={() => setShowPlaces((v) => !v)}
-                  className="tap flex h-11 w-full items-center justify-between rounded-[11px] px-3 text-left text-[13px] hover:bg-white/5"
-                >
-                  <span>Places &amp; events</span>
-                  <span className={showPlaces ? 'font-bold text-green' : 'font-bold text-fg-4'}>
-                    {showPlaces ? 'ON' : 'OFF'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDemand((v) => !v)}
-                  className="tap flex h-11 w-full items-center justify-between rounded-[11px] px-3 text-left text-[13px] hover:bg-white/5"
-                >
-                  <span>Demand heat map</span>
-                  <span className={demand ? 'font-bold text-green' : 'font-bold text-fg-4'}>
-                    {demand ? 'ON' : 'OFF'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLayersOpen(false);
-                    setShowTravel(true);
-                  }}
-                  className="tap flex h-11 w-full items-center justify-between rounded-[11px] px-3 text-left text-[13px] hover:bg-white/5"
-                >
-                  <span>Travel to a city</span>
-                  <span className="text-fg-4">→</span>
-                </button>
-                <p className="px-3 pb-2 pt-1 text-[10px] leading-relaxed text-fg-4">
-                  Person pins use privacy-fuzzed map positions only.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {demo && (
-            <span className="ml-auto rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-warning backdrop-blur-md">
-              Demo data
+            <span className="text-green">
+              <PinIcon size={14} />
             </span>
-          )}
-          <span
-            className={`hidden rounded-full border border-line-1 bg-ink-850/75 px-2.5 py-1.5 text-[10px] text-fg-4 backdrop-blur-md sm:block ${demo ? '' : 'ml-auto'}`}
-          >
-            Approximate locations
-          </span>
+            <span className="max-w-[130px] truncate">{cityLabel}</span>
+            <span className="text-fg-3">
+              <ChevronDownIcon size={13} />
+            </span>
+          </button>
         </div>
 
         {view && (
@@ -1333,36 +1236,6 @@ export function MapScreen({ userId }: { userId: string }) {
           </div>
         )}
 
-        <div className="pointer-events-auto -mx-3.5 flex gap-2 overflow-x-auto px-3.5 [scrollbar-width:none]">
-          {INTENT_CHIPS.map((c) => {
-            const active = chip === c.key;
-            const count = searchFiltered.filter(
-              (p) =>
-                matchesIntentChip(p.intent, c.key) &&
-                availableAt(p, T, scrubbed) &&
-                (c.key !== 'all' || p.intent !== 'looking'),
-            ).length;
-            return (
-              <button
-                key={c.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setChip(c.key)}
-                className={`chip shrink-0 backdrop-blur-md ${active ? 'chip-selected' : 'bg-ink-850/90'}`}
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ background: active ? '#070707' : c.color }}
-                />
-                {c.label}
-                <span className={active ? 'text-[10px] font-bold text-ink-950/70' : 'text-[10px] text-fg-4'}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
         {despActive && (
           <div className="pointer-events-auto flex items-center gap-2.5 self-start rounded-input border border-danger bg-[rgba(239,68,68,0.16)] px-3 py-2 text-[12px] backdrop-blur-md">
             <span className="font-bold">You&apos;re desperate</span>
@@ -1375,29 +1248,7 @@ export function MapScreen({ userId }: { userId: string }) {
           </div>
         )}
 
-        {interested && (
-          <button
-            type="button"
-            onClick={() => {
-              setSelected({ id: interested.id, distanceM: interested.distanceM });
-              setInterested(null);
-            }}
-            className="glass pointer-events-auto flex items-center gap-3 self-start rounded-card px-3 py-2 text-left"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-800 text-[16px] font-bold text-fg-3">
-              ?
-            </span>
-            <span className="flex min-w-0 flex-col">
-              <span className="text-[13px] font-bold">Someone nearby is interested</span>
-              <span className="text-[12px] text-fg-3">
-                {approx(interested.distanceM)} · they&apos;ll see you if you like them back
-              </span>
-            </span>
-            <span className="shrink-0 text-[12px] font-semibold text-green">See →</span>
-          </button>
-        )}
-
-        {realInterest > 0 && !interested && (
+        {realInterest > 0 && (
           <button
             type="button"
             onClick={() => {
@@ -1424,25 +1275,28 @@ export function MapScreen({ userId }: { userId: string }) {
         )}
       </div>
 
-      {/* Right controls: zoom + locate */}
-      <div className="pointer-events-auto absolute right-3.5 top-1/2 flex -translate-y-1/2 flex-col gap-2">
-        <div className="flex flex-col overflow-hidden rounded-[14px] border border-line-2 bg-ink-850/90 backdrop-blur-md">
+      {/* Right controls: one glass cluster — zoom pair, locate, and Ask πroka as a compact round
+          button (round 3: it no longer floats over the map as a wide pill). All three share the
+          .glass treatment and the map icon family. Recentering and zoom ease (explicit durations)
+          instead of jumping. */}
+      <div className="pointer-events-auto absolute right-3.5 top-1/2 flex -translate-y-1/2 flex-col items-center gap-2">
+        <div className="glass flex flex-col overflow-hidden rounded-[16px]">
           <button
             type="button"
             aria-label="Zoom in"
-            onClick={() => mapRef.current?.zoomIn()}
-            className="tap h-11 w-11 text-[22px]"
+            onClick={() => mapRef.current?.zoomIn({ duration: 350 })}
+            className="tap flex h-11 w-11 items-center justify-center text-fg-2 hover:text-fg"
           >
-            +
+            <PlusIcon size={19} />
           </button>
           <span className="h-px bg-line-1" />
           <button
             type="button"
             aria-label="Zoom out"
-            onClick={() => mapRef.current?.zoomOut()}
-            className="tap h-11 w-11 text-[22px]"
+            onClick={() => mapRef.current?.zoomOut({ duration: 350 })}
+            className="tap flex h-11 w-11 items-center justify-center text-fg-2 hover:text-fg"
           >
-            −
+            <MinusIcon size={19} />
           </button>
         </div>
         <button
@@ -1451,20 +1305,22 @@ export function MapScreen({ userId }: { userId: string }) {
           onClick={() =>
             pos && mapRef.current?.flyTo({ center: [pos.lon, pos.lat], zoom: 14, duration: 700 })
           }
-          className="tap flex h-11 w-11 items-center justify-center rounded-[14px] border border-line-2 bg-ink-850/90 text-green backdrop-blur-md"
+          className="glass tap flex h-11 w-11 items-center justify-center rounded-full text-green"
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-          >
-            <path d="M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v3M12 19v3M2 12h3M19 12h3M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
-          </svg>
+          <TargetIcon size={19} />
         </button>
+        {!aiOpen && (
+          <button
+            type="button"
+            onClick={() => setAiOpen(true)}
+            aria-label="Chat with πroka"
+            className="glass tap flex h-11 w-11 items-center justify-center rounded-full"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-[16px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.5)]">
+              π
+            </span>
+          </button>
+        )}
       </div>
 
       {/* Desktop hover preview */}
@@ -1482,7 +1338,36 @@ export function MapScreen({ userId }: { userId: string }) {
       {/* Bottom composition: the large Ready now pill over the stacked-avatar summary card. bottom-8
           (not bottom-5) so the summary card's lower corners clear the MapLibre attribution pill,
           which hugs the map's bottom-left corner at ~27px tall. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-2.5 px-3">
+      <div className="pointer-events-none absolute inset-x-0 bottom-8 flex animate-[piIn_.5s_ease-out_.08s_both] flex-col items-center gap-2.5 px-3">
+        {/* Branded zero state, in flow as the stack's first element (owner field report, 2026-12-15):
+            as a free-floating card anchored above the map centre it rose into the header composition
+            on phone-height viewports and the intent and Desperate pills painted over its title and
+            text. In the stack nothing can overlap it at any height; it renders fully readable above
+            the Ready now pill. */}
+        {zeroVisible && (
+          <div className="glass pointer-events-auto relative flex w-[min(520px,100%)] animate-[piIn_.45s_ease-out_both] flex-col items-center gap-1.5 rounded-card px-5 py-4 text-center">
+            <button
+              type="button"
+              onClick={() => setZeroDismissed(true)}
+              aria-label="Dismiss"
+              className="tap absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full text-fg-3 hover:text-fg"
+            >
+              <CloseIcon size={13} />
+            </button>
+            <Wordmark size={19} />
+            <p className="text-[13px] text-fg-2">
+              No one nearby yet. Set your intent so people can find you.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowStatus(true)}
+              className="tap-link text-[13px] font-semibold text-green"
+            >
+              Set your intent
+            </button>
+          </div>
+        )}
+
         {scrubOpen ? (
           <div className="glass pointer-events-auto flex w-[min(520px,100%)] flex-col gap-2 rounded-sheet px-4 py-3">
             <div className="flex items-center justify-between">
@@ -1535,13 +1420,7 @@ export function MapScreen({ userId }: { userId: string }) {
             className="tap pointer-events-auto flex items-center gap-3 rounded-chip border border-[rgba(1,251,157,0.5)] bg-ink-850/90 py-2.5 pl-4 pr-5 shadow-[0_0_28px_rgba(1,251,157,0.28)] backdrop-blur-md"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(1,251,157,0.65)]">
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="#070707"
-                aria-hidden="true"
-              >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="#070707" aria-hidden="true">
                 <path d="M13 2 4.6 13.4h6L9.4 22 19 10.2h-6.2L13 2z" />
               </svg>
             </span>
@@ -1551,19 +1430,9 @@ export function MapScreen({ userId }: { userId: string }) {
                 {nowCount} available · {shown.length} shown
               </span>
             </span>
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#01FB9D"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M6 15l6-6 6 6" />
-            </svg>
+            <span className="text-green">
+              <ChevronUpIcon size={15} />
+            </span>
           </button>
         )}
 
@@ -1571,14 +1440,14 @@ export function MapScreen({ userId }: { userId: string }) {
         <div className="glass pointer-events-auto flex w-[min(520px,100%)] items-center gap-3 rounded-sheet px-4 py-3">
           <span className="flex shrink-0 -space-x-2.5" aria-hidden="true">
             {shown.length === 0 ? (
-              <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-ink-900 bg-ink-800 text-[15px] font-bold text-green">
+              <span className="flex h-[38px] w-[38px] items-center justify-center rounded-full border-2 border-ink-900 bg-ink-800 text-[16px] font-bold text-green">
                 π
               </span>
             ) : (
               shown.slice(0, 4).map((p) => (
                 <span
                   key={p.id}
-                  className="flex h-[34px] w-[34px] items-center justify-center overflow-hidden rounded-full border-2 border-ink-900 bg-ink-800"
+                  className="flex h-[38px] w-[38px] items-center justify-center overflow-hidden rounded-full border-2 border-ink-900 bg-ink-800"
                   style={
                     p.photo
                       ? {
@@ -1634,20 +1503,7 @@ export function MapScreen({ userId }: { userId: string }) {
         </div>
       </div>
 
-      {/* π assistant */}
-      {!aiOpen && (
-        <button
-          type="button"
-          onClick={() => setAiOpen(true)}
-          aria-label="Chat with πroka"
-          className="tap absolute bottom-[calc(168px+var(--safe-bottom))] right-3.5 z-40 flex h-12 items-center gap-2 rounded-chip border border-sel-border bg-ink-850/95 pl-1.5 pr-4 shadow-float backdrop-blur-md rail:bottom-4"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-green text-[18px] font-bold text-ink-950">
-            π
-          </span>
-          <span className="text-[13px] font-semibold">Ask πroka</span>
-        </button>
-      )}
+      {/* π assistant: opened from the round π button in the right control cluster. */}
       {aiOpen && (
         <AssistantPanel
           people={shown}
@@ -1665,7 +1521,11 @@ export function MapScreen({ userId }: { userId: string }) {
       {promo && (
         <div
           role="status"
-          className="glass absolute bottom-[calc(246px+var(--safe-bottom))] left-1/2 z-40 flex w-[min(460px,calc(100%-24px))] -translate-x-1/2 items-center gap-3 rounded-sheet border-sel-border p-3 rail:bottom-[86px]"
+          className={`glass absolute left-1/2 z-40 flex w-[min(460px,calc(100%-24px))] -translate-x-1/2 items-center gap-3 rounded-sheet border-sel-border p-3 rail:bottom-[86px] ${
+            zeroVisible
+              ? 'bottom-[calc(316px+var(--safe-bottom))]'
+              : 'bottom-[calc(246px+var(--safe-bottom))]'
+          }`}
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-green text-ink-950">
             <svg
@@ -1725,6 +1585,19 @@ export function MapScreen({ userId }: { userId: string }) {
             if (c) setChip(c);
           }}
           onClose={() => setFiltersOpen(false)}
+          chip={chip}
+          chipCounts={chipCounts}
+          onChip={setChip}
+          layers={layers}
+          onLayers={setLayers}
+          showPlaces={showPlaces}
+          onShowPlaces={setShowPlaces}
+          demand={demand}
+          onDemand={setDemand}
+          onTravel={() => {
+            setFiltersOpen(false);
+            setShowTravel(true);
+          }}
         />
       )}
       {showMyCard && (
@@ -1738,6 +1611,8 @@ export function MapScreen({ userId }: { userId: string }) {
             setShowStatus(true);
           }}
           onClose={() => setShowMyCard(false)}
+          desperate={{ active: despActive, leftMin: despLeftMin, premium }}
+          onDesperate={despActive ? stopDesperate : sendDesperate}
         />
       )}
       {showTravel && <TravelSheet view={view} onView={travelTo} onClose={() => setShowTravel(false)} />}
@@ -1751,19 +1626,9 @@ export function MapScreen({ userId }: { userId: string }) {
           onClose={() => setShowVisitors(false)}
         />
       )}
-      {selected &&
-        (selected.id.startsWith('demo:') ? (
-          (() => {
-            const p = people.find((x) => x.id === selected.id);
-            return p ? <DemoProfileSheet person={p} onClose={() => setSelected(null)} /> : null;
-          })()
-        ) : (
-          <ProfileSheet
-            userId={selected.id}
-            distanceM={selected.distanceM}
-            onClose={() => setSelected(null)}
-          />
-        ))}
+      {selected && (
+        <ProfileSheet userId={selected.id} distanceM={selected.distanceM} onClose={() => setSelected(null)} />
+      )}
     </div>
   );
 }
@@ -1799,7 +1664,14 @@ export function hoverCardPosition(
 }
 
 /** Desktop pointer-hover card; data appears only if the member shared it or the backend computed it. */
-function HoverPreview({ person, now, premium, anchor, mapWidth, mapHeight }: {
+function HoverPreview({
+  person,
+  now,
+  premium,
+  anchor,
+  mapWidth,
+  mapHeight,
+}: {
   person: NearbyPerson;
   now: number;
   premium: boolean;
@@ -1808,9 +1680,12 @@ function HoverPreview({ person, now, premium, anchor, mapWidth, mapHeight }: {
   mapHeight: number;
 }) {
   const meta = intentMeta(person.intent);
-  const time = person.intentEndsAt ? fmtDur(Math.max(0, (new Date(person.intentEndsAt).getTime() - now) / 60_000)) : '';
+  const time = person.intentEndsAt
+    ? fmtDur(Math.max(0, (new Date(person.intentEndsAt).getTime() - now) / 60_000))
+    : '';
   const state = person.relationship ?? 'stranger';
-  const blur = person.photoRevealed && (state === 'mutual' || state === 'meet') ? 0 : state === 'chatted' ? 5 : 11;
+  const blur =
+    person.photoRevealed && (state === 'mutual' || state === 'meet') ? 0 : state === 'chatted' ? 5 : 11;
   const position = person.attrs?.position?.map((p) => POSITION_LABEL[p] ?? p).find(Boolean);
   const country = person.attrs?.origin;
   const flag = country && /^(?:[a-z]{2}|us-[a-z]{2})$/i.test(country) ? flagUrl(country.toLowerCase()) : null;
@@ -1829,15 +1704,36 @@ function HoverPreview({ person, now, premium, anchor, mapWidth, mapHeight }: {
         {person.photo ? (
           // The URL is pre-authorized server-side and only yields clear pixels to mutual/Meet connections.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={person.photo} alt="" className="h-full w-full object-cover" style={{ filter: `blur(${blur}px)` }} />
+          <img
+            src={person.photo}
+            alt=""
+            className="h-full w-full object-cover"
+            style={{ filter: `blur(${blur}px)` }}
+          />
         ) : (
-          <svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#666666" strokeWidth={1.4} strokeLinecap="round">
+          <svg
+            aria-hidden="true"
+            width="64"
+            height="64"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#666666"
+            strokeWidth={1.4}
+            strokeLinecap="round"
+          >
             <path d={NAV_ICON_PATHS.me} />
           </svg>
         )}
         <span className="absolute left-2.5 top-2.5 flex max-w-[calc(100%-20px)] items-center gap-1.5 rounded-chip bg-ink-950/80 px-2.5 py-1 text-[11px] font-semibold text-fg">
-          <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: meta?.color ?? '#666666' }} />
-          <span className="truncate">{meta?.label ?? 'On the map'}{time && ` · ${time}`}</span>
+          <span
+            aria-hidden
+            className="h-[7px] w-[7px] shrink-0 rounded-full"
+            style={{ background: meta?.color ?? '#666666' }}
+          />
+          <span className="truncate">
+            {meta?.label ?? 'On the map'}
+            {time && ` · ${time}`}
+          </span>
         </span>
         {hasScore && (
           <span className="absolute right-2.5 top-10 rounded-chip bg-green px-2 py-1 text-[11px] font-bold text-ink-950">
@@ -1852,10 +1748,19 @@ function HoverPreview({ person, now, premium, anchor, mapWidth, mapHeight }: {
       </div>
       <div className="flex flex-col gap-1 px-[14px] pb-[14px] pt-3">
         <div className="flex items-center gap-2 text-[15px] font-semibold">
-          <span className="truncate">{person.handle ? `@${person.handle}` : 'Anonymous'}{typeof person.age === 'number' && person.age >= 18 ? `, ${person.age}` : ''}</span>
+          <span className="truncate">
+            {person.handle ? `@${person.handle}` : 'Anonymous'}
+            {typeof person.age === 'number' && person.age >= 18 ? `, ${person.age}` : ''}
+          </span>
           {flag && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={flag} alt="Origin" width={20} height={14} className="h-[14px] w-5 rounded-[3px] object-cover" />
+            <img
+              src={flag}
+              alt="Origin"
+              width={20}
+              height={14}
+              className="h-[14px] w-5 rounded-[3px] object-cover"
+            />
           )}
         </div>
         <span className="text-[12px] text-fg-2">
@@ -1874,5 +1779,19 @@ function HoverPreview({ person, now, premium, anchor, mapWidth, mapHeight }: {
 
 /** Inline SVG, never an emoji: icons follow the fixed semantic token system. */
 function PlaneIcon() {
-  return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></svg>;
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+    </svg>
+  );
 }

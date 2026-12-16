@@ -17,7 +17,7 @@ export function SkylineBackdrop() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 bottom-[150px] h-[150px] overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 bottom-[150px] h-[150px] transform-gpu overflow-hidden"
       style={{
         maskImage: 'linear-gradient(180deg, transparent, black 34%, black 86%, transparent)',
         WebkitMaskImage: 'linear-gradient(180deg, transparent, black 34%, black 86%, transparent)',

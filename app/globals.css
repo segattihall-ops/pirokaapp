@@ -83,7 +83,12 @@
     @apply tap inline-flex items-center justify-center rounded-btn px-4.5 text-[14px] font-medium text-fg-3 transition-colors hover:text-fg;
   }
   .chip {
-    @apply inline-flex min-h-[40px] items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850 px-3.5 text-[13px] font-medium text-fg-2 transition-colors;
+    @apply inline-flex min-h-[40px] items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850 px-3.5 text-[13px] font-medium text-fg-2;
+    /* All properties transition so the filled selected state eases in instead of snapping. */
+    transition: all 0.22s ease;
+  }
+  .chip:active {
+    scale: 0.96;
   }
   /* Text links and small toggles keep their look but get a finger-sized hit area. */
   .tap-link {
@@ -197,16 +202,73 @@
   }
 }
 
+/* Map recreation (round 3): pin entrance, hero ring pulse, fog rotation, selected pin state.
+   All animate transform-family standalone properties (translate / scale / rotate) and opacity
+   only, so they stay on the compositor and compose with the transforms MapLibre and the pin
+   geometry set inline. The global reduced-motion rule above flattens them all. */
+@keyframes pinDropIn {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+    scale: 0.55;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes piRingPulse {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  50% {
+    scale: 1.055;
+    opacity: 0.5;
+  }
+}
+@keyframes piFogSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+/* Person pin root: the selected state eases (scale + glow) instead of snapping. MapLibre owns
+   the element's transform; the standalone scale property composes with it. */
+.pin-root {
+  transition:
+    scale 0.28s ease,
+    filter 0.28s ease;
+}
+.pin-root[data-selected-pin='true'] {
+  scale: 1.13;
+  filter: drop-shadow(0 0 16px rgba(1, 251, 157, 0.5));
+}
+
 /* Mutual reveal confetti: marks fall from the top and fade. */
 @keyframes piFall {
-  from { transform: translateY(-20px) rotate(0deg); opacity: 0; }
-  12% { opacity: 1; }
-  to { transform: translateY(105vh) rotate(260deg); opacity: 0; }
+  from {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(105vh) rotate(260deg);
+    opacity: 0;
+  }
 }
 
 /* Desktop profile preview exists only for mouse/trackpad hover, never touch-only devices. */
 @media (hover: none) {
-  .piroka-hover-card { display: none !important; }
+  .piroka-hover-card {
+    display: none !important;
+  }
 }
 
 /* MapLibre attribution (round 1c): the control sits bottom-left (set in map-screen.tsx) and is

@@ -40,7 +40,11 @@ const isDesperate = (p: NearbyPerson, now: number) =>
 
 /** The privacy blur the design applies to a pin photo (px): clear once revealed, otherwise fuzzed. */
 export function pinPhotoBlur(p: NearbyPerson): number {
-  return p.photoRevealed && (p.relationship === 'mutual' || p.relationship === 'meet') ? 0 : p.relationship === 'chatted' ? 5 : 11;
+  return p.photoRevealed && (p.relationship === 'mutual' || p.relationship === 'meet')
+    ? 0
+    : p.relationship === 'chatted'
+      ? 5
+      : 11;
 }
 
 /** Verified shield drawn on a pin: neon shield with a dark check, per the owner mockups. */
@@ -59,16 +63,35 @@ const svgPath = (d: string, stroke: string, width = 1.8) =>
  * bottom-left (verified members only), an intent badge bottom-right and a position glyph top-left.
  * Time-left and activity text still live in the hover card and profile, not on the pin.
  */
-export function pinElement(p: NearbyPerson, now: number, showLabels: boolean): HTMLButtonElement {
+export function pinElement(
+  p: NearbyPerson,
+  now: number,
+  showLabels: boolean,
+  enterDelayMs = 0,
+): HTMLButtonElement {
   const el = document.createElement('button');
   el.type = 'button';
-  el.className = 'tap';
+  el.className = 'tap pin-root';
   el.style.cssText =
     'background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:44px';
+  // Entrance: a soft drop with a slight stagger across a batch (the caller passes the delay).
+  // Animates opacity and the standalone translate/scale properties only, so it composes with the
+  // transform MapLibre sets on this element; fill is backwards-only so once the entrance ends the
+  // .pin-root selected-state transition owns the scale property again.
+  el.style.animation = `pinDropIn .5s cubic-bezier(.22,.9,.3,1.18) ${Math.max(0, enterDelayMs)}ms backwards`;
 
   const shell = document.createElement('span');
   shell.dataset.pinShell = 'true';
   shell.style.cssText = 'position:relative;width:56px;height:64px;display:block';
+
+  // Ground glow under the drop tip, the pool of light the mockup pins stand in. Its colour follows
+  // the pin state (neon, red while Desperate) in updatePinElement.
+  const ground = document.createElement('span');
+  ground.dataset.pinGround = 'true';
+  ground.setAttribute('aria-hidden', 'true');
+  ground.style.cssText =
+    'position:absolute;left:50%;top:47px;transform:translateX(-50%);width:30px;height:12px;border-radius:999px;background:radial-gradient(ellipse at center, rgba(1,251,157,.45), rgba(1,251,157,0) 70%);pointer-events:none';
+  shell.appendChild(ground);
 
   const desp = document.createElement('span');
   desp.dataset.pinDesp = 'true';
@@ -82,7 +105,7 @@ export function pinElement(p: NearbyPerson, now: number, showLabels: boolean): H
   const drop = document.createElement('span');
   drop.dataset.pinDrop = 'true';
   drop.style.cssText =
-    'position:absolute;left:50%;top:2px;width:46px;height:46px;transform:translateX(-50%) rotate(-45deg);border-radius:50% 50% 50% 8px;box-shadow:0 6px 16px rgba(0,0,0,.55);display:block;animation:pinIn .35s ease-out both';
+    'position:absolute;left:50%;top:2px;width:46px;height:46px;transform:translateX(-50%) rotate(-45deg);border-radius:50% 50% 50% 8px;box-shadow:0 6px 16px rgba(0,0,0,.55);display:block';
   shell.appendChild(drop);
 
   // Inner disc counter-rotates so the photo stays upright inside the teardrop; dark radial gradient with a
@@ -145,6 +168,61 @@ export function pinElement(p: NearbyPerson, now: number, showLabels: boolean): H
   return el;
 }
 
+type PinParts = {
+  drop: HTMLElement;
+  photo: HTMLElement;
+  fallback: HTMLElement;
+  intentBadge: HTMLElement;
+  positionBadge: HTMLElement;
+  onlineDot: HTMLElement | null;
+  verifiedBadge: HTMLElement | null;
+  desp: HTMLElement;
+  ground: HTMLElement | null;
+  label: HTMLElement;
+  photoKey: string;
+  labelKey: string;
+  groundKey: string;
+  badgeKey: string;
+};
+
+/**
+ * Sub-element references for a pin, resolved once and cached on the element. updatePinElement runs
+ * on every render pass and every 30s ring tick for every pin on the map; re-running ten
+ * querySelector lookups per pin per pass was the map's main render waste.
+ */
+const pinPartsCache = new WeakMap<HTMLButtonElement, PinParts>();
+
+function pinParts(el: HTMLButtonElement): PinParts | null {
+  const cached = pinPartsCache.get(el);
+  if (cached) return cached;
+  const drop = el.querySelector<HTMLElement>('[data-pin-drop]');
+  const photo = el.querySelector<HTMLElement>('[data-pin-photo]');
+  const fallback = el.querySelector<HTMLElement>('[data-pin-fallback]');
+  const intentBadge = el.querySelector<HTMLElement>('[data-pin-intent]');
+  const positionBadge = el.querySelector<HTMLElement>('[data-pin-pos]');
+  const desp = el.querySelector<HTMLElement>('[data-pin-desp]');
+  const label = el.querySelector<HTMLElement>('[data-pin-label]');
+  if (!drop || !photo || !fallback || !intentBadge || !positionBadge || !desp || !label) return null;
+  const parts: PinParts = {
+    drop,
+    photo,
+    fallback,
+    intentBadge,
+    positionBadge,
+    onlineDot: el.querySelector<HTMLElement>('[data-pin-online]'),
+    verifiedBadge: el.querySelector<HTMLElement>('[data-pin-verified]'),
+    desp,
+    ground: el.querySelector<HTMLElement>('[data-pin-ground]'),
+    label,
+    photoKey: '',
+    labelKey: '',
+    groundKey: '',
+    badgeKey: '',
+  };
+  pinPartsCache.set(el, parts);
+  return parts;
+}
+
 export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: number, showLabels: boolean) {
   const meta = intentMeta(p.intent);
   const color = meta?.color ?? 'rgba(255,255,255,0.38)';
@@ -158,17 +236,10 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
   el.dataset.distanceM = String(p.distanceM);
   el.style.opacity = p.intent === 'looking' ? '0.55' : '1';
 
-  const shell = el.querySelector<HTMLElement>('[data-pin-shell]');
-  const drop = el.querySelector<HTMLElement>('[data-pin-drop]');
-  const photo = el.querySelector<HTMLElement>('[data-pin-photo]');
-  const fallback = el.querySelector<HTMLElement>('[data-pin-fallback]');
-  const intentBadge = el.querySelector<HTMLElement>('[data-pin-intent]');
-  const positionBadge = el.querySelector<HTMLElement>('[data-pin-pos]');
-  const onlineDot = el.querySelector<HTMLElement>('[data-pin-online]');
-  const verifiedBadge = el.querySelector<HTMLElement>('[data-pin-verified]');
-  const desp = el.querySelector<HTMLElement>('[data-pin-desp]');
-  const label = el.querySelector<HTMLElement>('[data-pin-label]');
-  if (!shell || !drop || !photo || !fallback || !intentBadge || !positionBadge || !desp || !label) return;
+  const parts = pinParts(el);
+  if (!parts) return;
+  const { drop, photo, fallback, intentBadge, positionBadge, onlineDot, verifiedBadge, desp, ground, label } =
+    parts;
 
   const ringColor = desperate ? '#ef4444' : color;
   drop.style.background = `conic-gradient(${ringColor} ${degrees}deg,rgba(255,255,255,.12) 0deg)`;
@@ -181,33 +252,56 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
   if (onlineDot) onlineDot.hidden = p.activity !== 'active';
   if (verifiedBadge) verifiedBadge.hidden = !p.verified;
 
-  if (p.photo) {
-    photo.style.backgroundImage = `url('${escapeUrl(p.photo)}')`;
-    photo.style.filter = `blur(${pinPhotoBlur(p)}px)`;
-    photo.hidden = false;
-    fallback.hidden = true;
-  } else {
-    photo.style.backgroundImage = 'none';
-    photo.hidden = true;
-    fallback.hidden = false;
+  // Photo and label writes are guarded: on a ring tick or an unrelated state change they are
+  // almost always identical, and rewriting a background-image restarts the image paint.
+  const photoKey = p.photo ? `${p.photo}|${pinPhotoBlur(p)}` : '';
+  if (photoKey !== parts.photoKey) {
+    parts.photoKey = photoKey;
+    if (p.photo) {
+      photo.style.backgroundImage = `url('${escapeUrl(p.photo)}')`;
+      photo.style.filter = `blur(${pinPhotoBlur(p)}px)`;
+      photo.hidden = false;
+      fallback.hidden = true;
+    } else {
+      photo.style.backgroundImage = 'none';
+      photo.hidden = true;
+      fallback.hidden = false;
+    }
   }
 
   const badgePath = p.intent ? INTENT_BADGE_PATH[p.intent] : undefined;
   intentBadge.hidden = !badgePath;
-  if (badgePath) intentBadge.innerHTML = svgPath(badgePath, 'currentColor', 2.6);
-
   const posGlyph = (p.attrs?.position ?? []).map(positionMarkPath).find(Boolean);
   positionBadge.hidden = !posGlyph;
-  if (posGlyph) positionBadge.innerHTML = svgPath(posGlyph, 'currentColor', 3);
+  const badgeKey = `${badgePath ?? ''}|${posGlyph ?? ''}`;
+  if (badgeKey !== parts.badgeKey) {
+    parts.badgeKey = badgeKey;
+    if (badgePath) intentBadge.innerHTML = svgPath(badgePath, 'currentColor', 2.6);
+    if (posGlyph) positionBadge.innerHTML = svgPath(posGlyph, 'currentColor', 3);
+  }
 
   desp.hidden = !desperate;
 
-  label.hidden = !showLabels;
+  if (ground) {
+    const groundKey = desperate ? 'red' : 'green';
+    if (groundKey !== parts.groundKey) {
+      parts.groundKey = groundKey;
+      ground.style.background = desperate
+        ? 'radial-gradient(ellipse at center, rgba(239,68,68,.5), rgba(239,68,68,0) 70%)'
+        : 'radial-gradient(ellipse at center, rgba(1,251,157,.45), rgba(1,251,157,0) 70%)';
+    }
+  }
+
   const travel = p.travelMi ? ` · up to ${p.travelMi} mi` : '';
-  label.textContent = [meta ? meta.label + travel : null, activityLabel(p.activity)]
-    .filter(Boolean)
-    .join(' · ');
-  label.style.color = meta?.color ?? '#aaa';
+  const labelKey = `${showLabels}|${meta?.label ?? ''}${travel}|${activityLabel(p.activity)}`;
+  if (labelKey !== parts.labelKey) {
+    parts.labelKey = labelKey;
+    label.hidden = !showLabels;
+    label.textContent = [meta ? meta.label + travel : null, activityLabel(p.activity)]
+      .filter(Boolean)
+      .join(' · ');
+    label.style.color = meta?.color ?? '#aaa';
+  }
 }
 
 /**
@@ -222,12 +316,12 @@ export function youElement(): HTMLElement {
   // label hangs below absolutely.
   el.style.cssText = 'position:relative;width:88px;height:88px';
   el.innerHTML = `
-    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:140px;height:140px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.12);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,.07),transparent 70%);pointer-events:none"></span>
-    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:114px;height:114px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.22);border-radius:999px;pointer-events:none"></span>
-    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);border:1.5px solid rgba(1,251,157,.4);border-radius:999px;box-shadow:0 0 24px rgba(1,251,157,.18);pointer-events:none"></span>
-    <span data-you-fog aria-hidden="true" style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px dashed rgba(1,251,157,0.5);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,0.06),transparent 72%);box-shadow:0 0 30px rgba(1,251,157,0.15);pointer-events:none"></span>
-    <span data-you-desp hidden style="position:absolute;left:50%;top:50%;width:68px;height:68px;transform:translate(-50%,-50%);border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none"></span>
-    <span data-you-ring style="position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 10px;background:conic-gradient(#01FB9D 360deg,rgba(255,255,255,.12) 0deg);animation:piPulse 2.4s infinite;box-shadow:0 0 30px rgba(1,251,157,0.35),0 6px 16px rgba(0,0,0,.55)">
+    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:140px;height:140px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.12);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,.07),transparent 70%);pointer-events:none;animation:piRingPulse 3.8s ease-in-out 2.5s infinite"></span>
+    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:114px;height:114px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.22);border-radius:999px;pointer-events:none;animation:piRingPulse 3.8s ease-in-out 1.25s infinite"></span>
+    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);border:1.5px solid rgba(1,251,157,.4);border-radius:999px;box-shadow:0 0 24px rgba(1,251,157,.18);pointer-events:none;animation:piRingPulse 3.8s ease-in-out infinite"></span>
+    <span data-you-fog aria-hidden="true" style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px dashed rgba(1,251,157,0.5);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,0.06),transparent 72%);box-shadow:0 0 30px rgba(1,251,157,0.15);pointer-events:none;animation:piFogSpin 70s linear infinite"></span>
+    <span data-you-desp hidden style="position:absolute;left:50%;top:50%;width:74px;height:74px;transform:translate(-50%,-50%);border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none"></span>
+    <span data-you-ring style="position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 10px;background:conic-gradient(#01FB9D 360deg,rgba(255,255,255,.12) 0deg);animation:piPulse 2.4s infinite;box-shadow:0 0 30px rgba(1,251,157,0.35),0 6px 16px rgba(0,0,0,.55)">
       <span data-you-photo style="position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #070707;background:#151515 center/cover no-repeat;color:#fff;font:700 20px/1 Geist,ui-sans-serif,sans-serif;transform:rotate(45deg);overflow:hidden">π</span>
     </span>
     <span data-you-label style="position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;background:#01FB9D;color:#070707;padding:2px 8px;font:700 10px/1.3 Geist,ui-sans-serif,sans-serif;box-shadow:0 0 0 2px #070707">You</span>`;

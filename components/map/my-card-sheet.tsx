@@ -5,6 +5,7 @@ import { intentMeta } from '@/lib/geo/client';
 import { fmtDur } from '@/lib/intent';
 import { Sheet } from './status-sheet';
 import type { MyStatus } from './status-sheet';
+import { FlameIcon, LockIcon } from './icons';
 
 /** Tapping your own pin opens this card — intent, time left, and the shortcuts the prototype lists. */
 export function MyCardSheet({
@@ -14,6 +15,8 @@ export function MyCardSheet({
   now,
   onEditIntent,
   onClose,
+  desperate,
+  onDesperate,
 }: {
   handle: string | null;
   photo: string | null;
@@ -21,6 +24,9 @@ export function MyCardSheet({
   now: number;
   onEditIntent: () => void;
   onClose: () => void;
+  /** Desperate alert control, moved off the map's resting screen into this card (round 3). */
+  desperate?: { active: boolean; leftMin: number; premium: boolean } | null;
+  onDesperate?: () => void;
 }) {
   const meta = intentMeta(status?.intent);
   const left = status ? fmtDur((new Date(status.ends_at).getTime() - now) / 60_000) : '';
@@ -40,6 +46,29 @@ export function MyCardSheet({
           </span>
         </span>
       </div>
+      {onDesperate && (
+        <button
+          type="button"
+          onClick={onDesperate}
+          className={`tap flex h-11 w-full items-center justify-center gap-2 rounded-btn border text-[13px] font-bold ${
+            desperate?.active
+              ? 'border-danger bg-[rgba(239,68,68,0.16)] text-fg'
+              : 'border-line-2 bg-ink-850 text-fg-2 hover:border-line-3'
+          }`}
+        >
+          <span className="text-[#ef4444]">
+            <FlameIcon size={16} />
+          </span>
+          {desperate?.active
+            ? `Desperate · ${desperate.leftMin}m left — tap to stop`
+            : 'Send a Desperate alert'}
+          {!desperate?.premium && !desperate?.active && (
+            <span className="text-fg-4">
+              <LockIcon size={13} />
+            </span>
+          )}
+        </button>
+      )}
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
