@@ -25,8 +25,87 @@ import { HealthSharedBanner } from './health-shared-banner';
 import { MeetPropose } from './meet-propose';
 import { VideoCall } from './video-call';
 import { SafeMeetBar } from '@/components/meet/safemeet-bar';
+import { prepareImage } from '@/lib/upload/client';
+import {
+  decryptPhotoBlob,
+  encryptPhotoBlob,
+  parsePhotoDescriptor,
+  type PhotoDescriptor,
+} from '@/lib/chat/photo-message';
 
-type Msg = { id: number; mine: boolean; text: string | null; at: string; failed?: boolean };
+type Msg = {
+  id: number;
+  mine: boolean;
+  text: string | null;
+  photo: PhotoDescriptor | null;
+  at: string;
+  failed?: boolean;
+};
+
+/** One photo inside the thread: fetch the signed blob URL, decrypt on-device, render. */
+function PhotoBubble({
+  conversationId,
+  descriptor,
+  blurred,
+}: {
+  conversationId: string;
+  descriptor: PhotoDescriptor;
+  blurred: boolean;
+}) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    let objectUrl: string | null = null;
+    (async () => {
+      try {
+        const r = await fetch(
+          `/api/chat/${conversationId}/photo?key=${encodeURIComponent(descriptor.k)}`,
+          { cache: 'no-store' },
+        );
+        const j = (await r.json().catch(() => ({}))) as { url?: string };
+        if (!r.ok || !j.url) throw new Error('sign failed');
+        const res = await fetch(j.url);
+        if (!res.ok) throw new Error('blob failed');
+        const plain = decryptPhotoBlob(descriptor, conversationId, new Uint8Array(await res.arrayBuffer()));
+        objectUrl = URL.createObjectURL(plain);
+        if (alive) setSrc(objectUrl);
+      } catch {
+        if (alive) setFailed(true);
+      }
+    })();
+    return () => {
+      alive = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [conversationId, descriptor]);
+
+  if (failed) return <p className="text-[13px]">Could not load this photo</p>;
+  return (
+    <div
+      className="relative w-[220px] max-w-full overflow-hidden rounded-[10px] bg-ink-900"
+      style={{ aspectRatio: `${descriptor.w} / ${descriptor.h}` }}
+    >
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt="Photo shared in this conversation"
+          className="h-full w-full object-cover"
+          style={blurred ? { filter: 'blur(22px)', transform: 'scale(1.15)' } : undefined}
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center text-[12px] text-fg-4">Decrypting photo…</div>
+      )}
+      {blurred && src && (
+        <span className="absolute inset-x-0 bottom-0 bg-ink-950/70 px-2 py-1 text-center text-[10px] text-fg-2">
+          Locked until you are mutual, like profile photos
+        </span>
+      )}
+    </div>
+  );
+}
 
 const outgoingKey = (env: Envelope) => `${env.msg.header.dh}:${env.msg.header.n}`;
 
@@ -81,12 +160,24 @@ export function SignalChat({
         seen.current.add(row.id);
         if (!latestAt.current || row.created_at > latestAt.current) latestAt.current = row.created_at;
         const mine = row.sender_id === userId;
+        // Photo messages carry a PhotoDescriptor JSON as their plaintext; the image itself is an
+        // encrypted blob in storage. A photo whose descriptor does not parse renders as failed.
+        const emit = (text: string | null, failed = false) => {
+          const photo = row.kind === 'photo' ? parsePhotoDescriptor(text) : null;
+          upsert({
+            id: row.id,
+            mine,
+            text: row.kind === 'photo' ? null : text,
+            photo,
+            at: row.created_at,
+            failed: failed || (row.kind === 'photo' && text !== null && photo === null),
+          });
+        };
         const cached = await getCachedPlaintext(conversationId, String(row.id));
-        if (cached !== null) return upsert({ id: row.id, mine, text: cached, at: row.created_at });
+        if (cached !== null) return emit(cached);
 
         const env = decodeEnvelope<Envelope>(row.ciphertext);
-        if (!env || env.v !== 1)
-          return upsert({ id: row.id, mine, text: null, at: row.created_at, failed: true });
+        if (!env || env.v !== 1) return emit(null, true);
 
         if (mine) {
           const text = pending.current.get(outgoingKey(env)) ?? null;
@@ -94,16 +185,16 @@ export function SignalChat({
             pending.current.delete(outgoingKey(env));
             await cachePlaintext(conversationId, String(row.id), text);
           }
-          return upsert({ id: row.id, mine, text, at: row.created_at });
+          return emit(text);
         }
 
         try {
           const text = await decryptFromConversation(conversationId, userId, peerUserId, env);
           await cachePlaintext(conversationId, String(row.id), text);
-          upsert({ id: row.id, mine, text, at: row.created_at });
+          emit(text);
         } catch (e) {
           console.warn('decrypt failed', e);
-          upsert({ id: row.id, mine, text: null, at: row.created_at, failed: true });
+          emit(null, true);
         }
       }),
     [conversationId, userId, peerUserId, enqueue],
@@ -157,34 +248,89 @@ export function SignalChat({
     typingTimer.current = setTimeout(() => typing.current?.setTyping(false), 1200);
   };
 
+  const sendPlaintext = async (plaintext: string, kind: 'text' | 'photo') => {
+    const env = await encryptForConversation(conversationId, peerUserId, plaintext);
+    pending.current.set(outgoingKey(env), plaintext);
+    const r = await fetch(`/api/chat/${conversationId}/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ciphertext: encodeEnvelope(env), kind }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error ?? 'Send failed');
+    await cachePlaintext(conversationId, String(j.id), plaintext);
+    pending.current.delete(outgoingKey(env));
+    seen.current.add(j.id);
+    upsert({
+      id: j.id,
+      mine: true,
+      text: kind === 'photo' ? null : plaintext,
+      photo: kind === 'photo' ? parsePhotoDescriptor(plaintext) : null,
+      at: j.created_at,
+    });
+    if (!safety) peerIdentityKey(conversationId).then((k) => k && setSafety(fingerprint(fromB64(k))));
+  };
+
   const send = async () => {
     const text = input.trim();
     if (!text || sending) return;
     setSending(true);
     setError('');
     try {
-      const env = await encryptForConversation(conversationId, peerUserId, text);
-      pending.current.set(outgoingKey(env), text);
-      const r = await fetch(`/api/chat/${conversationId}/send`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ciphertext: encodeEnvelope(env) }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error ?? 'Send failed');
-      await cachePlaintext(conversationId, String(j.id), text);
-      pending.current.delete(outgoingKey(env));
-      seen.current.add(j.id);
-      upsert({ id: j.id, mine: true, text, at: j.created_at });
+      await sendPlaintext(text, 'text');
       setInput('');
       typing.current?.setTyping(false);
-      if (!safety) peerIdentityKey(conversationId).then((k) => k && setSafety(fingerprint(fromB64(k))));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Send failed');
     } finally {
       setSending(false);
     }
   };
+
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+
+  /** Encrypt the photo on-device, upload only the ciphertext blob, then send its descriptor. */
+  const sendPhoto = async (file: File) => {
+    if (photoBusy || sending) return;
+    setPhotoBusy(true);
+    setError('');
+    try {
+      const prepared = await prepareImage(file, 1600);
+      let w = 4;
+      let h = 3;
+      try {
+        const bmp = await createImageBitmap(prepared);
+        w = bmp.width;
+        h = bmp.height;
+        bmp.close();
+      } catch {
+        /* aspect falls back to 4:3; the rendered image still uses its natural size */
+      }
+      const { blob, key, nonce } = encryptPhotoBlob(
+        new Uint8Array(await prepared.arrayBuffer()),
+        conversationId,
+      );
+      const blobCopy = new Uint8Array(blob.length);
+      blobCopy.set(blob);
+      const form = new FormData();
+      form.set('blob', new Blob([blobCopy.buffer as ArrayBuffer], { type: 'application/octet-stream' }));
+      const up = await fetch(`/api/chat/${conversationId}/photo`, { method: 'POST', body: form });
+      const uj = (await up.json().catch(() => ({}))) as { key?: string; error?: string };
+      if (!up.ok || !uj.key) throw new Error(uj.error ?? 'Photo upload failed');
+      const descriptor: PhotoDescriptor = { t: 'photo', k: uj.key, key, nonce, w, h };
+      await sendPlaintext(JSON.stringify(descriptor), 'photo');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not send that photo');
+    } finally {
+      setPhotoBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  // The server flips `mutual` once both sides have posted; profile photos follow the same rule,
+  // so a peer's chat photo stays blurred until then. Own photos are always clear to their sender.
+  const bothPosted = messages.some((m) => m.mine) && messages.some((m) => !m.mine);
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-66px-var(--safe-bottom))] w-full max-w-[720px] flex-col overflow-hidden rail:h-dvh">
@@ -249,9 +395,13 @@ export function SignalChat({
                 m.mine ? 'bg-green text-ink-950' : 'glass text-fg'
               } ${m.failed ? 'opacity-60' : ''}`}
             >
-              <p className="whitespace-pre-wrap break-words">
-                {m.text ?? (m.failed ? 'Could not decrypt this message' : 'Sent from another device')}
-              </p>
+              {m.photo ? (
+                <PhotoBubble conversationId={conversationId} descriptor={m.photo} blurred={!m.mine && !bothPosted} />
+              ) : (
+                <p className="whitespace-pre-wrap break-words">
+                  {m.text ?? (m.failed ? 'Could not decrypt this message' : 'Sent from another device')}
+                </p>
+              )}
               <p className={`mt-0.5 text-[10px] ${m.mine ? 'text-ink-950/60' : 'text-fg-4'}`}>
                 {new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
@@ -274,6 +424,31 @@ export function SignalChat({
         }}
         className="flex gap-2 border-t border-line-1 px-3 py-2.5 sm:px-4"
       >
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void sendPhoto(f);
+          }}
+        />
+        <button
+          type="button"
+          aria-label="Send a photo"
+          disabled={sending || photoBusy}
+          onClick={() => fileRef.current?.click()}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg-3 transition-colors hover:text-fg disabled:opacity-50"
+        >
+          {photoBusy ? (
+            <span aria-hidden="true">…</span>
+          ) : (
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="m5 19 5.5-5.5 3 3L17 13l2 2" /></svg>
+          )}
+        </button>
         <input
           value={input}
           onChange={(e) => onType(e.target.value)}

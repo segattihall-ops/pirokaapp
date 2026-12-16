@@ -38,7 +38,10 @@ export async function POST(request: Request, { params }: { params: { conversatio
   }
   if (ciphertext.length > MAX_ENVELOPE_BYTES * 2)
     return NextResponse.json({ error: 'Too large' }, { status: 413 });
-  if (kind !== 'text') return NextResponse.json({ error: 'Unsupported kind' }, { status: 400 });
+  // 'photo' envelopes carry a PhotoDescriptor JSON (lib/chat/photo-message.ts): the image itself
+  // is an encrypted blob in storage, uploaded through the sibling /photo route before sending.
+  if (kind !== 'text' && kind !== 'photo')
+    return NextResponse.json({ error: 'Unsupported kind' }, { status: 400 });
 
   const minuteAgo = new Date(Date.now() - 60_000).toISOString();
   const { count } = await supabaseAdmin
