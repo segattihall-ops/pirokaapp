@@ -1,13 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 type Invite = { code: string | null; url: string | null; joined: number };
 
 /**
- * ME → Invite friends (FEATURES §9). Shows the member's own invite link, a copy/share control, and
- * how many friends have joined through it. The reward — a month of πroka Plus for both — is the
- * program; it is recorded when a friend joins and applies once they are on a paid plan.
+ * ME → Invite friends teaser (FEATURES §9). Compact card linking to the dedicated Referrals
+ * screen at /app/referrals. Shows the member's own referral code and how many friends have
+ * joined through it, both from /api/referrals/me. The founding offer, 2 months of Plus free,
+ * is separate from the referral ladder: 1, 3, 5 and 10 referrals unlock access and status
+ * rewards, shown in full on the Referrals screen.
  */
 export function ReferralProgram() {
   const [data, setData] = useState<Invite | null>(null);
@@ -22,18 +25,15 @@ export function ReferralProgram() {
 
   if (!data || !data.url) return null;
   const url = data.url;
+  const code = data.code;
+  const shown = code ?? url;
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(shown);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {}
-  };
-
-  const share = () => {
-    if (navigator.share) navigator.share({ title: 'πroka', url }).catch(() => {});
-    else void copy();
   };
 
   return (
@@ -48,39 +48,23 @@ export function ReferralProgram() {
       </div>
 
       <p className="text-[13px] leading-[1.5] text-fg-4">
-        Share your link. When a friend joins, you both get a month of πroka Plus.
+        Start with the founding offer: 2 months of Plus free. Then invite friends to climb the ladder.
+        Referrals at 1, 3, 5 and 10 unlock access and status rewards.
       </p>
 
       <div className="flex items-center gap-2 rounded-input border border-line-2 bg-ink-900 px-3 py-2">
-        <span className="min-w-0 flex-1 truncate text-[13px] text-fg-2">{url}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] text-fg-2">{shown}</span>
         <button type="button" onClick={copy} className="shrink-0 text-[12px] font-semibold text-green">
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
 
-      <button
-        type="button"
-        onClick={share}
-        className="btn-secondary flex h-10 items-center justify-center gap-2 text-[13px]"
+      <Link
+        href="/app/referrals"
+        className="tap inline-flex h-11 items-center justify-center rounded-full bg-green px-5 text-[14px] font-bold text-ink-950 shadow-glow transition-colors hover:bg-green-hover"
       >
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="18" cy="5" r="3" />
-          <circle cx="6" cy="12" r="3" />
-          <circle cx="18" cy="19" r="3" />
-          <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
-        </svg>
-        Share invite
-      </button>
+        See Referral Rewards
+      </Link>
     </div>
   );
 }

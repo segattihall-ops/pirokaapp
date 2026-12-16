@@ -32,11 +32,90 @@ type Receipt = {
   status: string;
 };
 
-const Panel = ({ children, label }: { children: React.ReactNode; label: string }) => (
-  <section aria-label={label} className="glass flex flex-col gap-4 rounded-hero p-5 sm:p-6">
+const Panel = ({ children, label, id }: { children: React.ReactNode; label: string; id?: string }) => (
+  <section id={id} aria-label={label} className="glass flex flex-col gap-4 rounded-hero p-5 sm:p-6">
     {children}
   </section>
 );
+
+/**
+ * Plus hero (audit §5): premium dark glass panel with a CSS glow composition, the founding
+ * offer crown pill, and one dominant green CTA. Tagline and features come from PLAN_CATALOG.
+ * Rendered at the top of the plan screen, including while billing status is loading.
+ */
+function PlusHero({
+  cta,
+  onStart,
+  subscriberLabel,
+}: {
+  cta: boolean;
+  onStart: () => void;
+  subscriberLabel: string | null;
+}) {
+  const plus = PLAN_CATALOG.find((p) => p.key === 'plus');
+  if (!plus) return null;
+  return (
+    <section
+      aria-label="πroka Plus"
+      className="glass relative overflow-hidden rounded-hero p-6 sm:p-7"
+      style={{
+        background:
+          'radial-gradient(120% 90% at 50% 112%, rgba(1,251,157,0.3), rgba(1,251,157,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(1,251,157,0.07), rgba(10,10,10,0.92) 62%), rgba(10,10,10,0.94)',
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-28 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.35)]"
+        style={{ boxShadow: '0 0 60px rgba(1,251,157,0.25), inset 0 0 40px rgba(1,251,157,0.12)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.18)]"
+      />
+      <div className="relative flex flex-col items-start gap-4">
+        <span className="inline-flex items-center gap-2 rounded-chip border border-sel-border bg-ink-900/80 px-3.5 py-1.5 text-[13px] font-bold text-green shadow-glow">
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M2.5 18h19M3 18l-1-9 5.5 4L12 5l4.5 8L22 9l-1 9H3z" />
+          </svg>
+          2 months of Plus free
+        </span>
+        <h1 className="text-h1">πroka Plus</h1>
+        <p className="text-[15px] leading-[1.55] text-fg-2">{plus.tagline}</p>
+        <ul className="flex flex-col gap-1.5 text-[14px] leading-[1.5] text-fg-2">
+          {plus.features.map((f) => (
+            <li key={f}>✓ {f}</li>
+          ))}
+        </ul>
+        {subscriberLabel ? (
+          <span className="inline-flex items-center rounded-chip border border-sel-border bg-ink-900/80 px-3.5 py-1.5 text-[13px] font-bold text-green shadow-glow">
+            {subscriberLabel}
+          </span>
+        ) : cta ? (
+          <div className="flex w-full flex-col items-start gap-2.5">
+            <button
+              type="button"
+              onClick={onStart}
+              className="tap inline-flex h-14 w-full items-center justify-center rounded-full bg-green px-6 text-[16px] font-bold text-ink-950 shadow-glow transition-colors hover:bg-green-hover"
+            >
+              Start with Plus
+            </button>
+            <p className="text-[13px] text-fg-3">No card required</p>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
 
 export function PlanBilling({ userId }: { userId: string }) {
   const [s, setS] = useState<Status | null>(null);
@@ -77,7 +156,20 @@ export function PlanBilling({ userId }: { userId: string }) {
     return { ok: r.ok, j };
   };
 
-  if (!s) return <p className="text-[13px] text-fg-3">Loading your plan…</p>;
+  const startWithPlus = () => {
+    setPicking('plus');
+    window.setTimeout(() => {
+      document.getElementById('choose-a-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
+
+  if (!s)
+    return (
+      <div className="flex flex-col gap-4">
+        <PlusHero cta={false} onStart={() => {}} subscriberLabel={null} />
+        <p className="text-[13px] text-fg-3">Loading your plan…</p>
+      </div>
+    );
 
   const paid = isPaid(s.plan) && !s.comp;
   const paymentsClosed = billingOff(s);
@@ -158,6 +250,68 @@ export function PlanBilling({ userId }: { userId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <PlusHero
+        cta={!paymentsClosed && (!s.subscriptionId || Boolean(s.comp))}
+        onStart={startWithPlus}
+        subscriberLabel={s.subscriptionId && isPaid(s.plan) ? `You're on πroka ${current} · ${price}` : null}
+      />
+
+      {!paymentsClosed && (!s.subscriptionId || s.comp) && (
+        <Panel label="Choose a plan" id="choose-a-plan">
+          <p className="text-[15px] font-semibold">Choose a plan</p>
+          <div className="grid gap-3">
+            {PLAN_CATALOG.filter((p) => p.key !== 'free').map((p) => {
+              const selected = picking === p.key;
+              const isPlus = p.key === 'plus';
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => setPicking(p.key as 'plus' | 'premium')}
+                  aria-pressed={selected}
+                  className={`relative flex flex-col gap-2.5 rounded-card border-2 text-left transition-all ${
+                    isPlus ? 'p-6' : 'p-5'
+                  } ${
+                    selected
+                      ? 'border-transparent bg-green text-ink-950 shadow-[0_0_36px_rgba(1,251,157,0.45)]'
+                      : isPlus
+                        ? 'border-[rgba(1,251,157,0.55)] shadow-glow hover:border-green'
+                        : 'border-line-2 hover:border-line-3'
+                  }`}
+                >
+                  {isPlus && (
+                    <span
+                      className={`absolute right-4 top-4 rounded-chip px-2.5 py-1 text-[11px] font-bold ${
+                        selected ? 'bg-ink-950 text-green' : 'bg-green text-ink-950 shadow-glow'
+                      }`}
+                    >
+                      Founding offer
+                    </span>
+                  )}
+                  <span className="text-[15px] font-bold">
+                    {p.mark} {p.name}
+                  </span>
+                  <span className={`text-[22px] font-bold ${selected ? 'text-ink-950' : 'text-green'}`}>
+                    {p.price}
+                  </span>
+                  <span className={`text-[13px] ${selected ? 'text-ink-950/75' : 'text-fg-3'}`}>{p.tagline}</span>
+                  <ul
+                    className={`flex flex-col gap-1 text-[14px] leading-[1.5] ${
+                      selected ? 'text-ink-950/80' : 'text-fg-2'
+                    }`}
+                  >
+                    {p.features.map((f) => (
+                      <li key={f}>✓ {f}</li>
+                    ))}
+                  </ul>
+                </button>
+              );
+            })}
+          </div>
+          {picking && <PayPalCheckout userId={userId} mode="checkout" />}
+        </Panel>
+      )}
+
       <Panel label="Current plan">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -247,35 +401,6 @@ export function PlanBilling({ userId }: { userId: string }) {
           </p>
         )}
       </Panel>
-
-      {!paymentsClosed && (!s.subscriptionId || s.comp) && (
-        <Panel label="Choose a plan">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {PLAN_CATALOG.filter((p) => p.key !== 'free').map((p) => (
-              <button
-                key={p.key}
-                type="button"
-                onClick={() => setPicking(p.key as 'plus' | 'premium')}
-                aria-pressed={picking === p.key}
-                className={`flex flex-col gap-2 rounded-card border-2 p-4 text-left transition-colors ${
-                  picking === p.key ? 'border-sel-border bg-sel-fill' : 'border-line-2 hover:border-line-3'
-                }`}
-              >
-                <span className="text-[15px] font-bold">
-                  {p.mark} {p.name}
-                </span>
-                <span className="text-[20px] font-bold text-green">{p.price}</span>
-                <ul className="flex flex-col gap-1 text-[12px] text-fg-3">
-                  {p.features.map((f) => (
-                    <li key={f}>✓ {f}</li>
-                  ))}
-                </ul>
-              </button>
-            ))}
-          </div>
-          {picking && <PayPalCheckout userId={userId} mode="checkout" />}
-        </Panel>
-      )}
 
       <Panel label="Billing details">
         <div className="flex flex-col gap-2">

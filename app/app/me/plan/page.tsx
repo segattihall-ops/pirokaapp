@@ -15,8 +15,6 @@ export default async function PlanPage() {
       <Link href="/app/me" className="tap-link text-[13px] font-medium text-fg-3 hover:text-fg">
         ‹ Me
       </Link>
-      <span className="eyebrow">Plans</span>
-      <h1 className="text-h2 sm:text-h1">Plan &amp; billing</h1>
       <PlanBilling userId={session.userId} />
     </section>
   );
