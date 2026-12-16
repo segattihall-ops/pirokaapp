@@ -9,6 +9,9 @@
  * band sat hidden behind that stack. The scene scales with preserveAspectRatio "meet" so the DALLAS
  * lettering (left) and Reunion Tower (right) are never cropped away at phone widths, where "slice"
  * scaled on height and cut both off. The mask fades the top into the map and the base into the stack.
+ *
+ * Round 1c: the DALLAS / DOWNTOWN lettering is bright neon with a glow (it was a faint dark green
+ * wash at 0.10 / 0.18 alpha); the buildings stay the translucent green fill below it.
  */
 export function SkylineBackdrop() {
   return (
@@ -40,7 +43,8 @@ export function SkylineBackdrop() {
           fontSize="66"
           fontWeight="700"
           letterSpacing="16"
-          fill="rgba(1,251,157,0.10)"
+          fill="rgba(1,251,157,0.92)"
+          style={{ filter: 'drop-shadow(0 0 12px rgba(1,251,157,0.65))' }}
         >
           DALLAS
         </text>
@@ -51,7 +55,8 @@ export function SkylineBackdrop() {
           fontSize="17"
           fontWeight="600"
           letterSpacing="11"
-          fill="rgba(1,251,157,0.18)"
+          fill="rgba(1,251,157,0.8)"
+          style={{ filter: 'drop-shadow(0 0 8px rgba(1,251,157,0.55))' }}
         >
           DOWNTOWN
         </text>

@@ -449,7 +449,9 @@ export function MapScreen({ userId }: { userId: string }) {
       attributionControl: false,
       pitchWithRotate: false,
     });
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+    // Bottom-left, not bottom-right: at wide viewports the bottom-right pill was clipped by the
+    // viewport edge and covered by the Ask πroka button (round 1c). globals.css insets the corner.
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     map.on('error', (e) => {
       if (String(e.error?.message ?? '').includes('style') && map.getStyle()?.name === 'Piroka Esri Dark Gray')
         map.setStyle(CARTO_STYLE);
@@ -961,9 +963,12 @@ export function MapScreen({ userId }: { userId: string }) {
         </div>
       )}
 
-      {/* Branded zero state: an intentional Dallas composition, never an empty gray utility map. */}
+      {/* Branded zero state: an intentional Dallas composition, never an empty gray utility map.
+          Anchored above the map centre with a 92px gap: the hero self pin sits at the centre and its
+          outermost glow ring reaches 70px above it, so the card never covers the pin (round 1c), and
+          the right padding keeps it clear of the vertically centred zoom column. */}
       {pos && loaded && configured && people.length === 0 && (
-        <div className="pointer-events-none absolute inset-x-0 top-[36%] flex justify-center pl-4 pr-[76px]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-1/2 mb-[92px] flex justify-center pl-4 pr-[76px]">
           <div className="glass pointer-events-auto flex w-full max-w-[440px] flex-col items-center gap-1.5 rounded-card px-5 py-4 text-center">
             <Wordmark size={19} />
             <p className="text-[13px] text-fg-2">No one nearby yet. Set your intent so people can find you.</p>
@@ -1383,7 +1388,7 @@ export function MapScreen({ userId }: { userId: string }) {
         )}
 
         {(notice || !configured) && (
-          <p className="pointer-events-auto rounded-input border border-line-2 bg-ink-850/90 px-3 py-2 text-[12px] text-fg-3 backdrop-blur-md">
+          <p className="pointer-events-auto w-fit max-w-full self-start rounded-chip border border-line-2 bg-ink-850/90 px-3 py-2 text-[12px] text-fg-3 backdrop-blur-md">
             {!configured ? 'Discovery needs Supabase — add the keys and run the migrations.' : notice}
           </p>
         )}
@@ -1446,7 +1451,7 @@ export function MapScreen({ userId }: { userId: string }) {
 
       {/* Bottom composition: the large Ready now pill over the stacked-avatar summary card. bottom-8
           (not bottom-5) so the summary card's lower corners clear the MapLibre attribution pill,
-          which hugs the map's bottom-right corner at ~27px tall. */}
+          which hugs the map's bottom-left corner at ~27px tall. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-2.5 px-3">
         {scrubOpen ? (
           <div className="glass pointer-events-auto flex w-[min(520px,100%)] flex-col gap-2 rounded-sheet px-4 py-3">

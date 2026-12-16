@@ -208,3 +208,16 @@
 @media (hover: none) {
   .piroka-hover-card { display: none !important; }
 }
+
+/* MapLibre attribution (round 1c): the control sits bottom-left (set in map-screen.tsx) and is
+   inset from the map edges, so the pill is never clipped by the viewport edge; bottom-left also
+   keeps it clear of the Ask πroka button parked at the bottom right. Its ~27px height ends just
+   below the bottom composition stack, which starts 32px up. */
+.maplibregl-ctrl-bottom-left {
+  left: 10px;
+  bottom: 4px;
+}
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl {
+  margin: 0;
+  float: none;
+}
