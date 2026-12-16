@@ -30,7 +30,7 @@ export function LiveMap({ geo }: { geo: Geo | null }) {
     el.appendChild(cv);
     requestAnimationFrame(() => requestAnimationFrame(() => (cv.style.opacity = '0.7')));
 
-    const G = '52,211,153';
+    const G = '1,251,157';
     const SP = 64;
     const ANG = -0.2;
     const cA = Math.cos(ANG);

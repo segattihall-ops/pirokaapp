@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Intro } from './intro';
 import { LiveMap } from './live-map';
 import { SignupChat } from './signup-chat';
+import { Wordmark } from '@/components/logo';
 import { useGeo } from './use-geo';
 
 const FOOTER = [
@@ -64,24 +65,14 @@ export function HomeClient({
       <div
         aria-hidden
         className="pointer-events-none fixed -bottom-[25vh] -left-[12vw] z-0 h-[75vh] w-[62vw]"
-        style={{ background: 'radial-gradient(closest-side, rgba(52,211,153,0.11), rgba(52,211,153,0) 72%)' }}
+        style={{ background: 'radial-gradient(closest-side, rgba(1,251,157,0.11), rgba(1,251,157,0) 72%)' }}
       />
 
       <div className="relative z-[1] flex h-dvh min-h-0 flex-col lg:h-auto lg:min-h-dvh">
         <header className="flex animate-[piIn_.7s_ease-out_both] items-center justify-between gap-4 px-[clamp(20px,5vw,64px)] pb-3 pt-[calc(14px+var(--safe-top))] lg:pb-7 lg:pt-[calc(28px+var(--safe-top))]">
           <div className="flex items-center gap-3.5">
-            <div
-              className="relative flex h-[38px] w-[38px] items-center justify-center rounded-[11px] border border-[rgba(255,255,255,0.14)] text-[22px] font-bold leading-none text-fg"
-              style={{
-                background: 'linear-gradient(160deg, #1a1a1a 0%, #070707 60%)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 18px rgba(0,0,0,0.5)',
-              }}
-            >
-              π
-              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-green shadow-[0_0_8px_#34d399]" />
-            </div>
             <div className="flex items-baseline gap-3">
-              <span className="text-[21px] font-bold tracking-[-0.03em]">πroka</span>
+              <Wordmark size={26} />
               <span className="hidden h-3.5 w-px self-center bg-[rgba(255,255,255,0.16)] sm:block" />
               <span className="hidden text-[13px] tracking-[0.01em] text-fg-3 sm:block">
                 Know who’s ready.
@@ -93,14 +84,14 @@ export function HomeClient({
               type="button"
               onClick={requestPrecise}
               title="Approximate area — your exact location is never shown"
-              className="flex min-h-[40px] items-center gap-[7px] whitespace-nowrap rounded-chip border border-line-2 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-fg-3 transition-colors hover:border-[rgba(52,211,153,0.45)] hover:text-fg"
+              className="flex min-h-[40px] items-center gap-[7px] whitespace-nowrap rounded-chip border border-line-2 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-fg-3 transition-colors hover:border-[rgba(1,251,157,0.45)] hover:text-fg"
             >
               <svg
                 width="12"
                 height="12"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#34d399"
+                stroke="#01FB9D"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -111,9 +102,14 @@ export function HomeClient({
               <span>{label}</span>
               {!precise && <span className="text-green">· Use precise</span>}
             </button>
-            <div className="flex items-center gap-2 rounded-chip border border-line-2 px-3 py-1.5 text-[12px] text-fg-3">
-              <span className="font-semibold text-fg">18+</span>
-              <span>Adults only</span>
+            <div className="glass flex items-center gap-2 rounded-chip px-3 py-1.5 text-[12px] text-fg-3">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 3l7 2.8V11c0 4.6-3 7.9-7 9.5C8 18.9 5 15.6 5 11V5.8L12 3z" />
+                <path d="m9 11.5 2 2 4-4" />
+              </svg>
+              <span>
+                <span className="font-semibold text-fg">18+</span> Adults only · Age verified to see photos
+              </span>
             </div>
             {demo && (
               <span

@@ -35,7 +35,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
     const ctx = cv.getContext('2d');
     if (!ctx) return end();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const G = '52,211,153';
+    const G = '1,251,157';
     const C = (v: number) => Math.max(0, Math.min(1, v));
     const E = (t: number) => 1 - Math.pow(1 - t, 3);
     const EI = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);

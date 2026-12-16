@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useEffect } from 'react';
 import { fetchSession, recordConsent } from '@/lib/auth/client';
-import { getPosition } from '@/lib/geo/client';
+import { getPosition, INTENTS } from '@/lib/geo/client';
+import { Wordmark } from '@/components/logo';
 import { COMM, GENDER, ICONS, ORIENT, PRONOUNS, SHOW_ME, VIS_OPTS } from '@/lib/profile/options';
 
 type Step = 1 | 2 | 3 | 4 | 5;
@@ -25,6 +26,7 @@ export function OnboardingClient() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [location, setLocation] = useState<'idle' | 'asking' | 'ok' | 'denied'>('idle');
   const [visibility, setVisibility] = useState('Neighborhood');
+  const [intent, setIntent] = useState('');
   const [icon, setIcon] = useState('πroka');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -111,6 +113,13 @@ export function OnboardingClient() {
       }
 
       await recordConsent().catch(() => {});
+      if (intent) {
+        await fetch('/api/me/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ intent, hours: 2, travelMi: intent === 'travel' ? 5 : undefined }),
+        }).catch(() => {});
+      }
       try {
         localStorage.removeItem('piroka_ref');
       } catch {}
@@ -207,11 +216,7 @@ export function OnboardingClient() {
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-[12px] border border-line-2 bg-gradient-to-br from-[#262626] to-ink-950 text-base font-bold text-fg">
-            π
-            <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-green shadow-[0_0_8px_#34d399]" />
-          </div>
-          <span className="text-base font-semibold tracking-[-0.02em]">πroka</span>
+          <Wordmark size={20} />
         </div>
         <span className="text-xs text-fg-3">
           Step {stepIndex + 1} of {STEPS.length}
@@ -251,12 +256,12 @@ export function OnboardingClient() {
                   }}
                   className={`relative space-y-1 rounded-[16px] border p-3.5 text-left text-sm transition-all ${
                     mode === opt.k
-                      ? 'border-green/75 bg-green/10'
+                      ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent'
                       : 'hover:border-line border-line-2 bg-transparent'
                   }`}
                 >
                   <div className="font-semibold">{opt.l}</div>
-                  <div className="text-xs text-fg-3">{opt.s}</div>
+                  <div className={`text-xs ${mode === opt.k ? 'text-ink-950/70' : 'text-fg-3'}`}>{opt.s}</div>
                 </button>
               ))}
             </div>
@@ -284,7 +289,7 @@ export function OnboardingClient() {
                     onClick={() => setPronouns(toggleArray(pronouns, p))}
                     className={`rounded-full border px-3 py-2 text-xs font-medium transition-all ${
                       pronouns.includes(p)
-                        ? 'bg-green/14 border-green/75 text-fg'
+                        ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent'
                         : 'hover:border-line border-line-2 text-fg'
                     }`}
                   >
@@ -301,9 +306,17 @@ export function OnboardingClient() {
               />
             </div>
 
-            <div className="bg-green/8 flex gap-2 rounded-[12px] px-3 py-2.5 text-xs text-green">
-              <span>✓</span>
-              <span>Age verified 18+ — your birthday is never shown.</span>
+            <div className="glass flex items-center gap-3 rounded-[16px] px-4 py-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_18px_rgba(1,251,157,0.45)]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#070707" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M12 3l7 2.8V11c0 4.6-3 7.9-7 9.5C8 18.9 5 15.6 5 11V5.8L12 3z" />
+                  <path d="m9 11.5 2 2 4-4" />
+                </svg>
+              </span>
+              <span className="space-y-0.5">
+                <span className="block text-sm font-semibold">Age Verified 18+</span>
+                <span className="block text-xs text-fg-3">Your birthday is never shown.</span>
+              </span>
             </div>
           </div>
         )}
@@ -332,11 +345,37 @@ export function OnboardingClient() {
                     onClick={() => toggleShowMe(l)}
                     aria-pressed={showMe.includes(l)}
                     className={`space-y-1 rounded-[16px] border p-3 text-left text-xs transition-all ${
-                      showMe.includes(l) ? 'border-green/75 bg-green/10' : 'border-line-2'
+                      showMe.includes(l) ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-line-2'
                     }`}
                   >
                     <div className="font-semibold">{l}</div>
-                    <div className="text-fg-3">{s}</div>
+                    <div className={showMe.includes(l) ? 'text-ink-950/70' : 'text-fg-3'}>{s}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <span className="text-sm font-semibold">Your intent <span className="font-normal text-fg-3">(optional)</span></span>
+              <div className="grid grid-cols-3 gap-2">
+                {INTENTS.map((i) => (
+                  <button
+                    key={i.value}
+                    type="button"
+                    onClick={() => setIntent(intent === i.value ? '' : i.value)}
+                    aria-pressed={intent === i.value}
+                    className={`space-y-1 rounded-[16px] border p-3 text-left text-xs transition-all ${
+                      intent === i.value ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-line-2'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5 font-semibold">
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ background: intent === i.value ? '#070707' : i.color }}
+                      />
+                      {i.label}
+                    </span>
+                    <span className={`block ${intent === i.value ? 'text-ink-950/70' : 'text-fg-3'}`}>{i.hint}</span>
                   </button>
                 ))}
               </div>
@@ -396,16 +435,25 @@ export function OnboardingClient() {
         {/* Step 4: Photos */}
         {step === 4 && (
           <div className="space-y-4">
-            <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-2">
+            <div className="grid grid-cols-[1.7fr_1fr_1fr] gap-2">
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="bg-white/3 relative aspect-[3/4] overflow-hidden rounded-[16px] border-2 border-dashed border-white/20"
+                  className={
+                    i === 0
+                      ? 'glass relative aspect-[3/4] overflow-hidden rounded-[16px]'
+                      : 'bg-white/3 relative aspect-[3/4] overflow-hidden rounded-[16px] border-2 border-dashed border-green/40'
+                  }
                 >
                   {photos[i] ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={photos[i]} alt="uploaded" className="h-full w-full object-cover" />
+                      {i === 0 && (
+                        <span className="absolute left-1.5 top-1.5 rounded-full bg-green px-2 py-0.5 text-[10px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+                          Main
+                        </span>
+                      )}
                       <button
                         onClick={() => setPhotos(photos.filter((_, j) => j !== i))}
                         className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/80 text-lg font-bold text-fg"
@@ -456,11 +504,11 @@ export function OnboardingClient() {
                     key={l}
                     onClick={() => setVisibility(l)}
                     className={`space-y-0.5 rounded-[14px] border p-3 text-left text-xs transition-all ${
-                      visibility === l ? 'border-green/75 bg-green/10' : 'border-line-2'
+                      visibility === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-line-2'
                     }`}
                   >
                     <div className="font-semibold">{l}</div>
-                    <div className="text-fg-3">{s}</div>
+                    <div className={visibility === l ? 'text-ink-950/70' : 'text-fg-3'}>{s}</div>
                   </button>
                 ))}
               </div>
@@ -474,7 +522,7 @@ export function OnboardingClient() {
                     key={l}
                     onClick={() => setIcon(l)}
                     className={`space-y-1.5 rounded-[14px] border p-3 text-center text-xs transition-all ${
-                      icon === l ? 'border-green/75 bg-green/10' : 'border-line-2'
+                      icon === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-line-2'
                     }`}
                   >
                     <div
@@ -547,10 +595,10 @@ function ListPick({
               type="button"
               onClick={() => onChange(value.filter((x) => x !== v))}
               aria-label={`Remove ${v}`}
-              className="bg-green/14 flex items-center gap-1.5 rounded-full border border-green/75 px-3 py-1.5 text-xs font-medium"
+              className="bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs"
             >
               {v}
-              <span aria-hidden className="text-fg-3">
+              <span aria-hidden className="text-ink-950/60">
                 ×
               </span>
             </button>

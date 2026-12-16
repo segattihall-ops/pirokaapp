@@ -15,6 +15,7 @@ import {
 } from '@/lib/auth/client';
 import { biometricLabel, passkeysSupported, signInWithPasskey } from '@/lib/auth/passkey-client';
 import { AFTER_GATE_PATH, APP_PATH, type AuthProvider, type Session } from '@/lib/auth/types';
+import { Wordmark } from '@/components/logo';
 
 type Msg = { id: number; isBot?: boolean; isUser?: boolean; text: string; time?: string };
 type Step = 'ask' | 'action' | 'wait' | 'consent' | 'face' | 'done' | 'emailWait';
@@ -343,14 +344,14 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
   return (
     <div className="flex w-full max-w-[440px] animate-[piIn_.9s_.15s_cubic-bezier(.2,.7,.2,1)_both] flex-col gap-3">
       <section
-        className="relative overflow-hidden rounded-hero border border-[rgba(255,255,255,0.13)]"
+        className="glass relative overflow-hidden rounded-hero"
         style={{
           background:
             'linear-gradient(155deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 45%, rgba(255,255,255,0.04) 100%)',
           backdropFilter: 'blur(28px) saturate(170%)',
           WebkitBackdropFilter: 'blur(28px) saturate(170%)',
           boxShadow:
-            '0 40px 90px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.20), inset 0 -1px 0 rgba(255,255,255,0.04), 0 0 60px rgba(52,211,153,0.06)',
+            '0 40px 90px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.20), inset 0 -1px 0 rgba(255,255,255,0.04), 0 0 60px rgba(1,251,157,0.06)',
         }}
       >
         <div
@@ -358,18 +359,18 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
           className="pointer-events-none absolute inset-0 rounded-hero"
           style={{
             background:
-              'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 18%), radial-gradient(120% 60% at 0% 0%, rgba(52,211,153,0.07), rgba(52,211,153,0) 60%)',
+              'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 18%), radial-gradient(120% 60% at 0% 0%, rgba(1,251,157,0.07), rgba(1,251,157,0) 60%)',
           }}
         />
 
         {/* Card header */}
         <div className="flex items-center justify-between border-b border-line-1 px-5 py-[18px]">
           <div className="flex items-center gap-3">
-            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[rgba(52,211,153,0.45)] bg-ink-900 text-[16px] font-bold text-green shadow-[0_0_14px_rgba(52,211,153,0.25)]">
+            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[rgba(1,251,157,0.45)] bg-ink-900 text-[16px] font-bold text-green shadow-[0_0_14px_rgba(1,251,157,0.25)]">
               π
             </div>
             <div className="flex flex-col gap-[3px]">
-              <span className="text-[15px] font-semibold tracking-[-0.01em]">πroka</span>
+              <Wordmark size={18} />
               <span className="flex items-center gap-1.5 text-[12px] text-green">
                 <span className="h-[7px] w-[7px] animate-[piPulseSm_2s_infinite] rounded-full bg-green" />
                 Online
@@ -383,7 +384,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                 onClick={restart}
                 title="Start over"
                 aria-label="Start over"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-line-2 bg-white/5 text-fg-3 transition-colors hover:border-[rgba(52,211,153,0.45)] hover:text-fg"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-line-2 bg-white/5 text-fg-3 transition-colors hover:border-[rgba(1,251,157,0.45)] hover:text-fg"
               >
                 <svg
                   width="14"
@@ -408,7 +409,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                   setCErr('');
                   setCBusy('');
                 }}
-                className="h-10 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(52,211,153,0.5)]"
+                className="h-10 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(1,251,157,0.5)]"
               >
                 Log in
               </button>
@@ -416,7 +417,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
               <button
                 type="button"
                 onClick={() => setView('chat')}
-                className="flex h-10 items-center gap-1.5 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(52,211,153,0.5)]"
+                className="flex h-10 items-center gap-1.5 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(1,251,157,0.5)]"
               >
                 <svg
                   width="12"
@@ -481,7 +482,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
               {idle && step === 'action' && provider && (
                 <div className="flex animate-[piIn_.5s_ease-out_both] flex-col gap-2 pl-[38px]">
                   {provider === 'google' && (
-                    <ActionButton onClick={act} variant="white">
+                    <ActionButton onClick={act} variant="subtle">
                       <span className="text-[16px] font-bold">G</span>Continue with Google
                     </ActionButton>
                   )}
@@ -586,7 +587,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
               <div className="animate-[piIn_.45s_ease-out_both] pb-4 pl-[58px] pr-5">
                 <Link
                   href={AFTER_GATE_PATH}
-                  className="flex h-[46px] items-center justify-center gap-2 rounded-btn bg-green text-[14px] font-semibold text-ink-950 shadow-[0_10px_30px_rgba(52,211,153,0.3)]"
+                  className="flex h-[46px] items-center justify-center gap-2 rounded-btn bg-green text-[14px] font-semibold text-ink-950 shadow-[0_10px_30px_rgba(1,251,157,0.3)]"
                 >
                   Enter πroka →
                 </Link>
@@ -604,12 +605,12 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                 inputMode={mode === 'email' ? 'email' : 'text'}
                 autoComplete={mode === 'email' ? 'email' : 'off'}
                 aria-label={mode === 'email' ? 'Your email' : 'Message'}
-                className="h-[46px] min-w-0 flex-1 rounded-btn border border-[rgba(255,255,255,0.08)] bg-black/[0.28] px-4 text-[14px] text-fg outline-none transition-colors placeholder:text-fg-4 focus:border-[rgba(52,211,153,0.5)]"
+                className="h-[46px] min-w-0 flex-1 rounded-btn border border-[rgba(255,255,255,0.08)] bg-black/[0.28] px-4 text-[14px] text-fg outline-none transition-colors placeholder:text-fg-4 focus:border-[rgba(1,251,157,0.5)]"
               />
               <button
                 type="button"
                 onClick={send}
-                className="h-[46px] rounded-btn bg-white px-5 text-[14px] font-semibold text-ink-950"
+                className="btn-secondary h-[46px] px-5 text-[14px] font-semibold"
               >
                 Send
               </button>
@@ -626,7 +627,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                 type="button"
                 onClick={passkeyLogin}
                 disabled={Boolean(cBusy)}
-                className="flex h-[50px] items-center justify-center gap-2 rounded-btn bg-white text-[15px] font-semibold text-ink-950 disabled:opacity-70"
+                className="btn-secondary flex h-[50px] items-center justify-center gap-2 rounded-btn text-[15px] font-semibold disabled:opacity-70"
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
                   <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9.5 16a3.5 3.5 0 0 0 5 0" />
@@ -666,7 +667,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                   type="button"
                   onClick={emailLink}
                   disabled={Boolean(cBusy)}
-                  className={`h-[46px] rounded-btn text-[14px] font-semibold disabled:opacity-70 ${canPasskey ? 'btn-secondary' : 'bg-white text-ink-950'}`}
+                  className="flex h-[52px] items-center justify-center rounded-btn bg-green text-[15px] font-semibold text-ink-950 shadow-glow transition-colors hover:bg-green-hover disabled:opacity-70"
                 >
                   {cBusy === 'Sending link…' ? cBusy : 'Email me a sign-in link'}
                 </button>
@@ -718,7 +719,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
 
 function BotAvatar() {
   return (
-    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[rgba(52,211,153,0.35)] bg-ink-900 text-[13px] font-bold text-green">
+    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[rgba(1,251,157,0.35)] bg-ink-900 text-[13px] font-bold text-green">
       π
     </div>
   );
