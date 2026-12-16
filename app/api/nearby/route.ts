@@ -7,6 +7,7 @@ import { isIntent, type Intent } from '@/lib/intent';
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import { addTripDays } from '@/lib/map/pin-anatomy';
 import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
+import { ageFromBirthDate } from '@/lib/profile/options';
 import { heldAmong } from '@/lib/safety/hold-db';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,17 @@ export type NearbyAttrs = {
   position: string[];
   /** ISO 3166-1 alpha-2 or `us-xx`, when the member shared where they are from. */
   origin: string | null;
+  /** Profile stats (058), all optional and self-described. */
+  heightCm: number | null;
+  weightKg: number | null;
+  endowment: string | null;
+  cutStatus: string | null;
+  practices: string[];
+  comfortLevels: string[];
+  kinks: string[];
+  into: string[];
+  /** "Visiting from <place>", when the member shared it. */
+  visitingFrom: string | null;
 };
 
 export type NearbyPerson = {
@@ -60,6 +72,15 @@ const EMPTY_ATTRS: NearbyAttrs = {
   ethnicity: [],
   position: [],
   origin: null,
+  heightCm: null,
+  weightKg: null,
+  endowment: null,
+  cutStatus: null,
+  practices: [],
+  comfortLevels: [],
+  kinks: [],
+  into: [],
+  visitingFrom: null,
 };
 
 /**
@@ -107,7 +128,7 @@ export async function GET(request: Request) {
   let profiles: any[] = [];
   let desperate: any[] = [];
   if (ids.length > 0) {
-    const [stFirst, pr, dp] = await Promise.all([
+    const [stFirst, prFirst, dp] = await Promise.all([
       supabaseAdmin
         .from('statuses')
         .select('user_id, starts_at, ends_at, travel_mi')
@@ -115,10 +136,22 @@ export async function GET(request: Request) {
         .gt('ends_at', nowIso),
       supabaseAdmin
         .from('users')
-        .select('id, gender, orientation, communities, ethnicity, position_marks, origin')
+        .select(
+          'id, gender, orientation, communities, ethnicity, position_marks, origin, height_cm, weight_kg, endowment, cut_status, practices, comfort_levels, kinks, into_interests, visiting_from, birth_date',
+        )
         .in('id', ids),
       supabaseAdmin.from('desperate_alerts').select('user_id, until').in('user_id', ids).gt('until', nowIso),
     ]);
+    // Before migration 058 the stats columns do not exist; fall back to the pre-058 shape so
+    // the map never loses every profile because of the optional stats. `birth_date` is read
+    // here only to derive `age` below — it is never copied into the response.
+    let pr = prFirst;
+    if (pr.error && isMissingSchema(pr.error)) {
+      pr = (await supabaseAdmin
+        .from('users')
+        .select('id, gender, orientation, communities, ethnicity, position_marks, origin')
+        .in('id', ids)) as typeof pr;
+    }
     type StatusRow = { user_id: string; starts_at: string; ends_at: string; travel_mi?: number | null };
     let st: { data: StatusRow[] | null; error: { code?: string; message: string } | null } = stFirst;
     // Before migration 035 `statuses.travel_mi` does not exist. Losing every status timer on the map
@@ -268,6 +301,7 @@ export async function GET(request: Request) {
         matchScore: scoreOf.get(r.id) ?? null,
         verified: Boolean(r.verified),
         plan: r.plan,
+        age: p ? ageFromBirthDate(p.birth_date ?? null) : null,
         attrs: p
           ? {
               gender: p.gender ?? [],
@@ -276,6 +310,15 @@ export async function GET(request: Request) {
               ethnicity: p.ethnicity ?? [],
               position: p.position_marks ?? [],
               origin: p.origin ?? null,
+              heightCm: p.height_cm ?? null,
+              weightKg: p.weight_kg ?? null,
+              endowment: p.endowment ?? null,
+              cutStatus: p.cut_status ?? null,
+              practices: p.practices ?? [],
+              comfortLevels: p.comfort_levels ?? [],
+              kinks: p.kinks ?? [],
+              into: p.into_interests ?? [],
+              visitingFrom: p.visiting_from ?? null,
             }
           : EMPTY_ATTRS,
       };

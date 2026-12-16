@@ -7,6 +7,7 @@ import { photoUrl } from '@/lib/upload/storage';
 import { addTripDays } from '@/lib/map/pin-anatomy';
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
+import { ageFromBirthDate } from '@/lib/profile/options';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     { data: request },
     { data: fav },
     initialTrips,
+    statsRes,
   ] = await Promise.all([
     supabaseAdmin
       .from('users')
@@ -73,6 +75,13 @@ export async function GET(_request: Request, { params }: { params: { id: string 
       .gte('arrive_on', new Date(Date.now() - 30 * 86400_000).toISOString().slice(0, 10))
       .order('arrive_on')
       .limit(3),
+    supabaseAdmin
+      .from('users')
+      .select(
+        'height_cm, weight_kg, endowment, cut_status, practices, comfort_levels, kinks, into_interests, visiting_from, birth_date',
+      )
+      .eq('id', id)
+      .maybeSingle(),
   ]);
 
   if (!u || u.deleted_at || (u.mod_step && ['suspended', 'removed'].includes(u.mod_step))) {
@@ -151,6 +160,9 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   const upcoming = (trips ?? []).filter(
     (t) => (t.departure_on ?? addTripDays(t.arrive_on, t.nights)) >= today,
   );
+  // Stats (058): absent on an unpatched database. The birth date derives `age` here and is
+  // never copied into the response.
+  const st = statsRes.error ? null : statsRes.data;
   return NextResponse.json({
     id: u.id,
     handle: u.handle,
@@ -159,6 +171,18 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     orientation: u.orientation ?? [],
     communities: u.communities ?? [],
     bio: u.bio ?? null,
+    age: st ? ageFromBirthDate(st.birth_date ?? null) : null,
+    stats: {
+      heightCm: st?.height_cm ?? null,
+      weightKg: st?.weight_kg ?? null,
+      endowment: st?.endowment ?? null,
+      cutStatus: st?.cut_status ?? null,
+      practices: st?.practices ?? [],
+      comfortLevels: st?.comfort_levels ?? [],
+      kinks: st?.kinks ?? [],
+      into: st?.into_interests ?? [],
+      visitingFrom: st?.visiting_from ?? null,
+    },
     verified: Boolean(u.verified_at),
     emailVerified: Boolean(u.email_verified),
     photoVerified: Boolean(u.photo_verified),

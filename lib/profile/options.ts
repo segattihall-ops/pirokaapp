@@ -74,6 +74,64 @@ export const COMM = [
   'Kink-friendly',
   'Newcomer',
 ];
+/** Profile stats pick lists (058). Optional, self-described, never free text. */
+export const ENDOWMENT = ['Average', 'Thick', 'Large', 'XL'];
+export const CUT_STATUS = ['Cut', 'Uncut', 'Partial'];
+export const PRACTICES = [
+  'Oral',
+  'Anal',
+  'Rimming',
+  'Toys',
+  'Role play',
+  'Group',
+  'Outdoor',
+  'Voyeur',
+  'Exhibitionist',
+  'Massage',
+  'Cuddling',
+  'Kissing',
+];
+export const COMFORT_LEVELS = [
+  'Talk first',
+  'Meet in public first',
+  'Host',
+  'Travel',
+  'Hotel only',
+  'My place',
+  'Your place',
+  'Car',
+  'No pic collectors',
+  'Verified only',
+];
+export const KINKS = [
+  'Leather',
+  'Rubber',
+  'Uniform',
+  'Feet',
+  'Underwear',
+  'Jockstraps',
+  'Daddy/son',
+  'Bondage',
+  'Impact play',
+  'Watersports',
+  'Pup play',
+  'Exhibitionism',
+];
+export const INTO = ['Right now', 'Dates', 'Hookups', 'Friends', 'Chat', 'Relationship', 'Networking', 'Weekends'];
+
+/**
+ * Age in whole years from a stored birth date (YYYY-MM-DD), or null. The birth date itself is
+ * server-side only and is never returned by any API; this derived age is all that ever leaves.
+ */
+export function ageFromBirthDate(birthDate: string | null | undefined, now = new Date()): number | null {
+  if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
+  const [y, m, d] = birthDate.split('-').map(Number);
+  let age = now.getFullYear() - y;
+  const monthDiff = now.getMonth() + 1 - m;
+  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < d)) age -= 1;
+  return age >= 0 && age <= 120 ? age : null;
+}
+
 export const SHOW_ME: [string, string][] = [
   ['Men', 'Cis & trans'],
   ['Women', 'Cis & trans'],

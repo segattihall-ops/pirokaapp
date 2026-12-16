@@ -16,6 +16,18 @@ type Profile = {
   pronouns: string[];
   communities: string[];
   bio: string | null;
+  age?: number | null;
+  stats?: {
+    heightCm: number | null;
+    weightKg: number | null;
+    endowment: string | null;
+    cutStatus: string | null;
+    practices: string[];
+    comfortLevels: string[];
+    kinks: string[];
+    into: string[];
+    visitingFrom: string | null;
+  };
   verified: boolean;
   emailVerified?: boolean;
   photoVerified?: boolean;
@@ -189,8 +201,12 @@ export function ProfileSheet({
               )}
               <p className="text-[12px] text-fg-3">
                 {p.pronouns.length ? p.pronouns.join(' / ') : 'no pronouns set'}
+                {p.age != null ? ` · ${p.age}` : ''}
                 {distanceM !== null ? ` · ${approx(distanceM)}` : ''}
               </p>
+              {p.stats?.visitingFrom && (
+                <p className="mt-0.5 text-[12px] text-fg-2">Visiting from {p.stats.visitingFrom}</p>
+              )}
               {meta && (
                 <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-chip border border-line-2 px-2.5 py-1 text-[12px] font-semibold">
                   <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
@@ -267,6 +283,50 @@ export function ProfileSheet({
               ))}
             </div>
           )}
+
+          {p.stats &&
+            (p.stats.heightCm !== null ||
+              p.stats.weightKg !== null ||
+              p.stats.endowment ||
+              p.stats.cutStatus ||
+              p.stats.practices.length > 0 ||
+              p.stats.comfortLevels.length > 0 ||
+              p.stats.kinks.length > 0 ||
+              p.stats.into.length > 0) && (
+              <div className="flex flex-col gap-2">
+                {(p.stats.heightCm !== null || p.stats.weightKg !== null || p.stats.endowment || p.stats.cutStatus) && (
+                  <p className="text-[13px] text-fg-2">
+                    {[
+                      p.stats.heightCm !== null ? `${p.stats.heightCm} cm` : null,
+                      p.stats.weightKg !== null ? `${p.stats.weightKg} kg` : null,
+                      p.stats.endowment,
+                      p.stats.cutStatus,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
+                {[
+                  ...p.stats.practices,
+                  ...p.stats.comfortLevels,
+                  ...p.stats.kinks,
+                  ...p.stats.into,
+                ].length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {[...p.stats.practices, ...p.stats.comfortLevels, ...p.stats.kinks, ...p.stats.into].map(
+                      (c) => (
+                        <span
+                          key={c}
+                          className="rounded-chip border border-line-2 px-2.5 py-1 text-[12px] text-fg-2"
+                        >
+                          {c}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
           {album.length > 0 && (
             <div>

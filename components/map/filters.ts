@@ -1,13 +1,24 @@
 import type { NearbyPerson } from '@/app/api/nearby/route';
 import { INTENTS, type IntentChip } from '@/lib/intent';
 import { POSITION_MARKS, canonicalPositionMark } from '@/lib/design/icon-paths';
+import { ENDOWMENT, INTO } from '@/lib/profile/options';
 
 /**
  * The Filter sheet model (prototype: "Describe who you're looking for" + chip groups). Every option maps onto
  * a self-described profile field the nearby API exposes, so filtering stays truthful to real data.
  */
-export type FilterKey = 'show' | 'position' | 'body' | 'identity' | 'ethnicity' | 'orientation' | 'looking';
-export type Filters = Record<FilterKey, string[]>;
+export type FilterKey =
+  | 'show'
+  | 'position'
+  | 'body'
+  | 'identity'
+  | 'ethnicity'
+  | 'orientation'
+  | 'looking'
+  | 'endowment'
+  | 'into';
+/** Chip groups plus the age range (the nearby API derives age from the stored birth date; the date itself is never exposed). */
+export type Filters = Record<FilterKey, string[]> & { ageMin: number | null; ageMax: number | null };
 
 export const EMPTY_FILTERS: Filters = {
   show: [],
@@ -17,6 +28,10 @@ export const EMPTY_FILTERS: Filters = {
   ethnicity: [],
   orientation: [],
   looking: [],
+  endowment: [],
+  into: [],
+  ageMin: null,
+  ageMax: null,
 };
 
 export const FILTER_OPTIONS: Record<FilterKey, string[]> = {
@@ -38,6 +53,8 @@ export const FILTER_OPTIONS: Record<FilterKey, string[]> = {
   ],
   orientation: ['Gay', 'Lesbian', 'Bisexual', 'Pansexual', 'Queer'],
   looking: ['Discreet', 'Newcomer', 'Sober', 'Kink-friendly', 'Polyamorous'],
+  endowment: ENDOWMENT,
+  into: INTO,
 };
 
 export const FILTER_GROUPS: { key: FilterKey; title: string }[] = [
@@ -48,6 +65,8 @@ export const FILTER_GROUPS: { key: FilterKey; title: string }[] = [
   { key: 'ethnicity', title: 'Ethnicity' },
   { key: 'orientation', title: 'Orientation' },
   { key: 'looking', title: 'Looking for' },
+  { key: 'endowment', title: 'Endowment' },
+  { key: 'into', title: 'Into' },
 ];
 
 /** The seven prototype position marks, including the three legacy values. */
@@ -105,6 +124,11 @@ function identityBuckets(gender: string[], communities: string[]): Set<string> {
 
 export function matchesFilters(p: NearbyPerson, f: Filters): boolean {
   const a = p.attrs;
+  if (f.ageMin !== null || f.ageMax !== null) {
+    if (p.age == null) return false;
+    if (f.ageMin !== null && p.age < f.ageMin) return false;
+    if (f.ageMax !== null && p.age > f.ageMax) return false;
+  }
   if (f.show.length && !f.show.some((s) => showBuckets(a.gender).has(s))) return false;
   if (f.position.length && !f.position.some((o) => a.position.some((mark) => canonicalPositionMark(mark) === POSITION_OF_OPTION[o]))) return false;
   if (f.body.length && !f.body.some((o) => lower(a.communities).includes(o.toLowerCase()))) return false;
@@ -116,10 +140,13 @@ export function matchesFilters(p: NearbyPerson, f: Filters): boolean {
     return false;
   if (f.looking.length && !f.looking.some((o) => lower(a.communities).includes(o.toLowerCase())))
     return false;
+  if (f.endowment.length && (!a.endowment || !f.endowment.includes(a.endowment))) return false;
+  if (f.into.length && !f.into.some((o) => lower(a.into).includes(o.toLowerCase()))) return false;
   return true;
 }
 
-export const activeFilterCount = (f: Filters) => FILTER_GROUPS.reduce((n, g) => n + f[g.key].length, 0);
+export const activeFilterCount = (f: Filters) =>
+  FILTER_GROUPS.reduce((n, g) => n + f[g.key].length, 0) + (f.ageMin !== null || f.ageMax !== null ? 1 : 0);
 
 export type SmartResult = { filters: Filters; chip: IntentChip | null; note: string };
 

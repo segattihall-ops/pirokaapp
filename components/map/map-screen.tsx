@@ -81,6 +81,15 @@ const EMPTY_ATTRS = {
   ethnicity: [],
   position: [],
   origin: null,
+  heightCm: null,
+  weightKg: null,
+  endowment: null,
+  cutStatus: null,
+  practices: [],
+  comfortLevels: [],
+  kinks: [],
+  into: [],
+  visitingFrom: null,
 };
 /** Pin builders read attrs; tolerate a partial person (e.g. a test mock) and honour the position toggle. */
 /** Map the backend place kinds onto the six glyphs the pin builder draws. */

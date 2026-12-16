@@ -142,6 +142,49 @@ export function FilterSheet({
         </button>
       </div>
 
+      <div className="flex flex-col gap-2">
+        <span className="text-[13px] font-semibold">Age range</span>
+        <div className="flex items-center gap-2">
+          <label className="flex flex-1 items-center gap-2 text-[12px] text-fg-3">
+            Min
+            <select
+              value={filters.ageMin ?? ''}
+              onChange={(e) =>
+                onChange({ ...filters, ageMin: e.target.value === '' ? null : Number(e.target.value) })
+              }
+              className="input h-10 flex-1"
+              aria-label="Minimum age"
+            >
+              <option value="">Any</option>
+              {Array.from({ length: 63 }, (_, i) => 18 + i).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-1 items-center gap-2 text-[12px] text-fg-3">
+            Max
+            <select
+              value={filters.ageMax ?? ''}
+              onChange={(e) =>
+                onChange({ ...filters, ageMax: e.target.value === '' ? null : Number(e.target.value) })
+              }
+              className="input h-10 flex-1"
+              aria-label="Maximum age"
+            >
+              <option value="">Any</option>
+              {Array.from({ length: 82 }, (_, i) => 18 + i).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p className="text-[11px] text-fg-4">Only members who shared their age appear when a range is set.</p>
+      </div>
+
       {groups.map((g) => (
         <div key={g.key} className="flex flex-col gap-2">
           <span className="text-[13px] font-semibold">{g.title}</span>

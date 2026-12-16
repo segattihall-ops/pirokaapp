@@ -182,6 +182,15 @@ export function demoWorld(center: { lat: number; lon: number }): DemoWorld {
         ethnicity: [pick(ETHNICITIES)],
         position: gender === 'Woman' || gender === 'Trans woman' ? [] : [pick(POSITIONS)],
         origin: Math.random() < 0.3 ? pick(FLAGS) : null,
+        heightCm: null,
+        weightKg: null,
+        endowment: null,
+        cutStatus: null,
+        practices: [],
+        comfortLevels: [],
+        kinks: [],
+        into: [],
+        visitingFrom: null,
       },
     };
   });

@@ -4,7 +4,22 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { prepareImage } from '@/lib/upload/client';
-import { COMM, GENDER, HANDLE_RE, ICONS, ORIENT, PRONOUNS, SHOW_ME, VIS_OPTS } from '@/lib/profile/options';
+import {
+  COMM,
+  COMFORT_LEVELS,
+  CUT_STATUS,
+  ENDOWMENT,
+  GENDER,
+  HANDLE_RE,
+  ICONS,
+  INTO,
+  KINKS,
+  ORIENT,
+  PRACTICES,
+  PRONOUNS,
+  SHOW_ME,
+  VIS_OPTS,
+} from '@/lib/profile/options';
 import { PositionSelector } from '@/components/profile/position-selector';
 import { EthnicityFilter } from '@/components/profile/ethnicity-filter';
 import { OriginSelector } from '@/components/profile/origin-selector';
@@ -45,6 +60,20 @@ type Profile = {
   safetyPrefs: { blurPhotos: boolean; verifiedOnly: boolean; strangerFilter: boolean };
   plan: string;
   verified: boolean;
+  /** Profile stats (058). Optional; the birth date is stored server-side only and shown here to its owner alone. */
+  stats: {
+    heightCm: number | null;
+    weightKg: number | null;
+    endowment: string | null;
+    cutStatus: string | null;
+    practices: string[];
+    comfortLevels: string[];
+    kinks: string[];
+    into: string[];
+    visitingFrom: string;
+    birthDate: string | null;
+    age: number | null;
+  };
 };
 type Photo = { slot: number; url: string };
 
@@ -120,6 +149,16 @@ export function EditProfile() {
         visibility: p.visibility,
         disguiseIcon: p.disguiseIcon,
         safetyPrefs: p.safetyPrefs,
+        heightCm: p.stats.heightCm,
+        weightKg: p.stats.weightKg,
+        endowment: p.stats.endowment,
+        cutStatus: p.stats.cutStatus,
+        practices: p.stats.practices,
+        comfortLevels: p.stats.comfortLevels,
+        kinks: p.stats.kinks,
+        into: p.stats.into,
+        visitingFrom: p.stats.visitingFrom.trim() || null,
+        birthDate: p.stats.birthDate,
       }),
     });
     const j = await r.json().catch(() => ({}));
@@ -201,6 +240,58 @@ export function EditProfile() {
         })}
       </div>
     </section>
+  );
+
+  const statChips = (
+    label: string,
+    options: string[],
+    key: 'practices' | 'comfortLevels' | 'kinks' | 'into',
+    max: number,
+  ) => (
+    <div className="flex flex-col gap-2">
+      <p className={HEADING}>
+        {label} <span className="font-normal normal-case tracking-normal text-fg-4">· up to {max}</span>
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((o) => {
+          const on = p.stats[key].includes(o);
+          return (
+            <button
+              key={o}
+              type="button"
+              aria-pressed={on}
+              disabled={!on && p.stats[key].length >= max}
+              onClick={() => setP({ ...p, stats: { ...p.stats, [key]: toggle(p.stats[key], o) } })}
+              className={`chip ${on ? 'chip-selected' : ''} disabled:opacity-40`}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const statSingle = (label: string, options: string[], key: 'endowment' | 'cutStatus') => (
+    <div className="flex flex-col gap-2">
+      <p className={HEADING}>{label}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((o) => {
+          const on = p.stats[key] === o;
+          return (
+            <button
+              key={o}
+              type="button"
+              aria-pressed={on}
+              onClick={() => setP({ ...p, stats: { ...p.stats, [key]: on ? null : o } })}
+              className={`chip ${on ? 'chip-selected' : ''}`}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 
   const slots = Array.from({ length: limit }, (_, i) => i);
@@ -363,6 +454,82 @@ export function EditProfile() {
       {chips('Gender', GENDER, 'gender', 5)}
       {chips('Orientation', ORIENT, 'orientation', 5)}
       {chips('Communities', COMM, 'communities', 8)}
+
+      {/* Stats & details (058) — all optional; saves with the main Save button */}
+      <section className="glass flex flex-col gap-4 rounded-card px-4 py-3.5">
+        <div>
+          <p className={HEADING}>Stats &amp; details</p>
+          <p className="mt-1 text-[12px] text-fg-3">
+            All optional. Only your age is ever shown to anyone, never your birth date.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="flex flex-col gap-1 text-[12px] text-fg-3">
+            Height (cm)
+            <input
+              type="number"
+              min={120}
+              max={230}
+              inputMode="numeric"
+              value={p.stats.heightCm ?? ''}
+              onChange={(e) =>
+                setP({
+                  ...p,
+                  stats: { ...p.stats, heightCm: e.target.value === '' ? null : Number(e.target.value) },
+                })
+              }
+              placeholder="e.g. 178"
+              aria-label="Height in centimetres"
+              className="input h-11"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-[12px] text-fg-3">
+            Weight (kg)
+            <input
+              type="number"
+              min={35}
+              max={300}
+              inputMode="numeric"
+              value={p.stats.weightKg ?? ''}
+              onChange={(e) =>
+                setP({
+                  ...p,
+                  stats: { ...p.stats, weightKg: e.target.value === '' ? null : Number(e.target.value) },
+                })
+              }
+              placeholder="e.g. 82"
+              aria-label="Weight in kilograms"
+              className="input h-11"
+            />
+          </label>
+        </div>
+        <label className="flex flex-col gap-1 text-[12px] text-fg-3">
+          Birth date{p.stats.age !== null ? ` · you show as ${p.stats.age}` : ''}
+          <input
+            type="date"
+            value={p.stats.birthDate ?? ''}
+            onChange={(e) => setP({ ...p, stats: { ...p.stats, birthDate: e.target.value || null } })}
+            aria-label="Birth date"
+            className="input h-11"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-[12px] text-fg-3">
+          Visiting from
+          <input
+            value={p.stats.visitingFrom}
+            onChange={(e) => setP({ ...p, stats: { ...p.stats, visitingFrom: e.target.value.slice(0, 80) } })}
+            placeholder="City, Country"
+            aria-label="Visiting from"
+            className="input h-11"
+          />
+        </label>
+        {statSingle('Endowment', ENDOWMENT, 'endowment')}
+        {statSingle('Cut status', CUT_STATUS, 'cutStatus')}
+        {statChips('Practices', PRACTICES, 'practices', 12)}
+        {statChips('Comfort levels', COMFORT_LEVELS, 'comfortLevels', 10)}
+        {statChips('Kinks', KINKS, 'kinks', 12)}
+        {statChips('Into', INTO, 'into', 8)}
+      </section>
 
       {/* Identity & background — position, ethnicity, origin (saved immediately) */}
       <PositionSelector selected={positionMark} onSelect={savePosition} />
