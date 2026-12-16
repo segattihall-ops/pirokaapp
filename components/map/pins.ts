@@ -39,9 +39,12 @@ const isDesperate = (p: NearbyPerson, now: number) =>
   Boolean(p.desperateUntil && new Date(p.desperateUntil).getTime() > now);
 
 /** The privacy blur the design applies to a pin photo (px): clear once revealed, otherwise fuzzed. */
-function photoBlur(p: NearbyPerson): number {
+export function pinPhotoBlur(p: NearbyPerson): number {
   return p.photoRevealed && (p.relationship === 'mutual' || p.relationship === 'meet') ? 0 : p.relationship === 'chatted' ? 5 : 11;
 }
+
+/** Verified shield drawn on a pin: neon shield with a dark check, per the owner mockups. */
+const SHIELD = `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#01FB9D"/><path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#070707" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /** Head-and-shoulders silhouette the prototype draws when a member has no photo (never an initial). */
 const SILHOUETTE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>`;
@@ -50,9 +53,11 @@ const svgPath = (d: string, stroke: string, width = 1.8) =>
   `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 
 /**
- * Build a person pin exactly as the App v2 prototype draws it: a conic intent/time ring, a privacy-blurred
- * photo (or a silhouette), an intent badge bottom-right and a position glyph top-left — nothing else on the
- * pin itself (verified / time-left / activity all live in the hover card and profile, not here).
+ * Build a person pin in the owner mockup geometry: a glowing teardrop whose round head carries the conic
+ * intent/time ring and the privacy-blurred photo (or a silhouette), pointed tail down. Around the head sit
+ * the presence and trust marks: a green online dot top-right (live presence only), a verified shield
+ * bottom-left (verified members only), an intent badge bottom-right and a position glyph top-left.
+ * Time-left and activity text still live in the hover card and profile, not on the pin.
  */
 export function pinElement(p: NearbyPerson, now: number, showLabels: boolean): HTMLButtonElement {
   const el = document.createElement('button');
@@ -63,21 +68,29 @@ export function pinElement(p: NearbyPerson, now: number, showLabels: boolean): H
 
   const shell = document.createElement('span');
   shell.dataset.pinShell = 'true';
-  shell.style.cssText =
-    'position:relative;width:44px;height:44px;border-radius:999px;padding:3px;box-shadow:0 6px 16px rgba(0,0,0,.55);display:block;animation:pinIn .35s ease-out both';
+  shell.style.cssText = 'position:relative;width:56px;height:64px;display:block';
 
   const desp = document.createElement('span');
   desp.dataset.pinDesp = 'true';
   desp.setAttribute('aria-hidden', 'true');
   desp.style.cssText =
-    'position:absolute;inset:-6px;border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none';
+    'position:absolute;left:50%;top:-3px;transform:translateX(-50%);width:56px;height:56px;border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none';
   shell.appendChild(desp);
 
-  // Inner disc: dark radial gradient with a thin ink border; holds either the blurred photo or the silhouette.
+  // Teardrop body: a square with three fully rounded corners, rotated so the square corner points down.
+  // The conic intent/time ring is painted on this element (see updatePinElement).
+  const drop = document.createElement('span');
+  drop.dataset.pinDrop = 'true';
+  drop.style.cssText =
+    'position:absolute;left:50%;top:2px;width:46px;height:46px;transform:translateX(-50%) rotate(-45deg);border-radius:50% 50% 50% 8px;box-shadow:0 6px 16px rgba(0,0,0,.55);display:block;animation:pinIn .35s ease-out both';
+  shell.appendChild(drop);
+
+  // Inner disc counter-rotates so the photo stays upright inside the teardrop; dark radial gradient with a
+  // thin ink border; holds either the blurred photo or the silhouette.
   const disc = document.createElement('span');
   disc.dataset.pinDisc = 'true';
   disc.style.cssText =
-    'position:relative;display:flex;width:100%;height:100%;border-radius:999px;border:2px solid #070707;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#1a1a1a,#0a0a0a);align-items:center;justify-content:center';
+    'position:absolute;inset:3px;display:flex;border-radius:999px;border:2px solid #070707;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#1a1a1a,#0a0a0a);align-items:center;justify-content:center;transform:rotate(45deg)';
   const photo = document.createElement('span');
   photo.dataset.pinPhoto = 'true';
   photo.setAttribute('aria-hidden', 'true');
@@ -89,20 +102,35 @@ export function pinElement(p: NearbyPerson, now: number, showLabels: boolean): H
   fallback.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center';
   fallback.innerHTML = SILHOUETTE;
   disc.appendChild(fallback);
-  shell.appendChild(disc);
+  drop.appendChild(disc);
+
+  const online = document.createElement('span');
+  online.dataset.pinOnline = 'true';
+  online.setAttribute('aria-hidden', 'true');
+  online.style.cssText =
+    'position:absolute;right:2px;top:0;width:12px;height:12px;border-radius:999px;background:#01FB9D;border:2px solid #070707;box-shadow:0 0 8px rgba(1,251,157,.9)';
+  shell.appendChild(online);
+
+  const verified = document.createElement('span');
+  verified.dataset.pinVerified = 'true';
+  verified.setAttribute('aria-hidden', 'true');
+  verified.style.cssText =
+    'position:absolute;left:0;top:38px;width:19px;height:19px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 6px rgba(1,251,157,.8))';
+  verified.innerHTML = SHIELD;
+  shell.appendChild(verified);
 
   const intentBadge = document.createElement('span');
   intentBadge.dataset.pinIntent = 'true';
   intentBadge.setAttribute('aria-hidden', 'true');
   intentBadge.style.cssText =
-    'position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:999px;background:#f5f5f5;color:#070707;display:flex;align-items:center;justify-content:center';
+    'position:absolute;right:0;top:38px;width:19px;height:19px;border-radius:999px;background:#f5f5f5;color:#070707;display:flex;align-items:center;justify-content:center';
   shell.appendChild(intentBadge);
 
   const pos = document.createElement('span');
   pos.dataset.pinPos = 'true';
   pos.setAttribute('aria-hidden', 'true');
   pos.style.cssText =
-    'position:absolute;left:-4px;top:-4px;width:19px;height:19px;border-radius:999px;background:#070707;border:1.5px solid #f5f5f5;color:#f5f5f5;display:flex;align-items:center;justify-content:center';
+    'position:absolute;left:0;top:0;width:19px;height:19px;border-radius:999px;background:#070707;border:1.5px solid #f5f5f5;color:#f5f5f5;display:flex;align-items:center;justify-content:center';
   shell.appendChild(pos);
 
   el.appendChild(shell);
@@ -131,20 +159,31 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
   el.style.opacity = p.intent === 'looking' ? '0.55' : '1';
 
   const shell = el.querySelector<HTMLElement>('[data-pin-shell]');
+  const drop = el.querySelector<HTMLElement>('[data-pin-drop]');
   const photo = el.querySelector<HTMLElement>('[data-pin-photo]');
   const fallback = el.querySelector<HTMLElement>('[data-pin-fallback]');
   const intentBadge = el.querySelector<HTMLElement>('[data-pin-intent]');
   const positionBadge = el.querySelector<HTMLElement>('[data-pin-pos]');
+  const onlineDot = el.querySelector<HTMLElement>('[data-pin-online]');
+  const verifiedBadge = el.querySelector<HTMLElement>('[data-pin-verified]');
   const desp = el.querySelector<HTMLElement>('[data-pin-desp]');
   const label = el.querySelector<HTMLElement>('[data-pin-label]');
-  if (!shell || !photo || !fallback || !intentBadge || !positionBadge || !desp || !label) return;
+  if (!shell || !drop || !photo || !fallback || !intentBadge || !positionBadge || !desp || !label) return;
 
   const ringColor = desperate ? '#ef4444' : color;
-  shell.style.background = `conic-gradient(${ringColor} ${degrees}deg,rgba(255,255,255,.12) 0deg)`;
+  drop.style.background = `conic-gradient(${ringColor} ${degrees}deg,rgba(255,255,255,.12) 0deg)`;
+  drop.style.boxShadow = desperate
+    ? '0 0 18px rgba(239,68,68,.8), 0 6px 16px rgba(0,0,0,.55)'
+    : ringColor === '#01FB9D'
+      ? '0 0 18px rgba(1,251,157,.45), 0 6px 16px rgba(0,0,0,.55)'
+      : '0 6px 16px rgba(0,0,0,.55)';
+
+  if (onlineDot) onlineDot.hidden = p.activity !== 'active';
+  if (verifiedBadge) verifiedBadge.hidden = !p.verified;
 
   if (p.photo) {
     photo.style.backgroundImage = `url('${escapeUrl(p.photo)}')`;
-    photo.style.filter = `blur(${photoBlur(p)}px)`;
+    photo.style.filter = `blur(${pinPhotoBlur(p)}px)`;
     photo.hidden = false;
     fallback.hidden = true;
   } else {
@@ -171,19 +210,27 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
   label.style.color = meta?.color ?? '#aaa';
 }
 
-/** The self pin: π glyph (or your photo) in a green status ring, a label pill below, a red ring while Desperate. */
+/**
+ * The self pin, the map's hero moment in the owner mockups: a large teardrop (your photo, or the π glyph)
+ * carrying your status ring, centred inside concentric neon glow rings and the dashed privacy fog circle,
+ * a label pill below, and a red ring while Desperate.
+ */
 export function youElement(): HTMLElement {
   const el = document.createElement('div');
   el.setAttribute('aria-label', 'You (approximate)');
-  // Fixed 54×54 box so MapLibre keeps the pin centred on your location; the label hangs below absolutely.
-  el.style.cssText = 'position:relative;width:54px;height:54px';
+  // Fixed 88×88 box so MapLibre keeps the pin centred on your location; the rings overflow it and the
+  // label hangs below absolutely.
+  el.style.cssText = 'position:relative;width:88px;height:88px';
   el.innerHTML = `
-    <span data-you-fog aria-hidden="true" style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px dashed rgba(52,211,153,0.5);border-radius:999px;background:radial-gradient(circle,rgba(52,211,153,0.06),transparent 72%);box-shadow:0 0 30px rgba(52,211,153,0.15);pointer-events:none"></span>
-    <span data-you-desp hidden style="position:absolute;inset:-6px;border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none"></span>
-    <span data-you-ring style="display:flex;width:54px;height:54px;border-radius:999px;padding:3px;background:conic-gradient(#34d399 360deg,rgba(255,255,255,.12) 0deg);animation:piPulse 2.4s infinite;box-shadow:0 0 30px rgba(52,211,153,0.15),0 6px 16px rgba(0,0,0,.55)">
-      <span data-you-photo style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:999px;border:2px solid #070707;background:#151515 center/cover no-repeat;color:#fff;font:700 20px/1 Geist,ui-sans-serif,sans-serif">π</span>
+    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:140px;height:140px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.12);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,.07),transparent 70%);pointer-events:none"></span>
+    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:114px;height:114px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.22);border-radius:999px;pointer-events:none"></span>
+    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);border:1.5px solid rgba(1,251,157,.4);border-radius:999px;box-shadow:0 0 24px rgba(1,251,157,.18);pointer-events:none"></span>
+    <span data-you-fog aria-hidden="true" style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px dashed rgba(1,251,157,0.5);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,0.06),transparent 72%);box-shadow:0 0 30px rgba(1,251,157,0.15);pointer-events:none"></span>
+    <span data-you-desp hidden style="position:absolute;left:50%;top:50%;width:68px;height:68px;transform:translate(-50%,-50%);border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none"></span>
+    <span data-you-ring style="position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 10px;background:conic-gradient(#01FB9D 360deg,rgba(255,255,255,.12) 0deg);animation:piPulse 2.4s infinite;box-shadow:0 0 30px rgba(1,251,157,0.35),0 6px 16px rgba(0,0,0,.55)">
+      <span data-you-photo style="position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #070707;background:#151515 center/cover no-repeat;color:#fff;font:700 20px/1 Geist,ui-sans-serif,sans-serif;transform:rotate(45deg);overflow:hidden">π</span>
     </span>
-    <span data-you-label style="position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;background:#34d399;color:#070707;padding:2px 8px;font:700 10px/1.3 Geist,ui-sans-serif,sans-serif;box-shadow:0 0 0 2px #070707">You</span>`;
+    <span data-you-label style="position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;background:#01FB9D;color:#070707;padding:2px 8px;font:700 10px/1.3 Geist,ui-sans-serif,sans-serif;box-shadow:0 0 0 2px #070707">You</span>`;
   return el;
 }
 
@@ -205,7 +252,7 @@ export function updateYouElement(
   desp.hidden = !opts.desperate;
   if (label) {
     label.textContent = opts.desperate ? 'Desperate' : (opts.label ?? 'You');
-    label.style.background = opts.desperate ? '#ef4444' : '#34d399';
+    label.style.background = opts.desperate ? '#ef4444' : '#01FB9D';
     label.style.color = opts.desperate ? '#fff' : '#070707';
   }
 }

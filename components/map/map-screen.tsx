@@ -27,8 +27,12 @@ import {
   youElement,
   updateYouElement,
   pinRingDegrees,
+  pinPhotoBlur,
   timeLeftLabel,
 } from './pins';
+import { Wordmark } from '@/components/logo';
+import { NotificationBell } from '@/components/notifications/bell';
+import { SkylineBackdrop } from './skyline';
 import { placePinElement, eventPinElement, arrivalPinElement, hotspotLabelElement, flagUrl } from './place-pins';
 import { DemoProfileSheet } from './demo-profile-sheet';
 import { demoWorld, type DemoArrival, type DemoEvent, type DemoPlace } from '@/lib/demo/presence';
@@ -42,6 +46,14 @@ const REFRESH_MS = 60_000;
 const RING_TICK_MS = 30_000;
 
 type MapLayers = { people: boolean; activity: boolean; labels: boolean };
+
+/** Header segmented control: Map shows everyone, Nearby keeps the 2-mile reach, Online keeps live presence. */
+type MapMode = 'map' | 'nearby' | 'online';
+const MAP_MODES: { key: MapMode; label: string }[] = [
+  { key: 'map', label: 'Map' },
+  { key: 'nearby', label: 'Nearby' },
+  { key: 'online', label: 'Online' },
+];
 // Labels default off: the prototype keeps map pins clean (name/time surface in the hover card and profile).
 const DEFAULT_LAYERS: MapLayers = { people: true, activity: true, labels: false };
 
@@ -108,6 +120,8 @@ export function MapScreen({ userId }: { userId: string }) {
     visibility: null,
   });
   const [chip, setChip] = useState<IntentChip>('all');
+  const [mode, setMode] = useState<MapMode>('map');
+  const [loaded, setLoaded] = useState(false);
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [showPosition, setShowPosition] = useState(true);
   const [layers, setLayers] = useState<MapLayers>(DEFAULT_LAYERS);
@@ -233,6 +247,7 @@ export function MapScreen({ userId }: { userId: string }) {
           })),
         );
         setNow(Date.now());
+        setLoaded(true);
         return;
       }
 
@@ -254,6 +269,7 @@ export function MapScreen({ userId }: { userId: string }) {
           })),
       );
       setNow(Date.now());
+      setLoaded(true);
 
       // Real place and event pins, from the APIs that already carry coordinates. Fire-and-forget so this never
       // delays the caller (the startup sequence attaches the visibilitychange listener right after refresh).
@@ -432,6 +448,52 @@ export function MapScreen({ userId }: { userId: string }) {
         map.setStyle(CARTO_STYLE);
     });
     map.on('load', () => {
+      // Neon street grid: a faint emerald lattice regenerated around the map centre as it moves, the code
+      // side of the mockup's neon street treatment over the dark basemap.
+      map.addSource('neon-grid', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({
+        id: 'neon-grid-lines',
+        type: 'line',
+        source: 'neon-grid',
+        paint: { 'line-color': '#01FB9D', 'line-opacity': 0.05, 'line-width': 1 },
+      });
+      const paintGrid = () => {
+        const src = map.getSource('neon-grid') as maplibregl.GeoJSONSource | undefined;
+        if (!src) return;
+        const c = map.getCenter();
+        const step = 0.0045;
+        const span = 11;
+        const features: GeoJSON.Feature[] = [];
+        for (let i = -span; i <= span; i++) {
+          const lon = c.lng + i * step;
+          const lat = c.lat + i * step;
+          features.push({
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'LineString',
+              coordinates: [
+                [lon, c.lat - span * step],
+                [lon, c.lat + span * step],
+              ],
+            },
+          });
+          features.push({
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'LineString',
+              coordinates: [
+                [c.lng - span * step, lat],
+                [c.lng + span * step, lat],
+              ],
+            },
+          });
+        }
+        src.setData({ type: 'FeatureCollection', features });
+      };
+      paintGrid();
+      map.on('moveend', paintGrid);
       map.addSource('hotspots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addLayer({
         id: 'hotspots-glow',
@@ -439,7 +501,7 @@ export function MapScreen({ userId }: { userId: string }) {
         source: 'hotspots',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['get', 'count'], 3, 26, 30, 70],
-          'circle-color': '#34d399',
+          'circle-color': '#01FB9D',
           'circle-opacity': 0.14,
           'circle-blur': 0.6,
         },
@@ -451,7 +513,7 @@ export function MapScreen({ userId }: { userId: string }) {
         source: 'demand',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['get', 'weight'], 1, 30, 8, 90],
-          'circle-color': '#34d399',
+          'circle-color': '#01FB9D',
           'circle-opacity': ['interpolate', ['linear'], ['get', 'weight'], 1, 0.06, 8, 0.4],
           'circle-blur': 1,
         },
@@ -498,7 +560,7 @@ export function MapScreen({ userId }: { userId: string }) {
     const left = status?.ends_at ? timeLeftLabel(status.ends_at, now) : '';
     const label = meta ? meta.label + (left ? ` · ${left}` : '') : 'You';
     updateYouElement(el, {
-      color: '#34d399',
+      color: '#01FB9D',
       degrees,
       photo: selfCard.photo,
       desperate: Boolean(desperate?.active),
@@ -508,9 +570,16 @@ export function MapScreen({ userId }: { userId: string }) {
 
   const searchFiltered = useMemo(() => people.filter((p) => matchesFilters(p, filters)), [people, filters]);
   const shown = useMemo(
-    () => searchFiltered.filter((p) => matchesIntentChip(p.intent, chip) && availableAt(p, T, scrubbed)),
-    [searchFiltered, chip, T, scrubbed],
+    () =>
+      searchFiltered.filter((p) => {
+        if (!matchesIntentChip(p.intent, chip) || !availableAt(p, T, scrubbed)) return false;
+        if (mode === 'nearby') return p.distanceM <= FREE_M;
+        if (mode === 'online') return p.activity === 'active';
+        return true;
+      }),
+    [searchFiltered, chip, T, scrubbed, mode],
   );
+  const onlineCount = useMemo(() => shown.filter((p) => p.activity === 'active').length, [shown]);
 
   // 3) pins + layers. All coordinates below come from public_geo via nearby_users.
   useEffect(() => {
@@ -690,7 +759,7 @@ export function MapScreen({ userId }: { userId: string }) {
           type: 'line',
           source: 'free-ring',
           paint: {
-            'line-color': '#34d399',
+            'line-color': '#01FB9D',
             'line-width': 1.5,
             'line-dasharray': [2, 2],
             'line-opacity': 0.5,
@@ -874,9 +943,27 @@ export function MapScreen({ userId }: { userId: string }) {
       <div className="absolute inset-0">
         <div ref={containerRef} className="h-full w-full" />
       </div>
+      {(!view || view.label.startsWith('Dallas')) && <SkylineBackdrop />}
       {!pos && (
         <div className="absolute inset-0 flex items-center justify-center text-[13px] text-fg-3">
           Finding your area…
+        </div>
+      )}
+
+      {/* Branded zero state: an intentional Dallas composition, never an empty gray utility map. */}
+      {pos && loaded && configured && people.length === 0 && (
+        <div className="pointer-events-none absolute inset-x-0 top-[36%] flex justify-center px-4">
+          <div className="glass pointer-events-auto flex flex-col items-center gap-1.5 rounded-card px-5 py-4 text-center">
+            <Wordmark size={19} />
+            <p className="text-[13px] text-fg-2">No one nearby yet. Set your intent so people can find you.</p>
+            <button
+              type="button"
+              onClick={() => setShowStatus(true)}
+              className="tap-link text-[13px] font-semibold text-green"
+            >
+              Set your intent
+            </button>
+          </div>
         </div>
       )}
 
@@ -904,8 +991,72 @@ export function MapScreen({ userId }: { userId: string }) {
       )}
 
       {/* Top overlay */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2.5 p-3.5 pr-[64px] pt-[calc(14px+var(--safe-top))] rail:pr-[14px]">
-        <div className="flex flex-wrap items-center gap-2 rail:pr-[250px]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2.5 p-3.5 pt-[calc(14px+var(--safe-top))]">
+        {/* Brand header: round glass bell at the left, the centred chrome wordmark, round glass tune at the right. */}
+        <div className="pointer-events-none relative flex items-start justify-between">
+          <NotificationBell className="pointer-events-auto" />
+          <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <Wordmark size={23} />
+          </span>
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-label="Tune the map: filters"
+            onClick={() => {
+              setFiltersOpen(true);
+              setLayersOpen(false);
+            }}
+            className="glass tap pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-full text-fg-2 hover:text-fg"
+          >
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+            >
+              <path d="M4 8h10M18 8h2M4 16h4M12 16h8" />
+              <circle cx="16" cy="8" r="2.2" />
+              <circle cx="10" cy="16" r="2.2" />
+            </svg>
+            {filterCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-green px-1 text-[10px] font-bold text-ink-950">
+                {filterCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Segmented control: Map / Nearby / Online, the active segment filled with glowing green. */}
+        <div
+          className="glass pointer-events-auto mx-auto flex rounded-chip p-1"
+          role="tablist"
+          aria-label="Map mode"
+        >
+          {MAP_MODES.map((m) => {
+            const active = mode === m.key;
+            return (
+              <button
+                key={m.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMode(m.key)}
+                className={`tap flex min-h-[36px] items-center rounded-chip px-4 text-[12.5px] font-semibold transition-all ${
+                  active
+                    ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]'
+                    : 'text-fg-3 hover:text-fg'
+                }`}
+              >
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowStatus(true)}
@@ -966,16 +1117,6 @@ export function MapScreen({ userId }: { userId: string }) {
           <span className="pointer-events-none hidden min-h-11 items-center gap-2 rounded-btn border border-line-2 bg-ink-850/90 px-3 text-[12px] text-fg-3 backdrop-blur-md rail:flex">
             Near you <strong className="font-semibold text-green">{liveCount} ready</strong>
           </span>
-          <button
-            type="button"
-            onClick={() => setShowTravel(true)}
-            aria-label="Travel mode"
-            className={`tap pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-chip border bg-ink-850/90 px-3.5 text-[13px] font-medium backdrop-blur-md rail:hidden ${
-              view ? 'border-sel-border text-green' : 'border-line-2'
-            }`}
-          >
-            <PlaneIcon /> <span className="max-w-[120px] truncate">{view ? view.label.split(',')[0] : 'Travel'}</span>
-          </button>
           {pos && !pos.precise && !view && (
             <button
               type="button"
@@ -987,7 +1128,42 @@ export function MapScreen({ userId }: { userId: string }) {
           )}
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-2 rail:absolute rail:right-[72px] rail:top-[calc(14px+var(--safe-top))]">
+        <div className="pointer-events-auto flex items-center gap-2">
+          {/* City selector pill: shows the city being browsed and opens the city picker. */}
+          <button
+            type="button"
+            onClick={() => setShowTravel(true)}
+            aria-label="Choose a city"
+            className="glass tap flex h-10 shrink-0 items-center gap-1.5 rounded-chip px-3.5 text-[12.5px] font-semibold"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#01FB9D"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+            <span className="max-w-[130px] truncate">{view ? view.label.split(',')[0] : 'Dallas'}</span>
+            <svg
+              width="11"
+              height="11"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-fg-3"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
           <div className="relative">
             <button
               ref={layersButtonRef}
@@ -1086,25 +1262,6 @@ export function MapScreen({ userId }: { userId: string }) {
             )}
           </div>
 
-          <button
-            type="button"
-            aria-expanded={filtersOpen}
-            onClick={() => {
-              setFiltersOpen(true);
-              setLayersOpen(false);
-            }}
-            className={`tap relative flex h-10 items-center gap-2 rounded-[14px] border bg-ink-850/90 px-3.5 text-[12px] font-semibold backdrop-blur-md ${
-              filterCount ? 'border-sel-border text-green' : 'border-line-2'
-            }`}
-          >
-            Filter
-            {filterCount > 0 && (
-              <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-green px-1 text-[10px] font-bold text-ink-950">
-                {filterCount}
-              </span>
-            )}
-          </button>
-
           {demo && (
             <span className="ml-auto rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-warning backdrop-blur-md">
               Demo data
@@ -1145,11 +1302,16 @@ export function MapScreen({ userId }: { userId: string }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setChip(c.key)}
-                className={`chip shrink-0 bg-ink-850/90 backdrop-blur-md ${active ? 'chip-selected' : ''}`}
+                className={`chip shrink-0 backdrop-blur-md ${active ? 'chip-selected' : 'bg-ink-850/90'}`}
               >
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.color }} />
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ background: active ? '#070707' : c.color }}
+                />
                 {c.label}
-                <span className="text-[10px] text-fg-4">{count}</span>
+                <span className={active ? 'text-[10px] font-bold text-ink-950/70' : 'text-[10px] text-fg-4'}>
+                  {count}
+                </span>
               </button>
             );
           })}
@@ -1271,8 +1433,8 @@ export function MapScreen({ userId }: { userId: string }) {
         />
       )}
 
-      {/* Bottom pills: scrubber + counts + visitors */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-5 flex flex-col items-center gap-2 px-3">
+      {/* Bottom composition: the large Ready now pill over the stacked-avatar summary card. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-5 flex flex-col items-center gap-2.5 px-3">
         {scrubOpen ? (
           <div className="glass pointer-events-auto flex w-[min(520px,100%)] flex-col gap-2 rounded-sheet px-4 py-3">
             <div className="flex items-center justify-between">
@@ -1321,24 +1483,107 @@ export function MapScreen({ userId }: { userId: string }) {
           <button
             type="button"
             onClick={() => setScrubOpen(true)}
-            className="tap pointer-events-auto flex items-center gap-2 rounded-chip border border-line-2 bg-ink-850/90 px-4 text-[13px] font-semibold backdrop-blur-md"
+            aria-label="Ready now: open the time scrubber"
+            className="tap pointer-events-auto flex items-center gap-3 rounded-chip border border-[rgba(1,251,157,0.5)] bg-ink-850/90 py-2.5 pl-4 pr-5 shadow-[0_0_28px_rgba(1,251,157,0.28)] backdrop-blur-md"
           >
-            <span className="h-2 w-2 rounded-full bg-green" />
-            {scrubbed ? `In ${fmtDur(scrub)}` : 'Right now'}
-            <span className="font-normal text-fg-3">
-              {nowCount} available · {shown.length} shown
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(1,251,157,0.65)]">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="#070707"
+                aria-hidden="true"
+              >
+                <path d="M13 2 4.6 13.4h6L9.4 22 19 10.2h-6.2L13 2z" />
+              </svg>
             </span>
+            <span className="flex flex-col items-start leading-tight">
+              <span className="text-[15px] font-bold">{scrubbed ? `In ${fmtDur(scrub)}` : 'Ready now'}</span>
+              <span className="text-[11px] font-normal text-fg-3">
+                {nowCount} available · {shown.length} shown
+              </span>
+            </span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#01FB9D"
+              strokeWidth={2.4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 15l6-6 6 6" />
+            </svg>
           </button>
         )}
-        {visitors.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowVisitors(true)}
-            className="tap pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850/90 px-3.5 text-[13px] font-medium backdrop-blur-md"
-          >
-            <PlaneIcon /> {visitors.length} visiting
-          </button>
-        )}
+
+        {/* Summary card: stacked avatars of the people shown, with the real nearby and online counts. */}
+        <div className="glass pointer-events-auto flex w-[min(520px,100%)] items-center gap-3 rounded-sheet px-4 py-3">
+          <span className="flex shrink-0 -space-x-2.5" aria-hidden="true">
+            {shown.length === 0 ? (
+              <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-ink-900 bg-ink-800 text-[15px] font-bold text-green">
+                π
+              </span>
+            ) : (
+              shown.slice(0, 4).map((p) => (
+                <span
+                  key={p.id}
+                  className="flex h-[34px] w-[34px] items-center justify-center overflow-hidden rounded-full border-2 border-ink-900 bg-ink-800"
+                  style={
+                    p.photo
+                      ? {
+                          backgroundImage: `url('${p.photo.replace(/[()'"]/g, '')}')`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center',
+                          filter: `blur(${pinPhotoBlur(p)}px)`,
+                        }
+                      : undefined
+                  }
+                >
+                  {!p.photo && (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#666666"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
+                    </svg>
+                  )}
+                </span>
+              ))
+            )}
+          </span>
+          <span className="flex min-w-0 flex-1 items-center gap-3.5 text-[12px] text-fg-3">
+            <span>
+              <strong className="text-[15px] font-bold text-fg">{shown.length}</strong> nearby
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span
+                className="h-[7px] w-[7px] rounded-full bg-green"
+                style={{ boxShadow: '0 0 7px rgba(1,251,157,0.9)' }}
+              />
+              <span>
+                <strong className="text-[15px] font-bold text-fg">{onlineCount}</strong> online now
+              </span>
+            </span>
+          </span>
+          {visitors.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowVisitors(true)}
+              className="tap flex shrink-0 items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850/90 px-3 text-[12px] font-medium"
+            >
+              <PlaneIcon /> {visitors.length} visiting
+            </button>
+          )}
+        </div>
       </div>
 
       {/* π assistant */}
@@ -1347,7 +1592,7 @@ export function MapScreen({ userId }: { userId: string }) {
           type="button"
           onClick={() => setAiOpen(true)}
           aria-label="Chat with πroka"
-          className="tap absolute bottom-[calc(78px+var(--safe-bottom))] right-3.5 z-40 flex h-12 items-center gap-2 rounded-chip border border-sel-border bg-ink-850/95 pl-1.5 pr-4 shadow-float backdrop-blur-md rail:bottom-4"
+          className="tap absolute bottom-[calc(168px+var(--safe-bottom))] right-3.5 z-40 flex h-12 items-center gap-2 rounded-chip border border-sel-border bg-ink-850/95 pl-1.5 pr-4 shadow-float backdrop-blur-md rail:bottom-4"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-green text-[18px] font-bold text-ink-950">
             π
@@ -1372,7 +1617,7 @@ export function MapScreen({ userId }: { userId: string }) {
       {promo && (
         <div
           role="status"
-          className="glass absolute bottom-[calc(150px+var(--safe-bottom))] left-1/2 z-40 flex w-[min(460px,calc(100%-24px))] -translate-x-1/2 items-center gap-3 rounded-sheet border-sel-border p-3 rail:bottom-[86px]"
+          className="glass absolute bottom-[calc(246px+var(--safe-bottom))] left-1/2 z-40 flex w-[min(460px,calc(100%-24px))] -translate-x-1/2 items-center gap-3 rounded-sheet border-sel-border p-3 rail:bottom-[86px]"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-green text-ink-950">
             <svg
