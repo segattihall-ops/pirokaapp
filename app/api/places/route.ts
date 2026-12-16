@@ -88,6 +88,7 @@ const Suggest = z.object({
   name: z.string().trim().min(2).max(80),
   kind: z.enum(PLACE_KINDS),
   address: z.string().trim().max(160).optional(),
+  description: z.string().trim().max(1000).optional(),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
 });
@@ -100,7 +101,7 @@ export async function POST(request: Request) {
 
   const parsed = Suggest.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Invalid place' }, { status: 400 });
-  const { name, kind, address, lat, lng } = parsed.data;
+  const { name, kind, address, description, lat, lng } = parsed.data;
 
   const dayAgo = new Date(Date.now() - 86400_000).toISOString();
   const { count } = await supabaseAdmin
@@ -113,11 +114,19 @@ export async function POST(request: Request) {
   await ensureUserRow(session);
   const { data, error } = await supabaseAdmin
     .from('places')
-    .insert({ name, kind, address: address || null, geo: `POINT(${lng} ${lat})`, verified: false, created_by: session.userId })
+    .insert({
+      name,
+      kind,
+      address: address || null,
+      description: description || null,
+      geo: `POINT(${lng} ${lat})`,
+      verified: false,
+      created_by: session.userId,
+    })
     .select('id')
     .single();
   if (error) {
-    if (isMissingSchema(error)) return NextResponse.json(schemaPendingResponse('012_places'), { status: 503 });
+    if (isMissingSchema(error)) return NextResponse.json(schemaPendingResponse('057_place_descriptions'), { status: 503 });
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
   return NextResponse.json({ id: data.id });

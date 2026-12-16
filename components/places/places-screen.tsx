@@ -383,6 +383,7 @@ function SuggestSheet({ pos, onClose, onCreated }: { pos: Position; onClose: () 
   const [name, setName] = useState('');
   const [kind, setKind] = useState('bar');
   const [address, setAddress] = useState('');
+  const [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -392,7 +393,14 @@ function SuggestSheet({ pos, onClose, onCreated }: { pos: Position; onClose: () 
     const r = await fetch('/api/places', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, kind, address: address || undefined, lat: pos.lat, lng: pos.lon }),
+      body: JSON.stringify({
+        name,
+        kind,
+        address: address || undefined,
+        description: description.trim() || undefined,
+        lat: pos.lat,
+        lng: pos.lon,
+      }),
     });
     setBusy(false);
     if (!r.ok) return setErr((await r.json().catch(() => ({}))).error ?? 'Could not add place');
@@ -425,6 +433,14 @@ function SuggestSheet({ pos, onClose, onCreated }: { pos: Position; onClose: () 
         placeholder="Address (optional)"
         className="input h-12"
         maxLength={160}
+      />
+      <textarea
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        placeholder="Description and notes (optional) — what is this place, what should people know?"
+        className="input min-h-20 py-3"
+        maxLength={1000}
+        rows={3}
       />
       {err && (
         <p role="alert" className="text-[12px] text-danger">

@@ -34,6 +34,10 @@ export function PlaceDetailSheet({
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [chatErr, setChatErr] = useState('');
+  const [descDraft, setDescDraft] = useState<string | null>(null);
+  const [descBusy, setDescBusy] = useState(false);
+  const [descErr, setDescErr] = useState('');
+  const [reported, setReported] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
@@ -93,6 +97,39 @@ export function PlaceDetailSheet({
     load();
   };
 
+  const saveDescription = async () => {
+    if (!d || descDraft === null) return;
+    setDescBusy(true);
+    setDescErr('');
+    const r = await fetch(`/api/places/${placeId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: descDraft.trim() || null }),
+    });
+    setDescBusy(false);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return setDescErr(j.error ?? 'Could not save');
+    setD({ ...d, description: j.description ?? null });
+    setDescDraft(null);
+    onChanged?.();
+  };
+
+  /** Moderation runs through the existing report flow: the report targets the member who
+   *  suggested the place, with the place and its current description named in the details. */
+  const reportPlace = async () => {
+    if (!d?.createdBy) return;
+    const r = await fetch('/api/safety/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        targetId: d.createdBy,
+        reason: 'other',
+        details: `Place report: "${d.name}" (${d.id}). Current description: ${d.description ? `"${d.description.slice(0, 500)}"` : '(none)'}`,
+      }),
+    });
+    if (r.ok) setReported(true);
+  };
+
   const mine = d?.my?.kind ?? null;
 
   return (
@@ -150,6 +187,66 @@ export function PlaceDetailSheet({
               </div>
             ))}
           </div>
+
+          {(d.description || d.mine || d.createdBy) && (
+            <section className="flex flex-col gap-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">About this place</p>
+              {descDraft !== null && d.mine ? (
+                <>
+                  <textarea
+                    value={descDraft}
+                    onChange={(e) => setDescDraft(e.target.value)}
+                    placeholder="What is this place, what should people know?"
+                    className="input min-h-20 py-2.5 text-[13px]"
+                    maxLength={1000}
+                    rows={3}
+                    autoFocus
+                  />
+                  {descErr && (
+                    <p role="alert" className="text-[12px] text-danger">
+                      {descErr}
+                    </p>
+                  )}
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={descBusy}
+                      onClick={saveDescription}
+                      className="chip chip-selected h-9 flex-1 justify-center"
+                    >
+                      {descBusy ? 'Saving…' : 'Save description'}
+                    </button>
+                    <button type="button" onClick={() => setDescDraft(null)} className="chip h-9 flex-1 justify-center">
+                      Cancel
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {d.description ? (
+                    <p className="whitespace-pre-wrap text-[13px] leading-snug text-fg-2">{d.description}</p>
+                  ) : (
+                    <p className="text-[12px] text-fg-4">No description yet.</p>
+                  )}
+                  <div className="flex gap-3 text-[12px]">
+                    {d.mine && (
+                      <button type="button" onClick={() => setDescDraft(d.description ?? '')} className="tap font-semibold text-green">
+                        {d.description ? 'Edit description' : 'Add a description'}
+                      </button>
+                    )}
+                    {!d.mine && d.createdBy &&
+                      (reported ? (
+                        <span className="text-fg-4">Reported, our team will take a look</span>
+                      ) : (
+                        <button type="button" onClick={reportPlace} className="tap text-fg-4 underline underline-offset-2">
+                          Report this place
+                        </button>
+                      ))}
+                  </div>
+                </>
+              )}
+            </section>
+          )}
 
           <div className="flex gap-2">
             <button
