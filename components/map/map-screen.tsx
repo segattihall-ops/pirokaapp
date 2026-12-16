@@ -182,6 +182,8 @@ export function MapScreen({ userId }: { userId: string }) {
   // permanently occupy the map once dismissed (per session).
   const [intentDismissed, setIntentDismissed] = useState(false);
   const [zeroDismissed, setZeroDismissed] = useState(false);
+  // Fix round 2: the merged location prompt is dismissible too (per session, like the others).
+  const [locDismissed, setLocDismissed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [scrub, setScrub] = useState(0); // minutes 0..360
   const [scrubOpen, setScrubOpen] = useState(false);
@@ -236,7 +238,10 @@ export function MapScreen({ userId }: { userId: string }) {
   const locate = useCallback(async (ask: boolean) => {
     const p = await getPosition({ ask, fresh: true });
     setPos(p);
-    if (!p.precise) setNotice(ask ? 'Location permission denied — showing your approximate area.' : '');
+    // Fix round 2: an imprecise position no longer writes the location-denied text into the
+    // generic notice line (that stacked a third element on top of the intent pill and the
+    // "Use my location" button). The merged location prompt in the top slot derives straight
+    // from pos.precise instead.
     const r = await fetch('/api/me/location', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1065,6 +1070,12 @@ export function MapScreen({ userId }: { userId: string }) {
   };
 
   const zeroVisible = Boolean(pos && loaded && configured && people.length === 0 && !zeroDismissed);
+  // Fix round 2: the top notice slot holds ONE slim element at a time. The intent prompt takes
+  // precedence while no intent is set; the merged location prompt (approximate-area state plus
+  // the "Use my location" action, in one dismissible pill) takes the slot only once the intent
+  // prompt is set or dismissed. In a travel view your pin stays home, so no location prompt.
+  const showIntentPrompt = !status?.intent && !intentDismissed;
+  const showLocPrompt = !showIntentPrompt && Boolean(pos && !pos.precise && !view && !locDismissed);
   const despActive = Boolean(desperate?.active);
   const despLeftMin = desperate?.active
     ? Math.max(0, Math.ceil((new Date(desperate.active.until).getTime() - now) / 60_000))
@@ -1167,39 +1178,53 @@ export function MapScreen({ userId }: { userId: string }) {
           })}
         </div>
 
-        {/* Intent prompt: shown only until an intent is set or the prompt is dismissed; it never
-            permanently occupies the map (round 3 declutter). Your live intent rides on your own
-            pin's label and is edited from your profile card. Desperate moved to that card too. */}
-        {(!status?.intent && !intentDismissed) || (pos && !pos.precise && !view) ? (
+        {/* Notice slot (fix round 2): exactly one slim element at a time. The intent prompt
+            takes the slot while no intent is set (round 3 declutter: it never permanently
+            occupies the map; your live intent rides on your own pin's label and is edited from
+            your profile card). Once the intent prompt is set or dismissed, the merged location
+            prompt takes the slot: ONE compact dismissible pill that states the approximate-area
+            situation and carries the "Use my location" action. The old layout stacked the
+            intent pill, a separate location button and the location-denied banner together. */}
+        {showIntentPrompt ? (
           <div className="flex flex-wrap items-center gap-2">
-            {!status?.intent && !intentDismissed && (
-              <span className="glass pointer-events-auto flex items-center gap-1 rounded-chip py-1 pl-4 pr-1.5">
-                <button
-                  type="button"
-                  onClick={() => setShowStatus(true)}
-                  className="tap-link text-[13px] font-semibold"
-                >
-                  Set your intent
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIntentDismissed(true)}
-                  aria-label="Dismiss the intent prompt"
-                  className="tap flex h-8 w-8 items-center justify-center rounded-full text-fg-3 hover:text-fg"
-                >
-                  <CloseIcon size={13} />
-                </button>
-              </span>
-            )}
-            {pos && !pos.precise && !view && (
+            <span className="glass pointer-events-auto flex items-center gap-1 rounded-chip py-1 pl-4 pr-1.5">
+              <button
+                type="button"
+                onClick={() => setShowStatus(true)}
+                className="tap-link text-[13px] font-semibold"
+              >
+                Set your intent
+              </button>
+              <button
+                type="button"
+                onClick={() => setIntentDismissed(true)}
+                aria-label="Dismiss the intent prompt"
+                className="tap flex h-8 w-8 items-center justify-center rounded-full text-fg-3 hover:text-fg"
+              >
+                <CloseIcon size={13} />
+              </button>
+            </span>
+          </div>
+        ) : showLocPrompt ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="glass pointer-events-auto flex items-center gap-1.5 rounded-chip py-1 pl-4 pr-1.5">
+              <span className="text-[13px] text-fg-2">Showing your approximate area.</span>
               <button
                 type="button"
                 onClick={() => locate(true).then(refresh)}
-                className="tap pointer-events-auto shrink-0 rounded-[14px] border border-line-2 bg-ink-850/90 px-4 text-[13px] font-medium text-green backdrop-blur-md"
+                className="tap-link text-[13px] font-semibold text-green"
               >
                 Use my location
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => setLocDismissed(true)}
+                aria-label="Dismiss the location prompt"
+                className="tap flex h-8 w-8 items-center justify-center rounded-full text-fg-3 hover:text-fg"
+              >
+                <CloseIcon size={13} />
+              </button>
+            </span>
           </div>
         ) : null}
 
@@ -1368,6 +1393,52 @@ export function MapScreen({ userId }: { userId: string }) {
           </div>
         )}
 
+        {/* Growth banner (fix round 2): in flow in this bottom stack, in the same slot family
+            as the zero state card above. It used to float absolutely over the map with magic
+            bottom offsets, where it covered the self pin's "You" label and reached the locate
+            and Ask πroka buttons before disappearing. In flow it can never cover the pin or
+            the right control cluster, and its auto-dismiss never shifts any control. */}
+        {promo && (
+          <div
+            role="status"
+            className="glass pointer-events-auto flex w-[min(460px,100%)] animate-[piIn_.45s_ease-out_both] items-center gap-3 rounded-sheet border-sel-border p-3"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-green text-ink-950">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d={promo.d} />
+              </svg>
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[13px] font-bold">{promo.title}</span>
+              <span className="text-[12px] leading-snug text-fg-2">{promo.sub}</span>
+            </span>
+            <a
+              href={promo.go === 'testing' ? '/app/places?tab=testing' : '/app/me#billing'}
+              className="shrink-0 rounded-[10px] bg-white px-3 py-2 text-[12px] font-semibold text-ink-950"
+              onClick={() => setPromo(null)}
+            >
+              {promo.cta}
+            </a>
+            <button
+              type="button"
+              onClick={() => setPromo(null)}
+              aria-label="Dismiss"
+              className="tap shrink-0 text-[18px] text-fg-3"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
         {scrubOpen ? (
           <div className="glass pointer-events-auto flex w-[min(520px,100%)] flex-col gap-2 rounded-sheet px-4 py-3">
             <div className="flex items-center justify-between">
@@ -1515,52 +1586,6 @@ export function MapScreen({ userId }: { userId: string }) {
           }}
           onClose={() => setAiOpen(false)}
         />
-      )}
-
-      {/* Growth banner */}
-      {promo && (
-        <div
-          role="status"
-          className={`glass absolute left-1/2 z-40 flex w-[min(460px,calc(100%-24px))] -translate-x-1/2 items-center gap-3 rounded-sheet border-sel-border p-3 rail:bottom-[86px] ${
-            zeroVisible
-              ? 'bottom-[calc(316px+var(--safe-bottom))]'
-              : 'bottom-[calc(246px+var(--safe-bottom))]'
-          }`}
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-green text-ink-950">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d={promo.d} />
-            </svg>
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-[13px] font-bold">{promo.title}</span>
-            <span className="text-[12px] leading-snug text-fg-2">{promo.sub}</span>
-          </span>
-          <a
-            href={promo.go === 'testing' ? '/app/places?tab=testing' : '/app/me#billing'}
-            className="shrink-0 rounded-[10px] bg-white px-3 py-2 text-[12px] font-semibold text-ink-950"
-            onClick={() => setPromo(null)}
-          >
-            {promo.cta}
-          </a>
-          <button
-            type="button"
-            onClick={() => setPromo(null)}
-            aria-label="Dismiss"
-            className="tap shrink-0 text-[18px] text-fg-3"
-          >
-            ×
-          </button>
-        </div>
       )}
 
       {showStatus && (
