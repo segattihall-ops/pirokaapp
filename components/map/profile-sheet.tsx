@@ -224,7 +224,7 @@ export function ProfileSheet({
               <span
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink-900 text-[13px] font-bold text-green"
                 style={{
-                  background: `conic-gradient(#34d399 ${Math.round((match.score / 100) * 360)}deg, rgba(255,255,255,0.12) 0)`,
+                  background: `conic-gradient(#01FB9D ${Math.round((match.score / 100) * 360)}deg, rgba(255,255,255,0.12) 0)`,
                 }}
                 aria-label={`${match.score}% your type`}
               >

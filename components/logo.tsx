@@ -14,14 +14,39 @@ export function LogoTile({ size = 40, className = '' }: { size?: number; classNa
       π
       <span
         className="absolute rounded-full bg-green"
-        style={{ width: 7, height: 7, top: 6, right: 6, boxShadow: '0 0 8px #34d399' }}
+        style={{ width: 7, height: 7, top: 6, right: 6, boxShadow: '0 0 8px #01FB9D' }}
       />
     </span>
   );
 }
 
-export function Wordmark({ className = '' }: { className?: string }) {
-  return <span className={`text-[17px] font-semibold tracking-[-0.02em] text-fg ${className}`}>πroka</span>;
+/**
+ * Chrome wordmark: the π in neon emerald with a soft glow, "roka" in a white chrome gradient.
+ * This is the brand lockup the owner mockups use in the map header, login and empty states.
+ */
+export function Wordmark({ className = '', size = 17 }: { className?: string; size?: number }) {
+  return (
+    <span
+      className={`font-semibold tracking-[-0.02em] ${className}`}
+      style={{ fontSize: size, lineHeight: 1 }}
+      aria-label="πroka"
+    >
+      <span aria-hidden style={{ color: '#01FB9D', textShadow: '0 0 14px rgba(1,251,157,0.75)' }}>
+        π
+      </span>
+      <span
+        aria-hidden
+        style={{
+          background: 'linear-gradient(180deg,#ffffff 0%,#ececec 42%,#8f8f8f 76%,#d9d9d9 100%)',
+          WebkitBackgroundClip: 'text',
+          backgroundClip: 'text',
+          color: 'transparent',
+        }}
+      >
+        roka
+      </span>
+    </span>
+  );
 }
 
 export function LogoLockup({ href = '/', tagline = false }: { href?: string; tagline?: boolean }) {

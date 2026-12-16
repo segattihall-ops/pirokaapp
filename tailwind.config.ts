@@ -10,11 +10,11 @@ export default {
       colors: {
         ink: { 950: '#070707', 900: '#0a0a0a', 850: '#0e0e0e', 800: '#111111', 750: '#1a1a1a' },
         fg: { DEFAULT: '#f5f5f5', 2: '#cccccc', 3: '#999999', 4: '#666666' },
-        green: { DEFAULT: '#34d399', hover: '#6ee7b7' },
+        green: { DEFAULT: '#01FB9D', hover: '#4dffba' },
         danger: '#f87171',
         warning: '#fbbf24',
         line: { 1: 'rgba(255,255,255,0.06)', 2: 'rgba(255,255,255,0.1)', 3: 'rgba(255,255,255,0.14)' },
-        sel: { border: 'rgba(52,211,153,0.75)', fill: 'rgba(52,211,153,0.14)' },
+        sel: { border: 'rgba(1,251,157,0.75)', fill: 'rgba(1,251,157,0.14)' },
       },
       fontFamily: { sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
       fontSize: {
@@ -33,7 +33,8 @@ export default {
         panel: '30px 0 80px rgba(0,0,0,0.55)',
         sheet: '0 -30px 80px rgba(0,0,0,0.6)',
         pin: '0 6px 16px rgba(0,0,0,0.55)',
-        glow: '0 0 30px rgba(52,211,153,0.15)',
+        glow: '0 0 30px rgba(1,251,157,0.22)',
+        pinglow: '0 0 18px rgba(1,251,157,0.55), 0 6px 16px rgba(0,0,0,0.55)',
       },
       backgroundImage: {
         glass: 'linear-gradient(155deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02) 50%)',
@@ -45,9 +46,9 @@ export default {
         slideR: { from: { opacity: '0', transform: 'translateX(24px)' }, to: { opacity: '1', transform: 'none' } },
         pinIn: { from: { opacity: '0', scale: '.5' }, to: { opacity: '1', scale: '1' } },
         piPulse: {
-          '0%': { boxShadow: '0 0 0 0 rgba(52,211,153,.6)' },
-          '70%': { boxShadow: '0 0 0 16px rgba(52,211,153,0)' },
-          '100%': { boxShadow: '0 0 0 0 rgba(52,211,153,0)' },
+          '0%': { boxShadow: '0 0 0 0 rgba(1,251,157,.6)' },
+          '70%': { boxShadow: '0 0 0 16px rgba(1,251,157,0)' },
+          '100%': { boxShadow: '0 0 0 0 rgba(1,251,157,0)' },
         },
         piBreathe: { '0%,100%': { scale: '.85', opacity: '.55' }, '50%': { scale: '1.08', opacity: '1' } },
         piDash: { to: { strokeDashoffset: '-28' } },

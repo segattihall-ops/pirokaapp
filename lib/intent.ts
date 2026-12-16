@@ -23,10 +23,10 @@ export const INTENT_ORDER: Intent[] = [
 
 /** Colour system: green = available people, white = later / places, grey = just looking. */
 export const INTENTS: Record<Intent, { label: string; color: string; hint: string }> = {
-  now: { label: 'Available now', color: '#34d399', hint: 'Free right now' },
-  next: { label: 'Next hour', color: '#34d399', hint: 'Free within the hour' },
-  hosting: { label: 'Hosting', color: '#34d399', hint: 'Can host at my place' },
-  travel: { label: 'Can travel', color: '#34d399', hint: 'Will come to you' },
+  now: { label: 'Available now', color: '#01FB9D', hint: 'Free right now' },
+  next: { label: 'Next hour', color: '#01FB9D', hint: 'Free within the hour' },
+  hosting: { label: 'Hosting', color: '#01FB9D', hint: 'Can host at my place' },
+  travel: { label: 'Can travel', color: '#01FB9D', hint: 'Will come to you' },
   tonight: { label: 'Tonight', color: '#f5f5f5', hint: 'Later today' },
   later: { label: 'Later', color: '#f5f5f5', hint: 'This week' },
   visiting: { label: 'Visiting', color: '#f5f5f5', hint: 'In town for a bit' },
@@ -60,9 +60,9 @@ export const fmtDur = (m: number) => {
 export type IntentChip = 'all' | 'now' | 'tonight' | 'hosting' | 'visitors';
 export const INTENT_CHIPS: { key: IntentChip; label: string; color: string }[] = [
   { key: 'all', label: 'Everyone', color: '#999999' },
-  { key: 'now', label: 'Now', color: '#34d399' },
+  { key: 'now', label: 'Now', color: '#01FB9D' },
   { key: 'tonight', label: 'Tonight', color: '#f5f5f5' },
-  { key: 'hosting', label: 'Hosting', color: '#34d399' },
+  { key: 'hosting', label: 'Hosting', color: '#01FB9D' },
   { key: 'visitors', label: 'Visitors', color: '#f5f5f5' },
 ];
 

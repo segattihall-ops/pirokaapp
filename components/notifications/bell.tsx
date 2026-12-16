@@ -31,7 +31,7 @@ const ICON: Record<string, string> = {
 };
 
 function NoticeGlyph({ kind }: { kind: string }) {
-  const color = kind === 'safety' ? '#fbbf24' : ['status', 'match'].includes(kind) ? '#34d399' : '#f5f5f5';
+  const color = kind === 'safety' ? '#fbbf24' : ['status', 'match'].includes(kind) ? '#01FB9D' : '#f5f5f5';
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d={ICON[kind] ?? ICON.message} />
@@ -104,16 +104,18 @@ export function NotificationBell({ className = '' }: { className?: string }) {
         type="button"
         onClick={show}
         aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-        className={`tap relative flex h-11 w-11 items-center justify-center rounded-[14px] border border-line-2 bg-ink-850/90 text-fg-2 backdrop-blur-md hover:text-fg ${className}`}
+        className={`glass tap relative flex h-11 w-11 items-center justify-center rounded-full text-fg-2 hover:text-fg ${className}`}
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6" />
           <path d="M10 19a2 2 0 0 0 4 0" />
         </svg>
         {unread > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 min-w-[18px] rounded-chip bg-green px-1 text-center text-[10px] font-bold leading-[18px] text-ink-950">
-            {unread > 99 ? '99+' : unread}
-          </span>
+          <span
+            aria-hidden
+            className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-green"
+            style={{ boxShadow: '0 0 8px rgba(1,251,157,0.9)' }}
+          />
         )}
       </button>
       {open && (

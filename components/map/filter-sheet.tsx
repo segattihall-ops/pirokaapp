@@ -76,7 +76,7 @@ export function FilterSheet({
 
   return (
     <Sheet title="Filter" onClose={onClose}>
-      <div className="flex flex-col gap-2.5 rounded-card border border-sel-border bg-gradient-to-br from-[rgba(52,211,153,0.12)] to-transparent p-3.5">
+      <div className="flex flex-col gap-2.5 rounded-card border border-sel-border bg-gradient-to-br from-[rgba(1,251,157,0.12)] to-transparent p-3.5">
         <span className="flex items-center gap-2.5 text-[14px] font-semibold">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green text-[15px] font-bold text-ink-950">
             π

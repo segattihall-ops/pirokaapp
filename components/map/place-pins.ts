@@ -80,7 +80,7 @@ export function hotspotLabelElement(count: number, up: boolean): HTMLElement {
   const el = document.createElement('div');
   el.setAttribute('aria-hidden', 'true');
   el.style.cssText =
-    'transform:translate(-50%,-50%);white-space:nowrap;padding:4px 9px;border-radius:999px;background:rgba(7,7,7,.82);border:1px solid rgba(52,211,153,.75);color:#f5f5f5;font:600 11px/1 Geist,sans-serif;pointer-events:none';
+    'transform:translate(-50%,-50%);white-space:nowrap;padding:4px 9px;border-radius:999px;background:rgba(7,7,7,.82);border:1px solid rgba(1,251,157,.75);color:#f5f5f5;font:600 11px/1 Geist,sans-serif;pointer-events:none';
   el.textContent = `${count} now ${up ? '↑' : '↓'}`;
   return el;
 }

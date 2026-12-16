@@ -31,9 +31,12 @@ export const PIROKA_BASEMAP_STYLE: StyleSpecification = {
       type: 'raster',
       source: 'esri-dark-base',
       paint: {
-        'raster-saturation': -1,
-        'raster-contrast': 0.05,
-        'raster-brightness-max': 1,
+        // Owner mockup direction: a deep near-black city, not a flat grayscale canvas. Partial saturation
+        // keeps a hint of the source colour, contrast lifts the street network, and the neon grid overlay
+        // (map-screen) supplies the green street emphasis on top.
+        'raster-saturation': -0.55,
+        'raster-contrast': 0.16,
+        'raster-brightness-max': 0.94,
       },
     },
     {
@@ -41,8 +44,9 @@ export const PIROKA_BASEMAP_STYLE: StyleSpecification = {
       type: 'raster',
       source: 'esri-dark-reference',
       paint: {
-        'raster-saturation': -1,
-        'raster-opacity': 0.98,
+        'raster-saturation': -0.55,
+        'raster-contrast': 0.1,
+        'raster-opacity': 0.92,
       },
     },
   ],
