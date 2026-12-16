@@ -6,7 +6,7 @@ import { QuickExit } from '@/components/safety/quick-exit';
 import { PinLock } from '@/components/safety/pin-lock';
 
 /**
- * App shell: 80px rail on desktop (≥820px), 66px bottom tab bar on mobile.
+ * App shell: 80px rail on desktop (≥820px), floating glass pill tab bar on mobile.
  * Children fill the remaining viewport; each tab decides its own scroll behavior.
  */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -19,7 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <AnnouncementBanner />
       <QuickExit />
       <PinLock />
-      <main className="min-h-dvh pb-[calc(66px+var(--safe-bottom))] rail:pb-0 rail:pl-rail">{children}</main>
+      <main className="min-h-dvh pb-[calc(92px+var(--safe-bottom))] rail:pb-0 rail:pl-rail">{children}</main>
     </div>
   );
 }

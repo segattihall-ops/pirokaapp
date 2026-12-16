@@ -51,11 +51,16 @@ function NavLink({ item, variant, badge }: { item: Item; variant: 'rail' | 'tab'
       href={item.href}
       aria-current={active ? 'page' : undefined}
       className={`${base} tap transition-colors ${active ? 'text-green' : 'text-fg-3 hover:text-fg'} ${
-        active && variant === 'rail' ? 'bg-white/[0.09] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]' : ''
+        active && variant === 'rail'
+          ? 'bg-green/[0.14] shadow-[inset_0_0_0_1px_rgba(1,251,157,0.45)]'
+          : ''
       }`}
     >
       {active && variant === 'tab' && (
-        <span aria-hidden className="absolute left-[28%] right-[28%] top-0 h-[2px] rounded-full bg-green" />
+        <span
+          aria-hidden
+          className="absolute bottom-[6px] left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-full bg-green shadow-[0_0_10px_rgba(1,251,157,0.8)]"
+        />
       )}
       {active && variant === 'rail' && (
         <span aria-hidden className="absolute -left-[10px] top-3 h-[34px] w-[3px] rounded-full bg-green" />
@@ -68,7 +73,9 @@ function NavLink({ item, variant, badge }: { item: Item; variant: 'rail' | 'tab'
           </span>
         ) : null}
       </span>
-      <span className="text-nav">{t(item.key)}</span>
+      <span className={variant === 'tab' ? 'text-[11px] font-semibold leading-none tracking-[0.08em]' : 'text-nav'}>
+        {t(item.key)}
+      </span>
     </Link>
   );
 }
@@ -106,16 +113,15 @@ export function Rail({ unread = 0 }: { unread?: number }) {
   );
 }
 
-/** 66px bottom tab bar — mobile (<820px). Respects the home-indicator safe area. */
+/** Floating glass pill tab bar — mobile (<820px). Lifted ~10px plus the home-indicator safe area off the bottom. */
 export function TabBar({ unread = 0 }: { unread?: number }) {
   return (
-    <nav
-      aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(66px+var(--safe-bottom))] border-t border-line-1 bg-ink-850/95 pb-[var(--safe-bottom)] backdrop-blur-md rail:hidden"
-    >
-      {ITEMS.map((it) => (
-        <NavLink key={it.href} item={it} variant="tab" badge={it.href === '/app/chats' ? unread : 0} />
-      ))}
+    <nav aria-label="Primary" className="fixed inset-x-3 bottom-[calc(10px+var(--safe-bottom))] z-40 rail:hidden">
+      <div className="glass flex h-[68px] items-stretch rounded-full px-1.5 shadow-float">
+        {ITEMS.map((it) => (
+          <NavLink key={it.href} item={it} variant="tab" badge={it.href === '/app/chats' ? unread : 0} />
+        ))}
+      </div>
     </nav>
   );
 }

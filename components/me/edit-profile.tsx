@@ -8,6 +8,29 @@ import { COMM, GENDER, HANDLE_RE, ICONS, ORIENT, PRONOUNS, SHOW_ME, VIS_OPTS } f
 import { PositionSelector } from '@/components/profile/position-selector';
 import { EthnicityFilter } from '@/components/profile/ethnicity-filter';
 import { OriginSelector } from '@/components/profile/origin-selector';
+import { isPaid, planLabel } from '@/lib/billing/plans';
+
+/** One shared section-heading style for the whole editor. */
+const HEADING = 'text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3';
+
+function ShieldCheck({ size = 12 }: { size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" />
+      <path d="M9 11.5l2 2 4-4" />
+    </svg>
+  );
+}
 
 type Profile = {
   handle: string | null;
@@ -157,7 +180,7 @@ export function EditProfile() {
     max: number,
   ) => (
     <section className="glass flex flex-col gap-2 rounded-card px-4 py-3.5">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">
+      <p className={HEADING}>
         {label} <span className="font-normal normal-case tracking-normal text-fg-4">· up to {max}</span>
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -182,72 +205,101 @@ export function EditProfile() {
 
   const slots = Array.from({ length: limit }, (_, i) => i);
 
+  const slotCard = (slot: number, hero = false) => {
+    const ph = photos.find((x) => x.slot === slot);
+    const busy = uploading === slot;
+    return (
+      <div
+        key={slot}
+        className={
+          hero
+            ? 'relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border-2 border-green bg-ink-850 shadow-[0_0_22px_rgba(1,251,157,0.35)]'
+            : `relative aspect-[3/4] overflow-hidden rounded-[14px] border bg-ink-850 ${slot === 0 ? 'border-sel-border' : 'border-line-2'}`
+        }
+      >
+        {ph ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ph.url}
+              alt={slot === 0 ? 'Main photo' : `Album photo ${slot}`}
+              className="h-full w-full object-cover"
+            />
+            {hero && (
+              <span className="pointer-events-none absolute left-2 top-2 rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+                Main
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => pick(slot)}
+              disabled={busy}
+              className="tap absolute bottom-1.5 left-1.5 rounded-chip bg-black/70 px-2.5 text-[11px] font-semibold text-fg"
+            >
+              Replace
+            </button>
+            <button
+              type="button"
+              onClick={() => remove(slot)}
+              disabled={busy}
+              aria-label={`Remove photo ${slot}`}
+              className="tap absolute right-1 top-1 flex items-center justify-center rounded-full bg-black/70 text-[18px] font-bold text-fg"
+            >
+              ×
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => pick(slot)}
+            disabled={busy}
+            aria-label={slot === 0 ? 'Add main photo' : `Add album photo ${slot}`}
+            className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-fg-3 hover:text-fg"
+          >
+            <span className={hero ? 'text-4xl text-green' : 'text-2xl text-green'}>{busy ? '…' : '+'}</span>
+            <span className={hero ? 'text-[13px] font-semibold' : 'text-[11px] font-medium'}>
+              {slot === 0 ? 'Main' : 'Album'}
+            </span>
+          </button>
+        )}
+        {slot > 0 && (
+          <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-chip bg-black/60 px-1.5 text-[10px] text-fg-2">
+            🔒
+          </span>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-4">
+      {/* Editor header pills — only where the loaded profile already carries the data. */}
+      {(p.verified || isPaid(p.plan)) && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {p.verified && (
+            <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2.5 py-1 text-[11px] font-semibold text-green">
+              <ShieldCheck />
+              Verified
+            </span>
+          )}
+          {isPaid(p.plan) && (
+            <span className="inline-flex items-center rounded-chip bg-green px-2.5 py-1 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+              {planLabel(p.plan)}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Photos */}
       <section className="glass flex flex-col gap-2 rounded-card px-4 py-3.5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">
+        <p className={HEADING}>
           Photos{' '}
           <span className="font-normal normal-case tracking-normal text-fg-4">
             · main + {limit - 1} album{limit < 6 ? ' · Plus unlocks 5' : ''}
           </span>
         </p>
-        <div className="grid grid-cols-3 gap-2">
-          {slots.map((slot) => {
-            const ph = photos.find((x) => x.slot === slot);
-            const busy = uploading === slot;
-            return (
-              <div
-                key={slot}
-                className={`relative overflow-hidden rounded-[14px] border bg-ink-850 ${slot === 0 ? 'col-span-1 row-span-1 border-sel-border' : 'border-line-2'} aspect-[3/4]`}
-              >
-                {ph ? (
-                  <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={ph.url}
-                      alt={slot === 0 ? 'Main photo' : `Album photo ${slot}`}
-                      className="h-full w-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => pick(slot)}
-                      disabled={busy}
-                      className="tap absolute bottom-1.5 left-1.5 rounded-chip bg-black/70 px-2.5 text-[11px] font-semibold text-fg"
-                    >
-                      Replace
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => remove(slot)}
-                      disabled={busy}
-                      aria-label={`Remove photo ${slot}`}
-                      className="tap absolute right-1 top-1 flex items-center justify-center rounded-full bg-black/70 text-[18px] font-bold text-fg"
-                    >
-                      ×
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => pick(slot)}
-                    disabled={busy}
-                    aria-label={slot === 0 ? 'Add main photo' : `Add album photo ${slot}`}
-                    className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-fg-3 hover:text-fg"
-                  >
-                    <span className="text-2xl text-green">{busy ? '…' : '+'}</span>
-                    <span className="text-[11px] font-medium">{slot === 0 ? 'Main' : 'Album'}</span>
-                  </button>
-                )}
-                {slot > 0 && (
-                  <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-chip bg-black/60 px-1.5 text-[10px] text-fg-2">
-                    🔒
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        {slotCard(0, true)}
+        <div className="grid grid-cols-3 gap-2">{slots.slice(1).map((slot) => slotCard(slot))}</div>
         <input
           ref={fileRef}
           type="file"
@@ -267,7 +319,7 @@ export function EditProfile() {
 
       {/* Name */}
       <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Name</p>
+        <p className={HEADING}>Name</p>
         <div className="flex gap-2">
           <button
             type="button"
@@ -315,14 +367,14 @@ export function EditProfile() {
       {/* Identity & background — position, ethnicity, origin (saved immediately) */}
       <PositionSelector selected={positionMark} onSelect={savePosition} />
       <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Background</p>
+        <p className={HEADING}>Background</p>
         <EthnicityFilter initialEthnicity={ethnicity} onUpdate={setEthnicity} />
         <OriginSelector initialOrigin={origin ?? undefined} onUpdate={setOrigin} />
       </section>
 
       {/* Show me */}
       <section className="glass flex flex-col gap-2 rounded-card px-4 py-3.5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Show me</p>
+        <p className={HEADING}>Show me</p>
         <div className="flex flex-wrap gap-1.5">
           {SHOW_ME.map(([l, s]) => {
             const on = p.showMe.includes(l);
@@ -355,7 +407,7 @@ export function EditProfile() {
 
       {/* Privacy */}
       <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Privacy</p>
+        <p className={HEADING}>Privacy</p>
         <div className="flex gap-1.5">
           {VIS_OPTS.map(([l, s]) => {
             const v = l.toLowerCase() as Profile['visibility'];
@@ -369,7 +421,7 @@ export function EditProfile() {
                 className={`chip flex-1 flex-col items-start gap-0 py-1.5 ${on ? 'chip-selected' : ''}`}
               >
                 <span>{l}</span>
-                <span className="text-[10px] font-normal text-fg-4">{s}</span>
+                <span className={`text-[10px] font-normal ${on ? 'text-ink-800' : 'text-fg-4'}`}>{s}</span>
               </button>
             );
           })}
@@ -416,7 +468,7 @@ export function EditProfile() {
                   aria-pressed={on}
                   aria-label={name}
                   onClick={() => setP({ ...p, disguiseIcon: id })}
-                  className={`tap flex h-12 w-12 items-center justify-center rounded-[14px] border text-[20px] font-bold ${bg} ${fg} ${on ? 'border-green ring-2 ring-green/40' : 'border-line-2'}`}
+                  className={`tap flex h-12 w-12 items-center justify-center rounded-[14px] border text-[20px] font-bold ${bg} ${fg} ${on ? 'border-green shadow-[0_0_16px_rgba(1,251,157,0.55)] ring-2 ring-green' : 'border-line-2'}`}
                 >
                   {glyph}
                 </button>
@@ -432,7 +484,7 @@ export function EditProfile() {
         </p>
       )}
       {saved && <p className="text-[12px] text-green">Saved.</p>}
-      <div className="sticky bottom-[calc(74px+var(--safe-bottom))] flex gap-2 rail:bottom-4">
+      <div className="sticky bottom-[calc(92px+var(--safe-bottom))] flex gap-2 rail:bottom-4">
         <Link href="/app/me" className="btn-secondary h-12 flex-1">
           Back
         </Link>

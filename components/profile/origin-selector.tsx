@@ -88,7 +88,12 @@ export function OriginSelector({ initialOrigin, onUpdate }: OriginSelectorProps)
               <button
                 key={country.code}
                 onClick={() => handleSelect(country.code)}
-                className="w-full px-3 py-2 text-left text-[12px] hover:bg-line-2 flex items-center gap-2"
+                aria-pressed={selected === country.code}
+                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] ${
+                  selected === country.code
+                    ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]'
+                    : 'hover:bg-line-2'
+                }`}
               >
                 <span className="text-base">{country.flag}</span>
                 <span>{country.name}</span>

@@ -23,7 +23,7 @@ export function PositionSelector({ selected, onSelect }: PositionSelectorProps) 
             onClick={() => onSelect?.(current === position.id ? null : position.id)}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-btn border p-3 text-center text-[12px] font-semibold transition-colors ${
               current === position.id
-                ? 'border-sel-border bg-sel-fill text-green'
+                ? 'border-transparent bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]'
                 : 'border-line-2 bg-ink-850 text-fg-2 hover:border-line-3'
             }`}
           >
@@ -38,7 +38,9 @@ export function PositionSelector({ selected, onSelect }: PositionSelectorProps) 
           aria-pressed={!current}
           onClick={() => onSelect?.(null)}
           className={`min-h-11 rounded-btn border p-3 text-[12px] font-semibold ${
-            !current ? 'border-sel-border bg-sel-fill text-green' : 'border-line-2 bg-ink-850 text-fg-2'
+            !current
+              ? 'border-transparent bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]'
+              : 'border-line-2 bg-ink-850 text-fg-2'
           }`}
         >
           Prefer not to say

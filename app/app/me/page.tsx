@@ -24,6 +24,7 @@ import { EmailVerify } from '@/components/me/email-verify';
 import { PhotoVerify } from '@/components/me/photo-verify';
 import { supabaseAdmin } from '@/lib/db/client';
 import { photoUrl } from '@/lib/upload/storage';
+import { isPaid, planLabel } from '@/lib/billing/plans';
 
 export const metadata: Metadata = { title: 'Me' };
 export const dynamic = 'force-dynamic';
@@ -35,13 +36,41 @@ const ROWS: { label: string; href: string }[] = [
   { label: 'For partners', href: '/partners' },
 ];
 
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-fg-3">{title}</h2>
+      <div className="flex flex-col gap-4">{children}</div>
+    </section>
+  );
+}
+
+function ShieldCheck({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" />
+      <path d="M9 11.5l2 2 4-4" />
+    </svg>
+  );
+}
+
 export default async function MePage() {
   const session = await getSession();
   if (!session) return null;
   const admin = isAdmin(session);
   const [{ data: me }, { data: photo }] = supabaseAdmin
     ? await Promise.all([
-        supabaseAdmin.from('users').select('handle').eq('id', session.userId).maybeSingle(),
+        supabaseAdmin.from('users').select('handle, plan').eq('id', session.userId).maybeSingle(),
         supabaseAdmin
           .from('photos')
           .select('storage_key')
@@ -51,107 +80,142 @@ export default async function MePage() {
       ])
     : [{ data: null }, { data: null }];
   const handle = me?.handle ?? null;
+  const plan = me?.plan ?? null;
   const mainPhoto = await photoUrl(photo?.storage_key);
 
   return (
-    <section className="mx-auto flex w-full max-w-[560px] animate-in flex-col gap-4 px-4 py-6 sm:px-6 sm:py-10">
+    <section className="mx-auto flex w-full max-w-[560px] animate-in flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
       <span className="eyebrow">Me</span>
       <h1 className="text-h2 sm:text-h1">Your profile</h1>
 
-      <div className="glass flex items-center gap-3 rounded-card px-4 py-3.5">
-        <Link
-          href="/app/me/edit"
-          aria-label="Edit profile"
-          className="relative h-20 w-16 shrink-0 overflow-hidden rounded-[14px] bg-ink-800"
-        >
-          {mainPhoto ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={mainPhoto} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center text-[22px] font-bold text-fg-3">
-              {(handle ?? '?').slice(0, 1).toUpperCase()}
-            </span>
-          )}
-        </Link>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold">{handle ? `@${handle}` : 'Anonymous'}</p>
-          <p className="truncate text-[12px] text-fg-3">
-            {session.email ?? session.provider}
-            {session.ageVerified ? ' · 18+ verified' : ''}
-          </p>
-          <Link href="/app/me/edit" className="tap-link text-[12px] font-semibold text-green">
-            Edit profile ›
-          </Link>
+      <Section title="Profile">
+        <div className="glass flex items-center gap-3 rounded-card px-4 py-3.5">
+          <div className="relative shrink-0">
+            <Link
+              href="/app/me/edit"
+              aria-label="Edit profile"
+              className="block h-[84px] w-[84px] overflow-hidden rounded-full bg-ink-800 shadow-[0_0_18px_rgba(1,251,157,0.45)] ring-2 ring-green"
+            >
+              {mainPhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={mainPhoto} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center text-[28px] font-bold text-fg-3">
+                  {(handle ?? '?').slice(0, 1).toUpperCase()}
+                </span>
+              )}
+            </Link>
+            {session.ageVerified && (
+              <span
+                aria-hidden
+                className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_12px_rgba(1,251,157,0.6)] ring-2 ring-ink-950"
+              >
+                <ShieldCheck size={13} />
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold">{handle ? `@${handle}` : 'Anonymous'}</p>
+            <p className="truncate text-[12px] text-fg-3">{session.email ?? session.provider}</p>
+            {(session.ageVerified || isPaid(plan)) && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                {session.ageVerified && (
+                  <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2 py-0.5 text-[11px] font-semibold text-green">
+                    <ShieldCheck size={12} />
+                    18+ verified
+                  </span>
+                )}
+                {isPaid(plan) && (
+                  <span className="inline-flex items-center rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+                    {planLabel(plan)}
+                  </span>
+                )}
+              </div>
+            )}
+            <Link href="/app/me/edit" className="tap-link text-[12px] font-semibold text-green">
+              Edit profile ›
+            </Link>
+          </div>
+          <SignOutButton anonymous={session.anonymous} />
         </div>
-        <SignOutButton anonymous={session.anonymous} />
-      </div>
 
-      <SafeMeetMe />
+        <AlbumInbox />
 
-      <HealthCardMe />
+        <YourType />
 
-      <AlbumInbox />
+        <Admirers />
 
-      <YourType />
+        <FavoritesList />
 
-      <Admirers />
+        <TripsList />
+      </Section>
 
-      <FavoritesList />
+      <Section title="Account">
+        <LanguageSelector />
 
-      <TripsList />
+        <PasskeySettings />
 
-      <Link
-        id="billing"
-        href="/app/me/plan"
-        className="glass flex scroll-mt-4 items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium"
-      >
-        Plan &amp; billing
-        <span className="text-fg-4">›</span>
-      </Link>
+        <EmailVerify />
 
-      <PushToggle />
+        <AccountData />
+      </Section>
 
-      <NotifPrefs />
+      <Section title="Privacy and Safety">
+        <SafeMeetMe />
 
-      <LanguageSelector />
+        <HealthCardMe />
 
-      <PasskeySettings />
+        <PhotoVerify />
 
-      <EmailVerify />
+        <PinSettings />
+      </Section>
 
-      <PhotoVerify />
+      <Section title="Notifications">
+        <PushToggle />
 
-      <PinSettings />
+        <NotifPrefs />
+      </Section>
 
-      <AccountData />
+      <Section title="Plan">
+        <Link
+          id="billing"
+          href="/app/me/plan"
+          className="glass flex scroll-mt-4 items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium"
+        >
+          Plan &amp; billing
+          <span className="text-fg-4">›</span>
+        </Link>
 
-      <FeedbackButton />
+        <ReferralProgram />
 
-      <ReferralProgram />
+        <AmbassadorApply />
+      </Section>
 
-      <AmbassadorApply />
+      <Section title="Support">
+        <FeedbackButton />
 
-      <div className="flex flex-col gap-2">
-        {ROWS.map((r) => (
-          <Link
-            key={r.label}
-            href={r.href}
-            className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium"
-          >
-            {r.label}
-            <span className="text-fg-4">›</span>
-          </Link>
-        ))}
-        {admin && (
-          <Link
-            href="/admin"
-            className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium text-green"
-          >
-            Admin dashboard
-            <span className="text-fg-4">›</span>
-          </Link>
-        )}
-      </div>
+        <div className="flex flex-col gap-2">
+          {ROWS.map((r) => (
+            <Link
+              key={r.label}
+              href={r.href}
+              className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium"
+            >
+              {r.label}
+              <span className="text-fg-4">›</span>
+            </Link>
+          ))}
+          {admin && (
+            <Link
+              href="/admin"
+              className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium text-green"
+            >
+              Admin dashboard
+              <span className="text-fg-4">›</span>
+            </Link>
+          )}
+        </div>
+      </Section>
 
       <DeleteAccount />
     </section>
