@@ -278,6 +278,28 @@
   }
 }
 
+/* Immersive live map (/live-map): the self pin's expanding pulse rings and the
+   rotating radar sweep, ported from the Framer immersive build's keyframes. */
+@keyframes piRingExpand {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes piRadarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Mutual reveal confetti: marks fall from the top and fade. */
 @keyframes piFall {
   from {
