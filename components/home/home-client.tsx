@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react';
 import { Intro } from './intro';
 import { LiveMap } from './live-map';
 import { SignupChat } from './signup-chat';
-import { Wordmark } from '@/components/logo';
 import { PinIcon, ShieldCheckIcon } from '@/components/map/icons';
+import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
 import { useGeo } from './use-geo';
 
 const FOOTER: ReadonlyArray<readonly [label: string, href: string, external?: boolean]> = [
@@ -76,7 +76,39 @@ export function HomeClient({
         <header className="flex animate-[piIn_.7s_ease-out_both] items-center justify-between gap-4 px-[clamp(20px,5vw,64px)] pb-3 pt-[calc(14px+var(--safe-top))] lg:pb-7 lg:pt-[calc(28px+var(--safe-top))]">
           <div className="flex items-center gap-3.5">
             <div className="flex items-baseline gap-3">
-              <Wordmark size={26} />
+              <span
+                className="font-semibold tracking-[-0.02em]"
+                style={{ fontSize: 26, lineHeight: 1 }}
+                aria-label="πroka"
+              >
+                <img
+                  src={PI_GLOSSY_SRC}
+                  alt=""
+                  aria-hidden
+                  draggable={false}
+                  className="pointer-events-none select-none"
+                  style={{
+                    display: 'inline-block',
+                    height: 34,
+                    width: 'auto',
+                    verticalAlign: -4,
+                    marginRight: 1,
+                    filter: 'drop-shadow(0 2px 10px rgba(1,251,157,0.25))',
+                  }}
+                />
+                <span
+                  aria-hidden
+                  style={{
+                    background:
+                      'linear-gradient(180deg,#ffffff 0%,#ececec 42%,#8f8f8f 76%,#d9d9d9 100%)',
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                    color: 'transparent',
+                  }}
+                >
+                  roka
+                </span>
+              </span>
               <span className="hidden h-3.5 w-px self-center bg-[rgba(255,255,255,0.16)] sm:block" />
               <span className="hidden text-[13px] tracking-[0.01em] text-fg-3 sm:block">
                 Know who’s ready.

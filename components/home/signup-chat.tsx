@@ -18,6 +18,7 @@ import { biometricLabel, passkeysSupported, signInWithPasskey } from '@/lib/auth
 import { AFTER_GATE_PATH, APP_PATH, type AuthProvider, type Session } from '@/lib/auth/types';
 import { Wordmark } from '@/components/logo';
 import { ChevronLeftIcon } from '@/components/map/icons';
+import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
 
 type Msg = { id: number; isBot?: boolean; isUser?: boolean; text: string; time?: string };
 type Step = 'ask' | 'action' | 'wait' | 'consent' | 'face' | 'done' | 'emailWait';
@@ -416,8 +417,13 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
         {/* Card header */}
         <div className="flex items-center justify-between border-b border-line-1 px-5 py-[18px]">
           <div className="flex items-center gap-3">
-            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[rgba(1,251,157,0.45)] bg-ink-900 text-[16px] font-bold text-green shadow-[0_0_14px_rgba(1,251,157,0.25)]">
-              π
+            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[rgba(1,251,157,0.45)] bg-ink-900 shadow-[0_0_14px_rgba(1,251,157,0.25)]">
+              <img
+                src={PI_GLOSSY_SRC}
+                alt=""
+                draggable={false}
+                className="h-[30px] w-[30px] object-contain"
+              />
             </div>
             <div className="flex flex-col gap-[3px]">
               <Wordmark size={18} />
@@ -761,8 +767,8 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
 
 function BotAvatar() {
   return (
-    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[rgba(1,251,157,0.35)] bg-ink-900 text-[13px] font-bold text-green">
-      π
+    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[rgba(1,251,157,0.35)] bg-ink-900">
+      <img src={PI_GLOSSY_SRC} alt="" draggable={false} className="h-6 w-6 object-contain" />
     </div>
   );
 }
