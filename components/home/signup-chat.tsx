@@ -199,9 +199,16 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
       } else {
         setStep('wait');
         await signInAnonymously();
-        // Two-tier gate: an anonymous visitor browses the SFW app right away. Consent and the 18+
-        // check come later, at the gate, only when they try to participate (chat, post, go visible…).
-        router.push(APP_PATH);
+        const s = await fetchSession();
+        if (!s || s.ageVerified || (s.provider === 'anonymous' && s.consentAt)) {
+          // Already through the gate: a returning anonymous visitor whose 18+ consent is
+          // on record (or a verified session) goes straight into the app.
+          router.push(APP_PATH);
+        } else {
+          // First time here: the 18+ consent card comes first, with the human check on
+          // the anonymous path. consent() records consent, then done and Enter lead in.
+          resume(s);
+        }
       }
     } catch (e) {
       fail(e);
