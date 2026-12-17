@@ -3,6 +3,7 @@ import { INTENT_BADGE_PATH, ringDegrees, type Intent, type Status } from '@/lib/
 import { intentMeta } from '@/lib/geo/client';
 import { positionMarkPath } from '@/lib/design/icon-paths';
 import { dur } from '@/lib/map/pin-anatomy';
+import { PI_GLOSSY_SRC } from './pi-glossy';
 
 /** Strip the characters that would break out of a CSS url('…') literal. */
 export function escapeUrl(url: string): string {
@@ -305,7 +306,7 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
 }
 
 /**
- * The self pin, the map's hero moment in the owner mockups: a large teardrop (your photo, or the π glyph)
+ * The self pin, the map's hero moment in the owner mockups: a large teardrop (your photo, or the glossy π mark)
  * carrying your status ring, centred inside concentric neon glow rings and the dashed privacy fog circle,
  * a label pill below, and a red ring while Desperate.
  */
@@ -322,7 +323,7 @@ export function youElement(): HTMLElement {
     <span data-you-fog aria-hidden="true" style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px dashed rgba(1,251,157,0.5);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,0.06),transparent 72%);box-shadow:0 0 30px rgba(1,251,157,0.15);pointer-events:none;animation:piFogSpin 70s linear infinite"></span>
     <span data-you-desp hidden style="position:absolute;left:50%;top:50%;width:74px;height:74px;transform:translate(-50%,-50%);border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none"></span>
     <span data-you-ring style="position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 10px;background:conic-gradient(#01FB9D 360deg,rgba(255,255,255,.12) 0deg);animation:piPulse 2.4s infinite;box-shadow:0 0 30px rgba(1,251,157,0.35),0 6px 16px rgba(0,0,0,.55)">
-      <span data-you-photo style="position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #070707;background:#151515 center/cover no-repeat;color:#fff;font:700 20px/1 Geist,ui-sans-serif,sans-serif;transform:rotate(45deg);overflow:hidden">π</span>
+      <span data-you-photo style="position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #070707;background:#151515 center/cover no-repeat;color:#fff;font:700 20px/1 Geist,ui-sans-serif,sans-serif;transform:rotate(45deg);overflow:hidden"><img data-you-pi alt="" draggable="false" src="${PI_GLOSSY_SRC}" style="display:block;width:40px;height:40px;object-fit:contain;pointer-events:none" /></span>
     </span>
     <span data-you-label style="position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;background:#01FB9D;color:#070707;padding:2px 8px;font:700 10px/1.3 Geist,ui-sans-serif,sans-serif;box-shadow:0 0 0 2px #070707">You</span>`;
   return el;
@@ -342,7 +343,8 @@ export function updateYouElement(
   const track = 'rgba(255,255,255,.12)';
   ring.style.background = `conic-gradient(${color} ${opts.degrees}deg,${track} 0deg)`;
   photo.style.backgroundImage = opts.photo ? `url('${escapeUrl(opts.photo)}')` : 'none';
-  photo.textContent = opts.photo ? '' : 'π';
+  const pi = el.querySelector<HTMLElement>('[data-you-pi]');
+  if (pi) pi.style.display = opts.photo ? 'none' : 'block';
   desp.hidden = !opts.desperate;
   if (label) {
     label.textContent = opts.desperate ? 'Desperate' : (opts.label ?? 'You');
