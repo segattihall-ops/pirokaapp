@@ -15,14 +15,17 @@ const FALLBACK: Geo = { lat: 32.7767, lon: -96.797 }; // Dallas, TX
 export function useGeo() {
   const [geo, setGeo] = useState<Geo | null>(null);
   const [label, setLabel] = useState('Locating…');
+  /** City name from the coarse IP lookup (or the launch-market fallback); null until known. */
+  const [city, setCity] = useState<string | null>(null);
   const [precise, setPrecise] = useState(false);
   const alive = useRef(true);
 
-  const set = useCallback((lat: number, lon: number, l: string, p: boolean) => {
+  const set = useCallback((lat: number, lon: number, l: string, p: boolean, c?: string | null) => {
     if (!alive.current) return;
     const j = p ? 0.004 : 0;
     setGeo({ lat: lat + (Math.random() - 0.5) * j, lon: lon + (Math.random() - 0.5) * j });
     setLabel(l);
+    if (c) setCity(c);
     setPrecise(p);
   }, []);
 
@@ -64,15 +67,15 @@ export function useGeo() {
           if (!r.ok) continue;
           const [la, lo, c] = f(await r.json());
           if (Number.isFinite(la) && Number.isFinite(lo) && la)
-            return set(la, lo, c ? `Near ${c}` : 'Near you', false);
+            return set(la, lo, c ? `Near ${c}` : 'Near you', false, c ?? null);
         } catch {}
       }
-      set(FALLBACK.lat, FALLBACK.lon, 'Dallas', false);
+      set(FALLBACK.lat, FALLBACK.lon, 'Dallas', false, 'Dallas');
     })();
     return () => {
       alive.current = false;
     };
   }, [requestPrecise, set]);
 
-  return { geo, label, precise, requestPrecise };
+  return { geo, label, city, precise, requestPrecise };
 }

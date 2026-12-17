@@ -30,7 +30,7 @@ export function HomeClient({
   demo: boolean;
   authError?: string | null;
 }) {
-  const { geo, label, precise, requestPrecise } = useGeo();
+  const { geo, label, city, precise, requestPrecise } = useGeo();
   // Remember an invite code from ?ref= so it survives through sign-up and onboarding attribution.
   useEffect(() => {
     try {
@@ -159,7 +159,7 @@ export function HomeClient({
                 className="font-semibold tracking-[-0.02em] text-fg"
                 style={{ fontSize: 'clamp(26px,4.6vw,42px)', lineHeight: 1.05 }}
               >
-                Dallas has a new secret.
+                {city ? `${city} has a new secret.` : 'Your city has a new secret.'}
               </p>
             </div>
             <SignupChat gated={gated} authError={authError} />
