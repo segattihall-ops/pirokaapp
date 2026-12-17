@@ -5,15 +5,17 @@ import { useTranslations } from 'next-intl';
 import { quickExit } from '@/components/safety/quick-exit';
 import { usePathname } from 'next/navigation';
 import { LogoTile } from '@/components/logo';
+import { ShieldIcon } from '@/components/map/icons';
 import { NAV_ICON_PATHS } from '@/lib/design/icon-paths';
 
 type NavKey = 'map' | 'pulse' | 'chats' | 'places' | 'me';
 type Item = { href: string; key: NavKey; icon: React.ReactNode };
 
+/* One stroke weight with the app-wide icon family (components/map/icons.tsx): 1.8, round caps. */
 const stroke = {
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 2,
+  strokeWidth: 1.8,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
 } as const;
@@ -50,7 +52,7 @@ function NavLink({ item, variant, badge }: { item: Item; variant: 'rail' | 'tab'
     <Link
       href={item.href}
       aria-current={active ? 'page' : undefined}
-      className={`${base} tap transition-colors ${active ? 'text-green' : 'text-fg-3 hover:text-fg'} ${
+      className={`${base} tap transition-all duration-200 ${active ? 'text-green' : 'text-fg-3 hover:text-fg'} ${
         active && variant === 'rail'
           ? 'bg-green/[0.14] shadow-[inset_0_0_0_1px_rgba(1,251,157,0.45)]'
           : ''
@@ -65,15 +67,17 @@ function NavLink({ item, variant, badge }: { item: Item; variant: 'rail' | 'tab'
       {active && variant === 'rail' && (
         <span aria-hidden className="absolute -left-[10px] top-3 h-[34px] w-[3px] rounded-full bg-green" />
       )}
-      <span className="relative">
+      <span
+        className={`relative transition-transform duration-200 ${active ? 'scale-110 [filter:drop-shadow(0_0_6px_rgba(1,251,157,0.65))]' : ''}`}
+      >
         {item.icon}
         {badge ? (
-          <span className="absolute -right-2.5 -top-2 min-w-[18px] rounded-chip bg-green px-1 text-center text-[10px] font-bold leading-[18px] text-ink-950">
+          <span className="animate-pin absolute -right-2.5 -top-2 min-w-[18px] rounded-chip bg-green px-1 text-center text-[10px] font-bold leading-[18px] text-ink-950">
             {badge}
           </span>
         ) : null}
       </span>
-      <span className={variant === 'tab' ? 'text-[11px] font-semibold leading-none tracking-[0.08em]' : 'text-nav'}>
+      <span className={variant === 'tab' ? 'text-[11px] font-semibold leading-none' : 'text-nav'}>
         {t(item.key)}
       </span>
     </Link>
@@ -85,7 +89,7 @@ export function Rail({ unread = 0 }: { unread?: number }) {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-y-0 left-0 z-40 hidden w-rail flex-col items-center border-r border-line-1 bg-rail pb-4 pt-4 rail:flex"
+      className="fixed inset-y-0 left-0 z-40 hidden w-rail animate-[piFade_.5s_ease-out_both] flex-col items-center border-r border-line-1 bg-rail pb-4 pt-4 rail:flex"
     >
       <Link href="/app/map" className="mb-3 rounded-logo" aria-label="πroka home">
         <LogoTile size={50} />
@@ -102,11 +106,9 @@ export function Rail({ unread = 0 }: { unread?: number }) {
           type="button"
           aria-label="Quick exit"
           onClick={quickExit}
-          className="tap flex h-11 w-11 items-center justify-center rounded-btn border border-line-2 bg-ink-850 text-fg-3 hover:text-fg"
+          className="tap flex h-11 w-11 items-center justify-center rounded-btn border border-line-2 bg-ink-850 text-fg-3 transition-colors hover:text-fg"
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" {...stroke}>
-            <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" />
-          </svg>
+          <ShieldIcon size={20} />
         </button>
       </div>
     </nav>
@@ -117,7 +119,7 @@ export function Rail({ unread = 0 }: { unread?: number }) {
 export function TabBar({ unread = 0 }: { unread?: number }) {
   return (
     <nav aria-label="Primary" className="fixed inset-x-3 bottom-[calc(10px+var(--safe-bottom))] z-40 rail:hidden">
-      <div className="glass flex h-[68px] items-stretch rounded-full px-1.5 shadow-float">
+      <div className="glass flex h-[68px] animate-[piIn_.5s_ease-out_both] items-stretch rounded-full px-1.5 shadow-float">
         {ITEMS.map((it) => (
           <NavLink key={it.href} item={it} variant="tab" badge={it.href === '/app/chats' ? unread : 0} />
         ))}

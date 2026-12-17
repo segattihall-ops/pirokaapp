@@ -119,3 +119,42 @@ export const HeartIcon = ({ size }: { size?: number }) => (
 
 /** Check: the selected intent chip's mark (added for the Discovery recreation). */
 export const CheckIcon = ({ size }: { size?: number }) => <Icon size={size} d="M5 12.5l4.5 4.5L19 7.5" />;
+
+/** Shield with a check: the verified / age-verified mark used across ME, the editor and lists
+    (added for the all-screens recreation, replacing the one-off 2.4-stroke copies). */
+export const ShieldCheckIcon = ({ size }: { size?: number }) => (
+  <Icon
+    size={size}
+    d={['M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z', 'M8.8 11.8l2.3 2.3 4.2-4.6']}
+  />
+);
+
+export const ChevronRightIcon = ({ size }: { size?: number }) => <Icon size={size} d="M9 6l6 6-6 6" />;
+
+export const ChevronLeftIcon = ({ size }: { size?: number }) => <Icon size={size} d="M15 6l-6 6 6 6" />;
+
+/** Crown: the Plus / founding-offer mark (was hand-drawn at stroke 2 in Plus and Referrals). */
+export const CrownIcon = ({ size }: { size?: number }) => (
+  <Icon size={size} d={['M2.5 18h19', 'M3 18l-1-9 5.5 4L12 5l4.5 8L22 9l-1 9H3z']} />
+);
+
+/** Copy: two overlapping sheets, for the referral code card. */
+export const CopyIcon = ({ size }: { size?: number }) => (
+  <Icon
+    size={size}
+    d={['M10 9h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1']}
+  />
+);
+
+/** Share: the iOS-style share arrow out of a tray, for the referral share CTA. */
+export const ShareIcon = ({ size }: { size?: number }) => (
+  <Icon size={size} d={['M12 15V3', 'M7 8l5-5 5 5', 'M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7']} />
+);
+
+/** Image: the chat composer's photo button (was a one-off stroke-2 inline SVG). */
+export const ImageIcon = ({ size }: { size?: number }) => (
+  <Icon
+    size={size}
+    d={['M3 5h18v14H3z', 'M8.5 11.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z', 'M3 17l5.5-5.5 3 3L17 9l4 4']}
+  />
+);

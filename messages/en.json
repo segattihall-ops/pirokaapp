@@ -15,11 +15,11 @@
     "selectPositions": "Select your position(s)"
   },
   "nav": {
-    "map": "MAP",
-    "pulse": "PULSE",
-    "chats": "CHATS",
-    "places": "PLACES",
-    "me": "ME"
+    "map": "Map",
+    "pulse": "Pulse",
+    "chats": "Chats",
+    "places": "Places",
+    "me": "Me"
   },
   "ageGate": {
     "adultsOnly": "Adults only",
