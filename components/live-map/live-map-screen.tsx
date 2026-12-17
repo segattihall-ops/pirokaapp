@@ -270,7 +270,13 @@ export function LiveMapScreen({ userId }: { userId: string }) {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-ink-950 font-sans">
-      <div ref={containerRef} className="absolute inset-0" />
+      {/* The positioning wrapper stays separate from the MapLibre container:
+          maplibre-gl.css sets position:relative on the container it claims,
+          which would override an absolute utility on the same element and
+          collapse it to zero height. The inner div fills the wrapper. */}
+      <div className="absolute inset-0">
+        <div ref={containerRef} className="h-full w-full" />
+      </div>
 
       <div className="absolute left-3.5 top-3.5 z-[5]">
         <div className="glass flex items-center gap-3 rounded-chip px-4 py-2.5">
