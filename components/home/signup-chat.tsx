@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AgeCheck } from '@/components/age/age-check';
+import { HumanCheck } from '@/components/home/human-check';
 import {
   fetchSession,
   isDemoClient,
@@ -56,6 +57,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
   const [view, setView] = useState<'chat' | 'classic'>('chat');
   const [ageOk, setAgeOk] = useState(false);
   const [termsOk, setTermsOk] = useState(false);
+  const [humanOk, setHumanOk] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [cEmail, setCEmail] = useState('');
   const [cSent, setCSent] = useState(false);
@@ -229,8 +231,17 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     else say(t, "Happy to chat once you're in. How would you like to continue?", () => setStep('ask'));
   };
 
+  // The visible human check gates only the anonymous path through the consent card. Google and
+  // email visitors share this Continue button and keep going on the two checkboxes alone.
+  const isAnonGate = session?.provider === 'anonymous';
+
+  useEffect(() => {
+    if (!ageOk || !termsOk) setHumanOk(false);
+  }, [ageOk, termsOk]);
+
   const consent = async () => {
     if (!ageOk || !termsOk) return;
+    if (isAnonGate && !humanOk) return;
     try {
       setStep('wait');
       const s = await recordConsent();
@@ -277,6 +288,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     setInput('');
     setAgeOk(false);
     setTermsOk(false);
+    setHumanOk(false);
   };
 
   useEffect(() => {
@@ -551,10 +563,13 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                     <PolicyLink href="/help/privacy">Privacy Policy</PolicyLink> and{' '}
                     <PolicyLink href="/help/guidelines">Community Guidelines</PolicyLink>.
                   </ConsentRow>
+                  {isAnonGate && ageOk && termsOk && (
+                    <HumanCheck onPassed={() => setHumanOk(true)} />
+                  )}
                   <button
                     type="button"
                     onClick={consent}
-                    disabled={!(ageOk && termsOk)}
+                    disabled={!(ageOk && termsOk && (!isAnonGate || humanOk))}
                     className="h-11 rounded-input bg-green text-[14px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:bg-white/[0.08] disabled:text-fg-4"
                   >
                     Continue
