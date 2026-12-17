@@ -54,7 +54,7 @@ export async function fetchSession(): Promise<Session | null> {
 const origin = () => (typeof window === 'undefined' ? '' : window.location.origin);
 const callback = (next: string) => `${origin()}/auth/callback?next=${encodeURIComponent(next)}`;
 
-export async function signInWithOAuth(provider: 'google', next = '/'): Promise<void> {
+export async function signInWithOAuth(provider: 'google' | 'facebook', next = '/'): Promise<void> {
   if (isDemoClient()) {
     await demo({ action: 'signin', provider });
     return;
@@ -64,10 +64,22 @@ export async function signInWithOAuth(provider: 'google', next = '/'): Promise<v
     provider,
     options: {
       redirectTo: callback(next),
-      queryParams: { prompt: 'select_account' },
+      // Google's account chooser is a Google-only parameter; Facebook gets the standard
+      // scopes explicitly. A Facebook account may still return no email (declined
+      // permission or unconfirmed address) — the session flow tolerates that.
+      ...(provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {}),
+      ...(provider === 'facebook' ? { scopes: 'email,public_profile' } : {}),
     },
   });
-  if (error) throw error;
+  if (error) {
+    // Provider not enabled in Supabase yet: surface a plain message the caller can show,
+    // never the raw API wording and never a silent stall.
+    if (/provider is not enabled|unsupported provider/i.test(error.message)) {
+      const name = provider === 'facebook' ? 'Facebook' : 'Google';
+      throw new Error(`${name} sign-in is not available yet. Please use another option below.`);
+    }
+    throw error;
+  }
 }
 
 export async function signInWithMagicLink(email: string, next = '/'): Promise<void> {

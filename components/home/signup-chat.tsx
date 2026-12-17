@@ -31,11 +31,13 @@ const WELCOME: Msg = {
 };
 const PICK_LABEL: Record<Pick, string> = {
   google: 'With Google',
+  facebook: 'With Facebook',
   email: 'With my email',
   anon: 'Stay anonymous',
 };
 const CONSENT_INTRO: Record<AuthProvider, string> = {
   google: 'Signed in with Google. Two quick confirmations before you enter. πroka is adults only.',
+  facebook: 'Signed in with Facebook. Two quick confirmations before you enter. πroka is adults only.',
   email: 'Link confirmed. Two quick confirmations before you enter. πroka is adults only.',
   anonymous: 'You stay anonymous, no name, no email. Two quick confirmations first. πroka is adults only.',
 };
@@ -175,7 +177,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     const p = provider;
     if (!p) return;
     try {
-      if (p === 'google') {
+      if (p === 'google' || p === 'facebook') {
         setStep('wait');
         await signInWithOAuth(p, '/');
         if (isDemoClient()) {
@@ -370,8 +372,8 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
       if (msg !== 'Cancelled.') setCErr(msg || `Could not sign in with ${bioLabel}.`);
     }
   };
-  const classicOAuth = async (p: 'google') => {
-    setCBusy('Connecting to Google…');
+  const classicOAuth = async (p: 'google' | 'facebook') => {
+    setCBusy(p === 'facebook' ? 'Connecting to Facebook…' : 'Connecting to Google…');
     setCErr('');
     try {
       await signInWithOAuth(p, APP_PATH);
@@ -515,7 +517,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
 
               {idle && step === 'ask' && (
                 <div className="flex animate-[piIn_.5s_.05s_ease-out_both] flex-wrap gap-2 pl-[38px]">
-                  {(['google', 'email', 'anon'] as Pick[]).map((p) => (
+                  {(['google', 'facebook', 'email', 'anon'] as Pick[]).map((p) => (
                     <button
                       key={p}
                       type="button"
@@ -533,6 +535,11 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                   {provider === 'google' && (
                     <ActionButton onClick={act} variant="subtle">
                       <span className="text-[16px] font-bold">G</span>Continue with Google
+                    </ActionButton>
+                  )}
+                  {provider === 'facebook' && (
+                    <ActionButton onClick={act} variant="subtle">
+                      <span className="text-[16px] font-bold">f</span>Continue with Facebook
                     </ActionButton>
                   )}
                   {provider === 'email' && (
@@ -742,6 +749,13 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                 className="btn-secondary h-11 gap-2"
               >
                 <span className="text-[15px] font-bold">G</span>Google
+              </button>
+              <button
+                type="button"
+                onClick={() => classicOAuth('facebook')}
+                className="btn-secondary h-11 gap-2"
+              >
+                <span className="text-[15px] font-bold">f</span>Facebook
               </button>
             </div>
             <div className="text-center text-[12px] text-fg-3">
