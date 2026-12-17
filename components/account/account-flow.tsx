@@ -160,14 +160,14 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
           'linear-gradient(155deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 50%), rgba(12,12,12,0.9)',
       }}
     >
-      <span className="flex h-[52px] w-[52px] items-center justify-center rounded-[16px] border border-[rgba(52,211,153,0.45)] bg-[rgba(52,211,153,0.12)]">
+      <span className="flex h-[52px] w-[52px] items-center justify-center rounded-[16px] border border-[rgba(1,251,157,0.45)] bg-[rgba(1,251,157,0.12)]">
         <svg
           width="24"
           height="24"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#34d399"
-          strokeWidth="2"
+          stroke="#01FB9D"
+          strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
@@ -196,7 +196,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
               autoComplete="email"
               placeholder="you@example.com"
               aria-invalid={bad}
-              className="h-12 rounded-btn border bg-black/35 px-3.5 text-[15px] text-fg outline-none placeholder:text-fg-4 focus:border-[rgba(52,211,153,0.55)]"
+              className="h-12 rounded-btn border bg-black/35 px-3.5 text-[15px] text-fg outline-none placeholder:text-fg-4 focus:border-[rgba(1,251,157,0.55)]"
               style={{ borderColor: bad ? 'rgba(248,113,113,0.7)' : 'rgba(255,255,255,0.12)' }}
             />
           </label>
@@ -221,7 +221,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
             <button
               type="button"
               onClick={() => (sentMode === 'magic' ? router.push(APP_PATH) : setView('reset'))}
-              className="h-12 rounded-btn border border-dashed border-[rgba(52,211,153,0.6)] bg-[rgba(52,211,153,0.06)] text-[14px] font-semibold text-green"
+              className="h-12 rounded-btn border border-dashed border-[rgba(1,251,157,0.6)] bg-[rgba(1,251,157,0.06)] text-[14px] font-semibold text-green"
             >
               Open the link (demo)
             </button>
@@ -231,7 +231,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
             onClick={() => !cooldown && send(sentMode)}
             disabled={cooldown > 0}
             className="h-10 text-[13px] font-medium"
-            style={{ color: cooldown ? '#666' : '#34d399' }}
+            style={{ color: cooldown ? '#666' : '#01FB9D' }}
           >
             {cooldown ? `Resend in ${cooldown}s` : 'Resend email'}
           </button>
@@ -267,7 +267,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
               <span
                 key={label}
                 className="flex items-center gap-2 text-[12px]"
-                style={{ color: pass ? '#34d399' : '#999' }}
+                style={{ color: pass ? '#01FB9D' : '#999' }}
               >
                 <span className="w-3.5 text-center">{pass ? '✓' : '·'}</span>
                 {label}
@@ -299,7 +299,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
           disabled={!canPrimary || busy}
           className="flex h-[50px] items-center justify-center gap-2.5 rounded-[15px] text-[15px] font-semibold"
           style={{
-            background: canPrimary ? '#34d399' : 'rgba(255,255,255,0.08)',
+            background: canPrimary ? '#01FB9D' : 'rgba(255,255,255,0.08)',
             color: canPrimary ? '#070707' : '#666',
           }}
         >

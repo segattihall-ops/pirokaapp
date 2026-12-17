@@ -5,6 +5,7 @@ import { useRef, useState, useEffect } from 'react';
 import { fetchSession, recordConsent } from '@/lib/auth/client';
 import { getPosition, INTENTS } from '@/lib/geo/client';
 import { Wordmark } from '@/components/logo';
+import { CheckIcon, CloseIcon, PlusIcon } from '@/components/map/icons';
 import { COMM, GENDER, ICONS, ORIENT, PRONOUNS, SHOW_ME, VIS_OPTS } from '@/lib/profile/options';
 
 type Step = 1 | 2 | 3 | 4 | 5;
@@ -205,7 +206,12 @@ export function OnboardingClient() {
           Allow
         </button>
       )}
-      {location === 'ok' && <span className="shrink-0 text-xs font-semibold text-green">On ✓</span>}
+      {location === 'ok' && (
+        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-green">
+          <CheckIcon size={12} />
+          On
+        </span>
+      )}
     </div>
   );
 
@@ -229,12 +235,20 @@ export function OnboardingClient() {
         style={{ gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))` }}
       >
         {STEPS.map((s, i) => (
-          <div key={s} className={`h-1 rounded-full ${i <= stepIndex ? 'bg-green' : 'bg-white/10'}`} />
+          <div
+            key={s}
+            className={`h-1 rounded-full transition-all duration-300 ${
+              i <= stepIndex ? 'bg-green shadow-[0_0_8px_rgba(1,251,157,0.6)]' : 'bg-white/10'
+            }`}
+          />
         ))}
       </div>
 
-      {/* Card */}
-      <section className="glass border-line flex flex-col gap-5 rounded-[28px] border px-6 py-7 shadow-lg">
+      {/* Card — remounts per step (key) so each step enters with the piIn rise. */}
+      <section
+        key={step}
+        className="glass-hero flex animate-[piIn_.4s_ease-out_both] flex-col gap-5 rounded-[28px] px-6 py-7"
+      >
         <div>
           <h1 className="text-2xl font-semibold tracking-[-0.03em]">{title}</h1>
           <p className="mt-1.5 text-sm leading-relaxed text-fg-3">{subtitle}</p>
@@ -456,9 +470,10 @@ export function OnboardingClient() {
                       )}
                       <button
                         onClick={() => setPhotos(photos.filter((_, j) => j !== i))}
-                        className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/80 text-lg font-bold text-fg"
+                        aria-label="Remove photo"
+                        className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/80 text-fg transition-colors hover:text-green"
                       >
-                        ×
+                        <CloseIcon size={13} />
                       </button>
                     </>
                   ) : (
@@ -466,7 +481,9 @@ export function OnboardingClient() {
                       onClick={() => fileRef.current?.click()}
                       className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-fg-3 hover:text-fg"
                     >
-                      <span className="text-2xl text-green">+</span>
+                      <span className="text-green">
+                        <PlusIcon size={24} />
+                      </span>
                       <span className="text-xs font-medium">{i === 0 ? 'Main photo' : 'Album'}</span>
                     </button>
                   )}
@@ -599,7 +616,7 @@ function ListPick({
             >
               {v}
               <span aria-hidden className="text-ink-950/60">
-                ×
+                <CloseIcon size={11} />
               </span>
             </button>
           ))}

@@ -6,7 +6,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     <div
       className="flex min-h-dvh flex-col items-center justify-center gap-[22px] px-[18px] pb-[calc(32px+var(--safe-bottom))] pt-[calc(32px+var(--safe-top))] text-fg"
       style={{
-        background: 'radial-gradient(60% 45% at 50% 20%, rgba(52,211,153,0.08), rgba(7,7,7,0) 70%), #070707',
+        background: 'radial-gradient(60% 45% at 50% 20%, rgba(1,251,157,0.08), rgba(7,7,7,0) 70%), #070707',
       }}
     >
       <Link href="/" aria-label="πroka home" className="flex items-center gap-2.5 rounded-logo">

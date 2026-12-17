@@ -6,6 +6,7 @@ import { Intro } from './intro';
 import { LiveMap } from './live-map';
 import { SignupChat } from './signup-chat';
 import { Wordmark } from '@/components/logo';
+import { PinIcon, ShieldCheckIcon } from '@/components/map/icons';
 import { useGeo } from './use-geo';
 
 const FOOTER = [
@@ -86,27 +87,16 @@ export function HomeClient({
               title="Approximate area — your exact location is never shown"
               className="flex min-h-[40px] items-center gap-[7px] whitespace-nowrap rounded-chip border border-line-2 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-fg-3 transition-colors hover:border-[rgba(1,251,157,0.45)] hover:text-fg"
             >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#01FB9D"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-                <circle cx="12" cy="9.5" r="2.5" />
-              </svg>
+              <span className="text-green">
+                <PinIcon size={12} />
+              </span>
               <span>{label}</span>
               {!precise && <span className="text-green">· Use precise</span>}
             </button>
             <div className="glass flex items-center gap-2 rounded-chip px-3 py-1.5 text-[12px] text-fg-3">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M12 3l7 2.8V11c0 4.6-3 7.9-7 9.5C8 18.9 5 15.6 5 11V5.8L12 3z" />
-                <path d="m9 11.5 2 2 4-4" />
-              </svg>
+              <span className="text-green">
+                <ShieldCheckIcon size={14} />
+              </span>
               <span>
                 <span className="font-semibold text-fg">18+</span> Adults only · Age verified to see photos
               </span>

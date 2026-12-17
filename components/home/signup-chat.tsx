@@ -16,6 +16,7 @@ import {
 import { biometricLabel, passkeysSupported, signInWithPasskey } from '@/lib/auth/passkey-client';
 import { AFTER_GATE_PATH, APP_PATH, type AuthProvider, type Session } from '@/lib/auth/types';
 import { Wordmark } from '@/components/logo';
+import { ChevronLeftIcon } from '@/components/map/icons';
 
 type Msg = { id: number; isBot?: boolean; isUser?: boolean; text: string; time?: string };
 type Step = 'ask' | 'action' | 'wait' | 'consent' | 'face' | 'done' | 'emailWait';
@@ -392,7 +393,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="1.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
@@ -419,18 +420,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                 onClick={() => setView('chat')}
                 className="flex h-10 items-center gap-1.5 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(1,251,157,0.5)]"
               >
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m15 18-6-6 6-6" />
-                </svg>
+                <ChevronLeftIcon size={12} />
                 Back to chat
               </button>
             )}
@@ -759,34 +749,42 @@ function ConsentRow({
   onToggle: () => void;
   children: React.ReactNode;
 }) {
+  // The row is a div, never a <button>: the policy links inside the label are anchors, and an
+  // anchor nested in a button is invalid HTML that made row taps navigate away mid-onboarding.
+  // The square and the label text toggle; the links stopPropagation, so only they navigate.
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      onClick={onToggle}
-      className="flex items-start gap-3 text-left text-[13px] leading-[1.45] text-fg"
-    >
-      {checked ? (
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] bg-green">
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#070707"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m5 12 5 5L20 7" />
-          </svg>
-        </span>
-      ) : (
-        <span className="h-5 w-5 shrink-0 rounded-[6px] border-[1.5px] border-white/30" />
-      )}
-      <span>{children}</span>
-    </button>
+    <div className="flex items-start gap-3 text-left text-[13px] leading-[1.45] text-fg">
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={checked}
+        aria-label="Confirm"
+        onClick={onToggle}
+        className="shrink-0"
+      >
+        {checked ? (
+          <span className="flex h-5 w-5 items-center justify-center rounded-[6px] bg-green">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#070707"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m5 12 5 5L20 7" />
+            </svg>
+          </span>
+        ) : (
+          <span className="block h-5 w-5 rounded-[6px] border-[1.5px] border-white/30" />
+        )}
+      </button>
+      <span onClick={onToggle} className="cursor-pointer">
+        {children}
+      </span>
+    </div>
   );
 }
 

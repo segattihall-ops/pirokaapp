@@ -84,7 +84,7 @@ export function AgeNotice({ initiallyAcknowledged }: { initiallyAcknowledged: bo
       <div
         aria-hidden
         className="pointer-events-none absolute -bottom-[25vh] -left-[12vw] h-[75vh] w-[62vw]"
-        style={{ background: 'radial-gradient(closest-side, rgba(52,211,153,0.12), rgba(52,211,153,0) 72%)' }}
+        style={{ background: 'radial-gradient(closest-side, rgba(1,251,157,0.12), rgba(1,251,157,0) 72%)' }}
       />
 
       <div className="relative z-[1] flex h-full flex-col">
@@ -98,7 +98,7 @@ export function AgeNotice({ initiallyAcknowledged }: { initiallyAcknowledged: bo
               }}
             >
               π
-              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-green shadow-[0_0_8px_#34d399]" />
+              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-green shadow-[0_0_8px_#01FB9D]" />
             </div>
             <span className="text-[18px] font-bold tracking-[-0.03em]">πroka</span>
           </div>
