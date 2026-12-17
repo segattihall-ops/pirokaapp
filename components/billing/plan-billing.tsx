@@ -5,6 +5,7 @@ import { PayPalCheckout } from '@/components/billing/paypal-checkout';
 
 import { BILLING_UNAVAILABLE_COPY, billingOff } from '@/lib/billing/checkout-ui';
 import { PLAN_CATALOG, PLAN_PRICE_USD, fmtDay, isPaid, planLabel } from '@/lib/billing/plans';
+import { CheckIcon, CrownIcon } from '@/components/map/icons';
 
 type Status = {
   configured: boolean;
@@ -32,8 +33,23 @@ type Receipt = {
   status: string;
 };
 
-const Panel = ({ children, label, id }: { children: React.ReactNode; label: string; id?: string }) => (
-  <section id={id} aria-label={label} className="glass flex flex-col gap-4 rounded-hero p-5 sm:p-6">
+const Panel = ({
+  children,
+  label,
+  id,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  label: string;
+  id?: string;
+  delay?: number;
+}) => (
+  <section
+    id={id}
+    aria-label={label}
+    className="glass flex animate-in flex-col gap-4 rounded-hero p-5 sm:p-6"
+    style={{ animationDelay: `${delay}ms` }}
+  >
     {children}
   </section>
 );
@@ -57,7 +73,7 @@ function PlusHero({
   return (
     <section
       aria-label="πroka Plus"
-      className="glass relative overflow-hidden rounded-hero p-6 sm:p-7"
+      className="glass relative animate-in overflow-hidden rounded-hero p-6 sm:p-7"
       style={{
         background:
           'radial-gradient(120% 90% at 50% 112%, rgba(1,251,157,0.3), rgba(1,251,157,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(1,251,157,0.07), rgba(10,10,10,0.92) 62%), rgba(10,10,10,0.94)',
@@ -66,34 +82,31 @@ function PlusHero({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-28 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.35)]"
-        style={{ boxShadow: '0 0 60px rgba(1,251,157,0.25), inset 0 0 40px rgba(1,251,157,0.12)' }}
+        style={{
+          boxShadow: '0 0 60px rgba(1,251,157,0.25), inset 0 0 40px rgba(1,251,157,0.12)',
+          animation: 'piRingPulse 3.8s ease-in-out infinite',
+        }}
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.18)]"
+        style={{ animation: 'piRingPulse 3.8s ease-in-out 1.25s infinite' }}
       />
       <div className="relative flex flex-col items-start gap-4">
         <span className="inline-flex items-center gap-2 rounded-chip border border-sel-border bg-ink-900/80 px-3.5 py-1.5 text-[13px] font-bold text-green shadow-glow">
-          <svg
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M2.5 18h19M3 18l-1-9 5.5 4L12 5l4.5 8L22 9l-1 9H3z" />
-          </svg>
+          <CrownIcon size={16} />
           2 months of Plus free
         </span>
         <h1 className="text-h1">πroka Plus</h1>
         <p className="text-[15px] leading-[1.55] text-fg-2">{plus.tagline}</p>
         <ul className="flex flex-col gap-1.5 text-[14px] leading-[1.5] text-fg-2">
           {plus.features.map((f) => (
-            <li key={f}>✓ {f}</li>
+            <li key={f} className="flex items-start gap-2">
+              <span className="mt-[3px] shrink-0 text-green">
+                <CheckIcon size={14} />
+              </span>
+              {f}
+            </li>
           ))}
         </ul>
         {subscriberLabel ? (
@@ -105,7 +118,7 @@ function PlusHero({
             <button
               type="button"
               onClick={onStart}
-              className="tap inline-flex h-14 w-full items-center justify-center rounded-full bg-green px-6 text-[16px] font-bold text-ink-950 shadow-glow transition-colors hover:bg-green-hover"
+              className="tap inline-flex h-14 w-full items-center justify-center rounded-full bg-green px-6 text-[16px] font-bold text-ink-950 shadow-glow transition-all hover:bg-green-hover active:scale-[0.99]"
             >
               Start with Plus
             </button>
@@ -257,7 +270,7 @@ export function PlanBilling({ userId }: { userId: string }) {
       />
 
       {!paymentsClosed && (!s.subscriptionId || s.comp) && (
-        <Panel label="Choose a plan" id="choose-a-plan">
+        <Panel label="Choose a plan" id="choose-a-plan" delay={60}>
           <p className="text-[15px] font-semibold">Choose a plan</p>
           <div className="grid gap-3">
             {PLAN_CATALOG.filter((p) => p.key !== 'free').map((p) => {
@@ -269,7 +282,7 @@ export function PlanBilling({ userId }: { userId: string }) {
                   type="button"
                   onClick={() => setPicking(p.key as 'plus' | 'premium')}
                   aria-pressed={selected}
-                  className={`relative flex flex-col gap-2.5 rounded-card border-2 text-left transition-all ${
+                  className={`relative flex flex-col gap-2.5 rounded-card border-2 text-left transition-all active:scale-[0.99] ${
                     isPlus ? 'p-6' : 'p-5'
                   } ${
                     selected
@@ -301,7 +314,12 @@ export function PlanBilling({ userId }: { userId: string }) {
                     }`}
                   >
                     {p.features.map((f) => (
-                      <li key={f}>✓ {f}</li>
+                      <li key={f} className="flex items-start gap-2">
+                        <span className={`mt-[3px] shrink-0 ${selected ? '' : 'text-green'}`}>
+                          <CheckIcon size={14} />
+                        </span>
+                        {f}
+                      </li>
                     ))}
                   </ul>
                 </button>
@@ -312,7 +330,7 @@ export function PlanBilling({ userId }: { userId: string }) {
         </Panel>
       )}
 
-      <Panel label="Current plan">
+      <Panel label="Current plan" delay={120}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[15px] font-semibold">
@@ -402,7 +420,7 @@ export function PlanBilling({ userId }: { userId: string }) {
         )}
       </Panel>
 
-      <Panel label="Billing details">
+      <Panel label="Billing details" delay={180}>
         <div className="flex flex-col gap-2">
           <p className="text-[13px] font-semibold">Payment method</p>
           <p className="text-[13px] text-fg-3">
@@ -457,7 +475,7 @@ export function PlanBilling({ userId }: { userId: string }) {
         </p>
       </Panel>
 
-      <Panel label="Receipts">
+      <Panel label="Receipts" delay={240}>
         <p className="text-[13px] font-semibold">Receipts</p>
         {receipts.length === 0 ? (
           <p className="text-[13px] text-fg-3">No charges yet.</p>
