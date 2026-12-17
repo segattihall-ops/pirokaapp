@@ -150,6 +150,18 @@ export function HomeClient({
         <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[clamp(16px,5vw,64px)] pb-8 pt-2 lg:overflow-visible">
           <div className="my-auto flex flex-col">
             <div className="h-[22vh] min-h-[120px] lg:hidden" />
+            <div className="mb-5 flex animate-[piIn_.7s_ease-out_both] items-center gap-3 lg:mb-6">
+              <span
+                aria-hidden
+                className="h-2.5 w-2.5 shrink-0 rounded-full bg-green shadow-[0_0_14px_rgba(1,251,157,0.8)]"
+              />
+              <p
+                className="font-semibold tracking-[-0.02em] text-fg"
+                style={{ fontSize: 'clamp(26px,4.6vw,42px)', lineHeight: 1.05 }}
+              >
+                Dallas has a new secret.
+              </p>
+            </div>
             <SignupChat gated={gated} authError={authError} />
           </div>
         </main>
