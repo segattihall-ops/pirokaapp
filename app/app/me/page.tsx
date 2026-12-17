@@ -25,6 +25,7 @@ import { PhotoVerify } from '@/components/me/photo-verify';
 import { supabaseAdmin } from '@/lib/db/client';
 import { photoUrl } from '@/lib/upload/storage';
 import { isPaid, planLabel } from '@/lib/billing/plans';
+import { ChevronRightIcon, ShieldCheckIcon } from '@/components/map/icons';
 
 export const metadata: Metadata = { title: 'Me' };
 export const dynamic = 'force-dynamic';
@@ -36,31 +37,12 @@ const ROWS: { label: string; href: string }[] = [
   { label: 'For partners', href: '/partners' },
 ];
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, delay = 0, children }: { title: string; delay?: number; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex animate-in flex-col gap-3" style={{ animationDelay: `${delay}ms` }}>
       <h2 className="px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-fg-3">{title}</h2>
       <div className="flex flex-col gap-4">{children}</div>
     </section>
-  );
-}
-
-function ShieldCheck({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.4}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" />
-      <path d="M9 11.5l2 2 4-4" />
-    </svg>
   );
 }
 
@@ -89,7 +71,7 @@ export default async function MePage() {
       <h1 className="text-h2 sm:text-h1">Your profile</h1>
 
       <Section title="Profile">
-        <div className="glass flex items-center gap-3 rounded-card px-4 py-3.5">
+        <div className="glass-hero flex items-center gap-3 rounded-card px-4 py-3.5">
           <div className="relative shrink-0">
             <Link
               href="/app/me/edit"
@@ -110,7 +92,7 @@ export default async function MePage() {
                 aria-hidden
                 className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_12px_rgba(1,251,157,0.6)] ring-2 ring-ink-950"
               >
-                <ShieldCheck size={13} />
+                <ShieldCheckIcon size={13} />
               </span>
             )}
           </div>
@@ -121,7 +103,7 @@ export default async function MePage() {
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {session.ageVerified && (
                   <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2 py-0.5 text-[11px] font-semibold text-green">
-                    <ShieldCheck size={12} />
+                    <ShieldCheckIcon size={12} />
                     18+ verified
                   </span>
                 )}
@@ -132,8 +114,9 @@ export default async function MePage() {
                 )}
               </div>
             )}
-            <Link href="/app/me/edit" className="tap-link text-[12px] font-semibold text-green">
-              Edit profile ›
+            <Link href="/app/me/edit" className="tap-link gap-0.5 text-[12px] font-semibold text-green">
+              Edit profile
+              <ChevronRightIcon size={13} />
             </Link>
           </div>
           <SignOutButton anonymous={session.anonymous} />
@@ -150,7 +133,7 @@ export default async function MePage() {
         <TripsList />
       </Section>
 
-      <Section title="Account">
+      <Section title="Account" delay={70}>
         <LanguageSelector />
 
         <PasskeySettings />
@@ -160,7 +143,7 @@ export default async function MePage() {
         <AccountData />
       </Section>
 
-      <Section title="Privacy and Safety">
+      <Section title="Privacy and Safety" delay={140}>
         <SafeMeetMe />
 
         <HealthCardMe />
@@ -170,20 +153,22 @@ export default async function MePage() {
         <PinSettings />
       </Section>
 
-      <Section title="Notifications">
+      <Section title="Notifications" delay={210}>
         <PushToggle />
 
         <NotifPrefs />
       </Section>
 
-      <Section title="Plan">
+      <Section title="Plan" delay={280}>
         <Link
           id="billing"
           href="/app/me/plan"
-          className="glass flex scroll-mt-4 items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium"
+          className="glass flex scroll-mt-4 items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium transition-all duration-200 hover:shadow-glow"
         >
           Plan &amp; billing
-          <span className="text-fg-4">›</span>
+          <span className="text-fg-4">
+            <ChevronRightIcon size={16} />
+          </span>
         </Link>
 
         <ReferralProgram />
@@ -191,7 +176,7 @@ export default async function MePage() {
         <AmbassadorApply />
       </Section>
 
-      <Section title="Support">
+      <Section title="Support" delay={350}>
         <FeedbackButton />
 
         <div className="flex flex-col gap-2">
@@ -199,19 +184,23 @@ export default async function MePage() {
             <Link
               key={r.label}
               href={r.href}
-              className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium"
+              className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium transition-all duration-200 hover:shadow-glow"
             >
               {r.label}
-              <span className="text-fg-4">›</span>
+              <span className="text-fg-4">
+                <ChevronRightIcon size={16} />
+              </span>
             </Link>
           ))}
           {admin && (
             <Link
               href="/admin"
-              className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium text-green"
+              className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium text-green transition-all duration-200 hover:shadow-glow"
             >
               Admin dashboard
-              <span className="text-fg-4">›</span>
+              <span className="text-fg-4">
+                <ChevronRightIcon size={16} />
+              </span>
             </Link>
           )}
         </div>
