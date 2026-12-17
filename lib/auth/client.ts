@@ -23,10 +23,32 @@ async function demo(body: Record<string, unknown>) {
   return r.json() as Promise<{ session: Session | null }>;
 }
 
+/**
+ * fetch with a hard timeout. A stalled connection must surface as an error the caller
+ * can show and retry, never as a loading state that never ends.
+ */
+async function fetchWithTimeout(url: string, init: RequestInit, ms = 15000): Promise<Response> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: ctl.signal });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError')
+      throw new Error('That took too long. Check your connection and try again.');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function fetchSession(): Promise<Session | null> {
-  const r = await fetch('/api/auth/me', { cache: 'no-store' });
-  if (!r.ok) return null;
-  return ((await r.json()) as { session: Session | null }).session;
+  try {
+    const r = await fetchWithTimeout('/api/auth/me', { cache: 'no-store' });
+    if (!r.ok) return null;
+    return ((await r.json()) as { session: Session | null }).session;
+  } catch {
+    return null;
+  }
 }
 
 const origin = () => (typeof window === 'undefined' ? '' : window.location.origin);
@@ -119,12 +141,13 @@ export async function signOut(): Promise<void> {
 
 /** Gate steps — always server-validated. */
 export async function recordConsent(): Promise<Session> {
-  const r = await fetch('/api/consent', {
+  const r = await fetchWithTimeout('/api/consent', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ age18: true, terms: true }),
   });
-  if (!r.ok) throw new Error('Could not record consent');
+  if (!r.ok)
+    throw new Error((await r.json().catch(() => ({}))).error ?? 'Could not record consent. Tap Continue to try again.');
   return ((await r.json()) as { session: Session }).session;
 }
 

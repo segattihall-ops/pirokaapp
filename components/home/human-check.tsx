@@ -69,6 +69,7 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
     null,
   );
   const outlineRef = useRef<HTMLButtonElement>(null);
+  const tapHandledAt = useRef(0);
   const dragStart = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const passedRef = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -110,7 +111,11 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
 
   const onPointerDown = (e: React.PointerEvent, id: ShapeId) => {
     if (passed) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    // Pointer capture can throw on some browsers (inactive pointer, mouse emulation).
+    // Losing capture must never kill the tap fallback, so it is best effort only.
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
     dragStart.current = { x: e.clientX, y: e.clientY, moved: false };
     setDrag({ id, dx: 0, dy: 0, live: true });
   };
@@ -130,6 +135,8 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
     dragStart.current = null;
     if (!moved) {
       // A tap, not a drag: select the shape; tapping the outline completes the check.
+      // Mark it handled so the click that follows does not toggle the selection back off.
+      tapHandledAt.current = Date.now();
       setDrag(null);
       tapShape(id);
       return;
@@ -159,7 +166,7 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
         {passed ? (
           <span className="font-semibold text-green">Check complete.</span>
         ) : (
-          'Drag the shape that matches the outline.'
+          'Drag the shape that matches the outline, or tap the shape, then tap the outline.'
         )}
       </p>
       <span aria-live="polite" className="sr-only">
@@ -220,9 +227,13 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerCancel}
-              onClick={(e) => {
-                // Keyboard activation only; pointer taps are handled on pointer up.
-                if (e.detail === 0 && !passed) tapShape(id);
+              onClick={() => {
+                // Pointer taps are handled on pointer up and marked handled; a click that
+                // arrives without one (keyboard, assistive tech, a browser where the pointer
+                // path failed) is a plain tap and selects the shape the same way.
+                if (passed) return;
+                if (Date.now() - tapHandledAt.current < 700) return;
+                tapShape(id);
               }}
               className={`flex h-14 w-14 items-center justify-center rounded-[16px] border p-2.5 ${
                 isDrag ? 'z-10 shadow-[0_14px_30px_rgba(0,0,0,0.5)]' : ''

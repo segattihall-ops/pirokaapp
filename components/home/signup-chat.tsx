@@ -27,23 +27,17 @@ type Pick = Exclude<AuthProvider, 'anonymous'> | 'anon';
 const WELCOME: Msg = {
   id: 0,
   isBot: true,
-  text: 'Welcome to πroka. How would you like to get in? Everything here stays private by default.',
+  text: 'Welcome to πroka. How would you like to get in? Everything stays private by default.',
 };
 const PICK_LABEL: Record<Pick, string> = {
   google: 'With Google',
   email: 'With my email',
   anon: 'Stay anonymous',
 };
-const PICK_REPLY: Record<Pick, string> = {
-  google: 'Perfect. Tap below to sign in securely with Google — nothing is ever posted or shared.',
-  email: "Works for me. Tap below and I'll send a one-time link — no password needed.",
-  anon: 'No problem. Tap below to enter anonymously — no name, no email.',
-};
 const CONSENT_INTRO: Record<AuthProvider, string> = {
-  google: 'Signed in with Google. Before you enter — πroka is adults-only, so two quick confirmations.',
-  email: 'Link confirmed. Before you enter — πroka is adults-only, so two quick confirmations.',
-  anonymous:
-    "You'll stay anonymous — no name, no email. πroka is adults-only, so two quick confirmations first.",
+  google: 'Signed in with Google. Two quick confirmations before you enter. πroka is adults only.',
+  email: 'Link confirmed. Two quick confirmations before you enter. πroka is adults only.',
+  anonymous: 'You stay anonymous, no name, no email. Two quick confirmations first. πroka is adults only.',
 };
 const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -87,9 +81,9 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     [later],
   );
   const say = useCallback(
-    (userText: string, reply: string, after?: () => void) => {
+    (userText: string, reply: string, after?: () => void, ms?: number) => {
       setMessages((m) => [...m, { id: Date.now(), isUser: true, text: userText, time: now() }]);
-      bot(reply, after);
+      bot(reply, after, ms);
     },
     [bot],
   );
@@ -113,7 +107,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
           400,
         );
       } else if (!s.consentAt) {
-        bot(CONSENT_INTRO[s.provider], () => setStep('consent'), 600);
+        bot(CONSENT_INTRO[s.provider], () => setStep('consent'), 400);
       } else if (s.provider === 'anonymous') {
         // Anonymous visitors never meet the provider age check. Their recorded consent is the
         // self confirmed 18+ fact, so a consented anonymous session is through the gate.
@@ -129,9 +123,9 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
         );
       } else {
         bot(
-          'Last step: a quick face check to estimate your age. It runs on your device and the image is never stored.',
+          'Last step: a quick on-device face check to estimate your age. The image is never stored.',
           () => setStep('face'),
-          600,
+          400,
         );
       }
     },
@@ -167,13 +161,15 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const pick = (p: Pick) =>
-    say(PICK_LABEL[p], PICK_REPLY[p], () => {
-      setStep('action');
-      setProvider(p);
-    });
+  // A pick needs no bot reply: the tap itself is the message, and the action button that
+  // appears under it says what happens next. Straight to the action, no staged typing wait.
+  const pick = (p: Pick) => {
+    setMessages((m) => [...m, { id: Date.now(), isUser: true, text: PICK_LABEL[p], time: now() }]);
+    setProvider(p);
+    setStep('action');
+  };
 
-  const toConsent = (prov: AuthProvider) => bot(CONSENT_INTRO[prov], () => setStep('consent'), 900);
+  const toConsent = (prov: AuthProvider) => bot(CONSENT_INTRO[prov], () => setStep('consent'), 400);
 
   const act = async () => {
     const p = provider;
@@ -195,7 +191,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
             setMode('email');
             later(() => inputRef.current?.focus(), 50);
           },
-          800,
+          400,
         );
       } else {
         setStep('wait');
@@ -231,9 +227,9 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
           setSession(await fetchSession());
           setMode('auth');
           bot(
-            'Link confirmed (demo). Two quick confirmations — πroka is adults-only.',
+            'Link confirmed (demo). Two quick confirmations. πroka is adults only.',
             () => setStep('consent'),
-            900,
+            400,
           );
         } else {
           setMode('auth');
@@ -272,21 +268,29 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
         // and passed the human check goes straight in, with photos locked as always.
         say(
           "I'm 18+ and I accept the terms",
-          'Thanks. You are in. Photos stay locked for anonymous visits. Register and verify your ID any time to unlock them.',
+          'You are in. Photos stay locked for anonymous visits. Register and verify your ID to unlock them.',
           () => {
             setStep('done');
             setMode('done');
           },
+          500,
         );
       } else {
         say(
           "I'm 18+ and I accept the terms",
-          'Thanks. Last step: a quick face check to estimate your age. It runs on your device and the image is never stored.',
+          'Last step: a quick on-device face check to estimate your age. The image is never stored.',
           () => setStep('face'),
+          500,
         );
       }
     } catch (e) {
-      fail(e);
+      // Back to the consent card, not the start: the checkboxes and the human check stay
+      // done, so Continue is an immediate one-tap retry and nothing is silently lost.
+      bot(
+        e instanceof Error ? e.message : 'Something went wrong. Tap Continue to try again.',
+        () => setStep('consent'),
+        500,
+      );
     }
   };
 
