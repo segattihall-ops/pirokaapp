@@ -5,6 +5,8 @@ import { useRef, useState, useEffect } from 'react';
 import { fetchSession, recordConsent } from '@/lib/auth/client';
 import { getPosition, INTENTS } from '@/lib/geo/client';
 import { Wordmark } from '@/components/logo';
+import { PhotoCertify } from '@/components/me/photo-certify';
+import { PHOTO_CERTIFICATION_VERSION } from '@/lib/upload/certification';
 import { CheckIcon, CloseIcon, PlusIcon } from '@/components/map/icons';
 import { COMM, GENDER, ICONS, ORIENT, PRONOUNS, SHOW_ME, VIS_OPTS } from '@/lib/profile/options';
 
@@ -25,6 +27,7 @@ export function OnboardingClient() {
   const [showMe, setShowMe] = useState<string[]>([]);
   const [safety, setSafety] = useState({ blurPhotos: true, verifiedOnly: false, strangerFilter: true });
   const [photos, setPhotos] = useState<string[]>([]);
+  const [photoCertified, setPhotoCertified] = useState(false);
   const [location, setLocation] = useState<'idle' | 'asking' | 'ok' | 'denied'>('idle');
   const [visibility, setVisibility] = useState('Neighborhood');
   const [intent, setIntent] = useState('');
@@ -105,6 +108,8 @@ export function OnboardingClient() {
         const fd = new FormData();
         fd.append('file', blob, `photo-${slot}.jpg`);
         fd.append('slot', String(slot));
+        fd.append('certified', 'true');
+        fd.append('certificationVersion', PHOTO_CERTIFICATION_VERSION);
         const u = await fetch('/api/onboarding/photos/upload', { method: 'POST', body: fd });
         if (!u.ok) throw new Error((await u.json().catch(() => ({}))).error ?? 'Photo upload failed');
       }
@@ -498,6 +503,9 @@ export function OnboardingClient() {
               Your main photo stays blurred for others until it&apos;s mutual. The other two form your private
               album.
             </p>
+            {photos.length > 0 && (
+              <PhotoCertify checked={photoCertified} onChange={setPhotoCertified} />
+            )}
             <button onClick={() => setStep(5)} className="text-xs font-medium text-fg-3 hover:text-fg">
               Stay faceless for now
             </button>
@@ -572,7 +580,12 @@ export function OnboardingClient() {
         )}
         <button
           onClick={handleNext}
-          disabled={saving || (step === 1 && !isStep1Ready) || (step === 3 && !isStep3Ready)}
+          disabled={
+            saving ||
+            (step === 1 && !isStep1Ready) ||
+            (step === 3 && !isStep3Ready) ||
+            (step === 4 && photos.length > 0 && !photoCertified)
+          }
           className="btn-primary h-[50px] flex-1 rounded-[16px] bg-green text-ink-950 hover:bg-green-hover disabled:bg-white/10 disabled:text-fg-4"
         >
           {saving ? 'Saving…' : isLast ? 'Enter πroka' : 'Continue'}

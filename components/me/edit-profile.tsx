@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { prepareImage } from '@/lib/upload/client';
+import { useCallback, useEffect, useState } from 'react';
+import { PhotoUploadFlow } from '@/components/me/photo-upload-flow';
 import {
   COMM,
   COMFORT_LEVELS,
@@ -62,7 +62,14 @@ type Photo = { slot: number; url: string };
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 /** Everything set during onboarding, editable afterwards. Saves field groups on "Save"; photos save immediately. */
-export function EditProfile({ ageVerified = false }: { ageVerified?: boolean }) {
+export function EditProfile({
+  ageVerified = false,
+  accountAnonymous = false,
+}: {
+  ageVerified?: boolean;
+  /** True when the session itself is anonymous: photos stay locked until the member registers. */
+  accountAnonymous?: boolean;
+}) {
   const router = useRouter();
   const [p, setP] = useState<Profile | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -76,8 +83,7 @@ export function EditProfile({ ageVerified = false }: { ageVerified?: boolean }) 
   const [positionMark, setPositionMark] = useState<string | null>(null);
   const [ethnicity, setEthnicity] = useState<string[]>([]);
   const [origin, setOrigin] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const slotRef = useRef(0);
+  const [flowSlot, setFlowSlot] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     const r = await fetch('/api/me/profile', { cache: 'no-store' }).catch(() => null);
@@ -161,23 +167,13 @@ export function EditProfile({ ageVerified = false }: { ageVerified?: boolean }) 
   };
 
   const pick = (slot: number) => {
-    slotRef.current = slot;
-    fileRef.current?.click();
-  };
-
-  const upload = async (file: File | undefined) => {
-    if (!file) return;
-    const slot = slotRef.current;
-    setUploading(slot);
+    if (accountAnonymous) {
+      return setPhotoErr(
+        'Photos are locked on anonymous accounts. Register and verify your ID to add photos.',
+      );
+    }
     setPhotoErr('');
-    const fd = new FormData();
-    fd.append('file', await prepareImage(file).catch(() => file), 'photo.jpg');
-    fd.append('slot', String(slot));
-    const r = await fetch('/api/onboarding/photos/upload', { method: 'POST', body: fd }).catch(() => null);
-    setUploading(null);
-    if (fileRef.current) fileRef.current.value = '';
-    if (!r?.ok) return setPhotoErr((await r?.json().catch(() => ({})))?.error ?? 'Upload failed');
-    load();
+    setFlowSlot(slot);
   };
 
   const remove = async (slot: number) => {
@@ -379,16 +375,24 @@ export function EditProfile({ ageVerified = false }: { ageVerified?: boolean }) 
         </p>
         {slotCard(0, true)}
         <div className="grid grid-cols-3 gap-2">{slots.slice(1).map((slot) => slotCard(slot))}</div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="hidden"
-          onChange={(e) => upload(e.target.files?.[0])}
-        />
         <p className="text-[12px] text-fg-4">
           Location data is stripped from every photo. Album photos stay blurred until you let someone in.
         </p>
+        {accountAnonymous && (
+          <p className="text-[12px] text-fg-4">
+            Photos are locked on anonymous accounts. Register and verify your ID to add photos.
+          </p>
+        )}
+        {flowSlot !== null && (
+          <PhotoUploadFlow
+            slot={flowSlot}
+            onClose={() => setFlowSlot(null)}
+            onDone={() => {
+              setFlowSlot(null);
+              load();
+            }}
+          />
+        )}
         {photoErr && (
           <p role="alert" className="text-[12px] text-danger">
             {photoErr}

@@ -4,10 +4,13 @@ import { stripExif, createBlurVariant, validateImageFile } from '@/lib/upload/ex
 import { generateStorageKey } from '@/lib/upload/storage';
 import { supabaseAdmin } from '@/lib/db/client';
 import { photoLimit } from '@/lib/profile/options';
+import { PHOTO_CERTIFICATION_VERSION } from '@/lib/upload/certification';
 
 /**
  * POST /api/onboarding/photos/upload
- * Upload a profile photo, strip EXIF, create blur variant, save to storage
+ * Upload a profile photo, strip EXIF, create blur variant, save to storage.
+ * Registered accounts only, and every upload must carry the uploader's photo
+ * certification (see lib/upload/certification); it is stored on the photos row.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -16,12 +19,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    // Photos are locked for anonymous accounts; uploading belongs to the registered path.
+    if (session.provider === 'anonymous') {
+      return NextResponse.json(
+        { error: 'Photos are locked on anonymous accounts. Register to add photos.' },
+        { status: 403 },
+      );
+    }
+
     const formData = await req.formData();
     const file = formData.get('file') as File;
     const slot = parseInt(formData.get('slot') as string, 10);
 
     if (!file || isNaN(slot) || slot < 0 || slot > 5) {
       return NextResponse.json({ error: 'Missing file or invalid slot (0-5)' }, { status: 400 });
+    }
+
+    if (
+      formData.get('certified') !== 'true' ||
+      formData.get('certificationVersion') !== PHOTO_CERTIFICATION_VERSION
+    ) {
+      return NextResponse.json(
+        { error: 'Certify your photo before uploading.' },
+        { status: 400 },
+      );
     }
 
     // Plan limit: free = main + 2 album, Plus/Premium = main + 5. Replacing an existing slot is always allowed.
@@ -90,6 +111,8 @@ export async function POST(req: NextRequest) {
           storage_key: storageKey,
           blur_key: blurKey,
           created_at: new Date().toISOString(),
+          certified_at: new Date().toISOString(),
+          certification_version: PHOTO_CERTIFICATION_VERSION,
         },
         { onConflict: 'user_id,slot' },
       )

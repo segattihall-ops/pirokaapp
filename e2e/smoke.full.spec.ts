@@ -350,6 +350,12 @@ test('full app smoke as a new anonymous member', async ({ page, baseURL }) => {
       ])
       .jpeg({ quality: 90 })
       .toBuffer();
+    // Photo upload runs sheet → editor → certify. Open the main slot's sheet first.
+    await page
+      .getByRole('button', { name: /Add main photo|Replace/ })
+      .first()
+      .click()
+      .catch(() => {});
     const input = page.locator('input[type="file"]').first();
     if ((await input.count()) === 0) {
       const msg =
@@ -359,9 +365,14 @@ test('full app smoke as a new anonymous member', async ({ page, baseURL }) => {
           .catch(() => '')) ?? '';
       return `no photo input rendered (${msg.trim() || 'profile did not load'})`;
     }
+    await input.setInputFiles({ name: 'smoke.jpg', mimeType: 'image/jpeg', buffer: jpg });
+    // Editor step: confirm the crop as-is.
+    await page.getByRole('button', { name: 'Use this photo' }).click({ timeout: 20_000 });
+    // Certify step: the upload button unlocks only once the box is checked.
+    await page.getByRole('checkbox').check({ timeout: 20_000 });
     const [res] = await Promise.all([
       page.waitForResponse((r) => r.url().includes('/photos/upload'), { timeout: 60_000 }),
-      input.setInputFiles({ name: 'smoke.jpg', mimeType: 'image/jpeg', buffer: jpg }),
+      page.getByRole('button', { name: 'Certify & upload' }).click(),
     ]);
     if (res.status() >= 400)
       throw new Error(`photo upload → ${res.status()} ${(await res.text()).slice(0, 200)}`);
