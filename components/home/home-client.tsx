@@ -9,14 +9,17 @@ import { Wordmark } from '@/components/logo';
 import { PinIcon, ShieldCheckIcon } from '@/components/map/icons';
 import { useGeo } from './use-geo';
 
-const FOOTER = [
+const FOOTER: ReadonlyArray<readonly [label: string, href: string, external?: boolean]> = [
+  ['About πroka', 'https://pirokaapp.com/how-it-works', true],
   ['Terms', '/help/terms'],
   ['Privacy', '/help/privacy'],
+  ['Other policies', 'https://pirokaapp.com/policies', true],
   ['Community Guidelines', '/help/guidelines'],
   ['Safety', '/help/safety'],
   ['Report Content', '/help/report'],
+  ['Report or Request Removal of Content', 'https://pirokaapp.com/take-it-down', true],
   ['18 U.S.C. § 2257', '/help/2257'],
-] as const;
+];
 
 export function HomeClient({
   gated,
@@ -121,11 +124,23 @@ export function HomeClient({
 
         <footer className="flex shrink-0 flex-col gap-1 px-[clamp(20px,5vw,64px)] pb-[calc(8px+var(--safe-bottom))] pt-1 text-[11px] text-fg-3 lg:gap-3 lg:pb-[calc(24px+var(--safe-bottom))] lg:pt-2 lg:text-[12px]">
           <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:gap-x-4 lg:gap-y-1.5">
-            {FOOTER.map(([l, h]) => (
-              <Link key={h} href={h} className="tap-link hover:text-green">
-                {l}
-              </Link>
-            ))}
+            {FOOTER.map(([l, h, external]) =>
+              external ? (
+                <a
+                  key={h}
+                  href={h}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tap-link hover:text-green"
+                >
+                  {l}
+                </a>
+              ) : (
+                <Link key={h} href={h} className="tap-link hover:text-green">
+                  {l}
+                </Link>
+              ),
+            )}
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
