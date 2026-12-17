@@ -48,23 +48,26 @@ export function EthnicityFilter({ initialEthnicity = [], onUpdate }: EthnicityFi
   };
 
   return (
-    <div className="space-y-3">
-      <label className="text-[12px] font-semibold text-fg-2">Ethnicity (Optional)</label>
-      <div className="grid grid-cols-2 gap-2">
-        {ETHNICITIES.map((eth) => (
-          <button
-            key={eth}
-            onClick={() => toggleEthnicity(eth)}
-            disabled={loading}
-            className={`rounded-lg border px-2 py-2 text-[11px] font-medium transition-colors ${
-              selected.includes(eth)
-                ? 'border-green bg-green/10 text-fg-1'
-                : 'border-line-2 bg-transparent text-fg-3 hover:border-line-1'
-            } disabled:opacity-50`}
-          >
-            {eth}
-          </button>
-        ))}
+    <div className="flex flex-col gap-2">
+      <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">
+        Ethnicity <span className="font-normal normal-case tracking-normal text-fg-4">(optional)</span>
+      </label>
+      <div className="grid grid-cols-2 gap-1.5">
+        {ETHNICITIES.map((eth) => {
+          const on = selected.includes(eth);
+          return (
+            <button
+              key={eth}
+              type="button"
+              onClick={() => toggleEthnicity(eth)}
+              disabled={loading}
+              aria-pressed={on}
+              className={`chip justify-center ${on ? 'chip-selected' : ''} disabled:opacity-50`}
+            >
+              {eth}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

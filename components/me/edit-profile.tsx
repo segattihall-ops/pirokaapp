@@ -24,28 +24,10 @@ import { PositionSelector } from '@/components/profile/position-selector';
 import { EthnicityFilter } from '@/components/profile/ethnicity-filter';
 import { OriginSelector } from '@/components/profile/origin-selector';
 import { isPaid, planLabel } from '@/lib/billing/plans';
+import { CloseIcon, LockIcon, PlusIcon, ShieldCheckIcon } from '@/components/map/icons';
 
 /** One shared section-heading style for the whole editor. */
 const HEADING = 'text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3';
-
-function ShieldCheck({ size = 12 }: { size?: number }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.4}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" />
-      <path d="M9 11.5l2 2 4-4" />
-    </svg>
-  );
-}
 
 type Profile = {
   handle: string | null;
@@ -80,7 +62,7 @@ type Photo = { slot: number; url: string };
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 /** Everything set during onboarding, editable afterwards. Saves field groups on "Save"; photos save immediately. */
-export function EditProfile() {
+export function EditProfile({ ageVerified = false }: { ageVerified?: boolean }) {
   const router = useRouter();
   const [p, setP] = useState<Profile | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -334,9 +316,9 @@ export function EditProfile() {
               onClick={() => remove(slot)}
               disabled={busy}
               aria-label={`Remove photo ${slot}`}
-              className="tap absolute right-1 top-1 flex items-center justify-center rounded-full bg-black/70 text-[18px] font-bold text-fg"
+              className="tap absolute right-1 top-1 flex items-center justify-center rounded-full bg-black/70 text-fg transition-colors hover:text-green"
             >
-              ×
+              <CloseIcon size={15} />
             </button>
           </>
         ) : (
@@ -347,15 +329,15 @@ export function EditProfile() {
             aria-label={slot === 0 ? 'Add main photo' : `Add album photo ${slot}`}
             className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-fg-3 hover:text-fg"
           >
-            <span className={hero ? 'text-4xl text-green' : 'text-2xl text-green'}>{busy ? '…' : '+'}</span>
+            <span className="text-green">{busy ? '…' : <PlusIcon size={hero ? 30 : 22} />}</span>
             <span className={hero ? 'text-[13px] font-semibold' : 'text-[11px] font-medium'}>
               {slot === 0 ? 'Main' : 'Album'}
             </span>
           </button>
         )}
         {slot > 0 && (
-          <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-chip bg-black/60 px-1.5 text-[10px] text-fg-2">
-            🔒
+          <span className="pointer-events-none absolute left-1.5 top-1.5 flex items-center rounded-chip bg-black/60 px-1.5 py-0.5 text-fg-2">
+            <LockIcon size={10} />
           </span>
         )}
       </div>
@@ -363,14 +345,20 @@ export function EditProfile() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Editor header pills — only where the loaded profile already carries the data. */}
-      {(p.verified || isPaid(p.plan)) && (
+    <div className="flex animate-in flex-col gap-4">
+      {/* Editor header pills — only where the loaded profile or the session already carries the data. */}
+      {(p.verified || ageVerified || isPaid(p.plan)) && (
         <div className="flex flex-wrap items-center gap-1.5">
           {p.verified && (
             <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2.5 py-1 text-[11px] font-semibold text-green">
-              <ShieldCheck />
+              <ShieldCheckIcon size={12} />
               Verified
+            </span>
+          )}
+          {ageVerified && (
+            <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2.5 py-1 text-[11px] font-semibold text-green">
+              <ShieldCheckIcon size={12} />
+              Age Verified 18+
             </span>
           )}
           {isPaid(p.plan) && (
@@ -613,10 +601,10 @@ export function EditProfile() {
                 aria-checked={on}
                 aria-label={l}
                 onClick={() => setP({ ...p, safetyPrefs: { ...p.safetyPrefs, [k]: !on } })}
-                className={`tap-hit h-7 w-12 shrink-0 rounded-chip border transition-colors ${on ? 'border-sel-border bg-green' : 'border-line-3 bg-ink-800'}`}
+                className={`tap-hit h-7 w-12 shrink-0 rounded-chip border transition-all duration-200 ${on ? 'border-sel-border bg-green' : 'border-line-3 bg-ink-800'}`}
               >
                 <span
-                  className={`block h-5 w-5 rounded-full bg-white transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`}
+                  className={`block h-5 w-5 rounded-full bg-white transition-transform duration-200 ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`}
                 />
               </button>
             </div>

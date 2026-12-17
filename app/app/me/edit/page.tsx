@@ -13,7 +13,7 @@ export default async function EditProfilePage() {
     <section className="mx-auto flex w-full max-w-[560px] animate-in flex-col gap-4 px-4 py-6 sm:px-6 sm:py-10">
       <span className="eyebrow">Me</span>
       <h1 className="text-h2 sm:text-h1">Edit profile</h1>
-      <EditProfile />
+      <EditProfile ageVerified={session.ageVerified} />
     </section>
   );
 }
