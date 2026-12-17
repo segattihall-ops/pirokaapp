@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/people/user-row';
+import { LockIcon } from '@/components/map/icons';
 
 type Conversation = {
   id: string;
@@ -72,7 +73,11 @@ export function ConversationList() {
           className="input h-11"
           autoComplete="off"
         />
-        <button type="submit" disabled={busy || !handle.trim()} className="btn-primary h-11 shrink-0">
+        <button
+          type="submit"
+          disabled={busy || !handle.trim()}
+          className="btn-primary h-11 shrink-0 bg-green hover:bg-green-hover"
+        >
           {busy ? '…' : 'Chat'}
         </button>
       </form>
@@ -92,11 +97,11 @@ export function ConversationList() {
         <p className="text-[13px] text-fg-3">No conversations yet.</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
-          {state.conversations.map((c) => (
-            <li key={c.id}>
+          {state.conversations.map((c, i) => (
+            <li key={c.id} className="animate-in" style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}>
               <Link
                 href={`/app/chats/${c.id}`}
-                className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px]"
+                className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] transition-all duration-200 hover:shadow-glow active:scale-[0.99]"
               >
                 <span className="flex items-center gap-2 font-medium">
                   <Avatar user={{ handle: c.peer.handle, photo: c.peer.photo }} size={36} />
@@ -114,7 +119,9 @@ export function ConversationList() {
         </ul>
       )}
       <p className="text-[12px] text-fg-4">
-        <svg aria-hidden="true" className="mr-1 inline-block align-[-2px]" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+        <span className="mr-1 inline-block align-[-2px]">
+          <LockIcon size={12} />
+        </span>
         Messages are end-to-end encrypted on this device. Sign out clears the keys.
       </p>
     </div>

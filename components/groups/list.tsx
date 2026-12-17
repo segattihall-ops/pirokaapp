@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { PeopleIcon, PinIcon } from '@/components/map/icons';
 
 interface Group {
   id: string;
@@ -42,32 +43,39 @@ export function GroupsList({ lat, lng, radius = 50 }: GroupsListProps) {
   }, [lat, lng, radius]);
 
   if (loading) {
-    return <div className="text-center text-fg-3">Loading groups...</div>;
+    return <div className="text-center text-[13px] text-fg-3">Loading groups...</div>;
   }
 
   if (groups.length === 0) {
-    return <div className="text-center text-fg-4">No groups nearby. Create one to get started!</div>;
+    return <div className="text-center text-[13px] text-fg-4">No groups nearby. Create one to get started!</div>;
   }
 
   return (
-    <div className="space-y-3">
-      {groups.map(group => (
+    <div className="flex flex-col gap-2.5">
+      {groups.map((group, i) => (
         <Link
           key={group.id}
           href={`/app/groups/${group.id}`}
-          className="block p-4 rounded-lg border border-line-1 bg-ink-900 hover:border-green transition-colors"
+          className="glass block animate-in rounded-card px-4 py-3.5 transition-all duration-200 hover:shadow-glow active:scale-[0.99]"
+          style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}
         >
           <div className="flex gap-3">
             {group.photo && (
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[12px]">
                 <Image src={group.photo} alt={group.name} fill className="object-cover" />
               </div>
             )}
-            <div className="flex-1">
-              <h3 className="font-semibold text-fg-1">{group.name}</h3>
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate text-[14px] font-semibold text-fg">{group.name}</h3>
               {group.description && <p className="text-[12px] text-fg-3 line-clamp-2">{group.description}</p>}
-              <p className="text-[12px] text-fg-4 mt-1">{group.location_name}</p>
-              <p className="text-[10px] text-fg-4">{group.members_count} members</p>
+              <p className="mt-1 flex items-center gap-1 text-[12px] text-fg-4">
+                <PinIcon size={12} />
+                {group.location_name}
+              </p>
+              <p className="mt-0.5 flex items-center gap-1 text-[11px] text-fg-4">
+                <PeopleIcon size={12} />
+                {group.members_count} members
+              </p>
             </div>
           </div>
         </Link>

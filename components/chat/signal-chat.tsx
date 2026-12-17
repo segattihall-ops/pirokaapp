@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/people/user-row';
+import { ChevronLeftIcon, ImageIcon, LockIcon } from '@/components/map/icons';
 import { MAP_ICON_PATHS } from '@/lib/design/icon-paths';
 import { decodeEnvelope, encodeEnvelope } from '@/lib/chat/envelope';
 import { fromB64 } from '@/lib/encryption/primitives';
@@ -338,9 +339,9 @@ export function SignalChat({
         <Link
           href="/app/chats"
           aria-label="Back"
-          className="tap flex items-center justify-center text-[22px] text-fg-3 hover:text-fg"
+          className="tap flex items-center justify-center text-fg-3 transition-colors hover:text-fg"
         >
-          ‹
+          <ChevronLeftIcon size={22} />
         </Link>
         <Avatar user={{ handle: peerHandle, photo: peerPhoto }} size={34} />
         <button
@@ -353,7 +354,9 @@ export function SignalChat({
             {peerHandle ? `@${peerHandle}` : 'Anonymous'}
           </h1>
           <p className="truncate text-[12px] text-fg-3">
-            <svg aria-hidden="true" className="mr-1 inline-block align-[-2px]" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            <span className="mr-1 inline-block align-[-2px]">
+              <LockIcon size={12} />
+            </span>
             End-to-end encrypted{peerTyping ? ' · typing…' : ''}
           </p>
         </button>
@@ -446,7 +449,7 @@ export function SignalChat({
           {photoBusy ? (
             <span aria-hidden="true">…</span>
           ) : (
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="m5 19 5.5-5.5 3 3L17 13l2 2" /></svg>
+            <ImageIcon size={20} />
           )}
         </button>
         <input

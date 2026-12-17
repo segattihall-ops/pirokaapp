@@ -41,7 +41,7 @@ export function AnnouncementBanner() {
       role="status"
       className="fixed inset-x-3 top-[calc(10px+var(--safe-top))] z-40 mx-auto max-w-[560px] rail:left-[calc(var(--rail-w,80px)+12px)]"
     >
-      <div className="glass flex items-start gap-3 rounded-card border border-[rgba(52,211,153,0.35)] px-4 py-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
+      <div className="glass flex items-start gap-3 rounded-card border border-[rgba(1,251,157,0.35)] px-4 py-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
         <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-green" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold">{item.title}</p>

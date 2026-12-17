@@ -60,7 +60,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
   const going = event.my_rsvp_status === 'going';
 
   return (
-    <article className="glass overflow-hidden rounded-card border border-line-1">
+    <article className="glass animate-in overflow-hidden rounded-card">
       {event.photo && (
         <div className="relative aspect-video w-full overflow-hidden">
           <Image src={event.photo} alt={event.title} fill className="object-cover" />
@@ -114,8 +114,8 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
                   onClick={() => rsvp.mutate('going')}
                   disabled={busy || going}
                   aria-pressed={going}
-                  className={`tap h-10 flex-1 rounded-btn text-[13px] font-semibold disabled:opacity-60 ${
-                    going ? 'bg-green text-ink-950' : 'border border-sel-border bg-sel-fill text-green'
+                  className={`tap h-10 flex-1 rounded-btn text-[13px] font-semibold transition-all disabled:opacity-60 ${
+                    going ? 'bg-green text-ink-950 shadow-glow' : 'border border-sel-border bg-sel-fill text-green'
                   }`}
                 >
                   {going ? 'Going' : 'Going'}
@@ -135,7 +135,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
                   type="button"
                   onClick={() => rsvp.mutate('going')}
                   disabled={busy}
-                  className="tap h-10 flex-1 rounded-btn bg-green text-[13px] font-semibold text-ink-950 disabled:opacity-40"
+                  className="tap h-10 flex-1 rounded-btn bg-green text-[13px] font-semibold text-ink-950 shadow-glow transition-all disabled:opacity-40"
                 >
                   Going
                 </button>

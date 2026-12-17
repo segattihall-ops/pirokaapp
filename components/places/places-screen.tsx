@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation';
 import { distanceLabel, getPosition, timeLeft, type Position } from '@/lib/geo/client';
 import type { Place } from '@/app/api/places/route';
 import { heatOf, heatLabel } from '@/lib/map/pin-anatomy';
-import { MAP_ICON_PATHS } from '@/lib/design/icon-paths';
 import { Sheet } from '@/components/map/status-sheet';
 import EventCard from '@/components/events/event-card';
 import EventSheet from '@/components/events/event-sheet';
@@ -16,6 +15,7 @@ import type { Event } from '@/lib/events/types';
 import { useAutoCheckin } from '@/lib/places/auto-checkin';
 import { PlaceDetailSheet } from './place-detail-sheet';
 import { Flame, Glyph, KIND_LABEL, PlaceBadge, crowdWord, etaLabel } from './place-glyphs';
+import { FlameIcon, PlusIcon, ShieldCheckIcon } from '@/components/map/icons';
 
 const KINDS = Object.keys(KIND_LABEL);
 type Tab = 'places' | 'events' | 'groups' | 'testing';
@@ -136,27 +136,40 @@ export function PlacesScreen() {
           <h1 className="text-h2 sm:text-h1">What&apos;s happening</h1>
         </div>
         {tab === 'places' && (
-          <button type="button" onClick={() => setSuggest(true)} className="btn-secondary h-10 shrink-0 text-[13px]">
-            + Suggest a place
+          <button
+            type="button"
+            onClick={() => setSuggest(true)}
+            className="btn-secondary h-10 shrink-0 gap-1.5 text-[13px]"
+          >
+            <PlusIcon size={14} />
+            Suggest a place
           </button>
         )}
         {tab === 'groups' && (
           <button
             type="button"
             onClick={() => setNewGroup((v) => !v)}
-            className="btn-secondary h-10 shrink-0 text-[13px]"
+            className="btn-secondary h-10 shrink-0 gap-1.5 text-[13px]"
             aria-expanded={newGroup}
           >
-            {newGroup ? 'Cancel' : '+ New group'}
+            {newGroup ? (
+              'Cancel'
+            ) : (
+              <>
+                <PlusIcon size={14} />
+                New group
+              </>
+            )}
           </button>
         )}
         {tab === 'events' && (
           <button
             type="button"
             onClick={() => setShowEvent(true)}
-            className="btn-secondary h-10 shrink-0 text-[13px]"
+            className="btn-secondary h-10 shrink-0 gap-1.5 text-[13px]"
           >
-            + Create event
+            <PlusIcon size={14} />
+            Create event
           </button>
         )}
       </div>
@@ -203,10 +216,14 @@ export function PlacesScreen() {
           ) : places.length === 0 ? (
             <p className="text-[13px] text-fg-3">No places within 10 miles yet. Be the first to suggest one.</p>
           ) : (
-            places.map((p) => {
+            places.map((p, i) => {
               const mine = p.my?.kind ?? null;
               return (
-                <div key={p.id} className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
+                <div
+                  key={p.id}
+                  className="glass flex animate-in flex-col gap-3 rounded-card px-4 py-3.5"
+                  style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}
+                >
                   <button
                     type="button"
                     onClick={() => setDetail(p)}
@@ -218,8 +235,8 @@ export function PlacesScreen() {
                       <p className="flex items-center gap-1.5 truncate text-[14px] font-medium">
                         <span className="truncate">{p.name}</span>
                         {p.verified ? (
-                          <span className="text-[11px] text-green" aria-label="Verified">
-                            ✓
+                          <span className="inline-flex shrink-0 text-green" aria-label="Verified">
+                            <ShieldCheckIcon size={13} />
                           </span>
                         ) : (
                           <span className="text-[10px] uppercase tracking-[0.1em] text-fg-4">suggested</span>
@@ -265,7 +282,7 @@ export function PlacesScreen() {
                   {mine === 'here' && (
                     <button type="button" disabled={busy === p.id} onClick={() => votePopping(p)}
                       className="tap flex min-h-11 items-center justify-center gap-2 rounded-btn border border-line-2 text-[12px] font-semibold text-fg-2 hover:text-fg">
-                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={MAP_ICON_PATHS.flame} /></svg>
+                      <FlameIcon size={16} />
                       It&apos;s popping! · {p.popVotes}/5
                     </button>
                   )}

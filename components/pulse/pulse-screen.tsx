@@ -7,6 +7,8 @@ import { distanceLabel, getPosition, INTENTS, intentMeta } from '@/lib/geo/clien
 import type { NearbyPerson } from '@/app/api/nearby/route';
 import { ProfileSheet } from '@/components/map/profile-sheet';
 import { AssistantPanel } from '@/components/map/assistant-panel';
+import { pinPhotoBlur } from '@/components/map/pins';
+import { ShieldCheckIcon } from '@/components/map/icons';
 import { useFeatures } from '@/lib/billing/use-features';
 import { FeaturePaywall } from '@/components/billing/feature-paywall';
 import { ActivityHeatmap } from './activity-heatmap';
@@ -52,14 +54,15 @@ export function PulseScreen() {
         </p>
       )}
 
-      {/* Tab Navigation */}
-      <div className="flex gap-1 rounded-input border border-line-1 bg-ink-850/50 p-1">
+      {/* Tab Navigation — the app-wide segmented treatment: glass pill, filled glowing active. */}
+      <div className="glass flex gap-1 rounded-full p-1">
         {(['people', 'trends', 'heatmap'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`flex-1 rounded-input px-3 py-2 text-[12px] font-semibold capitalize transition-colors ${
-              tab === t ? 'bg-ink-950 text-green' : 'text-fg-3 hover:text-fg'
+            aria-pressed={tab === t}
+            className={`flex-1 rounded-full px-3 py-2 text-[12px] font-semibold capitalize transition-all duration-200 active:scale-[0.98] ${
+              tab === t ? 'bg-green text-ink-950 shadow-glow' : 'text-fg-3 hover:text-fg'
             }`}
           >
             {t}
@@ -71,8 +74,12 @@ export function PulseScreen() {
       {tab === 'people' && (
         <>
           <div className="grid grid-cols-2 gap-2.5">
-            {INTENTS.slice(0, 4).map((i) => (
-              <div key={i.value} className="glass rounded-card p-4">
+            {INTENTS.slice(0, 4).map((i, ix) => (
+              <div
+                key={i.value}
+                className="glass animate-in rounded-card p-4"
+                style={{ animationDelay: `${ix * 60}ms` }}
+              >
                 <div className="text-[26px] font-semibold tracking-[-0.03em]">
                   {people ? count(i.value) : '—'}
                 </div>
@@ -132,23 +139,35 @@ export function PulseScreen() {
             Nobody has set an intent nearby yet. Be the first from the map.
           </p>
         ) : (
-          live.map((p) => {
+          live.map((p, ix) => {
             const meta = intentMeta(p.intent);
             return (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setSelected(p)}
-                className="glass flex items-center gap-3 rounded-card px-4 py-3 text-left"
+                className="glass flex animate-in items-center gap-3 rounded-card px-4 py-3 text-left transition-all duration-200 hover:shadow-glow active:scale-[0.99]"
+                style={{ animationDelay: `${Math.min(ix, 6) * 50}ms` }}
               >
                 <span
                   className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink-800 bg-cover bg-center text-[14px] font-bold text-fg-2"
-                  style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined}
+                  style={
+                    p.photo
+                      ? { backgroundImage: `url(${p.photo})`, filter: `blur(${pinPhotoBlur(p)}px)` }
+                      : undefined
+                  }
                 >
                   {p.photo ? '' : (p.handle ?? '?').slice(0, 1).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-medium">@{p.handle}</span>
+                  <span className="flex items-center gap-1.5 truncate text-[14px] font-medium">
+                    @{p.handle}
+                    {p.verified && (
+                      <span className="inline-flex shrink-0 text-green" aria-label="Verified">
+                        <ShieldCheckIcon size={13} />
+                      </span>
+                    )}
+                  </span>
                   <span className="block text-[12px] text-fg-3">{distanceLabel(p.distanceM)}</span>
                 </span>
                 {meta && (
@@ -173,7 +192,7 @@ export function PulseScreen() {
         type="button"
         aria-label="Ask πroka"
         onClick={() => setAiOpen(true)}
-        className="tap fixed bottom-[calc(84px+var(--safe-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-green text-[22px] font-bold text-ink-950 shadow-float rail:bottom-6"
+        className="tap fixed bottom-[calc(84px+var(--safe-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-green text-[22px] font-bold text-ink-950 shadow-glow transition-transform duration-200 active:scale-95 rail:bottom-6"
       >
         π
       </button>
