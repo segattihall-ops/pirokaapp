@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CheckIcon, CopyIcon, CrownIcon, PinIcon, ShareIcon } from '@/components/map/icons';
 
 type Invite = { code: string | null; url: string | null; joined: number };
 
@@ -89,20 +90,53 @@ export function ReferralScreen() {
       {/* Hero */}
       <section
         aria-label="Referrals"
-        className="glass relative overflow-hidden rounded-hero p-6 sm:p-7"
+        className="glass relative animate-in overflow-hidden rounded-hero p-6 sm:p-7"
         style={{
           background:
             'radial-gradient(120% 90% at 50% 112%, rgba(1,251,157,0.3), rgba(1,251,157,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(1,251,157,0.07), rgba(10,10,10,0.92) 62%), rgba(10,10,10,0.94)',
         }}
       >
+        {/* Mockup 3's pin-grid field: a dot grid with breathing pins over the glow. Purely
+            decorative — no city, count or people are implied by it. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(1,251,157,0.16) 1px, transparent 1.4px)',
+            backgroundSize: '22px 22px',
+            maskImage: 'linear-gradient(180deg, transparent 30%, black 78%, transparent)',
+            WebkitMaskImage: 'linear-gradient(180deg, transparent 30%, black 78%, transparent)',
+          }}
+        />
+        <span aria-hidden="true" className="animate-breathe pointer-events-none absolute bottom-10 right-[16%] text-green/70">
+          <PinIcon size={22} />
+        </span>
+        <span
+          aria-hidden="true"
+          className="animate-breathe pointer-events-none absolute bottom-20 right-[38%] text-green/45"
+          style={{ animationDelay: '1.1s' }}
+        >
+          <PinIcon size={16} />
+        </span>
+        <span
+          aria-hidden="true"
+          className="animate-breathe pointer-events-none absolute bottom-6 right-[58%] text-green/55"
+          style={{ animationDelay: '2s' }}
+        >
+          <PinIcon size={18} />
+        </span>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-28 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.35)]"
-          style={{ boxShadow: '0 0 60px rgba(1,251,157,0.25), inset 0 0 40px rgba(1,251,157,0.12)' }}
+          style={{
+            boxShadow: '0 0 60px rgba(1,251,157,0.25), inset 0 0 40px rgba(1,251,157,0.12)',
+            animation: 'piRingPulse 3.8s ease-in-out infinite',
+          }}
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.18)]"
+          style={{ animation: 'piRingPulse 3.8s ease-in-out 1.25s infinite' }}
         />
         <div className="relative flex flex-col items-start gap-4">
           <h1 className="text-h1">
@@ -110,19 +144,7 @@ export function ReferralScreen() {
             <span className="block text-green">Right now, near you.</span>
           </h1>
           <span className="inline-flex items-center gap-2 rounded-chip border border-sel-border bg-ink-900/80 px-3.5 py-1.5 text-[13px] font-bold text-green shadow-glow">
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M2.5 18h19M3 18l-1-9 5.5 4L12 5l4.5 8L22 9l-1 9H3z" />
-            </svg>
+            <CrownIcon size={16} />
             2 months of Plus free
           </span>
           <p className="text-[14px] leading-[1.55] text-fg-2">
@@ -138,7 +160,11 @@ export function ReferralScreen() {
       ) : (
         <>
           {/* Founding progress, from the member's real joined count */}
-          <section aria-label="Your founding progress" className="glass flex flex-col gap-3 rounded-hero p-5 sm:p-6">
+          <section
+            aria-label="Your founding progress"
+            className="glass flex animate-in flex-col gap-3 rounded-hero p-5 sm:p-6"
+            style={{ animationDelay: '60ms' }}
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[16px] font-bold">Your founding progress</p>
@@ -159,7 +185,7 @@ export function ReferralScreen() {
               className="h-2.5 overflow-hidden rounded-full bg-ink-750"
             >
               <div
-                className="h-full rounded-full bg-green shadow-glow transition-all"
+                className="h-full rounded-full bg-green shadow-glow transition-all duration-700"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -181,14 +207,15 @@ export function ReferralScreen() {
                 aria-hidden="true"
                 className="absolute bottom-6 left-[13px] top-6 w-px bg-[rgba(1,251,157,0.3)]"
               />
-              {LADDER.map((stage) => {
+              {LADDER.map((stage, i) => {
                 const reached = joined >= stage.count;
                 return (
                   <li
                     key={stage.count}
-                    className={`glass relative flex items-center gap-3.5 rounded-card px-4 py-3.5 ${
+                    className={`glass relative flex animate-in items-center gap-3.5 rounded-card px-4 py-3.5 ${
                       reached ? 'shadow-glow' : ''
                     }`}
+                    style={{ animationDelay: `${120 + i * 70}ms` }}
                   >
                     <span
                       aria-hidden="true"
@@ -250,7 +277,11 @@ export function ReferralScreen() {
 
           {/* Referral code card */}
           {code && (
-            <section aria-label="Your referral code" className="glass flex flex-col gap-2 rounded-hero p-5 sm:p-6">
+            <section
+              aria-label="Your referral code"
+              className="glass-hero flex animate-in flex-col gap-2 rounded-hero p-5 sm:p-6"
+              style={{ animationDelay: '180ms' }}
+            >
               <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-fg-3">Your referral code</p>
               <div className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate text-[28px] font-bold tracking-[0.08em] text-fg">{code}</span>
@@ -258,22 +289,9 @@ export function ReferralScreen() {
                   type="button"
                   onClick={() => copyText(code, 'code')}
                   aria-label="Copy referral code"
-                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-sel-border bg-ink-900 px-3.5 text-[13px] font-semibold text-green transition-colors hover:border-green"
+                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-sel-border bg-ink-900 px-3.5 text-[13px] font-semibold text-green transition-all hover:border-green active:scale-95"
                 >
-                  <svg
-                    aria-hidden="true"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect x="9" y="9" width="12" height="12" rx="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                  </svg>
+                  {copied === 'code' ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
                   {copied === 'code' ? 'Copied' : 'Copy'}
                 </button>
               </div>
@@ -295,22 +313,9 @@ export function ReferralScreen() {
             <button
               type="button"
               onClick={share}
-              className="tap inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-green px-6 text-[16px] font-bold text-ink-950 shadow-glow transition-colors hover:bg-green-hover"
+              className="tap inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-green px-6 text-[16px] font-bold text-ink-950 shadow-glow transition-all hover:bg-green-hover active:scale-[0.99]"
             >
-              <svg
-                aria-hidden="true"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 15V3M7 8l5-5 5 5" />
-                <path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7" />
-              </svg>
+              <ShareIcon size={20} />
               Share &amp; Invite Friends
             </button>
             <a
