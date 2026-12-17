@@ -113,6 +113,19 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
         );
       } else if (!s.consentAt) {
         bot(CONSENT_INTRO[s.provider], () => setStep('consent'), 600);
+      } else if (s.provider === 'anonymous') {
+        // Anonymous visitors never meet the provider age check. Their recorded consent is the
+        // self confirmed 18+ fact, so a consented anonymous session is through the gate.
+        bot(
+          gated
+            ? 'You confirmed you are 18+. Enter πroka to continue.'
+            : 'Welcome back. You are in as an anonymous guest.',
+          () => {
+            setStep('done');
+            setMode('done');
+          },
+          600,
+        );
       } else {
         bot(
           'Last step: a quick face check to estimate your age. It runs on your device and the image is never stored.',
@@ -246,11 +259,24 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
       setStep('wait');
       const s = await recordConsent();
       setSession(s);
-      say(
-        "I'm 18+ and I accept the terms",
-        'Thanks. Last step: a quick face check to estimate your age. It runs on your device and the image is never stored.',
-        () => setStep('face'),
-      );
+      if (s.provider === 'anonymous') {
+        // ID verification belongs to registration only. An anonymous visitor who confirmed 18+
+        // and passed the human check goes straight in, with photos locked as always.
+        say(
+          "I'm 18+ and I accept the terms",
+          'Thanks. You are in. Photos stay locked for anonymous visits. Register and verify your ID any time to unlock them.',
+          () => {
+            setStep('done');
+            setMode('done');
+          },
+        );
+      } else {
+        say(
+          "I'm 18+ and I accept the terms",
+          'Thanks. Last step: a quick face check to estimate your age. It runs on your device and the image is never stored.',
+          () => setStep('face'),
+        );
+      }
     } catch (e) {
       fail(e);
     }
@@ -298,7 +324,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
 
   const afterSignIn = async () => {
     const s = await fetchSession();
-    if (s?.ageVerified) return router.push(APP_PATH);
+    if (s?.ageVerified || (s?.provider === 'anonymous' && s?.consentAt)) return router.push(APP_PATH);
     // Not through the gate yet: hand over to the chat, which continues at consent or the age check.
     setCBusy('');
     setView('chat');
@@ -352,7 +378,11 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
   const idle = !typing;
   const showFace = view === 'chat' && step === 'face';
   const showEnter =
-    view === 'chat' && step === 'done' && mode !== 'email' && !typing && Boolean(session?.ageVerified);
+    view === 'chat' &&
+    step === 'done' &&
+    mode !== 'email' &&
+    !typing &&
+    Boolean(session?.ageVerified || (session?.provider === 'anonymous' && session?.consentAt));
 
   return (
     <div className="flex w-full max-w-[440px] animate-[piIn_.9s_.15s_cubic-bezier(.2,.7,.2,1)_both] flex-col gap-3">

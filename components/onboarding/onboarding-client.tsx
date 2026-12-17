@@ -42,7 +42,11 @@ export function OnboardingClient() {
 
   useEffect(() => {
     fetchSession().then((s) => {
-      if (!s?.ageVerified) return router.push('/?gate=1');
+      if (!s) return router.push('/?gate=1');
+      // ID verification belongs to registration. An anonymous session passes this guard on its
+      // recorded 18+ self confirmation (consent) alone and never carries ageVerified.
+      const selfConfirmedAnon = s.provider === 'anonymous' && Boolean(s.consentAt);
+      if (!s.ageVerified && !selfConfirmedAnon) return router.push('/?gate=1');
       if (s.provider === 'anonymous') {
         setQuick(true);
         setMode('anon');
