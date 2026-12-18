@@ -90,7 +90,7 @@ export function ReferralScreen() {
       {/* Hero */}
       <section
         aria-label="Referrals"
-        className="glass relative animate-in overflow-hidden rounded-hero p-6 sm:p-7"
+        className="glass-hero relative animate-in overflow-hidden rounded-hero p-6 sm:p-7"
         style={{
           background:
             'radial-gradient(120% 90% at 50% 112%, rgba(1,251,157,0.3), rgba(1,251,157,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(1,251,157,0.07), rgba(10,10,10,0.92) 62%), rgba(10,10,10,0.94)',

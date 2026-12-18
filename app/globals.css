@@ -111,9 +111,12 @@
 
   /* Liquid glass: the marketing Home's glass treatment (liquid glass on the signup card and the
      Plus pill) carried into the product — a specular sheen sweeping the top edge, a brighter
-     hairline, a deeper blur with saturation so the map colours glow through the panel, and the
-     brand green edge light. For the maps' floating chrome: header pills, control clusters,
-     share and summary cards. Pure paint: backdrop-filter and gradients only, no layout cost. */
+     hairline, a deeper blur with saturation so colours glow through the panel, and the brand
+     green edge light. For persistent and floating chrome app-wide: the maps' header pills,
+     control clusters, share and summary cards, the bottom tab bar, the notification bell, the
+     announcement banner and Discovery's view switch. In-flow content cards keep .glass and the
+     one hero card a screen is built around keeps .glass-hero, so the liquid treatment stays the
+     signal for chrome, not noise. Pure paint: backdrop-filter and gradients only, no layout cost. */
   .glass-liquid {
     background:
       linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0) 62%),

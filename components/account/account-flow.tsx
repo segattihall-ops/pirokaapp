@@ -154,7 +154,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
 
   return (
     <section
-      className="flex w-full max-w-[420px] animate-[piIn_.4s_ease-out_both] flex-col gap-4 rounded-hero border border-line-2 px-6 py-7 shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
+      className="glass flex w-full max-w-[420px] animate-[piIn_.4s_ease-out_both] flex-col gap-4 rounded-hero border border-line-2 px-6 py-7 shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
       style={{
         background:
           'linear-gradient(155deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 50%), rgba(12,12,12,0.9)',

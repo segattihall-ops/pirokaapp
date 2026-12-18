@@ -119,7 +119,7 @@ export function Rail({ unread = 0 }: { unread?: number }) {
 export function TabBar({ unread = 0 }: { unread?: number }) {
   return (
     <nav aria-label="Primary" className="fixed inset-x-3 bottom-[calc(10px+var(--safe-bottom))] z-40 rail:hidden">
-      <div className="glass flex h-[68px] animate-[piIn_.5s_ease-out_both] items-stretch rounded-full px-1.5 shadow-float">
+      <div className="glass-liquid flex h-[68px] animate-[piIn_.5s_ease-out_both] items-stretch rounded-full px-1.5 shadow-float">
         {ITEMS.map((it) => (
           <NavLink key={it.href} item={it} variant="tab" badge={it.href === '/app/chats' ? unread : 0} />
         ))}

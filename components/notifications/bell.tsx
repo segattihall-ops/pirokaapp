@@ -104,7 +104,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
         type="button"
         onClick={show}
         aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-        className={`glass tap relative flex h-11 w-11 items-center justify-center rounded-full text-fg-2 hover:text-fg ${className}`}
+        className={`glass-liquid tap relative flex h-11 w-11 items-center justify-center rounded-full text-fg-2 hover:text-fg ${className}`}
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6" />
