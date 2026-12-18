@@ -4,18 +4,55 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type Geo = { lat: number; lon: number };
 
-/** Launch market. Used when neither the permission nor the IP lookup gives a position. */
+/** Launch market. Used when neither the device nor the IP lookup gives a position. */
 const FALLBACK: Geo = { lat: 32.7767, lon: -96.797 }; // Dallas, TX
 
 /**
- * Approximate location for the homepage map. Precise geolocation only when the visitor already
- * granted it or asks for it; otherwise a coarse IP lookup, then the launch-market fallback.
- * The precise fix is jittered (~400 m) before it ever touches the canvas.
+ * City name for a device position, from the free keyless BigDataCloud client
+ * endpoint. Null when the lookup fails or names no city.
+ */
+async function reverseGeocodeCity(lat: number, lon: number): Promise<string | null> {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,
+      { signal: ctl.signal },
+    );
+    if (!r.ok) return null;
+    const d = (await r.json()) as Record<string, unknown>;
+    return (d.city as string) || (d.locality as string) || null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/** One device position fix, or null when geolocation is unavailable, denied or times out. */
+function devicePosition(): Promise<Geo | null> {
+  return new Promise((resolve) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      () => resolve(null),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
+    );
+  });
+}
+
+/**
+ * Location for the homepage map and the city headline. The device position
+ * comes first (the browser asks the visitor's permission) and its city is
+ * reverse geocoded, so the headline names the city the visitor is really in.
+ * When the device gives nothing, a coarse IP lookup, then the launch-market
+ * fallback. The precise fix is jittered (~400 m) before it ever touches the
+ * canvas.
  */
 export function useGeo() {
   const [geo, setGeo] = useState<Geo | null>(null);
   const [label, setLabel] = useState('Locating…');
-  /** City name from the coarse IP lookup (or the launch-market fallback); null until known. */
+  /** City name from the device reverse geocode or the coarse IP lookup (or the launch-market fallback); null until known. */
   const [city, setCity] = useState<string | null>(null);
   const [precise, setPrecise] = useState(false);
   const alive = useRef(true);
@@ -34,7 +71,13 @@ export function useGeo() {
     setLabel((prev) => {
       const restore = prev === 'Locating…' ? 'Nearby' : prev;
       navigator.geolocation.getCurrentPosition(
-        (pos) => set(pos.coords.latitude, pos.coords.longitude, 'Your area', true),
+        (pos) => {
+          const la = pos.coords.latitude;
+          const lo = pos.coords.longitude;
+          void reverseGeocodeCity(la, lo).then((c) =>
+            set(la, lo, c ? `Near ${c}` : 'Your area', true, c),
+          );
+        },
         () => alive.current && setLabel(restore),
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
       );
@@ -45,12 +88,6 @@ export function useGeo() {
   useEffect(() => {
     alive.current = true;
     (async () => {
-      try {
-        if (navigator.permissions) {
-          const p = await navigator.permissions.query({ name: 'geolocation' });
-          if (p.state === 'granted') return requestPrecise();
-        }
-      } catch {}
       const tries: [string, (d: Record<string, unknown>) => [number, number, string | undefined]][] = [
         [
           'https://ipapi.co/json/',
@@ -61,6 +98,30 @@ export function useGeo() {
           (d) => [Number(d.latitude), Number(d.longitude), d.city as string | undefined],
         ],
       ];
+      const dev = await devicePosition();
+      if (!alive.current) return;
+      if (dev) {
+        const c = await reverseGeocodeCity(dev.lat, dev.lon);
+        if (!alive.current) return;
+        set(dev.lat, dev.lon, c ? `Near ${c}` : 'Your area', true, c);
+        if (!c) {
+          // The position is exact but the reverse lookup named no city; borrow
+          // the city from the coarse IP lookup for the headline only, never
+          // the position.
+          for (const [u, f] of tries) {
+            try {
+              const r = await fetch(u);
+              if (!r.ok) continue;
+              const [, , ic] = f(await r.json());
+              if (ic) {
+                if (alive.current) setCity(ic);
+                break;
+              }
+            } catch {}
+          }
+        }
+        return;
+      }
       for (const [u, f] of tries) {
         try {
           const r = await fetch(u);
@@ -75,7 +136,7 @@ export function useGeo() {
     return () => {
       alive.current = false;
     };
-  }, [requestPrecise, set]);
+  }, [set]);
 
   return { geo, label, city, precise, requestPrecise };
 }
