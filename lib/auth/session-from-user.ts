@@ -17,8 +17,11 @@ export function sessionFromUser(u: User): Session {
     userId: u.id,
     provider,
     // Facebook may return no email at all (declined permission, or no confirmed email on
-    // the account). The session carries null and nothing downstream may require an email.
-    email: u.email ?? null,
+    // the account), and Supabase reports an anonymous user's email as an empty string.
+    // Both mean "no email": the session carries null and nothing downstream may require
+    // an email. An empty string must never travel as one — public.users.email is UNIQUE,
+    // so a second '' row violates the constraint and the insert fails.
+    email: u.email?.trim() ? u.email : null,
     anonymous,
     consentAt: typeof meta.consent_at === 'string' ? meta.consent_at : null,
     ageVerified: meta.age_verified === true,
