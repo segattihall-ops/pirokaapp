@@ -308,7 +308,8 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
 /**
  * The self pin, the map's hero moment in the owner mockups: a large teardrop (your photo, or the glossy π mark)
  * carrying your status ring, centred inside concentric neon glow rings and the dashed privacy fog circle,
- * a label pill below, and a red ring while Desperate.
+ * with the RadarSweep beam from the marketing Home rotating over the fog (the same conic sweep the
+ * immersive live map's self pin carries), a label pill below, and a red ring while Desperate.
  */
 export function youElement(): HTMLElement {
   const el = document.createElement('div');
@@ -321,6 +322,7 @@ export function youElement(): HTMLElement {
     <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:114px;height:114px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.22);border-radius:999px;pointer-events:none;animation:piRingPulse 3.8s ease-in-out 1.25s infinite"></span>
     <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);border:1.5px solid rgba(1,251,157,.4);border-radius:999px;box-shadow:0 0 24px rgba(1,251,157,.18);pointer-events:none;animation:piRingPulse 3.8s ease-in-out infinite"></span>
     <span data-you-fog aria-hidden="true" style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px dashed rgba(1,251,157,0.5);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,0.06),transparent 72%);box-shadow:0 0 30px rgba(1,251,157,0.15);pointer-events:none;animation:piFogSpin 70s linear infinite"></span>
+    <span data-you-sweep aria-hidden="true" style="position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:999px;background:conic-gradient(from 0deg, rgba(1,251,157,0.20), transparent 22%);pointer-events:none;animation:piRadarSweep 5.5s linear infinite"></span>
     <span data-you-desp hidden style="position:absolute;left:50%;top:50%;width:74px;height:74px;transform:translate(-50%,-50%);border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none"></span>
     <span data-you-ring style="position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 10px;background:conic-gradient(#01FB9D 360deg,rgba(255,255,255,.12) 0deg);animation:piPulse 2.4s infinite;box-shadow:0 0 30px rgba(1,251,157,0.35),0 6px 16px rgba(0,0,0,.55)">
       <span data-you-photo style="position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #070707;background:#151515 center/cover no-repeat;color:#fff;font:700 20px/1 Geist,ui-sans-serif,sans-serif;transform:rotate(45deg);overflow:hidden"><img data-you-pi alt="" draggable="false" src="${PI_GLOSSY_SRC}" style="display:block;width:40px;height:40px;object-fit:contain;pointer-events:none" /></span>

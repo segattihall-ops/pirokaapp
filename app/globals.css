@@ -109,6 +109,25 @@
     @apply text-eyebrow uppercase text-green;
   }
 
+  /* Liquid glass: the marketing Home's glass treatment (liquid glass on the signup card and the
+     Plus pill) carried into the product — a specular sheen sweeping the top edge, a brighter
+     hairline, a deeper blur with saturation so the map colours glow through the panel, and the
+     brand green edge light. For the maps' floating chrome: header pills, control clusters,
+     share and summary cards. Pure paint: backdrop-filter and gradients only, no layout cost. */
+  .glass-liquid {
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0) 62%),
+      linear-gradient(200deg, rgba(1, 251, 157, 0.06), rgba(1, 251, 157, 0) 55%), rgba(10, 10, 10, 0.72);
+    border: 1px solid rgba(1, 251, 157, 0.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 0 26px rgba(1, 251, 157, 0.1),
+      0 10px 28px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+  }
+
   /* Hero glass: the mockups' main-card treatment — a brighter green edge light and a deeper
      outer glow than .glass, for the one card a screen is built around (Discovery's profile card). */
   .glass-hero {

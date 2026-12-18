@@ -6,6 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { pirokaStyle } from './basemap-style';
 import { detectQuality, type QualitySettings } from './quality';
 import { personPinElement, selfPinElement } from './elements';
+import { Wordmark } from '@/components/logo';
 import { INTENTS } from '@/lib/intent';
 import { getPosition } from '@/lib/geo/client';
 import { PRESENCE_HEARTBEAT_MS } from '@/lib/geo/presence';
@@ -17,7 +18,9 @@ import type { NearbyPerson } from '@/app/api/nearby/route';
  * (piroka-finish/immersive) ported into the app after Framer's published
  * runtime proved it cannot composite MapLibre's WebGL canvas. Same visual
  * composition — dark 3D vector map, glass header pill, share-location card,
- * glossy π self pin with radar — on the app's own data paths: people from
+ * glossy π self pin with radar — and the marketing Home's effects language
+ * (liquid glass panels, the chrome wordmark, neon glow actions, piIn/piFade
+ * panel entrances) — on the app's own data paths: people from
  * /api/nearby (public fuzzed points only), presence through /api/me/location
  * (server-side fuzz, the public point is all that ever comes back).
  */
@@ -280,11 +283,9 @@ export function LiveMapScreen({ userId }: { userId: string }) {
         <div ref={containerRef} className="h-full w-full" />
       </div>
 
-      <div className="absolute left-3.5 top-3.5 z-[5]">
-        <div className="glass flex items-center gap-3 rounded-chip px-4 py-2.5">
-          <span className="text-[20px] font-bold leading-none tracking-[-0.02em] text-fg">
-            <span className="text-green">π</span>roka
-          </span>
+      <div className="absolute left-3.5 top-3.5 z-[5] animate-[piFade_.5s_ease-out_both]">
+        <div className="glass-liquid flex items-center gap-3 rounded-chip px-4 py-2.5">
+          <Wordmark size={20} />
           <span className="text-[12.5px] text-fg-2">
             {people.length === 1 ? '1 person nearby' : `${people.length} people nearby`}
           </span>
@@ -292,8 +293,8 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       </div>
 
       {!publicPoint ? (
-        <div className="absolute bottom-3.5 left-3.5 z-[5] max-w-[360px]">
-          <div className="glass rounded-card p-4">
+        <div className="absolute bottom-3.5 left-3.5 z-[5] max-w-[360px] animate-[piIn_.55s_ease-out_.12s_both]">
+          <div className="glass-liquid rounded-card p-4">
             <div className="eyebrow">Your place on the map</div>
             <p className="mb-3 mt-2 text-[13.5px] leading-relaxed text-fg-2">
               Share your location to appear. Your exact spot is never shown. The map places you
@@ -312,8 +313,8 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       ) : null}
 
       {publicPoint && people.length === 0 ? (
-        <div className="absolute bottom-3.5 left-3.5 z-[5] max-w-[360px]">
-          <div className="glass rounded-card p-4">
+        <div className="absolute bottom-3.5 left-3.5 z-[5] max-w-[360px] animate-[piIn_.55s_ease-out_.12s_both]">
+          <div className="glass-liquid rounded-card p-4">
             <div className="eyebrow">Quiet right now</div>
             <p className="mt-2 text-[13.5px] leading-relaxed text-fg-2">
               Nobody is on the map near you yet. Dallas opens first, one neighborhood at a time.
@@ -324,8 +325,8 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       ) : null}
 
       {notice ? (
-        <div className="absolute bottom-3.5 right-3.5 z-[6] max-w-[320px]">
-          <div className="glass rounded-card px-3.5 py-2.5 text-[13px] text-warning">{notice}</div>
+        <div className="absolute bottom-3.5 right-3.5 z-[6] max-w-[320px] animate-[piFade_.4s_ease-out_both]">
+          <div className="glass-liquid rounded-card px-3.5 py-2.5 text-[13px] text-warning">{notice}</div>
         </div>
       ) : null}
 

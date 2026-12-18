@@ -1133,7 +1133,7 @@ export function MapScreen({ userId }: { userId: string }) {
             aria-expanded={filtersOpen}
             aria-label="Tune the map: filters and layers"
             onClick={() => setFiltersOpen(true)}
-            className="glass tap pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-full text-fg-2 hover:text-fg"
+            className="glass-liquid tap pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-full text-fg-2 hover:text-fg"
           >
             <SlidersIcon size={19} />
             {filterCount > 0 && (
@@ -1146,7 +1146,7 @@ export function MapScreen({ userId }: { userId: string }) {
 
         {/* Segmented control: Map / Nearby / Online, the active segment filled with glowing green. */}
         <div
-          className="glass pointer-events-auto mx-auto flex rounded-chip p-1"
+          className="glass-liquid pointer-events-auto mx-auto flex rounded-chip p-1"
           role="tablist"
           aria-label="Map mode"
         >
@@ -1305,7 +1305,7 @@ export function MapScreen({ userId }: { userId: string }) {
           .glass treatment and the map icon family. Recentering and zoom ease (explicit durations)
           instead of jumping. */}
       <div className="pointer-events-auto absolute right-3.5 top-1/2 flex -translate-y-1/2 flex-col items-center gap-2">
-        <div className="glass flex flex-col overflow-hidden rounded-[16px]">
+        <div className="glass-liquid flex flex-col overflow-hidden rounded-[16px]">
           <button
             type="button"
             aria-label="Zoom in"
@@ -1330,7 +1330,7 @@ export function MapScreen({ userId }: { userId: string }) {
           onClick={() =>
             pos && mapRef.current?.flyTo({ center: [pos.lon, pos.lat], zoom: 14, duration: 700 })
           }
-          className="glass tap flex h-11 w-11 items-center justify-center rounded-full text-green"
+          className="glass-liquid tap flex h-11 w-11 items-center justify-center rounded-full text-green"
         >
           <TargetIcon size={19} />
         </button>
@@ -1339,7 +1339,7 @@ export function MapScreen({ userId }: { userId: string }) {
             type="button"
             onClick={() => setAiOpen(true)}
             aria-label="Chat with πroka"
-            className="glass tap flex h-11 w-11 items-center justify-center rounded-full"
+            className="glass-liquid tap flex h-11 w-11 items-center justify-center rounded-full"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-[16px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.5)]">
               π
@@ -1508,7 +1508,7 @@ export function MapScreen({ userId }: { userId: string }) {
         )}
 
         {/* Summary card: stacked avatars of the people shown, with the real nearby and online counts. */}
-        <div className="glass pointer-events-auto flex w-[min(520px,100%)] items-center gap-3 rounded-sheet px-4 py-3">
+        <div className="glass-liquid pointer-events-auto flex w-[min(520px,100%)] items-center gap-3 rounded-sheet px-4 py-3">
           <span className="flex shrink-0 -space-x-2.5" aria-hidden="true">
             {shown.length === 0 ? (
               <span className="flex h-[38px] w-[38px] items-center justify-center rounded-full border-2 border-ink-900 bg-ink-800 text-[16px] font-bold text-green">
