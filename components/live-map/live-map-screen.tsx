@@ -193,14 +193,16 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       );
       return false;
     }
-    const j = (await r.json()) as { public?: Center };
+    // The location API names the field `lng`; the screen works in `lon`.
+    const j = (await r.json()) as { public?: { lat: number; lng: number } };
     if (j.public) {
+      const pub: Center = { lat: j.public.lat, lon: j.public.lng };
       sharedRef.current = true;
-      setPublicPoint(j.public);
-      centerRef.current = j.public;
+      setPublicPoint(pub);
+      centerRef.current = pub;
       setNotice(null);
-      mapRef.current?.flyTo({ center: [j.public.lon, j.public.lat], zoom: 14.5, duration: 1200 });
-      void loadPeople(j.public);
+      mapRef.current?.flyTo({ center: [pub.lon, pub.lat], zoom: 14.5, duration: 1200 });
+      void loadPeople(pub);
       return true;
     }
     return false;
