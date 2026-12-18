@@ -8,18 +8,23 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 /**
- * Two-tier access (see docs/trust-safety/ACCESS_TIERS.md):
- *  - Tier 1 — signed in, no age check needed: the SFW "look around" surface. Anyone signed in
- *    (including an anonymous visitor) may browse the live map, places, events and profiles with
- *    photos kept blurred.
- *  - Tier 2 — signed in AND age-verified: participation. Chatting, posting, becoming visible on the
- *    map, albums, Meet Mode and converting to a real (Google/email) account all require the 18+
- *    check. Explicit photos are never served to strangers regardless (privacy blur in the profile
- *    API), so posting — not browsing — is what the age gate protects.
+ * Access tiers (see docs/trust-safety/ACCESS_TIERS.md):
+ *  - Pregate — signed in only: the gate itself (auth, consent, the age check), telemetry and
+ *    public intake. Nothing about other people is served at this tier.
+ *  - Consented — signed in AND the 18+ consent card is on record (consentAt set; the
+ *    age-verified state implies it): the SFW "look around" surface. The member may open the
+ *    app shell, browse the live map, places, events and profiles with photos kept blurred,
+ *    and publish or clear their own fuzzed location. Consent is the floor for the map: a
+ *    session that never passed the consent card gets nothing, however it was created —
+ *    direct /app/map navigation and OAuth or magic-link returns included.
+ *  - Verified — signed in AND age-verified: participation. Chatting, posting, albums, Meet
+ *    Mode and converting to a real (Google/email) account all require the 18+ check.
+ *    Explicit photos are never served to strangers regardless (privacy blur in the profile
+ *    API), so posting — not browsing — is what the age check protects.
  */
 /** Pages that need a signed-in AND age-verified user. */
 const GATED_VERIFIED = [/^\/onboarding(\/|$)/, /^\/admin(\/|$)/, /^\/partners(\/|$)/];
-/** Pages that only need a signed-in user (the SFW app shell). */
+/** Pages that need a signed-in user who has passed the consent card (the SFW app shell). */
 const GATED_SIGNED_IN = [/^\/app(\/|$)/];
 
 /**
@@ -51,7 +56,8 @@ const API_PREGATE = [
   '/api/me/marketing',
 ];
 /**
- * SFW browse reads (GET only) that power the un-verified "look around" surface. Writes and
+ * SFW browse reads (GET only) that power the consented "look around" surface. They sit behind
+ * the consent card, not behind mere sign-in and not behind the provider age check. Writes and
  * participation actions under these same prefixes (e.g. POST /api/places/[id]/vote, POST
  * /api/area/messages) are NOT listed, so they fall through to the age gate. Profiles come back
  * with photos already blurred for strangers, so reading one reveals nothing explicit.
@@ -69,11 +75,24 @@ const API_SFW_READ = [
   '/api/taste',
   '/api/area/messages',
 ];
+/**
+ * Own-location writes. Publishing a fuzzed position is part of the consented map experience
+ * (it is how a consented anonymous visitor appears on the map), so these sit behind consent
+ * rather than the provider age check — but never behind mere sign-in.
+ */
+const API_CONSENTED_WRITE = [{ prefix: '/api/me/location', methods: ['POST', 'PATCH', 'DELETE'] }];
 const matchPrefix = (list: string[], p: string) => list.some((x) => p === x || p.startsWith(`${x}/`));
 const apiPreGate = (p: string) => matchPrefix(API_PREGATE, p);
 const apiSfwRead = (p: string, method: string) => method === 'GET' && matchPrefix(API_SFW_READ, p);
-/** True when a signed-in but un-verified member is allowed to call this API route. */
-const apiAllowedUnverified = (p: string, method: string) => apiPreGate(p) || apiSfwRead(p, method);
+const apiConsentedWrite = (p: string, method: string) =>
+  API_CONSENTED_WRITE.some((r) => r.methods.includes(method) && matchPrefix([r.prefix], p));
+/**
+ * True when a signed-in but un-verified member is allowed to call this API route. Pregate
+ * routes are open to any signed-in member; the SFW reads and the own-location writes also
+ * require consent on record.
+ */
+const apiAllowedUnverified = (p: string, method: string, consented: boolean) =>
+  apiPreGate(p) || (consented && (apiSfwRead(p, method) || apiConsentedWrite(p, method)));
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
@@ -96,6 +115,7 @@ export async function middleware(req: NextRequest) {
 
   let ageVerified = false;
   let signedIn = false;
+  let consented = false;
 
   if (SUPABASE_URL && SUPABASE_KEY) {
     // Refresh the Supabase session cookie on every request (required by @supabase/ssr).
@@ -112,26 +132,30 @@ export async function middleware(req: NextRequest) {
     const { data } = await sb.auth.getUser();
     if (data.user) {
       signedIn = true;
-      ageVerified = sessionFromUser(data.user).ageVerified;
+      const s = sessionFromUser(data.user);
+      ageVerified = s.ageVerified;
+      consented = Boolean(s.consentAt) || ageVerified;
     }
   } else {
     const s = await verifySession(req.cookies.get(DEMO_COOKIE)?.value);
     signedIn = Boolean(s);
     ageVerified = Boolean(s?.ageVerified);
+    consented = Boolean(s?.consentAt) || ageVerified;
   }
 
   if (
     pathname.startsWith('/api/') &&
     signedIn &&
     !ageVerified &&
-    !apiAllowedUnverified(pathname, req.method)
+    !apiAllowedUnverified(pathname, req.method, consented)
   ) {
     return NextResponse.json({ error: 'Age verification required', gate: GATE_PATH }, { status: 403 });
   }
 
-  // Tier 2 pages need the age check; the SFW app shell only needs a signed-in user (an anonymous
-  // visitor counts). Either way, a visitor who isn't signed in at all is sent to the gate.
-  const blocked = needVerified ? !(signedIn && ageVerified) : needSignedIn && !signedIn;
+  // Verified pages need the age check. The SFW app shell needs a signed-in user who has passed
+  // the consent card — sign-in alone is not enough, however the session was created. A visitor
+  // who fails either check is sent to the gate.
+  const blocked = needVerified ? !(signedIn && ageVerified) : needSignedIn && !(signedIn && consented);
   if (blocked) {
     const url = req.nextUrl.clone();
     const [path, query] = GATE_PATH.split('?');

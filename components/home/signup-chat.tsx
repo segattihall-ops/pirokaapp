@@ -350,7 +350,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     setCBusy('Sending link…');
     setCErr('');
     try {
-      await signInWithMagicLink(cEmail.trim(), APP_PATH);
+      await signInWithMagicLink(cEmail.trim(), '/');
       if (isDemoClient()) return afterSignIn();
       setCBusy('');
       setCSent(true);
@@ -376,7 +376,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     setCBusy(p === 'facebook' ? 'Connecting to Facebook…' : 'Connecting to Google…');
     setCErr('');
     try {
-      await signInWithOAuth(p, APP_PATH);
+      await signInWithOAuth(p, '/');
       if (isDemoClient()) {
         setView('chat');
         setCBusy('');
