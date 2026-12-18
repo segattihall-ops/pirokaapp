@@ -500,8 +500,9 @@ export function OnboardingClient() {
               ))}
             </div>
             <p className="text-xs text-fg-3">
-              Your main photo stays blurred for others until it&apos;s mutual. The other two form your private
-              album.
+              Your first photo becomes your public photo, the one the map shows to everyone. The
+              others form your private album, and you can mark any photo explicit later in Edit
+              Profile.
             </p>
             {photos.length > 0 && (
               <PhotoCertify checked={photoCertified} onChange={setPhotoCertified} />

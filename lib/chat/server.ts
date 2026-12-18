@@ -1,6 +1,13 @@
 import 'server-only';
 import { supabaseAdmin } from '@/lib/db/client';
 import { photoUrl } from '@/lib/upload/storage';
+import {
+  mainPhotoOf,
+  pinPhotoKey,
+  viewerCanSeeExplicit,
+  type PhotoFacts,
+} from '@/lib/profile/photo-access';
+import type { Session } from '@/lib/auth/types';
 
 export type ConversationRow = { id: string; a_id: string; b_id: string; mutual: boolean };
 
@@ -20,22 +27,36 @@ export async function getConversationForUser(
 
 export const peerOf = (c: ConversationRow, userId: string) => (c.a_id === userId ? c.b_id : c.a_id);
 
-/** Peer card for a chat header: handle plus main photo (blurred until the conversation is mutual). */
+/**
+ * Peer card for a chat header: handle plus photo under the visibility rule (062).
+ * A non-explicit main photo still reveals on mutual; an explicit main photo reveals
+ * only to a registered age-verified viewer; everything else follows the pin rule
+ * (public photo's original, or the main photo's blur derivative).
+ */
 export async function getPeerCard(
   userId: string,
   mutual: boolean,
+  viewer?: Session | null,
 ): Promise<{ handle: string | null; photo: string | null }> {
   if (!supabaseAdmin) return { handle: null, photo: null };
-  const [{ data: u }, { data: p }] = await Promise.all([
+  const [{ data: u }, { data: photos }] = await Promise.all([
     supabaseAdmin.from('users').select('handle').eq('id', userId).maybeSingle(),
     supabaseAdmin
       .from('photos')
-      .select('storage_key, blur_key')
-      .eq('user_id', userId)
-      .eq('slot', 0)
-      .maybeSingle(),
+      .select('slot, storage_key, blur_key, is_explicit, is_public')
+      .eq('user_id', userId),
   ]);
-  return { handle: u?.handle ?? null, photo: p ? await photoUrl(mutual ? p.storage_key : p.blur_key) : null };
+  const list = (photos ?? []) as PhotoFacts[];
+  const main = mainPhotoOf(list);
+  let key: string | null;
+  if (main?.is_explicit) {
+    key = viewer && viewerCanSeeExplicit(viewer, userId) ? main.storage_key : pinPhotoKey(list);
+  } else if (main && mutual) {
+    key = main.storage_key;
+  } else {
+    key = pinPhotoKey(list);
+  }
+  return { handle: u?.handle ?? null, photo: key ? await photoUrl(key) : null };
 }
 
 export async function getHandle(userId: string): Promise<string | null> {

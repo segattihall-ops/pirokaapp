@@ -5,6 +5,67 @@ import { generateStorageKey } from '@/lib/upload/storage';
 
 export const dynamic = 'force-dynamic';
 
+/**
+ * Set the visibility flags on one of my photos (062): mark or unmark it explicit,
+ * or designate it my public photo. A photo can never be both explicit and public;
+ * designating a new public photo clears the designation on the previous one.
+ */
+export async function PATCH(request: Request) {
+  const g = await requireUser();
+  if (g.error) return g.error;
+  const me = g.session.userId;
+  const db = supabaseAdmin!;
+
+  const body = (await request.json().catch(() => ({}))) as {
+    slot?: unknown;
+    isExplicit?: unknown;
+    isPublic?: unknown;
+  };
+  const slot = body.slot;
+  if (typeof slot !== 'number' || !Number.isInteger(slot) || slot < 0 || slot > 5) {
+    return NextResponse.json({ error: 'slot 0-5 required' }, { status: 400 });
+  }
+  const wantExplicit = typeof body.isExplicit === 'boolean' ? body.isExplicit : undefined;
+  const wantPublic = typeof body.isPublic === 'boolean' ? body.isPublic : undefined;
+  if (wantExplicit === undefined && wantPublic === undefined) {
+    return NextResponse.json({ error: 'nothing to update' }, { status: 400 });
+  }
+
+  const { data: photo } = await db
+    .from('photos')
+    .select('slot, is_explicit, is_public')
+    .eq('user_id', me)
+    .eq('slot', slot)
+    .maybeSingle();
+  if (!photo) return NextResponse.json({ error: 'Photo not found' }, { status: 404 });
+
+  const nextExplicit = wantExplicit ?? photo.is_explicit;
+  const nextPublic = wantPublic ?? photo.is_public;
+  if (nextExplicit && nextPublic) {
+    return NextResponse.json(
+      { error: 'A photo cannot be both explicit and public. Choose one.' },
+      { status: 400 },
+    );
+  }
+  if (nextPublic && !photo.is_public) {
+    const { error: clearErr } = await db
+      .from('photos')
+      .update({ is_public: false })
+      .eq('user_id', me)
+      .eq('is_public', true);
+    if (clearErr) return NextResponse.json({ error: clearErr.message }, { status: 500 });
+  }
+  const { data, error } = await db
+    .from('photos')
+    .update({ is_explicit: nextExplicit, is_public: nextPublic })
+    .eq('user_id', me)
+    .eq('slot', slot)
+    .select('slot, is_explicit, is_public')
+    .maybeSingle();
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ ok: true, photo: data });
+}
+
 /** Remove one photo slot: both storage variants and the row. Slots above it shift down so the album stays contiguous. */
 export async function DELETE(request: Request) {
   const g = await requireUser();

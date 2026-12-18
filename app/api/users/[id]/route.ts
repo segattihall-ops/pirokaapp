@@ -7,6 +7,7 @@ import { photoUrl } from '@/lib/upload/storage';
 import { addTripDays } from '@/lib/map/pin-anatomy';
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
+import { profilePhotoFor, viewerCanSeeExplicit } from '@/lib/profile/photo-access';
 import { ageFromBirthDate } from '@/lib/profile/options';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +42,11 @@ export async function GET(_request: Request, { params }: { params: { id: string 
       )
       .eq('id', id)
       .maybeSingle(),
-    supabaseAdmin.from('photos').select('slot, storage_key, blur_key').eq('user_id', id).order('slot'),
+    supabaseAdmin
+      .from('photos')
+      .select('slot, storage_key, blur_key, is_explicit, is_public')
+      .eq('user_id', id)
+      .order('slot'),
     supabaseAdmin
       .from('statuses')
       .select('intent, ends_at')
@@ -191,10 +196,22 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     originCode: u.origin ?? null,
     intent: status?.intent ?? null,
     intentEndsAt: status?.ends_at ?? null,
+    // Photo visibility rule (062): explicit photos resolve through the shared resolver.
+    // Verification is their only reveal path: mutuals, Meets and album grants never unlock
+    // an explicit original, and its key is never signed for an unauthorized viewer.
     photos: await Promise.all(
       (photos ?? []).map(async (p) => {
-        const clear = p.slot === 0 ? mainClear : unlocked;
-        return { slot: p.slot, url: await photoUrl(clear ? p.storage_key : p.blur_key), blurred: !clear };
+        const resolved = profilePhotoFor(p, {
+          self,
+          canSeeExplicit: viewerCanSeeExplicit(session, id),
+          relationshipClear: p.slot === 0 ? mainClear : unlocked,
+        });
+        return {
+          slot: p.slot,
+          url: await photoUrl(resolved.key),
+          blurred: resolved.blurred,
+          ...(resolved.explicit && resolved.blurred ? { explicit: true as const } : {}),
+        };
       }),
     ),
     albumUnlocked: unlocked,

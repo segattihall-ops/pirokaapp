@@ -57,7 +57,7 @@ type Profile = {
     age: number | null;
   };
 };
-type Photo = { slot: number; url: string };
+type Photo = { slot: number; url: string; isExplicit: boolean; isPublic: boolean };
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -188,6 +188,36 @@ export function EditProfile({
     load();
   };
 
+  // Visibility rule (062): flag changes save immediately, like photo add and remove.
+  const patchPhoto = async (
+    slot: number,
+    body: { isExplicit?: boolean; isPublic?: boolean },
+  ) => {
+    setUploading(slot);
+    setPhotoErr('');
+    const r = await fetch('/api/me/photos', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slot, ...body }),
+    }).catch(() => null);
+    setUploading(null);
+    if (!r?.ok) {
+      const j = (await r?.json().catch(() => ({}))) as { error?: string };
+      return setPhotoErr(j.error ?? 'Could not update that photo');
+    }
+    load();
+  };
+
+  const makePublic = (slot: number) => patchPhoto(slot, { isPublic: true });
+
+  const toggleExplicit = (ph: Photo) =>
+    patchPhoto(
+      ph.slot,
+      ph.isExplicit
+        ? { isExplicit: false }
+        : { isExplicit: true, ...(ph.isPublic ? { isPublic: false } : {}) },
+    );
+
   if (!p) return <p className="py-10 text-center text-[13px] text-fg-3">{err || 'Loading…'}</p>;
 
   const chips = (
@@ -278,8 +308,8 @@ export function EditProfile({
     const ph = photos.find((x) => x.slot === slot);
     const busy = uploading === slot;
     return (
+      <div key={slot} className="flex flex-col gap-1.5">
       <div
-        key={slot}
         className={
           hero
             ? 'relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border-2 border-green bg-ink-850 shadow-[0_0_22px_rgba(1,251,157,0.35)]'
@@ -337,6 +367,39 @@ export function EditProfile({
           </span>
         )}
       </div>
+      {ph && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-0.5">
+          {ph.isPublic && (
+            <span className="rounded-chip border border-green/50 px-2 py-0.5 text-[11px] font-semibold text-green">
+              Public photo
+            </span>
+          )}
+          {ph.isExplicit && (
+            <span className="rounded-chip border border-line-2 px-2 py-0.5 text-[11px] font-semibold text-fg-2">
+              Explicit
+            </span>
+          )}
+          {!ph.isPublic && !ph.isExplicit && (
+            <button
+              type="button"
+              onClick={() => makePublic(slot)}
+              disabled={busy}
+              className="text-[11px] font-semibold text-fg-2 underline-offset-2 transition-colors hover:text-green disabled:opacity-50"
+            >
+              Make public
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => toggleExplicit(ph)}
+            disabled={busy}
+            className="text-[11px] font-semibold text-fg-2 underline-offset-2 transition-colors hover:text-green disabled:opacity-50"
+          >
+            {ph.isExplicit ? 'Unmark explicit' : 'Mark explicit'}
+          </button>
+        </div>
+      )}
+      </div>
     );
   };
 
@@ -373,10 +436,42 @@ export function EditProfile({
             · main + {limit - 1} album{limit < 6 ? ' · Plus unlocks 5' : ''}
           </span>
         </p>
+        {photos.length > 0 && !photos.some((x) => x.isPublic) && (
+          <div className="flex flex-col gap-2 rounded-[14px] border border-green/40 bg-green/5 px-3 py-2.5">
+            <p className="text-[13px] font-semibold text-fg">Choose your public photo</p>
+            <p className="text-[12px] leading-snug text-fg-3">
+              Your public photo is the one the map and lists show to everyone. Pick a
+              non-explicit photo. Until you do, your pin shows a blurred photo.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {photos
+                .filter((x) => !x.isExplicit)
+                .map((x) => (
+                  <button
+                    key={x.slot}
+                    type="button"
+                    onClick={() => makePublic(x.slot)}
+                    disabled={uploading === x.slot}
+                    className="chip disabled:opacity-50"
+                  >
+                    {x.slot === 0 ? 'Main photo' : `Album ${x.slot}`}
+                  </button>
+                ))}
+              {photos.every((x) => x.isExplicit) && (
+                <p className="text-[12px] text-fg-3">
+                  All your photos are marked explicit. Add a non-explicit photo to have a
+                  public one.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
         {slotCard(0, true)}
         <div className="grid grid-cols-3 gap-2">{slots.slice(1).map((slot) => slotCard(slot))}</div>
         <p className="text-[12px] text-fg-4">
-          Location data is stripped from every photo. Album photos stay blurred until you let someone in.
+          Location data is stripped from every photo. Album photos stay blurred until you let
+          someone in. Explicit photos stay blurred for everyone except members who registered
+          and verified their age.
         </p>
         {accountAnonymous && (
           <p className="text-[12px] text-fg-4">

@@ -94,7 +94,7 @@ export async function GET() {
       )
       .eq('id', me)
       .maybeSingle(),
-    supabaseAdmin!.from('photos').select('slot, storage_key').eq('user_id', me).order('slot'),
+    supabaseAdmin!.from('photos').select('slot, storage_key, is_explicit, is_public').eq('user_id', me).order('slot'),
     supabaseAdmin!
       .from('users')
       .select(
@@ -145,7 +145,12 @@ export async function GET() {
       },
     },
     photos: await Promise.all(
-      (photos ?? []).map(async (p) => ({ slot: p.slot, url: await photoUrl(p.storage_key) })),
+      (photos ?? []).map(async (p) => ({
+        slot: p.slot,
+        url: await photoUrl(p.storage_key),
+        isExplicit: Boolean(p.is_explicit),
+        isPublic: Boolean(p.is_public),
+      })),
     ),
     photoLimit: photoLimit(u.plan, u.auth_provider),
   });

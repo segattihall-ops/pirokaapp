@@ -10,13 +10,22 @@ import {
  * The certification gate shared by every profile photo upload: one checkbox
  * covering the three certification points. The parent keeps the upload action
  * disabled until `checked` is true.
+ *
+ * When the parent passes `explicit` / `onExplicitChange`, the step also carries
+ * the visibility rule's explicit (18+) toggle (062): explicit photos are only
+ * ever shown in full to registered, age-verified members, and are never the
+ * public photo the map displays.
  */
 export function PhotoCertify({
   checked,
   onChange,
+  explicit,
+  onExplicitChange,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
+  explicit?: boolean;
+  onExplicitChange?: (next: boolean) => void;
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -45,6 +54,27 @@ export function PhotoCertify({
           </span>
         </label>
       </div>
+      {onExplicitChange && (
+        <div className="glass rounded-card px-4 py-3.5">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={Boolean(explicit)}
+              onChange={(e) => onExplicitChange(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[#01fb9d]"
+              aria-label="This photo is explicit (18+)"
+            />
+            <span className="flex flex-col gap-1">
+              <span className="text-[14px] font-medium text-fg">This photo is explicit (18+)</span>
+              <span className="text-[13px] leading-snug text-fg-2">
+                Explicit photos are shown in full only to members who registered and verified
+                their age. Everyone else sees them blurred, and the map always shows your public
+                photo instead.
+              </span>
+            </span>
+          </label>
+        </div>
+      )}
     </div>
   );
 }

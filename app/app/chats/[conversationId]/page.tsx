@@ -13,7 +13,7 @@ export default async function ConversationPage({ params }: { params: { conversat
   const conv = await getConversationForUser(params.conversationId, session.userId);
   if (!conv) notFound();
   const peerId = peerOf(conv, session.userId);
-  const peer = await getPeerCard(peerId, conv.mutual);
+  const peer = await getPeerCard(peerId, conv.mutual, session);
   return (
     <SignalChat
       conversationId={conv.id}

@@ -46,10 +46,12 @@ export async function POST(req: NextRequest) {
     }
 
     // Plan limit: free = main + 2 album, Plus/Premium = main + 5. Replacing an existing slot is always allowed.
+    let replacingPublic = false;
+    let hasPublic = false;
     if (supabaseAdmin) {
       const [{ data: u }, { data: existing }] = await Promise.all([
         supabaseAdmin.from('users').select('plan, auth_provider').eq('id', session.userId).maybeSingle(),
-        supabaseAdmin.from('photos').select('slot').eq('user_id', session.userId),
+        supabaseAdmin.from('photos').select('slot, is_public').eq('user_id', session.userId),
       ]);
       const limit = photoLimit(u?.plan, u?.auth_provider);
       const slots = new Set((existing ?? []).map((p) => p.slot));
@@ -59,7 +61,16 @@ export async function POST(req: NextRequest) {
           { status: 409 },
         );
       }
+      // Replacing the designated public photo with a non-explicit photo keeps the
+      // designation on the new photo; an explicit upload always clears it (062).
+      replacingPublic = Boolean((existing ?? []).find((p) => p.slot === slot)?.is_public);
+      hasPublic = (existing ?? []).some((p) => p.is_public);
     }
+
+    // Visibility rule (062): the uploader may mark the photo explicit (18+). Explicit
+    // photos are never the public photo and only ever resolve clear for the owner or a
+    // registered, age-verified viewer.
+    const isExplicit = formData.get('explicit') === 'true';
 
     // Validate file
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -113,6 +124,10 @@ export async function POST(req: NextRequest) {
           created_at: new Date().toISOString(),
           certified_at: new Date().toISOString(),
           certification_version: PHOTO_CERTIFICATION_VERSION,
+          is_explicit: isExplicit,
+          // Default path: a member with no public photo yet gets this non-explicit
+          // upload designated as it, so their pin never has to fall back to a blur.
+          is_public: isExplicit ? false : replacingPublic || !hasPublic,
         },
         { onConflict: 'user_id,slot' },
       )

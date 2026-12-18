@@ -100,6 +100,7 @@ export function PhotoUploadFlow({
   const [blob, setBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [certified, setCertified] = useState(false);
+  const [explicit, setExplicit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -211,6 +212,7 @@ export function PhotoUploadFlow({
         setBlob(b);
         setPreviewUrl(URL.createObjectURL(b));
         setCertified(false);
+        setExplicit(false);
         setErr('');
         setStage('certify');
       },
@@ -228,6 +230,7 @@ export function PhotoUploadFlow({
     fd.append('slot', String(slot));
     fd.append('certified', 'true');
     fd.append('certificationVersion', PHOTO_CERTIFICATION_VERSION);
+    if (explicit) fd.append('explicit', 'true');
     const r = await fetch('/api/onboarding/photos/upload', { method: 'POST', body: fd }).catch(
       () => null,
     );
@@ -413,7 +416,19 @@ export function PhotoUploadFlow({
               className="aspect-[4/5] max-h-[38dvh] w-full rounded-card border border-line-2 object-cover"
             />
           )}
-          <PhotoCertify checked={certified} onChange={setCertified} />
+          <PhotoCertify
+            checked={certified}
+            onChange={setCertified}
+            explicit={explicit}
+            onExplicitChange={setExplicit}
+          />
+          {explicit && (
+            <p className="text-[13px] leading-snug text-fg-2">
+              Because this photo is explicit, the map and lists will show your public photo, or a
+              blurred version of this one until you choose a public photo. You can add a
+              non-explicit photo and make it public any time from Edit Profile.
+            </p>
+          )}
           {err && (
             <p role="alert" className="text-[13px] text-danger">
               {err}

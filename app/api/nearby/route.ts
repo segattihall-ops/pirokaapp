@@ -7,6 +7,7 @@ import { isIntent, type Intent } from '@/lib/intent';
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import { addTripDays } from '@/lib/map/pin-anatomy';
 import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
+import { mainPhotoOf, pinPhotoKey, type PhotoFacts } from '@/lib/profile/photo-access';
 import { ageFromBirthDate } from '@/lib/profile/options';
 import { heldAmong } from '@/lib/safety/hold-db';
 
@@ -176,6 +177,42 @@ export async function GET(request: Request) {
   const profileOf = new Map(profiles.map((p) => [p.id, p]));
   const desperateOf = new Map(desperate.map((d) => [d.user_id, d.until as string]));
 
+  // Photo visibility rule (062): pins resolve from the photos table through the shared
+  // resolver, not from the RPC's blur key. The designated public photo's original is the
+  // pin; without one, the main photo's blur derivative. An explicit photo's original is
+  // never signed for a pin, for any viewer class. The RPC and its location privacy
+  // boundary are untouched: this is the same by-id batch pattern as profiles above.
+  const tripIds: string[] = (tripRows ?? []).map((t: any) => t.user_id).filter(Boolean);
+  const pinIds = [...new Set([...ids, ...tripIds])];
+  const photosOf = new Map<string, PhotoFacts[]>();
+  let photosKnown = false;
+  if (pinIds.length > 0) {
+    let ph = await supabaseAdmin
+      .from('photos')
+      .select('user_id, slot, storage_key, blur_key, is_explicit, is_public')
+      .in('user_id', pinIds);
+    if (ph.error && isMissingSchema(ph.error)) {
+      ph = (await supabaseAdmin
+        .from('photos')
+        .select('user_id, slot, storage_key, blur_key')
+        .in('user_id', pinIds)) as typeof ph;
+    }
+    if (!ph.error) {
+      photosKnown = true;
+      for (const p of ph.data ?? []) {
+        const list = photosOf.get(p.user_id) ?? [];
+        list.push(p as PhotoFacts);
+        photosOf.set(p.user_id, list);
+      }
+    } else {
+      console.error('nearby: pin photo lookup failed', ph.error.code, ph.error.message);
+    }
+  }
+  const pinKeyOf = (userId: string, fallbackBlurKey: string | null | undefined): string | null => {
+    if (photosKnown) return pinPhotoKey(photosOf.get(userId) ?? []);
+    return fallbackBlurKey ?? null;
+  };
+
   // Only use relationships involving this requester. The result never reveals who anyone else chatted with.
   // Do not infer chat/mutual from verification, online state or Premium subscriptions.
   const relationshipOf = new Map<string, 'chatted' | 'mutual' | 'meet'>();
@@ -231,39 +268,37 @@ export async function GET(request: Request) {
     }
     // Only sign the original source if a mutual match exists, or an accepted and active Meet
     // in a region confirmed safe for both people. Missing location safety rows fail closed.
+    // An explicit main photo is never revealed on a pin: verification is its only reveal
+    // path, and that lives on the profile, never on the map.
     const candidates = [...relationshipOf]
       .filter(([, rel]) => rel === 'mutual' || rel === 'meet')
       .map(([id]) => id);
     if (candidates.length) {
-      const [{ data: photoRows, error: photoError }, { data: riskRows, error: riskError }] =
-        await Promise.all([
-          supabaseAdmin.from('photos').select('user_id, storage_key').in('user_id', candidates).eq('slot', 0),
-          supabaseAdmin
-            .from('locations')
-            .select('user_id, risk_region')
-            .in('user_id', [session.userId, ...candidates]),
-        ]);
-      if (photoError && !isMissingSchema(photoError))
-        console.error('nearby: clear photo lookup failed', photoError.message);
+      const { data: riskRows, error: riskError } = await supabaseAdmin
+        .from('locations')
+        .select('user_id, risk_region')
+        .in('user_id', [session.userId, ...candidates]);
       if (riskError && !isMissingSchema(riskError))
         console.error('nearby: safety lookup failed', riskError.message);
       // No location risk record => do not sign a clear source image, even for a mutual match.
-      if (!photoError && !riskError) {
+      if (photosKnown && !riskError) {
         const riskOf = new Map((riskRows ?? []).map((row) => [row.user_id, Boolean(row.risk_region)]));
-        for (const p of photoRows ?? []) {
-          const relation = relationshipOf.get(p.user_id);
+        for (const id of candidates) {
+          const main = mainPhotoOf(photosOf.get(id) ?? []);
+          const relation = relationshipOf.get(id);
           if (
-            p.storage_key &&
+            main &&
+            !main.is_explicit &&
             canRevealMainPhoto({
               self: false,
               mutual: relation === 'mutual',
               activeAcceptedMeet: relation === 'meet',
               viewerRisk: riskOf.get(session.userId) ?? null,
-              peerRisk: riskOf.get(p.user_id) ?? null,
+              peerRisk: riskOf.get(id) ?? null,
             })
           ) {
-            clearPhotoKeyOf.set(p.user_id, p.storage_key);
-            safeToReveal.add(p.user_id);
+            clearPhotoKeyOf.set(id, main.storage_key);
+            safeToReveal.add(id);
           }
         }
       }
@@ -271,8 +306,8 @@ export async function GET(request: Request) {
   }
 
   const photoOf = await photoUrls([
-    ...(rows ?? []).map((r: any) => r.photo_blur_key),
-    ...(tripRows ?? []).map((t: any) => t.photo_blur_key),
+    ...(rows ?? []).map((r: any) => pinKeyOf(r.id, r.photo_blur_key)),
+    ...(tripRows ?? []).map((t: any) => pinKeyOf(t.user_id, t.photo_blur_key)),
     ...clearPhotoKeyOf.values(),
   ]);
   const people: NearbyPerson[] = (rows ?? [])
@@ -283,6 +318,7 @@ export async function GET(request: Request) {
       const live: Intent | null = isIntent(r.intent) ? r.intent : null;
       const clearKey = safeToReveal.has(r.id) ? clearPhotoKeyOf.get(r.id) : null;
       const clearPhoto = clearKey ? (photoOf.get(clearKey) ?? null) : null;
+      const pinKey = pinKeyOf(r.id, r.photo_blur_key);
       return {
         id: r.id,
         handle: r.handle,
@@ -295,7 +331,7 @@ export async function GET(request: Request) {
         travelMi: live === 'travel' ? (status?.travel_mi ?? null) : null,
         desperateUntil: desperateOf.get(r.id) ?? null,
         activity: presenceActivity(r.presence_at),
-        photo: clearPhoto ?? photoOf.get(r.photo_blur_key) ?? null,
+        photo: clearPhoto ?? (pinKey ? (photoOf.get(pinKey) ?? null) : null),
         photoRevealed: Boolean(clearPhoto),
         relationship: relationshipOf.get(r.id) ?? 'stranger',
         matchScore: scoreOf.get(r.id) ?? null,
@@ -336,20 +372,23 @@ export async function GET(request: Request) {
   const visiblePeople = held.size ? people.filter((p) => !held.has(p.id)) : people;
   const visitors: Visitor[] = (tripRows ?? [])
     .filter((t: { user_id?: string }) => !t.user_id || !held.has(t.user_id))
-    .map((t: any) => ({
-      id: t.user_id,
-      handle: t.handle ?? null,
-      city: t.city,
-      arriveOn: t.arrive_on,
-      nights: t.nights,
-      arrivalTime: t.arrival_time ? String(t.arrival_time).slice(0, 5) : null,
-      departOn: t.departure_on ?? addTripDays(t.arrive_on, t.nights),
-      departureTime: t.departure_time ? String(t.departure_time).slice(0, 5) : null,
-      originCode: t.origin_code ?? null,
-      photo: photoOf.get(t.photo_blur_key) ?? null,
-      lat: Number.isFinite(t.lat) ? t.lat : null,
-      lon: Number.isFinite(t.lon) ? t.lon : null,
-    }));
+    .map((t: any) => {
+      const pinKey = pinKeyOf(t.user_id, t.photo_blur_key);
+      return {
+        id: t.user_id,
+        handle: t.handle ?? null,
+        city: t.city,
+        arriveOn: t.arrive_on,
+        nights: t.nights,
+        arrivalTime: t.arrival_time ? String(t.arrival_time).slice(0, 5) : null,
+        departOn: t.departure_on ?? addTripDays(t.arrive_on, t.nights),
+        departureTime: t.departure_time ? String(t.departure_time).slice(0, 5) : null,
+        originCode: t.origin_code ?? null,
+        photo: pinKey ? (photoOf.get(pinKey) ?? null) : null,
+        lat: Number.isFinite(t.lat) ? t.lat : null,
+        lon: Number.isFinite(t.lon) ? t.lon : null,
+      };
+    });
   return NextResponse.json({ configured: true, people: visiblePeople, hotspots, visitors });
 }
 
