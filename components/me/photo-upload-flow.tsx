@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckIcon, CloseIcon } from '@/components/map/icons';
 import { PhotoCertify } from '@/components/me/photo-certify';
 import { PHOTO_CERTIFICATION_VERSION } from '@/lib/upload/certification';
@@ -116,6 +117,28 @@ export function PhotoUploadFlow({
     [previewUrl],
   );
 
+  const [mounted, setMounted] = useState(false);
+
+  // Every stage renders through a portal at the document root, the same
+  // pattern as the shared Sheet. The flow is mounted inside a .glass card
+  // (edit profile's Photos section), and a backdrop-filter ancestor becomes
+  // the containing block for fixed descendants, which trapped these stages
+  // inside that card: the page, its sticky Back/Save bar and the tab bar
+  // painted over them and the actions fell off the screen (owner's phone
+  // screenshot, Dec 17, 2026). At the root the fixed stages truly cover the
+  // viewport. Body scroll locks while the flow is open so nothing behind
+  // it moves or shows through.
+  useEffect(() => {
+    setMounted(true);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  const portal = (node: ReactNode) => (mounted ? createPortal(node, document.body) : null);
+
   const onFile = (file: File | undefined) => {
     if (!file) return;
     setErr('');
@@ -226,7 +249,7 @@ export function PhotoUploadFlow({
   );
 
   if (stage === 'sheet') {
-    return (
+    return portal(
       <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center">
         <button
           type="button"
@@ -234,7 +257,7 @@ export function PhotoUploadFlow({
           onClick={onClose}
           className="absolute inset-0 bg-black/60"
         />
-        <div className="glass animate-in relative z-[1] w-full max-w-[440px] rounded-t-sheet border border-line-2 px-5 pb-[max(20px,var(--safe-bottom,16px))] pt-5 shadow-sheet sm:rounded-sheet">
+        <div className="glass animate-in relative z-[1] max-h-[88dvh] w-full max-w-[440px] overflow-y-auto rounded-t-sheet border border-line-2 px-5 pb-[max(20px,var(--safe-bottom,16px))] pt-5 shadow-sheet sm:rounded-sheet">
           <div className="flex flex-col gap-2">
             <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Add photos</h2>
             <p className="text-[14px] leading-snug text-fg-2">
@@ -265,9 +288,9 @@ export function PhotoUploadFlow({
   }
 
   if (stage === 'edit') {
-    return (
+    return portal(
       <div className="fixed inset-0 z-[90] flex flex-col bg-ink-950">
-        <div className="flex items-center justify-between px-4 py-3">
+        <div className="flex items-center justify-between px-4 pb-3 pt-[max(12px,var(--safe-top))]">
           <button
             type="button"
             onClick={onClose}
@@ -373,24 +396,33 @@ export function PhotoUploadFlow({
   }
 
   // stage === 'certify'
-  return (
-    <div className="fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-ink-950">
-      <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col gap-4 px-5 py-6">
-        {previewUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={previewUrl}
-            alt="Your edited photo"
-            className="aspect-[4/5] w-full rounded-card border border-line-2 object-cover"
-          />
-        )}
-        <PhotoCertify checked={certified} onChange={setCertified} />
-        {err && (
-          <p role="alert" className="text-[13px] text-danger">
-            {err}
-          </p>
-        )}
-        <div className="mt-auto flex flex-col gap-2 pt-2">
+  // The content scrolls in its own region and the actions live in a pinned
+  // footer with safe-area padding, so Certify & upload / Back to editor /
+  // Cancel are always fully on screen — never under the tab bar, never at
+  // the raw screen edge, never pushed off by a tall preview (the preview is
+  // height-capped for the same reason).
+  return portal(
+    <div className="fixed inset-0 z-[90] flex flex-col bg-ink-950">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex w-full max-w-[440px] flex-col gap-4 px-5 pb-4 pt-[max(24px,var(--safe-top))]">
+          {previewUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={previewUrl}
+              alt="Your edited photo"
+              className="aspect-[4/5] max-h-[38dvh] w-full rounded-card border border-line-2 object-cover"
+            />
+          )}
+          <PhotoCertify checked={certified} onChange={setCertified} />
+          {err && (
+            <p role="alert" className="text-[13px] text-danger">
+              {err}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="shrink-0 border-t border-line bg-ink-950 px-5 pb-[max(16px,var(--safe-bottom))] pt-3">
+        <div className="mx-auto flex w-full max-w-[440px] flex-col gap-2">
           <button
             type="button"
             onClick={upload}

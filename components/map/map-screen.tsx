@@ -1084,7 +1084,7 @@ export function MapScreen({ userId }: { userId: string }) {
   return (
     <div
       data-map-user={userId}
-      className="relative h-[calc(100dvh-66px-var(--safe-bottom))] w-full overflow-hidden bg-ink-900 rail:h-dvh"
+      className="relative h-[calc(100dvh-92px-var(--safe-bottom))] w-full overflow-hidden bg-ink-900 rail:h-dvh"
     >
       <div className="absolute inset-0">
         <div ref={containerRef} className="h-full w-full" />
@@ -1368,9 +1368,12 @@ export function MapScreen({ userId }: { userId: string }) {
             as a free-floating card anchored above the map centre it rose into the header composition
             on phone-height viewports and the intent and Desperate pills painted over its title and
             text. In the stack nothing can overlap it at any height; it renders fully readable above
-            the Ready now pill. */}
+            the Ready now pill. Its width also leaves a 64px right rail free: as the stack's tallest
+            first element it is the only one that can reach the vertically centred right control
+            cluster, and at full width its top corner painted over the Ask πroka button (phone-fit
+            audit, Dec 17, 2026). */}
         {zeroVisible && (
-          <div className="glass pointer-events-auto relative flex w-[min(520px,100%)] animate-[piIn_.45s_ease-out_both] flex-col items-center gap-1.5 rounded-card px-5 py-4 text-center">
+          <div className="glass pointer-events-auto relative flex w-[min(520px,calc(100%-64px))] animate-[piIn_.45s_ease-out_both] flex-col items-center gap-1.5 self-start rounded-card px-5 py-4 text-center">
             <button
               type="button"
               onClick={() => setZeroDismissed(true)}

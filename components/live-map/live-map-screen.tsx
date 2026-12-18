@@ -283,7 +283,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
         <div ref={containerRef} className="h-full w-full" />
       </div>
 
-      <div className="absolute left-3.5 top-3.5 z-[5] animate-[piFade_.5s_ease-out_both]">
+      <div className="absolute left-3.5 top-[max(14px,var(--safe-top))] z-[5] animate-[piFade_.5s_ease-out_both]">
         <div className="glass-liquid flex items-center gap-3 rounded-chip px-4 py-2.5">
           <Wordmark size={20} />
           <span className="text-[12.5px] text-fg-2">
@@ -293,7 +293,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       </div>
 
       {!publicPoint ? (
-        <div className="absolute bottom-3.5 left-3.5 z-[5] max-w-[360px] animate-[piIn_.55s_ease-out_.12s_both]">
+        <div className="absolute bottom-[max(14px,var(--safe-bottom))] left-3.5 z-[5] max-w-[360px] animate-[piIn_.55s_ease-out_.12s_both]">
           <div className="glass-liquid rounded-card p-4">
             <div className="eyebrow">Your place on the map</div>
             <p className="mb-3 mt-2 text-[13.5px] leading-relaxed text-fg-2">
@@ -313,7 +313,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       ) : null}
 
       {publicPoint && people.length === 0 ? (
-        <div className="absolute bottom-3.5 left-3.5 z-[5] max-w-[360px] animate-[piIn_.55s_ease-out_.12s_both]">
+        <div className="absolute bottom-[max(14px,var(--safe-bottom))] left-3.5 z-[5] max-w-[360px] animate-[piIn_.55s_ease-out_.12s_both]">
           <div className="glass-liquid rounded-card p-4">
             <div className="eyebrow">Quiet right now</div>
             <p className="mt-2 text-[13.5px] leading-relaxed text-fg-2">
@@ -325,13 +325,13 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       ) : null}
 
       {notice ? (
-        <div className="absolute bottom-3.5 right-3.5 z-[6] max-w-[320px] animate-[piFade_.4s_ease-out_both]">
+        <div className="absolute bottom-[max(14px,var(--safe-bottom))] right-3.5 z-[6] max-w-[320px] animate-[piFade_.4s_ease-out_both]">
           <div className="glass-liquid rounded-card px-3.5 py-2.5 text-[13px] text-warning">{notice}</div>
         </div>
       ) : null}
 
       {selected ? (
-        <div className="absolute bottom-4 left-1/2 z-[7] w-[min(430px,calc(100%-28px))] -translate-x-1/2 animate-[discCardIn_0.35s_ease-out_both]">
+        <div className="absolute bottom-[max(16px,var(--safe-bottom))] left-1/2 z-[7] w-[min(430px,calc(100%-28px))] -translate-x-1/2 animate-[discCardIn_0.35s_ease-out_both]">
           <div className="glass-hero rounded-hero p-[18px]">
             <div className="flex items-center gap-3.5">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink-800">

@@ -53,7 +53,7 @@ const DiscoveryHeader = memo(function DiscoveryHeader() {
         <span aria-hidden="true" className="absolute right-0 w-[38px]" />
       </header>
 
-      <nav aria-label="Discovery views" className="glass grid grid-cols-2 rounded-full p-1">
+      <nav aria-label="Discovery views" className="glass-liquid grid grid-cols-2 rounded-full p-1">
         <span
           aria-current="page"
           className="flex items-center justify-center gap-2 rounded-full bg-green py-2.5 text-[14px] font-bold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]"
@@ -421,19 +421,10 @@ export function DiscoveryClient() {
               {notice}
             </p>
           )}
-
-          <div className="grid grid-cols-2 gap-2">
-            <TrustCard
-              icon="lock"
-              title="Private by default"
-              body="Photos stay blurred and locked until it is mutual."
-            />
-            <TrustCard
-              icon="pin"
-              title="Approximate location"
-              body="You only ever see an approximate distance, never an exact place."
-            />
-          </div>
+          {/* No trust-card grid under the person card (declutter, Dec 17, 2026): the card
+              itself already states "Private by default" and shows the approximate distance,
+              so the pair repeated it and split the screen's focus. The empty state keeps
+              its own pair, where the explanation is the content. */}
         </>
       )}
     </div>

@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { signOut } from '@/lib/auth/client';
 import { clearSignalStore } from '@/lib/encryption/signal-store';
 import { biometricLabel, passkeysSupported, registerPasskey } from '@/lib/auth/passkey-client';
@@ -15,6 +16,9 @@ export function SignOutButton({ anonymous = false }: { anonymous?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [warn, setWarn] = useState(false);
   const [err, setErr] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   const doSignOut = async () => {
     setBusy(true);
@@ -52,7 +56,10 @@ export function SignOutButton({ anonymous = false }: { anonymous?: boolean }) {
       <button type="button" disabled={busy} onClick={click} className="btn-ghost h-10 text-[13px]">
         {busy ? '…' : 'Sign out'}
       </button>
-      {warn && (
+      {/* Portaled to the document root: this button lives inside the glass-hero
+          profile card on /app/me, whose backdrop-filter would otherwise trap
+          the fixed dialog inside the card (same defect as the photo flow). */}
+      {warn && mounted && createPortal(
         <div
           role="dialog"
           aria-modal="true"
@@ -60,7 +67,7 @@ export function SignOutButton({ anonymous = false }: { anonymous?: boolean }) {
           onClick={() => !busy && setWarn(false)}
         >
           <div
-            className="glass flex w-full max-w-[400px] flex-col gap-3 rounded-hero border border-line-2 p-5"
+            className="glass flex max-h-[calc(100dvh-32px)] w-full max-w-[400px] flex-col gap-3 overflow-y-auto rounded-hero border border-line-2 p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-[18px] font-semibold">You&apos;ll lose this account</h2>
@@ -85,8 +92,7 @@ export function SignOutButton({ anonymous = false }: { anonymous?: boolean }) {
               </p>
             )}
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </>
   );
 }
