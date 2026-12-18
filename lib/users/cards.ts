@@ -1,7 +1,9 @@
 import 'server-only';
 import { supabaseAdmin } from '@/lib/db/client';
 import { photoUrls } from '@/lib/upload/storage';
-import { pinPhotoKey, type PhotoFacts } from '@/lib/profile/photo-access';
+import { pinPhotoKey, viewerSeesPhotos, type PhotoFacts } from '@/lib/profile/photo-access';
+import { getSession } from '@/lib/auth/server';
+import type { Session } from '@/lib/auth/types';
 
 export type UserCard = {
   id: string;
@@ -13,11 +15,16 @@ export type UserCard = {
 };
 
 /** Small public cards for lists: favourites, requests, notifications. Photo follows the
- *  visibility rule (062): the designated public photo, or the main photo's blur derivative. */
-export async function userCards(ids: string[]): Promise<Map<string, UserCard>> {
+ *  visibility rule (062): the designated public photo, or the main photo's blur derivative.
+ *  An anonymous viewer receives no photo at all (three-tier ruling, Dec 17, 2026): pass the
+ *  viewer when the caller has it; when omitted, the current session is resolved here so no
+ *  call site can leak a photo to an anonymous session by forgetting the argument. */
+export async function userCards(ids: string[], viewer?: Session | null): Promise<Map<string, UserCard>> {
   const out = new Map<string, UserCard>();
   const unique = [...new Set(ids)].filter(Boolean);
   if (!supabaseAdmin || unique.length === 0) return out;
+  const effectiveViewer = viewer === undefined ? await getSession() : viewer;
+  const seesPhotos = viewerSeesPhotos(effectiveViewer);
 
   const now = new Date().toISOString();
   const [{ data: users }, { data: photos }, { data: statuses }] = await Promise.all([
@@ -39,9 +46,11 @@ export async function userCards(ids: string[]): Promise<Map<string, UserCard>> {
     photosOf.set(p.user_id, list);
   }
   const pinKeyOf = new Map<string, string>();
-  for (const id of unique) {
-    const key = pinPhotoKey(photosOf.get(id) ?? []);
-    if (key) pinKeyOf.set(id, key);
+  if (seesPhotos) {
+    for (const id of unique) {
+      const key = pinPhotoKey(photosOf.get(id) ?? [], effectiveViewer);
+      if (key) pinKeyOf.set(id, key);
+    }
   }
   const statusOf = new Map((statuses ?? []).map((s) => [s.user_id, s]));
   const urlOf = await photoUrls([...pinKeyOf.values()]);

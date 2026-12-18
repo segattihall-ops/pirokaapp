@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/db/client';
-import { requireUser } from '@/lib/api/guard';
+import { requireUser, anonymousGroupRefusal } from '@/lib/api/guard';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request, { params }: { params: { id: string } }) {
   const g = await requireUser();
   if (g.error) return g.error;
+  const refusal = anonymousGroupRefusal(g.session);
+  if (refusal) return refusal;
   const userId = g.session.userId;
 
   try {

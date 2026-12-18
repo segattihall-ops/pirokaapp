@@ -24,6 +24,7 @@ import { approx, tripText, isPopping, isSelfPinVisible } from '@/lib/map/pin-ana
 import {
   pinElement,
   updatePinElement,
+  clusterElement,
   youElement,
   updateYouElement,
   pinRingDegrees,
@@ -141,6 +142,11 @@ export function MapScreen({ userId }: { userId: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
+  const clusterMarkersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
+  // People the user expanded out of a cluster badge at street level; they render
+  // as individual pins until the density pass turns off (zoom or count change).
+  const expandedRef = useRef<Set<string>>(new Set());
+  const [expandTick, setExpandTick] = useState(0);
   const placeMarkersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
   const hotspotMarkersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
   // Last "lng,lat" each person marker was positioned at, so a re-render only calls setLngLat on
@@ -698,7 +704,52 @@ export function MapScreen({ userId }: { userId: string }) {
     const map = mapRef.current;
     if (!map) return;
 
-    const visibleIds = new Set(layers.people ? shown.map((p) => p.id) : []);
+    // Density pass (owner ruling, Dec 17, 2026: the map must stay readable with
+    // ~300 people on it). Below zoom 15.5, with more than 40 people shown, people
+    // sharing a ~72px screen cell collapse into ONE glass count badge; tapping a
+    // badge zooms toward the cell, and at street level it expands into its pins.
+    // Above zoom 15.5, or at low counts, everyone renders as an individual pin.
+    // Rendered markers (pins + badges) are capped at ~60 by widening the cell
+    // until they fit. Clusters carry no photos; the nearby data path, the
+    // 250–800 m fuzz and the photo rules are untouched.
+    type Cluster = { key: string; lat: number; lon: number; members: NearbyPerson[] };
+    let singles: NearbyPerson[] = layers.people ? shown : [];
+    let clusters: Cluster[] = [];
+    if (layers.people && shown.length > 40 && map.getZoom() < 15.5) {
+      const expanded = expandedRef.current;
+      const rest = shown.filter((p) => !expanded.has(p.id));
+      let cell = 72;
+      let cells = new Map<string, NearbyPerson[]>();
+      for (let attempt = 0; attempt < 4; attempt++) {
+        cells = new Map();
+        for (const p of rest) {
+          const pt = map.project([p.lon, p.lat]);
+          const key = `${Math.floor(pt.x / cell)},${Math.floor(pt.y / cell)}`;
+          const list = cells.get(key) ?? [];
+          list.push(p);
+          cells.set(key, list);
+        }
+        const markerCount =
+          expanded.size + [...cells.values()].reduce((n, l) => n + (l.length > 1 ? 1 : l.length), 0);
+        if (markerCount <= 60) break;
+        cell *= 1.6;
+      }
+      singles = shown.filter((p) => expanded.has(p.id));
+      for (const [key, members] of cells) {
+        if (members.length === 1) singles.push(members[0]);
+        else
+          clusters.push({
+            key,
+            lat: members.reduce((s, p) => s + p.lat, 0) / members.length,
+            lon: members.reduce((s, p) => s + p.lon, 0) / members.length,
+            members,
+          });
+      }
+    } else if (expandedRef.current.size) {
+      expandedRef.current.clear();
+    }
+
+    const visibleIds = new Set(singles.map((p) => p.id));
     for (const [id, marker] of markersRef.current) {
       if (!visibleIds.has(id)) {
         marker.remove();
@@ -710,7 +761,7 @@ export function MapScreen({ userId }: { userId: string }) {
     if (layers.people) {
       // New pins in this pass drop in with a slight stagger (capped), never all in one pop.
       let enterIndex = 0;
-      for (const p of shown) {
+      for (const p of singles) {
         const existing = markersRef.current.get(p.id);
         if (existing) {
           const el = existing.getElement() as HTMLButtonElement;
@@ -743,6 +794,30 @@ export function MapScreen({ userId }: { userId: string }) {
         pinPosRef.current.set(p.id, `${p.lon},${p.lat}`);
         markersRef.current.set(p.id, marker);
       }
+    }
+
+    // Cluster badges are rebuilt each pass: they are cheap glass discs and their
+    // cells move with the viewport, so there is nothing worth diffing.
+    for (const [, marker] of clusterMarkersRef.current) marker.remove();
+    clusterMarkersRef.current.clear();
+    for (const c of clusters) {
+      const lead = c.members.find((p) => p.intent && p.intent !== 'looking') ?? c.members[0];
+      const color = intentMeta(lead?.intent)?.color ?? '#01FB9D';
+      const el = clusterElement(c.members.length, color);
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const z = map.getZoom();
+        if (z >= 16.5) {
+          for (const m of c.members) expandedRef.current.add(m.id);
+          setExpandTick((t) => t + 1);
+        } else {
+          map.easeTo({ center: [c.lon, c.lat], zoom: Math.min(z + 1.5, 17) });
+        }
+      });
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([c.lon, c.lat])
+        .addTo(map);
+      clusterMarkersRef.current.set(c.key, marker);
     }
 
     const hs = map.getSource('hotspots') as maplibregl.GeoJSONSource | undefined;
@@ -780,7 +855,7 @@ export function MapScreen({ userId }: { userId: string }) {
       }
       dm.setData({ type: 'FeatureCollection', features });
     }
-  }, [shown, hotspots, layers, demand, showPosition, now]);
+  }, [shown, hotspots, layers, demand, showPosition, now, mapCenter, expandTick]);
 
   // Selected pin: the .pin-root rule eases its scale and glow in (globals.css); this only flips
   // the marker's data attribute and stacking, no element is rebuilt.

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/db/client';
 import { requireUser, UUID_RE } from '@/lib/api/guard';
+import { paidAccess } from '@/lib/auth/tiers';
 import { ensureUserRow } from '@/lib/db/users';
 import { notifyMany } from '@/lib/notify/server';
 import { displayName, userCards } from '@/lib/users/cards';
@@ -54,6 +55,11 @@ export async function GET() {
 export async function POST(request: Request) {
   const g = await requireUser();
   if (g.error) return g.error;
+  // Access matrix items 39–41 (Paid travel package, approved Dec 17, 2026):
+  // announcing a trip is a paid feature. The check follows launch all-access
+  // while it lasts; anonymous never passes.
+  if (!(await paidAccess(g.session, 'travel_mode')))
+    return NextResponse.json({ error: 'Announcing a trip is a paid plan feature' }, { status: 403 });
   const me = g.session.userId;
   const db = supabaseAdmin!;
 

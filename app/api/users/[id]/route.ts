@@ -7,7 +7,7 @@ import { photoUrl } from '@/lib/upload/storage';
 import { addTripDays } from '@/lib/map/pin-anatomy';
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
-import { profilePhotoFor, viewerCanSeeExplicit } from '@/lib/profile/photo-access';
+import { profilePhotoFor, viewerCanSeeExplicit, viewerSeesPhotos } from '@/lib/profile/photo-access';
 import { ageFromBirthDate } from '@/lib/profile/options';
 
 export const dynamic = 'force-dynamic';
@@ -96,9 +96,18 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
+  // Three-tier ruling (Dec 17, 2026): an anonymous viewer receives NO photos at all
+  // (not even a blur derivative) and only the basic profile — handle and intent.
+  // The deep fields (bio, age, stats, practices, kinks, into, origin, communities,
+  // trips) belong to the registered tier (matrix item 17). The owner viewing their
+  // own profile is unaffected.
+  const self = id === session.userId;
+  const anonViewer = !self && !viewerSeesPhotos(session);
+
   // Record the view for the viewee's premium "Who viewed you" list. Fire-and-forget: never let a
-  // missing table or a write error affect the profile response. Self-views are not recorded.
-  if (id !== session.userId) {
+  // missing table or a write error affect the profile response. Self-views are not recorded,
+  // and neither are anonymous views (Admirers is a paid surface; anonymous browsing leaves no trace).
+  if (!self && !anonViewer) {
     void supabaseAdmin
       .from('profile_views')
       .upsert(
@@ -129,7 +138,6 @@ export async function GET(_request: Request, { params }: { params: { id: string 
       }));
     }
   }
-  const self = id === session.userId;
   const unlocked = self || Boolean(grant);
   // An album grant is not equivalent to consent to reveal the original main photo.
   // Chat only reduces the rendered blur; only mutual/accepted active Meet can reveal it.
@@ -171,61 +179,66 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   return NextResponse.json({
     id: u.id,
     handle: u.handle,
-    pronouns: u.pronouns ?? [],
-    gender: u.gender ?? [],
-    orientation: u.orientation ?? [],
-    communities: u.communities ?? [],
-    bio: u.bio ?? null,
-    age: st ? ageFromBirthDate(st.birth_date ?? null) : null,
+    pronouns: anonViewer ? [] : (u.pronouns ?? []),
+    gender: anonViewer ? [] : (u.gender ?? []),
+    orientation: anonViewer ? [] : (u.orientation ?? []),
+    communities: anonViewer ? [] : (u.communities ?? []),
+    bio: anonViewer ? null : (u.bio ?? null),
+    age: anonViewer ? null : st ? ageFromBirthDate(st.birth_date ?? null) : null,
     stats: {
-      heightCm: st?.height_cm ?? null,
-      weightKg: st?.weight_kg ?? null,
-      endowment: st?.endowment ?? null,
-      cutStatus: st?.cut_status ?? null,
-      practices: st?.practices ?? [],
-      comfortLevels: st?.comfort_levels ?? [],
-      kinks: st?.kinks ?? [],
-      into: st?.into_interests ?? [],
-      visitingFrom: st?.visiting_from ?? null,
+      heightCm: anonViewer ? null : (st?.height_cm ?? null),
+      weightKg: anonViewer ? null : (st?.weight_kg ?? null),
+      endowment: anonViewer ? null : (st?.endowment ?? null),
+      cutStatus: anonViewer ? null : (st?.cut_status ?? null),
+      practices: anonViewer ? [] : (st?.practices ?? []),
+      comfortLevels: anonViewer ? [] : (st?.comfort_levels ?? []),
+      kinks: anonViewer ? [] : (st?.kinks ?? []),
+      into: anonViewer ? [] : (st?.into_interests ?? []),
+      visitingFrom: anonViewer ? null : (st?.visiting_from ?? null),
     },
     verified: Boolean(u.verified_at),
     emailVerified: Boolean(u.email_verified),
     photoVerified: Boolean(u.photo_verified),
     plan: u.plan,
     visibility: self ? (u.visibility ?? 'hidden') : null,
-    originCode: u.origin ?? null,
+    originCode: anonViewer ? null : (u.origin ?? null),
     intent: status?.intent ?? null,
     intentEndsAt: status?.ends_at ?? null,
     // Photo visibility rule (062): explicit photos resolve through the shared resolver.
     // Verification is their only reveal path: mutuals, Meets and album grants never unlock
     // an explicit original, and its key is never signed for an unauthorized viewer.
-    photos: await Promise.all(
-      (photos ?? []).map(async (p) => {
-        const resolved = profilePhotoFor(p, {
-          self,
-          canSeeExplicit: viewerCanSeeExplicit(session, id),
-          relationshipClear: p.slot === 0 ? mainClear : unlocked,
-        });
-        return {
-          slot: p.slot,
-          url: await photoUrl(resolved.key),
-          blurred: resolved.blurred,
-          ...(resolved.explicit && resolved.blurred ? { explicit: true as const } : {}),
-        };
-      }),
-    ),
-    albumUnlocked: unlocked,
-    albumRequest: self ? 'self' : grant ? 'unlocked' : (request?.status ?? 'none'),
-    favorite: Boolean(fav),
+    // Anonymous viewers get an empty list — no photo, no blur derivative (three-tier ruling).
+    photos: anonViewer
+      ? []
+      : await Promise.all(
+          (photos ?? []).map(async (p) => {
+            const resolved = profilePhotoFor(p, {
+              self,
+              canSeeExplicit: viewerCanSeeExplicit(session, id),
+              relationshipClear: p.slot === 0 ? mainClear : unlocked,
+            });
+            return {
+              slot: p.slot,
+              url: await photoUrl(resolved.key),
+              blurred: resolved.blurred,
+              ...(resolved.explicit && resolved.blurred ? { explicit: true as const } : {}),
+            };
+          }),
+        ),
+    albumUnlocked: anonViewer ? false : unlocked,
+    albumRequest: self ? 'self' : anonViewer ? 'none' : grant ? 'unlocked' : (request?.status ?? 'none'),
+    favorite: anonViewer ? false : Boolean(fav),
     favoriteAlerts: fav?.alerts ?? true,
-    trips: upcoming.map((t) => ({
-      city: t.city,
-      arriveOn: t.arrive_on,
-      nights: t.nights,
-      arrivalTime: t.arrival_time ? String(t.arrival_time).slice(0, 5) : null,
-      departOn: t.departure_on ?? null,
-      departureTime: t.departure_time ? String(t.departure_time).slice(0, 5) : null,
-    })),
+    trips: anonViewer
+      ? []
+      : upcoming.map((t) => ({
+          city: t.city,
+          arriveOn: t.arrive_on,
+          nights: t.nights,
+          arrivalTime: t.arrival_time ? String(t.arrival_time).slice(0, 5) : null,
+          departOn: t.departure_on ?? null,
+          departureTime: t.departure_time ? String(t.departure_time).slice(0, 5) : null,
+        })),
     conversation,
   });
 }

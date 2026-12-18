@@ -17,6 +17,9 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  *    and publish or clear their own fuzzed location. Consent is the floor for the map: a
  *    session that never passed the consent card gets nothing, however it was created —
  *    direct /app/map navigation and OAuth or magic-link returns included.
+ *  - Registered — consented AND holding a real account (non-anonymous provider): the
+ *    groups API (access matrix items 31, 42a, 42b). Anonymous sessions are answered
+ *    with the register message there, never the age message.
  *  - Verified — signed in AND age-verified: participation. Chatting, posting, albums, Meet
  *    Mode and converting to a real (Google/email) account all require the 18+ check.
  *    Explicit photos are never served to strangers regardless (privacy blur in the profile
@@ -79,20 +82,41 @@ const API_SFW_READ = [
  * Own-location writes. Publishing a fuzzed position is part of the consented map experience
  * (it is how a consented anonymous visitor appears on the map), so these sit behind consent
  * rather than the provider age check — but never behind mere sign-in.
+ *
+ * The safety primitives sit at the same tier (access matrix items 54 and 56, approved
+ * Dec 17, 2026): reporting and blocking protect the person in front of the screen right
+ * now, so a consented anonymous session may file a report and block — they are never
+ * held back behind the age check.
  */
-const API_CONSENTED_WRITE = [{ prefix: '/api/me/location', methods: ['POST', 'PATCH', 'DELETE'] }];
+const API_CONSENTED_WRITE = [
+  { prefix: '/api/me/location', methods: ['POST', 'PATCH', 'DELETE'] },
+  { prefix: '/api/safety/block', methods: ['POST', 'DELETE'] },
+  { prefix: '/api/safety/report', methods: ['POST'] },
+];
 const matchPrefix = (list: string[], p: string) => list.some((x) => p === x || p.startsWith(`${x}/`));
 const apiPreGate = (p: string) => matchPrefix(API_PREGATE, p);
 const apiSfwRead = (p: string, method: string) => method === 'GET' && matchPrefix(API_SFW_READ, p);
 const apiConsentedWrite = (p: string, method: string) =>
   API_CONSENTED_WRITE.some((r) => r.methods.includes(method) && matchPrefix([r.prefix], p));
 /**
+ * Groups sit behind the REGISTERED tier of the access matrix (items 31, 42a, 42b,
+ * approved Dec 17, 2026): a consented session with a real account (any
+ * non-anonymous provider) may use the groups API, while an anonymous session
+ * may not — the routes answer it with the register message. This replaces the
+ * old state where /api/groups sat in no tier at all, so every unverified
+ * session, registered ones included, was refused with the age message.
+ */
+const apiGroupsRegistered = (p: string, consented: boolean, registered: boolean) =>
+  consented && registered && matchPrefix(['/api/groups'], p);
+/**
  * True when a signed-in but un-verified member is allowed to call this API route. Pregate
  * routes are open to any signed-in member; the SFW reads and the own-location writes also
- * require consent on record.
+ * require consent on record; groups additionally require a registered account.
  */
-const apiAllowedUnverified = (p: string, method: string, consented: boolean) =>
-  apiPreGate(p) || (consented && (apiSfwRead(p, method) || apiConsentedWrite(p, method)));
+const apiAllowedUnverified = (p: string, method: string, consented: boolean, registered: boolean) =>
+  apiPreGate(p) ||
+  (consented && (apiSfwRead(p, method) || apiConsentedWrite(p, method))) ||
+  apiGroupsRegistered(p, consented, registered);
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
@@ -116,6 +140,7 @@ export async function middleware(req: NextRequest) {
   let ageVerified = false;
   let signedIn = false;
   let consented = false;
+  let registered = false;
 
   if (SUPABASE_URL && SUPABASE_KEY) {
     // Refresh the Supabase session cookie on every request (required by @supabase/ssr).
@@ -135,19 +160,28 @@ export async function middleware(req: NextRequest) {
       const s = sessionFromUser(data.user);
       ageVerified = s.ageVerified;
       consented = Boolean(s.consentAt) || ageVerified;
+      registered = s.provider !== 'anonymous';
     }
   } else {
     const s = await verifySession(req.cookies.get(DEMO_COOKIE)?.value);
     signedIn = Boolean(s);
     ageVerified = Boolean(s?.ageVerified);
     consented = Boolean(s?.consentAt) || ageVerified;
+    registered = Boolean(s) && s?.provider !== 'anonymous';
+  }
+
+  // Groups: an anonymous session gets the register message, not the age message
+  // (the group routes carry the same check themselves, for any call that
+  // reaches them without this layer).
+  if (pathname.startsWith('/api/') && signedIn && !registered && matchPrefix(['/api/groups'], pathname)) {
+    return NextResponse.json({ error: 'Create a free account to post in groups' }, { status: 403 });
   }
 
   if (
     pathname.startsWith('/api/') &&
     signedIn &&
     !ageVerified &&
-    !apiAllowedUnverified(pathname, req.method, consented)
+    !apiAllowedUnverified(pathname, req.method, consented, registered)
   ) {
     return NextResponse.json({ error: 'Age verification required', gate: GATE_PATH }, { status: 403 });
   }

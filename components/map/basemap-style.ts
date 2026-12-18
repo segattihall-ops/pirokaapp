@@ -1,9 +1,13 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
 /**
- * The App v2 prototype defaults to Esri Canvas World Dark Gray Base with its
- * Reference tiles above the basemap. Keep the layers separate so labels stay
- * readable and map markers remain in full semantic colour.
+ * The App v2 prototype defaults to Esri Canvas World Dark Gray Base. The labels
+ * layer is CARTO's labels-only raster (place and road names, nothing else):
+ * Esri's baked Reference layer painted every POI, business and transit label it
+ * ships at near-full opacity, which made the map read as clutter (owner ruling,
+ * Dec 17, 2026: the map must be clean and lean). CARTO labels carry no POI
+ * icons and no business or transit labels, and they sit at low opacity so the
+ * people on the map stay the content.
  *
  * Source of truth: design_handoff/design/Piroka App v2.dc.html
  */
@@ -19,10 +23,11 @@ export const PIROKA_BASEMAP_STYLE: StyleSpecification = {
       tileSize: 256,
       attribution: 'Esri, HERE, Garmin',
     },
-    'esri-dark-reference': {
+    'carto-dark-labels': {
       type: 'raster',
-      tiles: [`${ESRI_CANVAS}/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`],
+      tiles: ['https://basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}.png'],
       tileSize: 256,
+      attribution: '© OpenStreetMap contributors © CARTO',
     },
   },
   layers: [
@@ -40,13 +45,11 @@ export const PIROKA_BASEMAP_STYLE: StyleSpecification = {
       },
     },
     {
-      id: 'esri-dark-reference',
+      id: 'carto-dark-labels',
       type: 'raster',
-      source: 'esri-dark-reference',
+      source: 'carto-dark-labels',
       paint: {
-        'raster-saturation': -0.55,
-        'raster-contrast': 0.1,
-        'raster-opacity': 0.92,
+        'raster-opacity': 0.55,
       },
     },
   ],

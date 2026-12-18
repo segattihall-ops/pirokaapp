@@ -306,6 +306,26 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
 }
 
 /**
+ * A density cluster badge: one glass disc carrying a neon count, standing in for
+ * several people who share a screen cell at low zoom. Clusters never carry a
+ * photo (the photo rules are untouched; a cluster is a count, not a person).
+ * The ring colour follows the strongest intent in the cell, neon green by default.
+ */
+export function clusterElement(count: number, color: string): HTMLButtonElement {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'tap';
+  el.setAttribute('aria-label', `${count} people nearby`);
+  el.style.cssText =
+    'background:none;border:0;padding:0;cursor:pointer;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center';
+  const disc = document.createElement('span');
+  disc.style.cssText = `display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;background:rgba(9,13,11,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid ${color};color:#fff;font:700 14px/1 Geist,ui-sans-serif,sans-serif;box-shadow:0 0 16px rgba(1,251,157,.28),0 6px 16px rgba(0,0,0,.55)`;
+  disc.textContent = count > 99 ? '99+' : String(count);
+  el.appendChild(disc);
+  return el;
+}
+
+/**
  * The self pin, the map's hero moment in the owner mockups: a large teardrop (your photo, or the glossy π mark)
  * carrying your status ring, centred inside concentric neon glow rings and the dashed privacy fog circle,
  * with the RadarSweep beam from the marketing Home rotating over the fog (the same conic sweep the

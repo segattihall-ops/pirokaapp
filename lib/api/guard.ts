@@ -14,3 +14,17 @@ export async function requireUser(): Promise<{ session: Session; error?: undefin
   if (!supabaseAdmin) return { error: NextResponse.json({ error: 'Database not configured' }, { status: 503 }) };
   return { session };
 }
+
+/**
+ * The groups register refusal (access matrix items 31, 42a, approved Dec 17, 2026):
+ * only registered or paid members may post in, create or join a group. Anonymous
+ * sessions get this exact message; the middleware answers with it too, so the
+ * refusal reads the same whichever layer stops the call.
+ */
+export const GROUPS_REGISTER_ERROR = 'Create a free account to post in groups';
+
+export function anonymousGroupRefusal(session: Session): NextResponse | null {
+  return session.provider === 'anonymous'
+    ? NextResponse.json({ error: GROUPS_REGISTER_ERROR }, { status: 403 })
+    : null;
+}

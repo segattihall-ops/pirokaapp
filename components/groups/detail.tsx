@@ -40,6 +40,7 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [chatErr, setChatErr] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastAtRef = useRef<string | null>(null);
 
@@ -124,6 +125,7 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
     const body = draft.trim();
     if (!body || sending) return;
     setSending(true);
+    setChatErr('');
     try {
       const r = await fetch(`/api/groups/${groupId}/messages`, {
         method: 'POST',
@@ -138,6 +140,11 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
           lastAtRef.current = j.message.created_at;
           return [...prev, j.message];
         });
+      } else {
+        // Surface the refusal instead of failing silently: the API's message
+        // (e.g. the register prompt for anonymous sessions) is the explanation.
+        const j = (await r.json().catch(() => null)) as { error?: string } | null;
+        setChatErr(j?.error ?? 'Could not send your message.');
       }
     } finally {
       setSending(false);
@@ -233,6 +240,19 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
               })
             )}
           </div>
+          {chatErr && (
+            <p role="alert" className="border-t border-line-1 px-4 pt-3 text-[12px] text-danger">
+              {chatErr}
+              {chatErr.includes('free account') && (
+                <>
+                  {' '}
+                  <Link href="/" className="font-semibold text-green">
+                    Create your free account
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
           <div className="flex gap-2 border-t border-line-1 px-4 pb-4 pt-3">
             <input
               value={draft}

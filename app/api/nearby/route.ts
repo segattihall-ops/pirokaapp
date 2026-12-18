@@ -7,7 +7,7 @@ import { isIntent, type Intent } from '@/lib/intent';
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import { addTripDays } from '@/lib/map/pin-anatomy';
 import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
-import { mainPhotoOf, pinPhotoKey, type PhotoFacts } from '@/lib/profile/photo-access';
+import { mainPhotoOf, pinPhotoKey, viewerSeesPhotos, type PhotoFacts } from '@/lib/profile/photo-access';
 import { ageFromBirthDate } from '@/lib/profile/options';
 import { heldAmong } from '@/lib/safety/hold-db';
 
@@ -209,7 +209,10 @@ export async function GET(request: Request) {
     }
   }
   const pinKeyOf = (userId: string, fallbackBlurKey: string | null | undefined): string | null => {
-    if (photosKnown) return pinPhotoKey(photosOf.get(userId) ?? []);
+    // Anonymous viewers receive no photos at all (owner's three-tier ruling):
+    // neither the resolved pin key nor the legacy blur fallback.
+    if (!viewerSeesPhotos(session)) return null;
+    if (photosKnown) return pinPhotoKey(photosOf.get(userId) ?? [], session);
     return fallbackBlurKey ?? null;
   };
 
@@ -273,7 +276,10 @@ export async function GET(request: Request) {
     const candidates = [...relationshipOf]
       .filter(([, rel]) => rel === 'mutual' || rel === 'meet')
       .map(([id]) => id);
-    if (candidates.length) {
+    // Defence in depth: the clear-photo reveal can never fire for a viewer class
+    // that receives no photos (anonymous sessions have no conversations or Meets,
+    // so this is unreachable for them today; the gate keeps it that way).
+    if (candidates.length && viewerSeesPhotos(session)) {
       const { data: riskRows, error: riskError } = await supabaseAdmin
         .from('locations')
         .select('user_id, risk_region')

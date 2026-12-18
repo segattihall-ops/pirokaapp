@@ -5,6 +5,7 @@ import {
   mainPhotoOf,
   pinPhotoKey,
   viewerCanSeeExplicit,
+  viewerSeesPhotos,
   type PhotoFacts,
 } from '@/lib/profile/photo-access';
 import type { Session } from '@/lib/auth/types';
@@ -49,12 +50,16 @@ export async function getPeerCard(
   const list = (photos ?? []) as PhotoFacts[];
   const main = mainPhotoOf(list);
   let key: string | null;
-  if (main?.is_explicit) {
-    key = viewer && viewerCanSeeExplicit(viewer, userId) ? main.storage_key : pinPhotoKey(list);
+  // Anonymous viewers receive no photos at all (three-tier ruling, Dec 17, 2026);
+  // an unknown viewer fails closed the same way.
+  if (!viewerSeesPhotos(viewer ?? null)) {
+    key = null;
+  } else if (main?.is_explicit) {
+    key = viewer && viewerCanSeeExplicit(viewer, userId) ? main.storage_key : pinPhotoKey(list, viewer ?? null);
   } else if (main && mutual) {
     key = main.storage_key;
   } else {
-    key = pinPhotoKey(list);
+    key = pinPhotoKey(list, viewer ?? null);
   }
   return { handle: u?.handle ?? null, photo: key ? await photoUrl(key) : null };
 }

@@ -148,8 +148,8 @@ export function HomeClient({
         </header>
 
         <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[clamp(16px,5vw,64px)] pb-8 pt-2 lg:overflow-visible">
-          <div className="my-auto flex flex-col">
-            <div className="h-[22vh] min-h-[120px] lg:hidden" />
+          <div className="flex min-h-0 flex-1 flex-col lg:my-auto lg:flex-none">
+            <div className="h-[22vh] min-h-[64px] lg:hidden" />
             <div className="mb-5 flex animate-[piIn_.7s_ease-out_both] items-center gap-3 lg:mb-6">
               <span
                 aria-hidden

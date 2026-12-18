@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { requireUser } from '@/lib/api/guard';
+import { requireUser, anonymousGroupRefusal } from '@/lib/api/guard';
 import { supabaseAdmin } from '@/lib/db/client';
+import { paidAccess } from '@/lib/auth/tiers';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +28,15 @@ const ListQuery = z.object({
 export async function POST(request: Request) {
   const g = await requireUser();
   if (g.error) return g.error;
+  // Access matrix (Dec 17, 2026): anonymous may not create a group (item 42a),
+  // and creating one is a Paid power feature (item 42b) — the paid check follows
+  // the launch all-access window, so it opens to every registered member while
+  // that lasts and follows the stored plan afterwards.
+  const refusal = anonymousGroupRefusal(g.session);
+  if (refusal) return refusal;
+  if (!(await paidAccess(g.session))) {
+    return NextResponse.json({ error: 'Creating a group is a paid plan feature' }, { status: 403 });
+  }
 
   try {
     const parsed = CreateGroupBody.safeParse(await request.json());

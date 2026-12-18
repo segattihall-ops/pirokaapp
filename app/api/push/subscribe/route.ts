@@ -17,6 +17,10 @@ const Body = z.object({
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  // Access matrix item 47 (approved Dec 17, 2026): a push subscription binds to
+  // an account so it survives sessions — anonymous sessions hold no account.
+  if (session.provider === 'anonymous')
+    return NextResponse.json({ error: 'Create a free account to enable notifications' }, { status: 403 });
   if (!supabaseAdmin) return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
 
   const parsed = Body.safeParse(await request.json().catch(() => null));

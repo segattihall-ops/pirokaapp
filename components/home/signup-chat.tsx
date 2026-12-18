@@ -399,9 +399,9 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     Boolean(session?.ageVerified || (session?.provider === 'anonymous' && session?.consentAt));
 
   return (
-    <div className="flex w-full max-w-[440px] animate-[piIn_.9s_.15s_cubic-bezier(.2,.7,.2,1)_both] flex-col gap-3">
+    <div className="flex min-h-0 w-full max-w-[440px] flex-1 animate-[piIn_.9s_.15s_cubic-bezier(.2,.7,.2,1)_both] flex-col gap-3 lg:flex-none">
       <section
-        className="glass relative overflow-hidden rounded-hero"
+        className="glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-hero lg:flex-none"
         style={{
           background:
             'linear-gradient(155deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 45%, rgba(255,255,255,0.04) 100%)',
@@ -492,7 +492,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
           <>
             <div
               ref={scrollRef}
-              className="flex max-h-[min(380px,42dvh)] min-h-[200px] flex-col gap-3.5 overflow-y-auto p-5 lg:min-h-[300px]"
+              className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-5 lg:max-h-[min(380px,42dvh)] lg:min-h-[300px] lg:flex-none"
             >
               {messages.map((m) =>
                 m.isBot ? (
@@ -643,7 +643,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
             </div>
 
             {showEnter && (
-              <div className="animate-[piIn_.45s_ease-out_both] pb-4 pl-[58px] pr-5">
+              <div className="shrink-0 animate-[piIn_.45s_ease-out_both] pb-4 pl-[58px] pr-5">
                 <Link
                   href={AFTER_GATE_PATH}
                   className="flex h-[46px] items-center justify-center gap-2 rounded-btn bg-green text-[14px] font-semibold text-ink-950 shadow-[0_10px_30px_rgba(1,251,157,0.3)]"
@@ -653,7 +653,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
               </div>
             )}
 
-            <div className="flex gap-2 border-t border-line-1 px-4 pb-4 pt-3.5">
+            <div className="flex shrink-0 gap-2 border-t border-line-1 px-4 pb-[calc(1rem+var(--safe-bottom))] pt-3.5 lg:pb-4">
               <input
                 ref={inputRef}
                 value={input}
@@ -676,7 +676,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
             </div>
           </>
         ) : (
-          <div className="relative flex animate-[piIn_.45s_ease-out_both] flex-col gap-3.5 px-5 pb-[22px] pt-6">
+          <div className="relative flex min-h-0 flex-1 animate-[piIn_.45s_ease-out_both] flex-col gap-3.5 overflow-y-auto px-5 pb-[22px] pt-6 lg:flex-none lg:overflow-visible">
             <div className="flex flex-col gap-1">
               <span className="text-[20px] font-semibold tracking-[-0.02em]">Log in</span>
               <span className="text-[13px] text-fg-3">Welcome back. No password needed.</span>
@@ -771,14 +771,6 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
           </div>
         )}
       </section>
-
-      <button
-        type="button"
-        onClick={() => (step === 'action' ? act() : inputRef.current?.focus())}
-        className="flex h-[54px] w-full items-center justify-center rounded-[18px] bg-green text-[15px] font-semibold tracking-[-0.005em] text-ink-950 shadow-glow transition-colors hover:bg-green-hover"
-      >
-        Start chatting
-      </button>
     </div>
   );
 }

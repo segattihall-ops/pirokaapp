@@ -7,6 +7,7 @@ import {
   mainPhotoOf,
   pinPhotoKey,
   viewerCanSeeExplicit,
+  viewerSeesPhotos,
   type PhotoFacts,
 } from '@/lib/profile/photo-access';
 
@@ -50,13 +51,15 @@ export async function GET() {
     }
   }
   const keyFor = (peerId: string, mutual: boolean): string | null => {
+    // Anonymous viewers receive no photos at all (three-tier ruling, Dec 17, 2026).
+    if (!viewerSeesPhotos(session)) return null;
     const list = photosOf.get(peerId) ?? [];
     const main = mainPhotoOf(list);
     if (main?.is_explicit) {
-      return viewerCanSeeExplicit(session, peerId) ? main.storage_key : pinPhotoKey(list);
+      return viewerCanSeeExplicit(session, peerId) ? main.storage_key : pinPhotoKey(list, session);
     }
     if (main && mutual) return main.storage_key;
-    return pinPhotoKey(list);
+    return pinPhotoKey(list, session);
   };
   const lastAt = new Map<string, string>();
   if (ids.length) {

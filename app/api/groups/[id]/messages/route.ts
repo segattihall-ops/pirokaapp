@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { requireUser } from '@/lib/api/guard';
+import { requireUser, anonymousGroupRefusal } from '@/lib/api/guard';
 import { supabaseAdmin } from '@/lib/db/client';
 import { eitherHeld } from '@/lib/safety/hold-db';
 
@@ -65,6 +65,8 @@ export async function GET(request: Request, { params }: { params: { id: string }
 export async function POST(request: Request, { params }: { params: { id: string } }) {
   const g = await requireUser();
   if (g.error) return g.error;
+  const refusal = anonymousGroupRefusal(g.session);
+  if (refusal) return refusal;
 
   const parsedId = Id.safeParse(params.id);
   if (!parsedId.success) return NextResponse.json({ error: 'Invalid group id' }, { status: 400 });

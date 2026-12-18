@@ -43,6 +43,17 @@ export function viewerCanSeeExplicit(session: Session | null, ownerId: string): 
   return session.provider !== 'anonymous' && session.ageVerified === true;
 }
 
+/**
+ * Whether this viewer may receive ANY user photo at all. The owner's three-tier
+ * ruling (Dec 17, 2026): an anonymous session gets no photos anywhere — not the
+ * public photo, not a blur derivative — on pins, cards, profiles or chat. Only a
+ * registered account (any non-anonymous provider) sees photos, under the rules
+ * in this module. Fails closed: no session, no photos.
+ */
+export function viewerSeesPhotos(session: Session | null): boolean {
+  return Boolean(session) && session!.provider !== 'anonymous';
+}
+
 /** The member's designated public photo, if any. Public photos are never explicit (DB check + API validation). */
 export function publicPhotoOf<T extends PhotoFacts>(photos: T[]): T | null {
   return photos.find((p) => p.is_public) ?? null;
@@ -56,9 +67,12 @@ export function mainPhotoOf<T extends PhotoFacts>(photos: T[]): T | null {
 /**
  * Key for map pins, icons, avatars and list thumbnails: the public photo's
  * original, else the main photo's blur derivative, else null. An explicit
- * original can never come out of here, for any viewer class.
+ * original can never come out of here, for any viewer class. An anonymous
+ * viewer gets nothing at all (viewerSeesPhotos): pins and cards render their
+ * π placeholder instead.
  */
-export function pinPhotoKey(photos: PhotoFacts[]): string | null {
+export function pinPhotoKey(photos: PhotoFacts[], session: Session | null): string | null {
+  if (!viewerSeesPhotos(session)) return null;
   const pub = publicPhotoOf(photos);
   if (pub) return pub.storage_key;
   const main = mainPhotoOf(photos);

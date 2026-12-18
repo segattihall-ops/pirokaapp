@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/db/client';
 import { requireUser } from '@/lib/api/guard';
+import { paidAccess } from '@/lib/auth/tiers';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,11 @@ const SaveTripSchema = z.object({
 export async function POST(request: Request) {
   const g = await requireUser();
   if (g.error) return g.error;
+  // Access matrix items 39–41 (Paid travel package, approved Dec 17, 2026):
+  // saving trips is a paid feature. The check follows launch all-access while
+  // it lasts; anonymous never passes.
+  if (!(await paidAccess(g.session, 'travel_mode')))
+    return NextResponse.json({ error: 'Saving trips is a paid plan feature' }, { status: 403 });
   const userId = g.session.userId;
 
   try {
