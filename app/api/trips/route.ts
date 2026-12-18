@@ -88,18 +88,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: saved.error.message }, { status: 500 });
   }
 
-  // Arrival alerts, fire-and-forget.
-  Promise.all([db.rpc('favoriters_near', { owner: me, center_lat: lat, center_lon: lon, radius_m: ARRIVAL_RADIUS_M }), userCards([me])])
-    .then(([{ data: fans }, cards]) =>
-      notifyMany(((fans ?? []) as { user_id: string }[]).map((f) => f.user_id), {
-        kind: 'arrival',
-        title: `${displayName(cards.get(me)?.handle)} is coming to ${city.split(',')[0]}`,
-        body: `${tripText({ arriveOn, nights: actualNights, arrivalTime, departOn, departureTime })} · ${actualNights} night${actualNights === 1 ? '' : 's'}.`,
-        url: `/app/map?user=${me}`,
-        refUser: me,
-      }),
-    )
-    .catch((e) => console.error('arrival alerts failed', e));
+  // Arrival alerts. Awaited on purpose: an un-awaited promise is frozen by the
+  // serverless runtime as soon as the response returns, so fire-and-forget
+  // alerts silently never sent (proven live, Dec 17 2026). The fan-out stays
+  // failure-isolated: a failed alert never fails the trip save.
+  try {
+    const [{ data: fans }, cards] = await Promise.all([
+      db.rpc('favoriters_near', { owner: me, center_lat: lat, center_lon: lon, radius_m: ARRIVAL_RADIUS_M }),
+      userCards([me]),
+    ]);
+    await notifyMany(((fans ?? []) as { user_id: string }[]).map((f) => f.user_id), {
+      kind: 'arrival',
+      title: `${displayName(cards.get(me)?.handle)} is coming to ${city.split(',')[0]}`,
+      body: `${tripText({ arriveOn, nights: actualNights, arrivalTime, departOn, departureTime })} · ${actualNights} night${actualNights === 1 ? '' : 's'}.`,
+      url: `/app/map?user=${me}`,
+      refUser: me,
+    });
+  } catch (e) {
+    console.error('arrival alerts failed', e);
+  }
 
   return NextResponse.json({ trip });
 }
