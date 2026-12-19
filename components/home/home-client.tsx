@@ -68,8 +68,8 @@ export function HomeClient({
       />
       <div
         aria-hidden
-        className="pointer-events-none fixed -bottom-[25vh] -left-[12vw] z-0 h-[75vh] w-[62vw]"
-        style={{ background: 'radial-gradient(closest-side, rgba(1,251,157,0.11), rgba(1,251,157,0) 72%)' }}
+        className="pointer-events-none fixed -bottom-[30vh] -left-[16vw] z-0 h-[65vh] w-[55vw]"
+        style={{ background: 'radial-gradient(closest-side, rgba(1,251,157,0.06), rgba(1,251,157,0) 72%)' }}
       />
 
       <div className="relative z-[1] flex h-dvh min-h-0 flex-col lg:h-auto lg:min-h-dvh">
@@ -115,12 +115,17 @@ export function HomeClient({
               </span>
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          {/* Below lg the pills stay on one scrollable line instead of wrapping into
+              stacked rows: at phone widths the wrapped rows ate ~60px of the entry
+              column's height and squeezed the chat card under them. The line lays out
+              from its start (no justify-end): with justify-end, an overflowing line
+              clips its first pill past the scroll origin where no scroll can reach it. */}
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible">
             <button
               type="button"
               onClick={requestPrecise}
               title="Approximate area — your exact location is never shown"
-              className="flex min-h-[40px] items-center gap-[7px] whitespace-nowrap rounded-chip border border-line-2 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-fg-3 transition-colors hover:border-[rgba(1,251,157,0.45)] hover:text-fg"
+              className="flex min-h-[40px] shrink-0 items-center gap-[7px] whitespace-nowrap rounded-chip border border-line-2 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-fg-3 transition-colors hover:border-[rgba(1,251,157,0.45)] hover:text-fg"
             >
               <span className="text-green">
                 <PinIcon size={12} />
@@ -128,7 +133,7 @@ export function HomeClient({
               <span>{label}</span>
               {!precise && <span className="text-green">· Use precise</span>}
             </button>
-            <div className="glass flex items-center gap-2 rounded-chip px-3 py-1.5 text-[12px] text-fg-3">
+            <div className="glass flex shrink-0 items-center gap-2 whitespace-nowrap rounded-chip px-3 py-1.5 text-[12px] text-fg-3">
               <span className="text-green">
                 <ShieldCheckIcon size={14} />
               </span>
@@ -148,8 +153,15 @@ export function HomeClient({
         </header>
 
         <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[clamp(16px,5vw,64px)] pb-8 pt-2 lg:overflow-visible">
-          <div className="flex min-h-0 flex-1 flex-col lg:my-auto lg:flex-none">
-            <div className="h-[22vh] min-h-[64px] lg:hidden" />
+          {/* No min-h-0 on this column: its minimum height is its content's, so when the
+              entry column (spacer, headline, chat card at its floor) is taller than the
+              main area, the column grows and main scrolls, instead of the squeeze
+              cascading into the chat card and crushing its message list. */}
+          <div className="flex flex-1 flex-col lg:my-auto lg:flex-none">
+            {/* Fixed 48px, not a viewport fraction: at 22vh this spacer ate 150-190px of the
+                column on phones and squeezed the chat card below its fixed rows' minimum
+                height, so the card's overflow clipped the message input at its bottom edge. */}
+            <div className="h-12 lg:hidden" />
             <div className="mb-5 flex animate-[piIn_.7s_ease-out_both] items-center gap-3 lg:mb-6">
               <span
                 aria-hidden
@@ -167,7 +179,9 @@ export function HomeClient({
         </main>
 
         <footer className="flex shrink-0 flex-col gap-1 px-[clamp(20px,5vw,64px)] pb-[calc(8px+var(--safe-bottom))] pt-1 text-[11px] text-fg-3 lg:gap-3 lg:pb-[calc(24px+var(--safe-bottom))] lg:pt-2 lg:text-[12px]">
-          <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:gap-x-4 lg:gap-y-1.5">
+          {/* One scrollable line on phones: wrapping the link farm into stacked rows made
+              the footer ~180px tall at 375px wide and stole the entry card's screen. */}
+          <nav className="flex flex-nowrap items-center gap-x-3 gap-y-1 overflow-x-auto [&>*]:shrink-0 [&>*]:whitespace-nowrap lg:flex-wrap lg:gap-x-4 lg:gap-y-1.5 lg:overflow-visible">
             {FOOTER.map(([l, h, external]) =>
               external ? (
                 <a

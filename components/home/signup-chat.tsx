@@ -161,6 +161,15 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     if (s) s.scrollTop = s.scrollHeight;
   }, [messages, typing, step]);
 
+  // When the human check passes, the Continue button below it is what matters next:
+  // bring the bottom of the consent card into view so it can be tapped right away.
+  // (Bringing the check itself into view when it appears is HumanCheck's own job.)
+  useEffect(() => {
+    if (!humanOk) return;
+    const s = scrollRef.current;
+    if (s) s.scrollTop = s.scrollHeight;
+  }, [humanOk]);
+
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   // A pick needs no bot reply: the tap itself is the message, and the action button that
@@ -397,11 +406,21 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     mode !== 'email' &&
     !typing &&
     Boolean(session?.ageVerified || (session?.provider === 'anonymous' && session?.consentAt));
+  // Where Enter leads depends on the session. A consented anonymous guest is through the
+  // gate on consent alone: provider age verification is registration-only, so an anonymous
+  // session is never ageVerified and /onboarding (gated at the verified tier) would bounce
+  // it back to the gate forever. Anonymous goes straight to the app, which middleware
+  // serves at the consented tier. Verified sessions keep the onboarding target, so the
+  // registered flow (OAuth/email return, age check, profile setup) is untouched.
+  const enterHref =
+    session?.provider === 'anonymous' && session.consentAt && !session.ageVerified
+      ? APP_PATH
+      : AFTER_GATE_PATH;
 
   return (
-    <div className="flex min-h-0 w-full max-w-[440px] flex-1 animate-[piIn_.9s_.15s_cubic-bezier(.2,.7,.2,1)_both] flex-col gap-3 lg:flex-none">
+    <div className="flex w-full max-w-[440px] flex-1 animate-[piIn_.9s_.15s_cubic-bezier(.2,.7,.2,1)_both] flex-col gap-3 lg:flex-none">
       <section
-        className="glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-hero lg:flex-none"
+        className="glass relative flex flex-1 flex-col overflow-hidden rounded-hero lg:flex-none"
         style={{
           background:
             'linear-gradient(155deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 45%, rgba(255,255,255,0.04) 100%)',
@@ -492,7 +511,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
           <>
             <div
               ref={scrollRef}
-              className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-5 lg:max-h-[min(380px,42dvh)] lg:min-h-[300px] lg:flex-none"
+              className="flex min-h-[240px] flex-1 flex-col gap-3.5 overflow-y-auto p-5 max-h-[38dvh] lg:max-h-[min(380px,42dvh)] lg:min-h-[300px] lg:flex-none"
             >
               {messages.map((m) =>
                 m.isBot ? (
@@ -645,7 +664,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
             {showEnter && (
               <div className="shrink-0 animate-[piIn_.45s_ease-out_both] pb-4 pl-[58px] pr-5">
                 <Link
-                  href={AFTER_GATE_PATH}
+                  href={enterHref}
                   className="flex h-[46px] items-center justify-center gap-2 rounded-btn bg-green text-[14px] font-semibold text-ink-950 shadow-[0_10px_30px_rgba(1,251,157,0.3)]"
                 >
                   Enter πroka →

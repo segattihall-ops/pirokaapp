@@ -60,6 +60,28 @@ function ShapeGlyph({ id, variant }: { id: ShapeId; variant: 'tray' | 'outline' 
 }
 
 export function HumanCheck({ onPassed }: { onPassed: () => void }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // The check mounts at the bottom of the consent card, which is taller than the chat
+  // list's visible area on phones: without this, the outline renders below the fold,
+  // clipped behind the message input bar, and the visitor has to discover the scroll by
+  // hand. On mount, scroll the chat list (the nearest scrollable ancestor, and only it)
+  // so the check starts at its top; the tray and the Continue button follow below.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    let scroller: HTMLElement | null = el.parentElement;
+    while (scroller) {
+      const oy = getComputedStyle(scroller).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && scroller.scrollHeight > scroller.clientHeight) break;
+      scroller = scroller.parentElement;
+    }
+    if (!scroller) return;
+    const elRect = el.getBoundingClientRect();
+    const sRect = scroller.getBoundingClientRect();
+    scroller.scrollTop += elRect.top - sRect.top - 8;
+  }, []);
+
   const [target, setTarget] = useState<ShapeId>(() => randomTarget());
   const [order, setOrder] = useState<ShapeId[]>(() => shuffled(IDS));
   const [selected, setSelected] = useState<ShapeId | null>(null);
@@ -161,7 +183,7 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
   };
 
   return (
-    <div className="flex animate-[piIn_.45s_ease-out_both] flex-col gap-3">
+    <div ref={rootRef} className="flex animate-[piIn_.45s_ease-out_both] flex-col gap-3">
       <p className="text-[13px] leading-[1.45] text-fg">
         {passed ? (
           <span className="font-semibold text-green">Check complete.</span>

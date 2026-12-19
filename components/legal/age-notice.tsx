@@ -108,8 +108,13 @@ export function AgeNotice({ initiallyAcknowledged }: { initiallyAcknowledged: bo
           </span>
         </header>
 
-        <div className="flex min-h-0 flex-1 items-end justify-center px-4 pb-[max(20px,var(--safe-bottom,16px))] pt-6 sm:items-center">
-          <div className="w-full max-w-[440px] rounded-hero bg-ink-900/70 bg-glass p-7 shadow-float ring-1 ring-line-2 backdrop-blur-xl">
+        {/* The sheet scrolls when the card cannot fit: the wrapper is overflow-y-auto and the
+            card anchors with auto margins (bottom on phones, centred from sm up). When the
+            card is taller than the sheet, the auto margins resolve to 0 and the card starts
+            at the top, reachable by scrolling, instead of clipping its headline under the
+            dialog's overflow-hidden edge with no way to reach it. */}
+        <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 pb-[max(20px,var(--safe-bottom,16px))] pt-6">
+          <div className="mt-auto w-full max-w-[440px] shrink-0 rounded-hero bg-ink-900/70 bg-glass p-7 shadow-float ring-1 ring-line-2 backdrop-blur-xl sm:my-auto">
             <h1
               id="age-notice-title"
               className="text-[27px] font-semibold leading-[1.12] tracking-[-0.03em] text-fg"
