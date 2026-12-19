@@ -71,6 +71,9 @@ const DiscoveryHeader = memo(function DiscoveryHeader() {
       </nav>
 
       <div className="relative">
+        {/* The glow blob bleeds past the right edge by design; the page root clips
+            horizontal overflow so the bleed never widens the page (scrollWidth 406
+            at 390px before the corrective pass, Dec 19, 2026). */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full bg-green/10 blur-3xl"
@@ -385,7 +388,7 @@ export function DiscoveryClient() {
   // Pass has no endpoint in the product: it only advances locally, nothing is persisted.
 
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-4 px-4 py-[calc(20px+var(--safe-top))] pb-6 animate-[piFade_.5s_ease_both]">
+    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-4 overflow-x-clip px-4 py-[calc(20px+var(--safe-top))] pb-6 animate-[piFade_.5s_ease_both]">
       <DiscoveryHeader />
 
       {people === null ? (
