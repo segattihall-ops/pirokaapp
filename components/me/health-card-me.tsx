@@ -178,7 +178,7 @@ export function HealthCardMe() {
               type="button"
               onClick={submit}
               disabled={busy}
-              className="btn-primary h-10 flex-1 bg-green text-[13px] hover:bg-green-hover"
+              className="btn-primary-glow tap inline-flex h-10 flex-1 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
             >
               {busy ? 'Checking…' : 'Submit'}
             </button>

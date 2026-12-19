@@ -1,6 +1,15 @@
 import type { NearbyPerson } from '@/app/api/nearby/route';
 import { INTENT_BADGE_PATH, ringDegrees, type Intent, type Status } from '@/lib/intent';
-import { intentMeta } from '@/lib/geo/client';
+import { distanceLabel, intentMeta } from '@/lib/geo/client';
+
+/**
+ * The radar sweep sector painted over the self pin on both maps (finishing pass,
+ * Dec 19, 2026): a bright leading edge at the wrap point trailing off into a soft
+ * sector, strong enough to read as a sweep at a glance. Shared so the app map and
+ * the immersive live map carry the identical beam.
+ */
+export const RADAR_SWEEP_BACKGROUND =
+  'conic-gradient(from 0deg, rgba(1,251,157,0.45), rgba(1,251,157,0.16) 12%, transparent 30%)';
 import { positionEmoji, positionMarkPath } from '@/lib/design/icon-paths';
 import { dur } from '@/lib/map/pin-anatomy';
 import { PI_GLOSSY_SRC } from './pi-glossy';
@@ -161,6 +170,18 @@ export function pinElement(
 
   el.appendChild(shell);
 
+  // Distance pill under the pin (finishing pass, Dec 19, 2026, per the generated
+  // Live Map reference): the real computed distance from /api/nearby in a small dark
+  // glass pill. It renders only when the person carries a finite distance; nothing
+  // is ever estimated or invented here. Text comes from the product's distanceLabel,
+  // the same wording every other surface uses.
+  const distance = document.createElement('span');
+  distance.dataset.pinDistance = 'true';
+  distance.setAttribute('aria-hidden', 'true');
+  distance.style.cssText =
+    'border-radius:999px;background:rgba(7,7,7,.85);border:1px solid rgba(1,251,157,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 10px rgba(1,251,157,.10);padding:2px 7px;font:700 9px/1.15 Geist,ui-sans-serif,sans-serif;color:#f5f5f5;white-space:nowrap';
+  el.appendChild(distance);
+
   const label = document.createElement('span');
   label.dataset.pinLabel = 'true';
   label.style.cssText =
@@ -182,10 +203,12 @@ type PinParts = {
   desp: HTMLElement;
   ground: HTMLElement | null;
   label: HTMLElement;
+  distance: HTMLElement | null;
   photoKey: string;
   labelKey: string;
   groundKey: string;
   badgeKey: string;
+  distanceKey: string;
 };
 
 /**
@@ -217,10 +240,12 @@ function pinParts(el: HTMLButtonElement): PinParts | null {
     desp,
     ground: el.querySelector<HTMLElement>('[data-pin-ground]'),
     label,
+    distance: el.querySelector<HTMLElement>('[data-pin-distance]'),
     photoKey: '',
     labelKey: '',
     groundKey: '',
     badgeKey: '',
+    distanceKey: '',
   };
   pinPartsCache.set(el, parts);
   return parts;
@@ -241,7 +266,7 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
 
   const parts = pinParts(el);
   if (!parts) return;
-  const { drop, photo, fallback, intentBadge, positionBadge, onlineDot, verifiedBadge, desp, ground, label } =
+  const { drop, photo, fallback, intentBadge, positionBadge, onlineDot, verifiedBadge, desp, ground, label, distance } =
     parts;
 
   const ringColor = desperate ? '#ef4444' : color;
@@ -301,6 +326,15 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
     }
   }
 
+  if (distance) {
+    const distKey = Number.isFinite(p.distanceM) ? distanceLabel(p.distanceM) : '';
+    if (distKey !== parts.distanceKey) {
+      parts.distanceKey = distKey;
+      distance.hidden = !distKey;
+      distance.textContent = distKey;
+    }
+  }
+
   const travel = p.travelMi ? ` · up to ${p.travelMi} mi` : '';
   const labelKey = `${showLabels}|${meta?.label ?? ''}${travel}|${activityLabel(p.activity)}`;
   if (labelKey !== parts.labelKey) {
@@ -350,7 +384,7 @@ export function youElement(): HTMLElement {
     <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:114px;height:114px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.22);border-radius:999px;pointer-events:none;animation:piRingPulse 3.8s ease-in-out 1.25s infinite"></span>
     <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);border:1.5px solid rgba(1,251,157,.4);border-radius:999px;box-shadow:0 0 24px rgba(1,251,157,.18);pointer-events:none;animation:piRingPulse 3.8s ease-in-out infinite"></span>
     <span data-you-fog aria-hidden="true" style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px dashed rgba(1,251,157,0.5);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,0.06),transparent 72%);box-shadow:0 0 30px rgba(1,251,157,0.15);pointer-events:none;animation:piFogSpin 70s linear infinite"></span>
-    <span data-you-sweep aria-hidden="true" style="position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:999px;background:conic-gradient(from 0deg, rgba(1,251,157,0.20), transparent 22%);pointer-events:none;animation:piRadarSweep 5.5s linear infinite"></span>
+    <span data-you-sweep aria-hidden="true" style="position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:999px;background:${RADAR_SWEEP_BACKGROUND};pointer-events:none;animation:piRadarSweep 5.5s linear infinite"></span>
     <span data-you-desp hidden style="position:absolute;left:50%;top:50%;width:74px;height:74px;transform:translate(-50%,-50%);border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none"></span>
     <span data-you-ring style="position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 10px;background:conic-gradient(#01FB9D 360deg,rgba(255,255,255,.12) 0deg);animation:piPulse 2.4s infinite;box-shadow:0 0 30px rgba(1,251,157,0.35),0 6px 16px rgba(0,0,0,.55)">
       <span data-you-photo style="position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #070707;background:#151515 center/cover no-repeat;color:#fff;font:700 20px/1 Geist,ui-sans-serif,sans-serif;transform:rotate(45deg);overflow:hidden"><img data-you-pi alt="" draggable="false" src="${PI_GLOSSY_SRC}" style="display:block;width:40px;height:40px;object-fit:contain;pointer-events:none" /></span>

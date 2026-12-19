@@ -67,7 +67,7 @@ export function PhotoVerification({ onPhotoCapture }: PhotoVerificationProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-hero border border-line-1 bg-ink-900 p-6">
+    <div className="glass flex flex-col gap-4 rounded-hero p-6">
       <h2 className="text-[18px] font-bold text-white">Verify Your Photo</h2>
 
       {!capturedPhoto ? (
@@ -79,7 +79,7 @@ export function PhotoVerification({ onPhotoCapture }: PhotoVerificationProps) {
           <button
             onClick={handleCaptureStart}
             disabled={isCapturing}
-            className="w-full py-3 rounded-lg bg-green text-ink-950 font-bold disabled:opacity-50"
+            className="btn-primary-glow w-full py-3 rounded-btn text-ink-950 font-bold disabled:opacity-50"
           >
             {isCapturing ? 'Starting camera...' : 'Start Camera'}
           </button>
@@ -106,7 +106,7 @@ export function PhotoVerification({ onPhotoCapture }: PhotoVerificationProps) {
             <button
               onClick={handleVerify}
               disabled={status === 'verifying'}
-              className="flex-1 py-2 rounded-lg bg-green text-ink-950 font-bold disabled:opacity-50"
+              className="btn-primary-glow flex-1 py-2 rounded-btn text-ink-950 font-bold disabled:opacity-50"
             >
               {status === 'verifying' ? 'Verifying...' : 'Verify'}
             </button>

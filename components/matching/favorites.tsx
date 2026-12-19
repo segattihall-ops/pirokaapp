@@ -43,7 +43,7 @@ export function Favorites({ favorites = [], onRemove }: FavoritesProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-hero border border-line-1 bg-ink-900 p-6">
+    <div className="glass flex flex-col gap-4 rounded-hero p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-[18px] font-bold text-white">Favorites</h2>
         <span className="text-[12px] text-fg-3">{displayed.length} profiles</span>

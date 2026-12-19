@@ -60,14 +60,14 @@ export function TestingDirectory() {
   });
 
   return (
-    <div className="flex flex-col gap-4 rounded-hero border border-line-1 bg-ink-900 p-6">
+    <div className="glass flex flex-col gap-4 rounded-hero p-6">
       <h2 className="text-[18px] font-bold text-white">Testing Sites</h2>
 
       <div className="flex gap-2 overflow-x-auto">
         <button
           onClick={() => setTestType('all')}
           className={`whitespace-nowrap rounded-full px-3 py-2 text-[12px] font-semibold transition-colors ${
-            testType === 'all' ? 'bg-green text-ink-950' : 'bg-white/10 text-white hover:bg-white/20'
+            testType === 'all' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
           All Tests
@@ -75,7 +75,7 @@ export function TestingDirectory() {
         <button
           onClick={() => setTestType('STI')}
           className={`whitespace-nowrap rounded-full px-3 py-2 text-[12px] font-semibold transition-colors ${
-            testType === 'STI' ? 'bg-green text-ink-950' : 'bg-white/10 text-white hover:bg-white/20'
+            testType === 'STI' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
           STI Testing
@@ -83,7 +83,7 @@ export function TestingDirectory() {
         <button
           onClick={() => setTestType('HIV')}
           className={`whitespace-nowrap rounded-full px-3 py-2 text-[12px] font-semibold transition-colors ${
-            testType === 'HIV' ? 'bg-green text-ink-950' : 'bg-white/10 text-white hover:bg-white/20'
+            testType === 'HIV' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
           HIV Testing
@@ -91,7 +91,7 @@ export function TestingDirectory() {
         <button
           onClick={() => setTestType('PrEP')}
           className={`whitespace-nowrap rounded-full px-3 py-2 text-[12px] font-semibold transition-colors ${
-            testType === 'PrEP' ? 'bg-green text-ink-950' : 'bg-white/10 text-white hover:bg-white/20'
+            testType === 'PrEP' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
           PrEP

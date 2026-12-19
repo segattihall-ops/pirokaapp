@@ -53,7 +53,7 @@ export function AlbumInbox() {
               type="button"
               disabled={busy === r.user.id}
               onClick={() => respond(r.user.id, 'accept')}
-              className="btn-primary h-9 bg-green px-3 text-[13px] hover:bg-green-hover"
+              className="btn-primary-glow tap inline-flex h-9 items-center justify-center rounded-btn px-3 text-[13px] font-semibold text-ink-950"
             >
               Accept
             </button>

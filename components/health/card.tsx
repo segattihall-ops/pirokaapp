@@ -58,7 +58,7 @@ export function HealthCardDisplay() {
   };
 
   return (
-    <div className="rounded-lg border border-line-1 bg-ink-900 p-4">
+    <div className="glass rounded-lg p-4">
       <div className="flex items-center justify-between">
         <h3 className="text-[14px] font-semibold text-fg">Health Status</h3>
         {getStatusBadge(card.status)}

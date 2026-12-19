@@ -72,7 +72,7 @@ export function HealthUpload({ onSuccess }: { onSuccess?: () => void }) {
   }
 
   return (
-    <div className="space-y-4 rounded-lg border border-line-1 bg-ink-900 p-4">
+    <div className="glass space-y-4 rounded-lg p-4">
       <div>
         <label className="text-[12px] font-semibold text-fg-2">Test Type</label>
         <select

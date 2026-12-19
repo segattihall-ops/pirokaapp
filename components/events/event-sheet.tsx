@@ -151,7 +151,7 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
         type="button"
         onClick={() => create.mutate()}
         disabled={disabled}
-        className="btn-primary h-12 bg-green hover:bg-green-hover"
+        className="btn-primary-glow tap inline-flex h-12 items-center justify-center rounded-btn px-4.5 text-[14px] font-semibold text-ink-950"
       >
         {create.isPending ? '…' : 'Create event'}
       </button>

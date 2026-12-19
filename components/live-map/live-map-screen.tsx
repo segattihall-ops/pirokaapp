@@ -384,6 +384,32 @@ export function LiveMapScreen({ userId }: { userId: string }) {
                 ) : null}
               </div>
             </div>
+            {/* Trust chip row (finishing pass, Dec 19, 2026, per the generated
+                reference): the three standing claims of this surface as small
+                glass pills above the registration line. */}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <span className="pill-glass">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                Anonymous pins
+              </span>
+              <span className="pill-glass">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+                No photos shown
+              </span>
+              <span className="pill-glass">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" />
+                  <path d="M8.6 12.2l2.4 2.4 4.4-5" />
+                </svg>
+                You control visibility
+              </span>
+            </div>
             <p className="mt-3 text-[12.5px] leading-relaxed text-fg-3">
               Photos unlock in the app after registration and ID verification.
             </p>

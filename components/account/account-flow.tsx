@@ -280,7 +280,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
       {view === 'done' && (
         <Link
           href={sentMode === 'magic' ? APP_PATH : '/'}
-          className="flex h-12 items-center justify-center rounded-btn bg-green text-[15px] font-semibold text-ink-950"
+          className="btn-primary-glow flex h-12 items-center justify-center rounded-btn text-[15px] font-semibold text-ink-950"
         >
           {sentMode === 'magic' ? 'Open πroka' : 'Back to log in'}
         </Link>

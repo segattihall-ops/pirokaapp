@@ -111,7 +111,7 @@ export function SafeMeetSheet({
           {err}
         </p>
       )}
-      <button type="button" onClick={start} disabled={busy} className="btn-primary h-12 bg-green hover:bg-green-hover">
+      <button type="button" onClick={start} disabled={busy} className="btn-primary-glow tap inline-flex h-12 items-center justify-center rounded-btn px-4.5 text-[14px] font-semibold text-ink-950">
         {busy ? '…' : 'Start SafeMeet'}
       </button>
     </Sheet>

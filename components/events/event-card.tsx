@@ -135,7 +135,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
                   type="button"
                   onClick={() => rsvp.mutate('going')}
                   disabled={busy}
-                  className="tap h-10 flex-1 rounded-btn bg-green text-[13px] font-semibold text-ink-950 shadow-glow transition-all disabled:opacity-40"
+                  className="btn-primary-glow tap h-10 flex-1 rounded-btn text-[13px] font-semibold text-ink-950 transition-all disabled:opacity-40"
                 >
                   Going
                 </button>

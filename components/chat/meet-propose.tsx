@@ -97,7 +97,7 @@ export function MeetPropose({
   const iAmInvitee = proposal?.invitee_id === meId;
 
   return (
-    <div className="mx-4 mt-2 flex flex-col gap-2 rounded-card border border-line-1 bg-ink-900 px-3.5 py-2.5">
+    <div className="glass mx-4 mt-2 flex flex-col gap-2 rounded-card px-3.5 py-2.5">
       {pending && iAmInvitee ? (
         <>
           <p className="text-[13px] text-fg-2">
@@ -109,7 +109,7 @@ export function MeetPropose({
               type="button"
               onClick={() => respond('accept')}
               disabled={busy}
-              className="btn-primary h-9 flex-1 bg-green text-[13px] hover:bg-green-hover"
+              className="btn-primary-glow tap inline-flex h-9 flex-1 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
             >
               Accept
             </button>
@@ -193,7 +193,7 @@ export function MeetPropose({
               type="button"
               onClick={propose}
               disabled={busy}
-              className="btn-primary h-9 flex-1 bg-green text-[13px] hover:bg-green-hover"
+              className="btn-primary-glow tap inline-flex h-9 flex-1 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
             >
               {busy ? '…' : 'Send'}
             </button>

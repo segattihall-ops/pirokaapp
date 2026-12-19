@@ -158,7 +158,7 @@ export function ReferralScreen() {
             See who&apos;s ready.
             <span className="block text-green">Right now, near you.</span>
           </h1>
-          <span className="inline-flex items-center gap-2 rounded-chip border border-sel-border bg-ink-900/80 px-3.5 py-1.5 text-[13px] font-bold text-green shadow-glow">
+          <span className="pill-glass px-3.5 py-1.5 text-[13px] font-bold text-green">
             <CrownIcon size={16} />
             2 months of Plus free
           </span>
@@ -304,7 +304,7 @@ export function ReferralScreen() {
                   type="button"
                   onClick={() => copyText(code, 'code')}
                   aria-label="Copy referral code"
-                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-sel-border bg-ink-900 px-3.5 text-[13px] font-semibold text-green transition-all hover:border-green active:scale-95"
+                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-[rgba(1,251,157,0.4)] bg-white/5 px-3.5 text-[13px] font-semibold text-green shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_14px_rgba(1,251,157,0.10)] backdrop-blur-md transition-all hover:border-green active:scale-95"
                 >
                   {copied === 'code' ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
                   {copied === 'code' ? 'Copied' : 'Copy'}

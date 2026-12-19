@@ -93,7 +93,7 @@ function PlusHero({
         style={{ animation: 'piRingPulse 3.8s ease-in-out 1.25s infinite' }}
       />
       <div className="relative flex flex-col items-start gap-4">
-        <span className="inline-flex items-center gap-2 rounded-chip border border-sel-border bg-ink-900/80 px-3.5 py-1.5 text-[13px] font-bold text-green shadow-glow">
+        <span className="pill-glass px-3.5 py-1.5 text-[13px] font-bold text-green">
           <CrownIcon size={16} />
           2 months of Plus free
         </span>
@@ -110,7 +110,7 @@ function PlusHero({
           ))}
         </ul>
         {subscriberLabel ? (
-          <span className="inline-flex items-center rounded-chip border border-sel-border bg-ink-900/80 px-3.5 py-1.5 text-[13px] font-bold text-green shadow-glow">
+          <span className="pill-glass px-3.5 py-1.5 text-[13px] font-bold text-green">
             {subscriberLabel}
           </span>
         ) : cta ? (

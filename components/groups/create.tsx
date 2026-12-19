@@ -54,7 +54,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-hero border border-line-1 bg-ink-900 p-4">
+    <form onSubmit={handleSubmit} className="glass flex flex-col gap-4 rounded-hero p-4">
       <div>
         <label className="text-[12px] font-semibold text-fg-2">Group name</label>
         <input
@@ -99,7 +99,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
       <button
         type="submit"
         disabled={!name.trim() || loading}
-        className="w-full py-2 rounded-lg bg-green text-ink-950 font-medium disabled:opacity-50"
+        className="btn-primary-glow w-full py-2 rounded-btn text-ink-950 font-medium disabled:opacity-50"
       >
         {loading ? 'Creating...' : 'Create Group'}
       </button>

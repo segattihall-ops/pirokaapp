@@ -269,7 +269,7 @@ export function VideoCall({
 
   if (phase === 'incoming') {
     return (
-      <div role="dialog" aria-label="Incoming call" className="fixed inset-x-3 top-[calc(12px+var(--safe-top))] z-50 mx-auto max-w-[420px] rounded-card border border-line-2 bg-ink-900 p-4 shadow-sheet">
+      <div role="dialog" aria-label="Incoming call" className="fixed inset-x-3 top-[calc(12px+var(--safe-top))] z-50 mx-auto max-w-[420px] glass-liquid rounded-card p-4">
         <p className="text-[15px] font-semibold">📹 {name} is calling</p>
         <p className="mt-0.5 text-[12px] text-fg-3">Video call · encrypted peer-to-peer</p>
         {error && <p className="mt-1 text-[12px] text-danger">{error}</p>}
@@ -277,7 +277,7 @@ export function VideoCall({
           <button type="button" onClick={decline} className="btn-secondary h-11 flex-1">
             Decline
           </button>
-          <button type="button" onClick={accept} className="btn-primary h-11 flex-1 bg-green hover:bg-green-hover">
+          <button type="button" onClick={accept} className="btn-primary-glow tap inline-flex h-11 flex-1 items-center justify-center rounded-btn px-4.5 text-[14px] font-semibold text-ink-950">
             Answer
           </button>
         </div>

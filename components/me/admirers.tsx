@@ -76,7 +76,7 @@ export function Admirers() {
         <p className="text-[13px] leading-[1.5] text-fg-4">
           See who liked and viewed your profile with Premium.
         </p>
-        <Link href="/app/me/plan" className="btn-primary mt-1 h-10 bg-green text-[13px] hover:bg-green-hover">
+        <Link href="/app/me/plan" className="btn-primary-glow tap mt-1 inline-flex h-10 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950">
           Unlock with Premium
         </Link>
       </div>

@@ -191,7 +191,7 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
               type="button"
               onClick={join}
               disabled={busy}
-              className="btn-primary h-10 bg-green text-[13px] hover:bg-green-hover"
+              className="btn-primary-glow tap inline-flex h-10 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
             >
               {busy ? '…' : 'Join group'}
             </button>

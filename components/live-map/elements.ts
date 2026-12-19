@@ -1,6 +1,7 @@
 import { INTENTS, type Intent } from '@/lib/intent';
-import { pinPhotoBlur } from '@/components/map/pins';
+import { pinPhotoBlur, RADAR_SWEEP_BACKGROUND } from '@/components/map/pins';
 import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
+import { distanceLabel } from '@/lib/geo/client';
 import type { NearbyPerson } from '@/app/api/nearby/route';
 
 /**
@@ -62,6 +63,18 @@ export function personPinElement(person: NearbyPerson, index: number): HTMLEleme
     shield.innerHTML = SHIELD;
     root.appendChild(shield);
   }
+  // Distance pill under the pin (finishing pass, Dec 19, 2026, per the generated
+  // reference): the real computed distance from /api/nearby, the same value the
+  // selected person card already shows, in a small dark glass pill. Rendered only
+  // when a finite distance exists; positioned below the pin box so the marker
+  // anchor and the pin geometry do not move.
+  if (Number.isFinite(person.distanceM)) {
+    const pill = document.createElement('div');
+    pill.textContent = distanceLabel(person.distanceM);
+    pill.style.cssText =
+      'position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);border-radius:999px;background:rgba(7,7,7,.85);border:1px solid rgba(1,251,157,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 10px rgba(1,251,157,.10);padding:2px 7px;font:700 9px/1.15 Geist,system-ui,sans-serif;color:#f5f5f5;white-space:nowrap;z-index:2';
+    root.appendChild(pill);
+  }
   return root;
 }
 
@@ -85,7 +98,9 @@ export function selfPinElement(radar: boolean): HTMLElement {
   if (radar) {
     const sweep = document.createElement('div');
     sweep.style.cssText =
-      'position:absolute;inset:-38px;border-radius:50%;background:conic-gradient(from 0deg, rgba(1,251,157,0.20), transparent 22%);animation:piRadarSweep 5.5s linear infinite;pointer-events:none';
+      'position:absolute;inset:-38px;border-radius:50%;background:' +
+      RADAR_SWEEP_BACKGROUND +
+      ';animation:piRadarSweep 5.5s linear infinite;pointer-events:none';
     root.appendChild(sweep);
   }
   const core = document.createElement('div');

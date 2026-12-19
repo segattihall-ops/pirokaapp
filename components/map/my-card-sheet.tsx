@@ -73,7 +73,7 @@ export function MyCardSheet({
         <button
           type="button"
           onClick={onEditIntent}
-          className="btn-primary h-11 bg-green hover:bg-green-hover"
+          className="btn-primary-glow tap inline-flex h-11 items-center justify-center rounded-btn px-4.5 text-[14px] font-semibold text-ink-950"
         >
           {status ? 'Edit intent' : 'Set intent'}
         </button>

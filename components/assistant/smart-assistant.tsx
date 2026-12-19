@@ -56,7 +56,7 @@ export function SmartAssistant() {
   };
 
   return (
-    <div className="flex flex-col h-screen rounded-hero border border-line-1 bg-ink-900 overflow-hidden">
+    <div className="glass flex flex-col h-screen rounded-hero overflow-hidden">
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((msg, i) => (
@@ -94,7 +94,7 @@ export function SmartAssistant() {
           <button
             onClick={handleSend}
             disabled={loading || !input.trim()}
-            className="px-4 py-2 rounded bg-green text-ink-950 font-bold text-[12px] disabled:opacity-50"
+            className="btn-primary-glow px-4 py-2 rounded-btn text-ink-950 font-bold text-[12px] disabled:opacity-50"
           >
             Send
           </button>

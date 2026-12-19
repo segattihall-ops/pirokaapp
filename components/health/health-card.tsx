@@ -38,7 +38,7 @@ export function HealthCard({ status, onUpdate }: HealthCardProps) {
 
   if (isEditing) {
     return (
-      <div className="flex flex-col gap-4 rounded-hero border border-line-1 bg-ink-900 p-4">
+      <div className="glass flex flex-col gap-4 rounded-hero p-4">
         <h3 className="text-[14px] font-bold text-white">Update Health Status</h3>
 
         <div>
@@ -61,7 +61,7 @@ export function HealthCard({ status, onUpdate }: HealthCardProps) {
           <button
             onClick={handleUpdate}
             disabled={!testDate}
-            className="flex-1 py-2 rounded bg-green text-ink-950 font-semibold text-[12px] disabled:opacity-50"
+            className="btn-primary-glow flex-1 py-2 rounded-btn text-ink-950 font-semibold text-[12px] disabled:opacity-50"
           >
             Save
           </button>
@@ -77,7 +77,7 @@ export function HealthCard({ status, onUpdate }: HealthCardProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-hero border border-line-1 bg-ink-900 p-4">
+    <div className="glass flex flex-col gap-3 rounded-hero p-4">
       <div className="flex items-center justify-between">
         <h3 className="text-[14px] font-bold text-white">Sexual Health Status</h3>
         <button
