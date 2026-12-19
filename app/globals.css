@@ -143,6 +143,27 @@
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
   }
+
+  /* Primary action glow: the Tati references' luminous solid pill (the Share & Invite Friends
+     button) as one shared style for the main growth actions, so every primary action carries the
+     same bright green body and halo instead of each screen hand-tuning its own shadow. A lit
+     gradient body (bright top, saturated base), a white top edge light, a wide neon halo and a
+     deep drop shadow; hover lifts the halo. Pair with text-ink-950 and font-bold at the call site. */
+  .btn-primary-glow {
+    background: linear-gradient(180deg, #63ffc0 0%, #01fb9d 52%, #00e68e 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -2px 6px rgba(0, 110, 64, 0.35),
+      0 0 34px rgba(1, 251, 157, 0.5),
+      0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .btn-primary-glow:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -2px 6px rgba(0, 110, 64, 0.35),
+      0 0 48px rgba(1, 251, 157, 0.65),
+      0 12px 30px rgba(0, 0, 0, 0.45);
+  }
 }
 
 /* Keyframes referenced by arbitrary animate-[...] utilities (homepage, chat, face check). */

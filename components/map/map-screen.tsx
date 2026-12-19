@@ -699,7 +699,6 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
       }),
     [searchFiltered, chip, T, scrubbed, mode],
   );
-  const onlineCount = useMemo(() => shown.filter((p) => p.activity === 'active').length, [shown]);
 
   // 3) pins + layers. All coordinates below come from public_geo via nearby_users.
   useEffect(() => {
@@ -1071,16 +1070,6 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     return () => clearTimeout(t);
   }, [realInterest]);
 
-  const liveCount = useMemo(
-    () =>
-      searchFiltered.filter((p) => p.intent && p.intent !== 'looking' && availableAt(p, T, scrubbed)).length,
-    [searchFiltered, T, scrubbed],
-  );
-  const nowCount = useMemo(
-    () =>
-      searchFiltered.filter((p) => matchesIntentChip(p.intent, 'now') && availableAt(p, T, scrubbed)).length,
-    [searchFiltered, T, scrubbed],
-  );
   const filterCount = activeFilterCount(filters);
   // Per-chip counts for the intent chips, which now live in the FilterSheet (round 3 declutter).
   const chipCounts = useMemo(() => {
@@ -1547,10 +1536,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         {scrubOpen ? (
           <div className="glass pointer-events-auto flex w-[min(520px,100%)] flex-col gap-2 rounded-sheet px-4 py-3">
             <div className="flex items-center justify-between">
-              <span className="text-[13px] font-semibold">
-                {scrubbed ? `In ${fmtDur(scrub)}` : 'Right now'}{' '}
-                <span className="font-normal text-fg-3">· {liveCount} available</span>
-              </span>
+              <span className="text-[13px] font-semibold">{scrubbed ? `In ${fmtDur(scrub)}` : 'Right now'}</span>
               <div className="flex items-center gap-2">
                 {scrubbed && (
                   <button
@@ -1602,9 +1588,6 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             </span>
             <span className="flex flex-col items-start leading-tight">
               <span className="text-[15px] font-bold">{scrubbed ? `In ${fmtDur(scrub)}` : 'Ready now'}</span>
-              <span className="text-[11px] font-normal text-fg-3">
-                {nowCount} available · {shown.length} shown
-              </span>
             </span>
             <span className="text-green">
               <ChevronUpIcon size={15} />
@@ -1612,7 +1595,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           </button>
         )}
 
-        {/* Summary card: stacked avatars of the people shown, with the real nearby and online counts. */}
+        {/* Summary card: stacked avatars of the people shown, with plain Nearby and Online now
+            labels. No people counts are displayed here (owner rule, Tati visual pass, Dec 19,
+            2026): the reference card carries counts, but πroka shows no public people counts,
+            so the card keeps the avatars and the labels and drops every number. */}
         <div className="glass-liquid pointer-events-auto flex w-[min(520px,100%)] items-center gap-3 rounded-sheet px-4 py-3">
           <span className="flex shrink-0 -space-x-2.5" aria-hidden="true">
             {shown.length === 0 ? (
@@ -1653,18 +1639,14 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
               ))
             )}
           </span>
-          <span className="flex min-w-0 flex-1 items-center gap-3.5 text-[12px] text-fg-3">
-            <span>
-              <strong className="text-[15px] font-bold text-fg">{shown.length}</strong> nearby
-            </span>
+          <span className="flex min-w-0 flex-1 items-center gap-3.5 text-[13px] font-semibold text-fg-2">
+            <span>Nearby</span>
             <span className="flex items-center gap-1.5">
               <span
                 className="h-[7px] w-[7px] rounded-full bg-green"
                 style={{ boxShadow: '0 0 7px rgba(1,251,157,0.9)' }}
               />
-              <span>
-                <strong className="text-[15px] font-bold text-fg">{onlineCount}</strong> online now
-              </span>
+              <span>Online now</span>
             </span>
           </span>
           {visitors.length > 0 && (
@@ -1673,7 +1655,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
               onClick={() => setShowVisitors(true)}
               className="tap flex shrink-0 items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850/90 px-3 text-[12px] font-medium"
             >
-              <PlaneIcon /> {visitors.length} visiting
+              <PlaneIcon /> Visiting
             </button>
           )}
         </div>

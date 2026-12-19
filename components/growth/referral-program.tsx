@@ -61,7 +61,7 @@ export function ReferralProgram() {
 
       <Link
         href="/app/referrals"
-        className="tap inline-flex h-11 items-center justify-center rounded-full bg-green px-5 text-[14px] font-bold text-ink-950 shadow-glow transition-colors hover:bg-green-hover"
+        className="btn-primary-glow tap inline-flex h-11 items-center justify-center rounded-full px-5 text-[14px] font-bold text-ink-950"
       >
         See Referral Rewards
       </Link>

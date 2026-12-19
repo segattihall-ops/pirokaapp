@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { CheckIcon, CopyIcon, CrownIcon, PinIcon, ShareIcon } from '@/components/map/icons';
+import { SkylineArt } from '@/components/map/skyline';
 
 type Invite = { code: string | null; url: string | null; joined: number };
 
@@ -96,6 +97,20 @@ export function ReferralScreen() {
             'radial-gradient(120% 90% at 50% 112%, rgba(1,251,157,0.3), rgba(1,251,157,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(1,251,157,0.07), rgba(10,10,10,0.92) 62%), rgba(10,10,10,0.94)',
         }}
       >
+        {/* The Dallas skyline band from the map, carried into this hero (Tati visual pass,
+            Dec 19, 2026): the same original neon art, buildings only, no scene lettering,
+            laid along the hero's base behind the content and faded at the top so it reads as
+            atmosphere, never as a second focal point. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[104px] opacity-70"
+          style={{
+            maskImage: 'linear-gradient(180deg, transparent, black 45%)',
+            WebkitMaskImage: 'linear-gradient(180deg, transparent, black 45%)',
+          }}
+        >
+          <SkylineArt labelled={false} />
+        </div>
         {/* Mockup 3's pin-grid field: a dot grid with breathing pins over the glow. Purely
             decorative — no city, count or people are implied by it. */}
         <div
@@ -313,7 +328,7 @@ export function ReferralScreen() {
             <button
               type="button"
               onClick={share}
-              className="tap inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-green px-6 text-[16px] font-bold text-ink-950 shadow-glow transition-all hover:bg-green-hover active:scale-[0.99]"
+              className="btn-primary-glow tap inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full px-6 text-[16px] font-bold text-ink-950 transition-all active:scale-[0.99]"
             >
               <ShareIcon size={20} />
               Share &amp; Invite Friends

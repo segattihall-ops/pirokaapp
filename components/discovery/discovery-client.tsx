@@ -243,12 +243,15 @@ const DiscoveryCard = memo(function DiscoveryCard({
         >
           <CloseIcon size={20} />
         </button>
+        {/* Centre π, per the Tati reference (Dec 19, 2026): a glass disc carrying a glowing
+            neon π, not a solid green fill, so the row reads X, glass π, heart in one material. */}
         <button
           type="button"
           onClick={onFavourite}
           disabled={busy}
           aria-label="Save to favourites"
-          className="flex h-[68px] w-[68px] items-center justify-center rounded-full bg-green text-[30px] font-bold text-ink-950 shadow-glow transition-all duration-200 hover:bg-green-hover active:scale-95 disabled:opacity-60"
+          className="flex h-[68px] w-[68px] items-center justify-center rounded-full border border-[rgba(1,251,157,0.55)] bg-[rgba(1,251,157,0.07)] text-[30px] font-bold text-green shadow-[0_0_30px_rgba(1,251,157,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-md transition-all duration-200 hover:bg-[rgba(1,251,157,0.14)] active:scale-95 disabled:opacity-60"
+          style={{ textShadow: '0 0 14px rgba(1,251,157,0.8)' }}
         >
           π
         </button>

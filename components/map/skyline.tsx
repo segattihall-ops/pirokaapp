@@ -13,55 +13,56 @@
  * Round 1c: the DALLAS / DOWNTOWN lettering is bright neon with a glow (it was a faint dark green
  * wash at 0.10 / 0.18 alpha); the buildings stay the translucent green fill below it.
  */
-export function SkylineBackdrop() {
+/**
+ * The skyline vector art on its own, so other hero surfaces can lay the same band behind their
+ * content (the Referrals hero carries it without the scene lettering). `labelled` controls the
+ * DALLAS / DOWNTOWN typography, which belongs to the map scene only.
+ */
+export function SkylineArt({ labelled = true }: { labelled?: boolean }) {
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 bottom-[150px] h-[150px] transform-gpu overflow-hidden"
-      style={{
-        maskImage: 'linear-gradient(180deg, transparent, black 34%, black 86%, transparent)',
-        WebkitMaskImage: 'linear-gradient(180deg, transparent, black 34%, black 86%, transparent)',
-      }}
+    <svg
+      viewBox="0 0 1440 220"
+      preserveAspectRatio="xMidYMax meet"
+      className="h-full w-full"
+      style={{ filter: 'drop-shadow(0 0 16px rgba(1,251,157,0.22))' }}
     >
-      <svg
-        viewBox="0 0 1440 220"
-        preserveAspectRatio="xMidYMax meet"
-        className="h-full w-full"
-        style={{ filter: 'drop-shadow(0 0 16px rgba(1,251,157,0.22))' }}
-      >
-        <defs>
-          <linearGradient id="piroka-sky-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgba(1,251,157,0.20)" />
-            <stop offset="100%" stopColor="rgba(1,251,157,0.03)" />
-          </linearGradient>
-        </defs>
+      <defs>
+        <linearGradient id="piroka-sky-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgba(1,251,157,0.20)" />
+          <stop offset="100%" stopColor="rgba(1,251,157,0.03)" />
+        </linearGradient>
+      </defs>
 
-        <text
-          x="56"
-          y="88"
-          fontFamily="Geist, ui-sans-serif, sans-serif"
-          fontSize="66"
-          fontWeight="700"
-          letterSpacing="16"
-          fill="rgba(1,251,157,0.92)"
-          style={{ filter: 'drop-shadow(0 0 12px rgba(1,251,157,0.65))' }}
-        >
-          DALLAS
-        </text>
-        <text
-          x="60"
-          y="116"
-          fontFamily="Geist, ui-sans-serif, sans-serif"
-          fontSize="17"
-          fontWeight="600"
-          letterSpacing="11"
-          fill="rgba(1,251,157,0.8)"
-          style={{ filter: 'drop-shadow(0 0 8px rgba(1,251,157,0.55))' }}
-        >
-          DOWNTOWN
-        </text>
+      {labelled && (
+        <>
+          <text
+            x="56"
+            y="88"
+            fontFamily="Geist, ui-sans-serif, sans-serif"
+            fontSize="66"
+            fontWeight="700"
+            letterSpacing="16"
+            fill="rgba(1,251,157,0.92)"
+            style={{ filter: 'drop-shadow(0 0 12px rgba(1,251,157,0.65))' }}
+          >
+            DALLAS
+          </text>
+          <text
+            x="60"
+            y="116"
+            fontFamily="Geist, ui-sans-serif, sans-serif"
+            fontSize="17"
+            fontWeight="600"
+            letterSpacing="11"
+            fill="rgba(1,251,157,0.8)"
+            style={{ filter: 'drop-shadow(0 0 8px rgba(1,251,157,0.55))' }}
+          >
+            DOWNTOWN
+          </text>
+        </>
+      )}
 
-        <g fill="url(#piroka-sky-fill)" stroke="rgba(1,251,157,0.5)" strokeWidth="1.2">
+      <g fill="url(#piroka-sky-fill)" stroke="rgba(1,251,157,0.5)" strokeWidth="1.2">
           <rect x="0" y="120" width="90" height="100" />
           <rect x="80" y="150" width="60" height="70" />
           <rect x="150" y="95" width="110" height="125" />
@@ -106,7 +107,21 @@ export function SkylineBackdrop() {
           <rect x="1032" y="134" width="5" height="7" />
           <rect x="1236" y="144" width="5" height="7" />
         </g>
-      </svg>
+    </svg>
+  );
+}
+
+export function SkylineBackdrop() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 bottom-[150px] h-[150px] transform-gpu overflow-hidden"
+      style={{
+        maskImage: 'linear-gradient(180deg, transparent, black 34%, black 86%, transparent)',
+        WebkitMaskImage: 'linear-gradient(180deg, transparent, black 34%, black 86%, transparent)',
+      }}
+    >
+      <SkylineArt />
     </div>
   );
 }
