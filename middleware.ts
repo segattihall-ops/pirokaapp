@@ -18,10 +18,14 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  *    session that never passed the consent card gets nothing, however it was created —
  *    direct /app/map navigation and OAuth or magic-link returns included.
  *  - Registered — consented AND holding a real account (non-anonymous provider): the
- *    groups API (access matrix items 31, 42a, 42b). Anonymous sessions are answered
- *    with the register message there, never the age message.
- *  - Verified — signed in AND age-verified: participation. Chatting, posting, albums, Meet
- *    Mode and converting to a real (Google/email) account all require the 18+ check.
+ *    groups API (access matrix items 31, 42a, 42b), chat and interest (items 27, 28
+ *    and 19). Anonymous sessions are answered with the register message there, never
+ *    the age message. Chat takes Registered alone: the access matrix puts ID
+ *    verification on explicit photos, the health card and the verified-humans filter,
+ *    never on messaging (matrix, Dec 17, 2026; gate corrected Dec 19, 2026).
+ *  - Verified — signed in AND age-verified: participation beyond the registered
+ *    tier. Posting, albums, Meet Mode and converting to a real (Google/email)
+ *    account all require the 18+ check.
  *    Explicit photos are never served to strangers regardless (privacy blur in the profile
  *    API), so posting — not browsing — is what the age check protects.
  */
@@ -109,14 +113,35 @@ const apiConsentedWrite = (p: string, method: string) =>
 const apiGroupsRegistered = (p: string, consented: boolean, registered: boolean) =>
   consented && registered && matchPrefix(['/api/groups'], p);
 /**
+ * Chat, chat keys and interest sit at the REGISTERED tier of the access matrix
+ * (items 27, 28 and 19, approved Dec 17, 2026): a consented session with a real
+ * account may use them whether or not the age check is on record, and an anonymous
+ * session is answered with the register message, never the age message. Until
+ * Dec 19, 2026 these prefixes fell through to the age gate, so a registered member
+ * who had not finished the face check, and every anonymous guest, was refused with
+ * "Age verification required", a step an anonymous guest can never complete
+ * (provider verification is registration-only) and one the matrix never asked of
+ * messaging. The register message per prefix, for the anonymous special case below.
+ */
+const API_REGISTERED_TIER = ['/api/chat', '/api/keys', '/api/interest'];
+const REGISTER_MESSAGE: Record<string, string> = {
+  '/api/chat': 'Create a free account to chat',
+  '/api/keys': 'Create a free account to chat',
+  '/api/interest': 'Create a free account to show interest',
+};
+const apiRegisteredTier = (p: string, consented: boolean, registered: boolean) =>
+  consented && registered && matchPrefix(API_REGISTERED_TIER, p);
+/**
  * True when a signed-in but un-verified member is allowed to call this API route. Pregate
  * routes are open to any signed-in member; the SFW reads and the own-location writes also
- * require consent on record; groups additionally require a registered account.
+ * require consent on record; groups, chat, keys and interest additionally require a
+ * registered account.
  */
 const apiAllowedUnverified = (p: string, method: string, consented: boolean, registered: boolean) =>
   apiPreGate(p) ||
   (consented && (apiSfwRead(p, method) || apiConsentedWrite(p, method))) ||
-  apiGroupsRegistered(p, consented, registered);
+  apiGroupsRegistered(p, consented, registered) ||
+  apiRegisteredTier(p, consented, registered);
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
@@ -175,6 +200,16 @@ export async function middleware(req: NextRequest) {
   // reaches them without this layer).
   if (pathname.startsWith('/api/') && signedIn && !registered && matchPrefix(['/api/groups'], pathname)) {
     return NextResponse.json({ error: 'Create a free account to post in groups' }, { status: 403 });
+  }
+
+  // Chat, keys and interest: the same register message for an anonymous session
+  // (access matrix items 27, 28 and 19). A registered session passes this family
+  // at the registered tier inside apiAllowedUnverified below.
+  if (pathname.startsWith('/api/') && signedIn && !registered) {
+    const prefix = API_REGISTERED_TIER.find((x) => pathname === x || pathname.startsWith(`${x}/`));
+    if (prefix) {
+      return NextResponse.json({ error: REGISTER_MESSAGE[prefix] }, { status: 403 });
+    }
   }
 
   if (

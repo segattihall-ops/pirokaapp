@@ -7,6 +7,7 @@ import { NotifPrefs } from '@/components/me/notif-prefs';
 import { LanguageSelector } from '@/components/i18n/language-selector';
 import { SignOutButton } from '@/components/account/sign-out-button';
 import { AlbumInbox } from '@/components/me/album-inbox';
+import { CompletionPrompt } from '@/components/me/completion-prompt';
 import { FavoritesList } from '@/components/me/favorites-list';
 import { YourType } from '@/components/me/your-type';
 import { TripsList } from '@/components/me/trips-list';
@@ -121,6 +122,8 @@ export default async function MePage() {
           </div>
           <SignOutButton anonymous={session.anonymous} />
         </div>
+
+        <CompletionPrompt anonymous={session.anonymous} />
 
         <AlbumInbox />
 

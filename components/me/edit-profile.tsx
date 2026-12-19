@@ -24,7 +24,11 @@ import { PositionSelector } from '@/components/profile/position-selector';
 import { EthnicityFilter } from '@/components/profile/ethnicity-filter';
 import { OriginSelector } from '@/components/profile/origin-selector';
 import { isPaid, planLabel } from '@/lib/billing/plans';
+import { INTENTS, timeLeft } from '@/lib/geo/client';
 import { CloseIcon, LockIcon, PlusIcon, ShieldCheckIcon } from '@/components/map/icons';
+
+type MyStatus = { intent: string; starts_at: string; ends_at: string; travel_mi: number | null } | null;
+type MyLocation = { lat: number; lng: number; updatedAt: string } | null;
 
 /** One shared section-heading style for the whole editor. */
 const HEADING = 'text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3';
@@ -84,6 +88,15 @@ export function EditProfile({
   const [ethnicity, setEthnicity] = useState<string[]>([]);
   const [origin, setOrigin] = useState<string | null>(null);
   const [flowSlot, setFlowSlot] = useState<number | null>(null);
+  // Intent and published location live outside the profile document (the statuses
+  // table and the locations table), so they load and save through their own routes,
+  // the same storage onboarding writes to (Dec 19, 2026 Edit Profile completion).
+  const [myStatus, setMyStatus] = useState<MyStatus>(null);
+  const [myLocation, setMyLocation] = useState<MyLocation>(null);
+  const [intentBusy, setIntentBusy] = useState(false);
+  const [locBusy, setLocBusy] = useState(false);
+  const [placeErr, setPlaceErr] = useState('');
+  const [customPronoun, setCustomPronoun] = useState('');
 
   const load = useCallback(async () => {
     const r = await fetch('/api/me/profile', { cache: 'no-store' }).catch(() => null);
@@ -103,6 +116,18 @@ export function EditProfile({
     if (originR?.ok) {
       const o = (await originR.json()) as { origin?: string | null };
       setOrigin(o.origin ?? null);
+    }
+    const [statusR, locationR] = await Promise.all([
+      fetch('/api/me/status', { cache: 'no-store' }).catch(() => null),
+      fetch('/api/me/location', { cache: 'no-store' }).catch(() => null),
+    ]);
+    if (statusR?.ok) {
+      const s = (await statusR.json()) as { status: MyStatus };
+      setMyStatus(s.status ?? null);
+    }
+    if (locationR?.ok) {
+      const l = (await locationR.json()) as { location: MyLocation };
+      setMyLocation(l.location ?? null);
     }
     setAnonymous(j.profile.handle === null);
     setPhotos(j.photos);
@@ -154,6 +179,70 @@ export function EditProfile({
     if (!r.ok) return setErr(j.error ?? 'Could not save');
     setSaved(true);
     router.refresh();
+  };
+
+  // Intent saves immediately through the same route and storage onboarding uses
+  // (POST /api/me/status, 2 hour window, the statuses table). Clearing sends DELETE.
+  const saveIntent = async (intent: string | null) => {
+    setIntentBusy(true);
+    setPlaceErr('');
+    try {
+      if (!intent) {
+        const r = await fetch('/api/me/status', { method: 'DELETE' });
+        if (!r.ok) throw new Error('Could not clear your intent');
+        setMyStatus(null);
+      } else {
+        const r = await fetch('/api/me/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ intent, hours: 2, travelMi: intent === 'travel' ? 5 : undefined }),
+        });
+        const j = (await r.json().catch(() => ({}))) as { status?: MyStatus; error?: string };
+        if (!r.ok) throw new Error(j.error ?? 'Could not set your intent');
+        setMyStatus(j.status ?? null);
+      }
+    } catch (e) {
+      setPlaceErr(e instanceof Error ? e.message : 'Could not update your intent');
+    }
+    setIntentBusy(false);
+  };
+
+  // Location republishes from this device through the same route onboarding uses;
+  // the server stores the true fix and returns only the fuzzed public point.
+  const updateLocation = async () => {
+    setLocBusy(true);
+    setPlaceErr('');
+    try {
+      const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10_000,
+        }),
+      );
+      const r = await fetch('/api/me/location', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      });
+      const j = (await r.json().catch(() => ({}))) as {
+        public?: { lat: number; lng: number };
+        error?: string;
+      };
+      if (!r.ok) throw new Error(j.error ?? 'Could not update your location');
+      if (j.public)
+        setMyLocation({ lat: j.public.lat, lng: j.public.lng, updatedAt: new Date().toISOString() });
+    } catch {
+      setPlaceErr('Could not get this device location. Check the browser location permission.');
+    }
+    setLocBusy(false);
+  };
+
+  const removeLocation = async () => {
+    setLocBusy(true);
+    setPlaceErr('');
+    await fetch('/api/me/location', { method: 'DELETE' }).catch(() => {});
+    setMyLocation(null);
+    setLocBusy(false);
   };
 
   // Position saves immediately (like ethnicity/origin and photos), not with the main Save button.
@@ -537,7 +626,77 @@ export function EditProfile({
         <p className="text-right text-[11px] text-fg-4">{p.bio.length}/160</p>
       </section>
 
-      {chips('Pronouns', PRONOUNS, 'pronouns', 3)}
+      {/* Pronouns: the fixed list plus any custom pronoun written at entry, shown as a
+          removable chip of its own (it used to stay stored but invisible here). */}
+      <section className="glass flex flex-col gap-2 rounded-card px-4 py-3.5">
+        <p className={HEADING}>
+          Pronouns <span className="font-normal normal-case tracking-normal text-fg-4">· up to 3</span>
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {PRONOUNS.map((o) => {
+            const on = p.pronouns.includes(o);
+            return (
+              <button
+                key={o}
+                type="button"
+                aria-pressed={on}
+                disabled={!on && p.pronouns.length >= 3}
+                onClick={() => setP({ ...p, pronouns: toggle(p.pronouns, o) })}
+                className={`chip ${on ? 'chip-selected' : ''} disabled:opacity-40`}
+              >
+                {o}
+              </button>
+            );
+          })}
+          {p.pronouns
+            .filter((x) => !PRONOUNS.includes(x))
+            .map((x) => (
+              <button
+                key={x}
+                type="button"
+                aria-pressed={true}
+                title="Remove this pronoun"
+                onClick={() => setP({ ...p, pronouns: p.pronouns.filter((y) => y !== x) })}
+                className="chip chip-selected"
+              >
+                {x} ✕
+              </button>
+            ))}
+        </div>
+        {p.pronouns.length < 3 && (
+          <div className="flex gap-2">
+            <input
+              value={customPronoun}
+              onChange={(e) => setCustomPronoun(e.target.value.slice(0, 40))}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                const v = customPronoun.trim();
+                if (v && !p.pronouns.includes(v)) {
+                  setP({ ...p, pronouns: [...p.pronouns, v] });
+                  setCustomPronoun('');
+                }
+              }}
+              placeholder="Write your own"
+              aria-label="Write your own pronoun"
+              className="input h-11 min-w-0 flex-1"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const v = customPronoun.trim();
+                if (v && !p.pronouns.includes(v)) {
+                  setP({ ...p, pronouns: [...p.pronouns, v] });
+                  setCustomPronoun('');
+                }
+              }}
+              className="btn-secondary h-11 px-4 text-[13px] font-semibold"
+            >
+              Add
+            </button>
+          </div>
+        )}
+      </section>
       {chips('Gender', GENDER, 'gender', 5)}
       {chips('Orientation', ORIENT, 'orientation', 5)}
       {chips('Communities', COMM, 'communities', 8)}
@@ -657,6 +816,104 @@ export function EditProfile({
             );
           })}
         </div>
+      </section>
+
+      {/* Intent and location: what entry asks for, editable here ever after. Both save
+          immediately through their own routes, like photos and position. */}
+      <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
+        <div>
+          <p className={HEADING}>Intent</p>
+          <p className="mt-1 text-[12px] text-fg-3">
+            What you are up to. It shows on the map and clears itself when the time runs out.
+          </p>
+        </div>
+        {myStatus && (
+          <p className="text-[13px] text-fg-2">
+            Live now: <span className="font-semibold text-fg">{INTENTS.find((i) => i.value === myStatus.intent)?.label ?? myStatus.intent}</span>
+            {' · '}
+            {timeLeft(myStatus.ends_at)}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-1.5">
+          {INTENTS.map((i) => {
+            const on = myStatus?.intent === i.value;
+            return (
+              <button
+                key={i.value}
+                type="button"
+                aria-pressed={on}
+                disabled={intentBusy}
+                onClick={() => saveIntent(on ? null : i.value)}
+                className={`chip ${on ? 'chip-selected' : ''} disabled:opacity-40`}
+              >
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ background: on ? '#070707' : i.color }}
+                />
+                {i.label}
+              </button>
+            );
+          })}
+          {myStatus && (
+            <button
+              type="button"
+              disabled={intentBusy}
+              onClick={() => saveIntent(null)}
+              className="chip disabled:opacity-40"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
+        <div>
+          <p className={HEADING}>Location</p>
+          <p className="mt-1 text-[12px] text-fg-3">
+            The map only ever shows a point displaced from where you really are. This is the
+            point currently published for you.
+          </p>
+        </div>
+        {myLocation ? (
+          <p className="text-[13px] text-fg-2">
+            Published near {myLocation.lat.toFixed(3)}, {myLocation.lng.toFixed(3)}
+            {' · updated '}
+            {new Date(myLocation.updatedAt).toLocaleString([], {
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </p>
+        ) : (
+          <p className="text-[13px] text-fg-2">No location published right now.</p>
+        )}
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={updateLocation}
+            disabled={locBusy}
+            className="btn-secondary h-11 flex-1 text-[13px] font-semibold disabled:opacity-50"
+          >
+            {locBusy ? '…' : 'Update from this device'}
+          </button>
+          {myLocation && (
+            <button
+              type="button"
+              onClick={removeLocation}
+              disabled={locBusy}
+              className="btn-secondary h-11 flex-1 text-[13px] font-semibold disabled:opacity-50"
+            >
+              Remove my location
+            </button>
+          )}
+        </div>
+        {placeErr && (
+          <p role="alert" className="text-[12px] text-danger">
+            {placeErr}
+          </p>
+        )}
       </section>
 
       {/* Privacy */}

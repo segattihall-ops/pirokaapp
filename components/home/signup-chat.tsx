@@ -15,7 +15,7 @@ import {
   signOut,
 } from '@/lib/auth/client';
 import { biometricLabel, passkeysSupported, signInWithPasskey } from '@/lib/auth/passkey-client';
-import { AFTER_GATE_PATH, APP_PATH, type AuthProvider, type Session } from '@/lib/auth/types';
+import { APP_PATH, type AuthProvider, type Session } from '@/lib/auth/types';
 import { Wordmark } from '@/components/logo';
 import { ChevronLeftIcon } from '@/components/map/icons';
 import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
@@ -255,7 +255,11 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
         fail(e);
       }
     } else if (step === 'done')
-      say(t, "Noted. Your profile setup is next — I'll guide you.", () => setStep('done'));
+      say(
+        t,
+        'You are in. Anything on your profile can be set or changed any time under Me, Edit profile.',
+        () => setStep('done'),
+      );
     else say(t, "Happy to chat once you're in. How would you like to continue?", () => setStep('ask'));
   };
 
@@ -406,16 +410,15 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     mode !== 'email' &&
     !typing &&
     Boolean(session?.ageVerified || (session?.provider === 'anonymous' && session?.consentAt));
-  // Where Enter leads depends on the session. A consented anonymous guest is through the
-  // gate on consent alone: provider age verification is registration-only, so an anonymous
-  // session is never ageVerified and /onboarding (gated at the verified tier) would bounce
-  // it back to the gate forever. Anonymous goes straight to the app, which middleware
-  // serves at the consented tier. Verified sessions keep the onboarding target, so the
-  // registered flow (OAuth/email return, age check, profile setup) is untouched.
-  const enterHref =
-    session?.provider === 'anonymous' && session.consentAt && !session.ageVerified
-      ? APP_PATH
-      : AFTER_GATE_PATH;
+  // Enter leads straight into the app for everyone (entry simplification, Dec 19, 2026).
+  // The entry keeps only the pick and the gate requirements that legally belong at the
+  // gate; profile questions no longer sit in the entry path at all, they live in Me and
+  // Edit Profile, where the completion prompt points. A consented anonymous guest is
+  // through the gate on consent alone (provider age verification is registration-only),
+  // and nothing server-side ever forced onboarding before the map, so /app/map is the
+  // honest target for verified sessions too. /onboarding stays reachable for verified
+  // sessions from inside the app; middleware's verified gating of it is unchanged.
+  const enterHref = APP_PATH;
 
   return (
     <div className="flex w-full max-w-[440px] flex-1 animate-[piIn_.9s_.15s_cubic-bezier(.2,.7,.2,1)_both] flex-col gap-3 lg:flex-none">

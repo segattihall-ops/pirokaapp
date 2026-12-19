@@ -60,6 +60,41 @@ export async function POST(request: Request) {
 }
 
 /**
+ * The member's own published position, for the Edit Profile location section
+ * (Dec 19, 2026). Returns the FUZZED public point only, the same point the map
+ * shows everyone; the true position never leaves the server. PostGIS returns
+ * the geometry as GeoJSON; a WKT string is parsed defensively.
+ */
+export async function GET() {
+  const session = await getSession();
+  if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!supabaseAdmin) return NextResponse.json({ location: null });
+  const { data, error } = await supabaseAdmin
+    .from('locations')
+    .select('public_geo, updated_at')
+    .eq('user_id', session.userId)
+    .maybeSingle();
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!data) return NextResponse.json({ location: null });
+  const geo = data.public_geo as unknown;
+  let lat: number | null = null;
+  let lng: number | null = null;
+  if (geo && typeof geo === 'object' && Array.isArray((geo as { coordinates?: unknown }).coordinates)) {
+    const [x, y] = (geo as { coordinates: number[] }).coordinates;
+    lng = x;
+    lat = y;
+  } else if (typeof geo === 'string') {
+    const m = geo.match(/POINT\(\s*([-\d.]+)\s+([-\d.]+)\s*\)/i);
+    if (m) {
+      lng = Number(m[1]);
+      lat = Number(m[2]);
+    }
+  }
+  if (lat === null || lng === null) return NextResponse.json({ location: null });
+  return NextResponse.json({ location: { lat, lng, updatedAt: data.updated_at } });
+}
+
+/**
  * Renews map presence only. This never reads or changes coordinates and never advances
  * the 24-hour location-retention clock (locations.updated_at).
  */

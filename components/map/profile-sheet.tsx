@@ -4,7 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { intentMeta, timeLeft } from '@/lib/geo/client';
 import { approx, tripText } from '@/lib/map/pin-anatomy';
-import { MAP_ICON_PATHS } from '@/lib/design/icon-paths';
+import {
+  MAP_ICON_PATHS,
+  POSITION_MARKS,
+  canonicalPositionMark,
+  positionEmoji,
+} from '@/lib/design/icon-paths';
 import { flagUrl } from './place-pins';
 import { SafetyMenu } from '@/components/chat/safety-menu';
 import { Sheet } from './status-sheet';
@@ -14,6 +19,7 @@ type Profile = {
   id: string;
   handle: string | null;
   pronouns: string[];
+  position?: string[];
   communities: string[];
   bio: string | null;
   age?: number | null;
@@ -204,6 +210,24 @@ export function ProfileSheet({
                 {p.age != null ? ` · ${p.age}` : ''}
                 {distanceM !== null ? ` · ${approx(distanceM)}` : ''}
               </p>
+              {(p.position ?? []).length > 0 && (
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {(p.position ?? []).map((mark) => {
+                    const id = canonicalPositionMark(mark);
+                    const label = POSITION_MARKS.find((m) => m.id === id)?.label ?? mark;
+                    const emoji = positionEmoji(mark);
+                    return (
+                      <span
+                        key={mark}
+                        className="rounded-chip border border-line-2 px-2.5 py-1 text-[12px] font-semibold text-fg-2"
+                      >
+                        {emoji ? `${emoji} ` : ''}
+                        {label}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
               {p.stats?.visitingFrom && (
                 <p className="mt-0.5 text-[12px] text-fg-2">Visiting from {p.stats.visitingFrom}</p>
               )}

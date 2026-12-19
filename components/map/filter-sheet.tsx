@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Sheet } from './status-sheet';
-import { POSITION_MARKS } from '@/lib/design/icon-paths';
+import { POSITION_MARKS, positionEmoji } from '@/lib/design/icon-paths';
 import { INTENT_CHIPS, type IntentChip } from '@/lib/intent';
 import {
   EMPTY_FILTERS,
@@ -201,6 +201,7 @@ export function FilterSheet({
                   <path d={pl.d} />
                 </svg>
               </span>
+              {positionEmoji(pl.id) ? `${positionEmoji(pl.id)} ` : ''}
               {pl.label}
             </span>
           ))}
@@ -263,6 +264,8 @@ export function FilterSheet({
           <div className="flex flex-wrap gap-1.5">
             {FILTER_OPTIONS[g.key].map((opt) => {
               const on = filters[g.key].includes(opt);
+              // Position chips carry the emoji alongside the word (Dec 19, 2026).
+              const emoji = g.key === 'position' ? positionEmoji(opt) : null;
               return (
                 <button
                   key={opt}
@@ -275,6 +278,7 @@ export function FilterSheet({
                       : 'border-line-2 text-fg-2 hover:border-line-3'
                   }`}
                 >
+                  {emoji ? `${emoji} ` : ''}
                   {opt}
                 </button>
               );

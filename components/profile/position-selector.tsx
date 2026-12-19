@@ -1,13 +1,13 @@
 'use client';
 
-import { POSITION_MARKS, canonicalPositionMark } from '@/lib/design/icon-paths';
+import { POSITION_MARKS, canonicalPositionMark, positionEmoji } from '@/lib/design/icon-paths';
 
 interface PositionSelectorProps {
   selected?: string | null;
   onSelect?: (position: string | null) => void;
 }
 
-/** The same seven semantic glyphs from App v2, without emoji. */
+/** The same seven semantic glyphs from App v2, each with its emoji alongside the word. */
 export function PositionSelector({ selected, onSelect }: PositionSelectorProps) {
   const current = selected ? canonicalPositionMark(selected) : null;
 
@@ -30,7 +30,10 @@ export function PositionSelector({ selected, onSelect }: PositionSelectorProps) 
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
               <path d={position.path} />
             </svg>
-            <span>{position.label}</span>
+            <span>
+              {positionEmoji(position.id) ? `${positionEmoji(position.id)} ` : ''}
+              {position.label}
+            </span>
           </button>
         ))}
         <button

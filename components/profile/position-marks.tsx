@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { POSITION_MARKS, canonicalPositionMark } from '@/lib/design/icon-paths';
+import { POSITION_MARKS, canonicalPositionMark, positionEmoji } from '@/lib/design/icon-paths';
 
 interface PositionMarksProps {
   initialMarks?: string[];
@@ -57,7 +57,10 @@ export function PositionMarks({ initialMarks = [], onUpdate }: PositionMarksProp
             } disabled:opacity-50`}
           >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={pos.path} /></svg>
-            <span className="font-medium">{pos.label}</span>
+            <span className="font-medium">
+              {positionEmoji(pos.id) ? `${positionEmoji(pos.id)} ` : ''}
+              {pos.label}
+            </span>
           </button>
         ))}
       </div>

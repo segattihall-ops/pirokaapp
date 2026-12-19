@@ -3,6 +3,7 @@
 import maplibregl from 'maplibre-gl';
 import { CARTO_FALLBACK_STYLE, PIROKA_BASEMAP_STYLE } from './basemap-style';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getPosition, intentMeta, type Position } from '@/lib/geo/client';
@@ -138,7 +139,7 @@ function withPos(p: NearbyPerson, showPosition: boolean): NearbyPerson {
   return { ...p, attrs: { ...attrs, position: showPosition ? (attrs.position ?? []) : [] } };
 }
 
-export function MapScreen({ userId }: { userId: string }) {
+export function MapScreen({ userId, anonymous = false }: { userId: string; anonymous?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
@@ -216,6 +217,7 @@ export function MapScreen({ userId }: { userId: string }) {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [promo, setPromo] = useState<Promo | null>(null);
+  const [anonBannerGone, setAnonBannerGone] = useState(false);
   const promoSeenRef = useRef<Set<string>>(new Set());
   const ethnicityEnabled = useFlag('ethnicity_filter', true);
   const params = useSearchParams();
@@ -1302,6 +1304,31 @@ export function MapScreen({ userId }: { userId: string }) {
             </span>
           </div>
         ) : null}
+
+        {/* Anonymous register banner (Dec 19, 2026): a slim strip at the top of the
+            map, anonymous guests only, in πroka's own words. It carries the one fact
+            an anonymous visit cannot do for itself, that an account is what keeps
+            chats, photos and connections for next time, on any device. Dismissible
+            for the session; the register flow itself is the gate at /. */}
+        {anonymous && !anonBannerGone && (
+          <div className="glass pointer-events-auto flex items-center gap-2 rounded-chip py-1.5 pl-4 pr-1.5">
+            <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg-2">
+              You are browsing anonymously.{' '}
+              <Link href="/" className="font-semibold text-green">
+                Create a free account
+              </Link>{' '}
+              to keep your chats, photos and connections for next time, on any device.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAnonBannerGone(true)}
+              aria-label="Dismiss the create account banner"
+              className="tap flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-fg-3 hover:text-fg"
+            >
+              <CloseIcon size={13} />
+            </button>
+          </div>
+        )}
 
         <div className="pointer-events-auto flex items-center gap-2">
           {/* City selector pill: names the city the map is actually on (see cityLabel) and opens

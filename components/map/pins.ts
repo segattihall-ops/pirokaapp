@@ -1,7 +1,7 @@
 import type { NearbyPerson } from '@/app/api/nearby/route';
 import { INTENT_BADGE_PATH, ringDegrees, type Intent, type Status } from '@/lib/intent';
 import { intentMeta } from '@/lib/geo/client';
-import { positionMarkPath } from '@/lib/design/icon-paths';
+import { positionEmoji, positionMarkPath } from '@/lib/design/icon-paths';
 import { dur } from '@/lib/map/pin-anatomy';
 import { PI_GLOSSY_SRC } from './pi-glossy';
 
@@ -153,8 +153,10 @@ export function pinElement(
   const pos = document.createElement('span');
   pos.dataset.pinPos = 'true';
   pos.setAttribute('aria-hidden', 'true');
+  // A small pill, not a circle: it carries the position glyph AND its emoji side by
+  // side (Dec 19, 2026), so it grows to fit both and never clips either.
   pos.style.cssText =
-    'position:absolute;left:0;top:0;width:19px;height:19px;border-radius:999px;background:#070707;border:1.5px solid #f5f5f5;color:#f5f5f5;display:flex;align-items:center;justify-content:center';
+    'position:absolute;left:0;top:0;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:#070707;border:1.5px solid #f5f5f5;color:#f5f5f5;display:flex;align-items:center;justify-content:center;gap:2px';
   shell.appendChild(pos);
 
   el.appendChild(shell);
@@ -273,12 +275,18 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
   const badgePath = p.intent ? INTENT_BADGE_PATH[p.intent] : undefined;
   intentBadge.hidden = !badgePath;
   const posGlyph = (p.attrs?.position ?? []).map(positionMarkPath).find(Boolean);
+  const posEmoji = (p.attrs?.position ?? []).map(positionEmoji).find(Boolean);
   positionBadge.hidden = !posGlyph;
-  const badgeKey = `${badgePath ?? ''}|${posGlyph ?? ''}`;
+  const badgeKey = `${badgePath ?? ''}|${posGlyph ?? ''}|${posEmoji ?? ''}`;
   if (badgeKey !== parts.badgeKey) {
     parts.badgeKey = badgeKey;
     if (badgePath) intentBadge.innerHTML = svgPath(badgePath, 'currentColor', 2.6);
-    if (posGlyph) positionBadge.innerHTML = svgPath(posGlyph, 'currentColor', 3);
+    if (posGlyph) {
+      // Glyph and emoji together in the pill; the emoji reinforces, never replaces.
+      positionBadge.innerHTML =
+        svgPath(posGlyph, 'currentColor', 3) +
+        (posEmoji ? `<span style="font-size:10px;line-height:1">${posEmoji}</span>` : '');
+    }
   }
 
   desp.hidden = !desperate;

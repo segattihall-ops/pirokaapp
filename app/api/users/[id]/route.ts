@@ -38,7 +38,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     supabaseAdmin
       .from('users')
       .select(
-        'id, handle, pronouns, gender, orientation, communities, origin, bio, verified_at, email_verified, photo_verified, plan, visibility, deleted_at, mod_step',
+        'id, handle, pronouns, gender, orientation, communities, origin, bio, verified_at, email_verified, photo_verified, plan, visibility, deleted_at, mod_step, position_marks',
       )
       .eq('id', id)
       .maybeSingle(),
@@ -183,6 +183,10 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     gender: anonViewer ? [] : (u.gender ?? []),
     orientation: anonViewer ? [] : (u.orientation ?? []),
     communities: anonViewer ? [] : (u.communities ?? []),
+    // Position marks already live on the member row (the nearby API exposes them on
+    // pins); the profile sheet shows them as text with the emoji alongside (Dec 19, 2026).
+    // Anonymous viewers keep the basic profile only, like the other deep fields.
+    position: anonViewer ? [] : (u.position_marks ?? []),
     bio: anonViewer ? null : (u.bio ?? null),
     age: anonViewer ? null : st ? ageFromBirthDate(st.birth_date ?? null) : null,
     stats: {

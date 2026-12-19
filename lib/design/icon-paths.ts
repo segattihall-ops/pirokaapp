@@ -84,3 +84,26 @@ export function positionMarkPath(value: string): string | null {
   const canonical = canonicalPositionMark(value);
   return POSITION_MARKS.find((p) => p.id === canonical)?.path ?? null;
 }
+
+/**
+ * The emoji shown ALONGSIDE the position text and glyph, never instead of them
+ * (owner direction, Dec 19, 2026: position in emoji form like the reference apps,
+ * done the πroka way, with the words always kept for legibility). The four marks
+ * the owner named: Top 🍆, Bottom 🍑, Vers 🔄, Side ↔️. The leaning marks follow
+ * their lean (Vers Top 🍆, Vers Bottom 🍑) and Switch shares the Vers sign 🔄.
+ */
+export const POSITION_EMOJI: Record<PositionMarkId, string> = {
+  top: '🍆',
+  vers_top: '🍆',
+  versatile: '🔄',
+  vers_bottom: '🍑',
+  bottom: '🍑',
+  side: '↔️',
+  switch: '🔄',
+};
+
+/** The emoji for any stored position value (id, label or legacy variant), or null. */
+export function positionEmoji(value: string): string | null {
+  const canonical = canonicalPositionMark(value);
+  return canonical ? POSITION_EMOJI[canonical] : null;
+}

@@ -11,6 +11,6 @@ const MapScreen = dynamic(() => import('./map-screen').then((m) => m.MapScreen),
   ),
 });
 
-export function MapLoader({ userId }: { userId: string }) {
-  return <MapScreen userId={userId} />;
+export function MapLoader({ userId, anonymous = false }: { userId: string; anonymous?: boolean }) {
+  return <MapScreen userId={userId} anonymous={anonymous} />;
 }
