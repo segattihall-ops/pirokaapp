@@ -62,8 +62,9 @@ export async function POST(request: Request) {
 /**
  * The member's own published position, for the Edit Profile location section
  * (Dec 19, 2026). Returns the FUZZED public point only, the same point the map
- * shows everyone; the true position never leaves the server. PostGIS returns
- * the geometry as GeoJSON; a WKT string is parsed defensively.
+ * shows everyone; the true position never leaves the server. PostgREST hands
+ * the geometry back as an EWKB hex string; a GeoJSON object or a WKT string is
+ * also parsed defensively.
  */
 export async function GET() {
   const session = await getSession();
@@ -88,6 +89,18 @@ export async function GET() {
     if (m) {
       lng = Number(m[1]);
       lat = Number(m[2]);
+    } else if (/^[0-9a-fA-F]{42,}$/.test(geo)) {
+      // EWKB hex: byte order byte, uint32 type (0x20000000 flag = SRID follows),
+      // then the X (lng) and Y (lat) doubles in the declared byte order.
+      const buf = Buffer.from(geo, 'hex');
+      const le = buf[0] === 1;
+      const type = le ? buf.readUInt32LE(1) : buf.readUInt32BE(1);
+      let off = 5;
+      if (type & 0x20000000) off += 4;
+      if (buf.length >= off + 16) {
+        lng = le ? buf.readDoubleLE(off) : buf.readDoubleBE(off);
+        lat = le ? buf.readDoubleLE(off + 8) : buf.readDoubleBE(off + 8);
+      }
     }
   }
   if (lat === null || lng === null) return NextResponse.json({ location: null });
