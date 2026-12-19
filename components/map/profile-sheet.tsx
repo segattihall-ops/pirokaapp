@@ -232,8 +232,8 @@ export function ProfileSheet({
                 <p className="mt-0.5 text-[12px] text-fg-2">Visiting from {p.stats.visitingFrom}</p>
               )}
               {meta && (
-                <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-chip border border-line-2 px-2.5 py-1 text-[12px] font-semibold">
-                  <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
+                <p className="mt-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-chip border border-line-2 px-2.5 py-1 text-[12px] font-semibold">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: meta.color }} />
                   {meta.label} <span className="font-normal text-fg-3">· {timeLeft(p.intentEndsAt)}</span>
                 </p>
               )}

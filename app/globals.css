@@ -58,15 +58,18 @@
   /* Glass card: gradient hairline sheen over a dark blurred base, with the brand's thin green edge glow.
      Finishing pass (Dec 19, 2026): the top edge light, the outer glow and the blur depth were raised
      one step toward the generated references, bases stay the same dark value so text contrast is
-     untouched. */
+     untouched. Corrective pass (Dec 19, 2026): the light was raised once more, the references read
+     luminous where this still read flat: a brighter specular sweep, a green wash inside the body and
+     a wider halo. The base fill keeps its dark value and its alpha, so body text contrast is unchanged. */
   .glass {
     background:
-      linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03) 50%), rgba(12, 12, 12, 0.9);
-    border: 1px solid rgba(1, 251, 157, 0.28);
+      linear-gradient(155deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05) 50%),
+      linear-gradient(200deg, rgba(1, 251, 157, 0.06), rgba(1, 251, 157, 0) 55%), rgba(13, 16, 14, 0.9);
+    border: 1px solid rgba(1, 251, 157, 0.36);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
       inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-      0 0 30px rgba(1, 251, 157, 0.11);
+      0 0 42px rgba(1, 251, 157, 0.18);
     backdrop-filter: blur(24px) saturate(150%);
     -webkit-backdrop-filter: blur(24px) saturate(150%);
   }
@@ -112,11 +115,11 @@
   .pill-glass {
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-fg-2;
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 60%), rgba(10, 10, 10, 0.66);
-    border: 1px solid rgba(1, 251, 157, 0.28);
+      linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 60%), rgba(10, 12, 11, 0.66);
+    border: 1px solid rgba(1, 251, 157, 0.34);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      0 0 14px rgba(1, 251, 157, 0.08);
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 0 16px rgba(1, 251, 157, 0.12);
     backdrop-filter: blur(16px) saturate(160%);
     -webkit-backdrop-filter: blur(16px) saturate(160%);
   }
@@ -138,13 +141,13 @@
      signal for chrome, not noise. Pure paint: backdrop-filter and gradients only, no layout cost. */
   .glass-liquid {
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0) 62%),
-      linear-gradient(200deg, rgba(1, 251, 157, 0.08), rgba(1, 251, 157, 0) 55%), rgba(10, 10, 10, 0.72);
-    border: 1px solid rgba(1, 251, 157, 0.36);
+      linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 62%),
+      linear-gradient(200deg, rgba(1, 251, 157, 0.1), rgba(1, 251, 157, 0) 55%), rgba(10, 12, 11, 0.72);
+    border: 1px solid rgba(1, 251, 157, 0.46);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
       inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-      0 0 38px rgba(1, 251, 157, 0.16),
+      0 0 50px rgba(1, 251, 157, 0.24),
       0 10px 28px rgba(0, 0, 0, 0.42);
     backdrop-filter: blur(28px) saturate(180%);
     -webkit-backdrop-filter: blur(28px) saturate(180%);
@@ -154,11 +157,29 @@
      outer glow than .glass, for the one card a screen is built around (Discovery's profile card). */
   .glass-hero {
     background:
-      linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 50%), rgba(12, 12, 12, 0.92);
+      linear-gradient(155deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 50%),
+      linear-gradient(200deg, rgba(1, 251, 157, 0.06), rgba(1, 251, 157, 0) 55%), rgba(13, 16, 14, 0.92);
+    border: 1px solid rgba(1, 251, 157, 0.52);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      0 0 68px rgba(1, 251, 157, 0.27);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+  }
+
+  /* Solid glass: the hero treatment on a near opaque base, for a card that floats directly
+     over other live content (the Live Map selected person card over the share card). The
+     translucent bases above let bright text behind them ghost through; this base stops
+     that while keeping the same specular edge, green wash and halo. */
+  .glass-solid {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 50%),
+      linear-gradient(200deg, rgba(1, 251, 157, 0.07), rgba(1, 251, 157, 0) 55%), rgba(9, 11, 10, 0.97);
     border: 1px solid rgba(1, 251, 157, 0.44);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
       0 0 56px rgba(1, 251, 157, 0.2);
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);

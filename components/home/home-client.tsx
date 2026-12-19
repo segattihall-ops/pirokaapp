@@ -73,11 +73,11 @@ export function HomeClient({
       />
 
       <div className="relative z-[1] flex h-dvh min-h-0 flex-col lg:h-auto lg:min-h-dvh">
-        <header className="flex animate-[piIn_.7s_ease-out_both] items-center justify-between gap-4 px-[clamp(20px,5vw,64px)] pb-3 pt-[calc(14px+var(--safe-top))] lg:pb-7 lg:pt-[calc(28px+var(--safe-top))]">
-          <div className="flex items-center gap-3.5">
+        <header className="flex animate-[piIn_.7s_ease-out_both] flex-col gap-2.5 px-[clamp(20px,5vw,64px)] pb-3 pt-[calc(14px+var(--safe-top))] sm:flex-row sm:items-center sm:justify-between sm:gap-4 lg:pb-7 lg:pt-[calc(28px+var(--safe-top))]">
+          <div className="flex shrink-0 items-center gap-3.5">
             <div className="flex items-baseline gap-3">
               <span
-                className="font-semibold tracking-[-0.02em]"
+                className="whitespace-nowrap font-semibold tracking-[-0.02em]"
                 style={{ fontSize: 26, lineHeight: 1 }}
                 aria-label="πroka"
               >
@@ -115,12 +115,16 @@ export function HomeClient({
               </span>
             </div>
           </div>
-          {/* Below lg the pills stay on one scrollable line instead of wrapping into
-              stacked rows: at phone widths the wrapped rows ate ~60px of the entry
-              column's height and squeezed the chat card under them. The line lays out
-              from its start (no justify-end): with justify-end, an overflowing line
-              clips its first pill past the scroll origin where no scroll can reach it. */}
-          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible">
+          {/* Below sm the header stacks and the pills take their own full width row:
+              squeezed beside the lockup on one line, the lockup wrapped under the π
+              and the 18+ pill ran off the right edge (corrective pass, Dec 19, 2026).
+              From sm up the pills sit beside the lockup on one scrollable line instead
+              of wrapping into stacked rows, which at phone widths ate ~60px of the
+              entry column's height and squeezed the chat card under them. The line
+              lays out from its start (no justify-end): with justify-end, an
+              overflowing line clips its first pill past the scroll origin where no
+              scroll can reach it. */}
+          <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto sm:w-auto lg:flex-wrap lg:overflow-visible">
             <button
               type="button"
               onClick={requestPrecise}
@@ -137,8 +141,13 @@ export function HomeClient({
               <span className="text-green">
                 <ShieldCheckIcon size={14} />
               </span>
+              {/* Below lg the pill carries its short form: the full sentence made the
+                  pill the widest item in the header and pushed it off the right edge
+                  at phone widths. The full sentence returns at lg, where it fits. */}
               <span>
-                <span className="font-semibold text-fg">18+</span> Adults only · Age verified to see photos
+                <span className="font-semibold text-fg">18+</span>{' '}
+                <span className="lg:hidden">Adults only</span>
+                <span className="hidden lg:inline">Adults only · Age verified to see photos</span>
               </span>
             </div>
             {demo && (
@@ -179,9 +188,12 @@ export function HomeClient({
         </main>
 
         <footer className="flex shrink-0 flex-col gap-1 px-[clamp(20px,5vw,64px)] pb-[calc(8px+var(--safe-bottom))] pt-1 text-[11px] text-fg-3 lg:gap-3 lg:pb-[calc(24px+var(--safe-bottom))] lg:pt-2 lg:text-[12px]">
-          {/* One scrollable line on phones: wrapping the link farm into stacked rows made
-              the footer ~180px tall at 375px wide and stole the entry card's screen. */}
-          <nav className="flex flex-nowrap items-center gap-x-3 gap-y-1 overflow-x-auto [&>*]:shrink-0 [&>*]:whitespace-nowrap lg:flex-wrap lg:gap-x-4 lg:gap-y-1.5 lg:overflow-visible">
+          {/* The link farm wraps on phones (corrective pass, Dec 19, 2026): the old
+              single scrollable line cut the last visible link mid word at the right
+              edge. Wrapped rows with a shorter link height keep the footer compact;
+              the taller stacked footer the earlier design avoided came from the
+              40px link rows plus the legal row, which stays desktop only. */}
+          <nav className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 [&>*]:shrink-0 [&>*]:whitespace-nowrap [&>*]:min-h-[30px] lg:gap-x-4 lg:gap-y-1.5 lg:[&>*]:min-h-[40px]">
             {FOOTER.map(([l, h, external]) =>
               external ? (
                 <a

@@ -338,7 +338,10 @@ export function LiveMapScreen({ userId }: { userId: string }) {
 
       {selected ? (
         <div className="absolute bottom-[max(16px,var(--safe-bottom))] left-1/2 z-[7] w-[min(430px,calc(100%-28px))] -translate-x-1/2 animate-[discCardIn_0.35s_ease-out_both]">
-          <div className="glass-hero rounded-hero p-[18px]">
+          {/* glass-solid, not glass-hero: this card floats directly over the share
+              card and its bright text ghosted through the translucent hero base
+              (corrective pass, Dec 19, 2026). */}
+          <div className="glass-solid rounded-hero p-[18px]">
             <div className="flex items-center gap-3.5">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink-800">
                 {selected.photo ? (
@@ -417,7 +420,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
               <button
                 type="button"
                 onClick={() => void toggleFavorite(selected)}
-                className="btn-secondary flex-1"
+                className="btn-secondary flex-1 whitespace-nowrap"
               >
                 {favorites.has(selected.id) ? 'Saved' : 'Save'}
               </button>
@@ -425,14 +428,14 @@ export function LiveMapScreen({ userId }: { userId: string }) {
                 type="button"
                 onClick={() => void sendInterest(selected)}
                 disabled={interestsSent.has(selected.id)}
-                className="btn-primary-glow min-h-[44px] flex-1 rounded-btn px-4.5 text-[14px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-primary-glow min-h-[44px] flex-1 whitespace-nowrap rounded-btn px-4.5 text-[14px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {interestsSent.has(selected.id) ? 'Interest sent' : 'Show interest'}
               </button>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="btn-secondary"
+                className="btn-secondary whitespace-nowrap"
               >
                 Close
               </button>
