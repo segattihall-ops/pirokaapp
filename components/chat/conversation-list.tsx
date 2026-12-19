@@ -76,7 +76,7 @@ export function ConversationList() {
         <button
           type="submit"
           disabled={busy || !handle.trim()}
-          className="btn-primary h-11 shrink-0 bg-green hover:bg-green-hover"
+          className="btn-primary-glow btn-primary h-11 shrink-0"
         >
           {busy ? '…' : 'Chat'}
         </button>

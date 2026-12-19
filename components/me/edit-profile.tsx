@@ -1003,7 +1003,7 @@ export function EditProfile({
           type="button"
           onClick={save}
           disabled={saving}
-          className="btn-primary h-12 flex-[2] bg-green hover:bg-green-hover"
+          className="btn-primary-glow btn-primary h-12 flex-[2]"
         >
           {saving ? '…' : 'Save'}
         </button>

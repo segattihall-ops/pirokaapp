@@ -243,7 +243,7 @@ export function TravelSheet({
               type="button"
               onClick={announce}
               disabled={busy}
-              className="btn-primary h-11 bg-green hover:bg-green-hover"
+              className="btn-primary-glow btn-primary h-11"
             >
               {busy ? '…' : 'Announce trip'}
             </button>

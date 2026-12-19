@@ -118,7 +118,7 @@ function PlusHero({
             <button
               type="button"
               onClick={onStart}
-              className="tap inline-flex h-14 w-full items-center justify-center rounded-full bg-green px-6 text-[16px] font-bold text-ink-950 shadow-glow transition-all hover:bg-green-hover active:scale-[0.99]"
+              className="btn-primary-glow tap inline-flex h-14 w-full items-center justify-center rounded-full px-6 text-[16px] font-bold text-ink-950 transition-all active:scale-[0.99]"
             >
               Start with Plus
             </button>

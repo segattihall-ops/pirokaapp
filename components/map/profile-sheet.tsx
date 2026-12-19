@@ -406,7 +406,7 @@ export function ProfileSheet({
               type="button"
               onClick={message}
               disabled={busy === 'message'}
-              className="btn-primary h-12 bg-green hover:bg-green-hover"
+              className="btn-primary-glow btn-primary h-12"
             >
               {busy === 'message' ? '…' : p.conversation ? 'Open chat' : 'Message'}
             </button>

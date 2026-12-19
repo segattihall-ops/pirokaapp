@@ -538,24 +538,61 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
               )}
 
               {idle && step === 'ask' && (
-                <div className="flex animate-[piIn_.5s_.05s_ease-out_both] flex-wrap gap-2 pl-[38px]">
-                  {(['google', 'facebook', 'email', 'anon'] as Pick[]).map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => pick(p)}
-                      className="min-h-11 rounded-chip border border-line-3 bg-white/5 px-[15px] py-[9px] text-[13px] font-medium text-fg transition-colors hover:border-sel-border hover:bg-sel-fill"
+                /* Entry composition (reference 01, Dec 19, 2026): the four ways in read as
+                   the reference card's stacked actions, not a chip row. Google is the white
+                   pill, Facebook and email are dark glass pills with the green hairline,
+                   and Stay anonymous drops to a quiet text link under them. The picks
+                   themselves are unchanged: each tap is still the same pick() and the same
+                   chat message as before. */
+                <div className="flex animate-[piIn_.5s_.05s_ease-out_both] flex-col gap-2 pl-[38px]">
+                  <button
+                    type="button"
+                    onClick={() => pick('google')}
+                    className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn bg-white text-[14px] font-semibold text-ink-950 transition-colors hover:bg-fg"
+                  >
+                    <span className="text-[16px] font-bold">G</span>Continue with Google
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => pick('facebook')}
+                    className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn border border-[rgba(1,251,157,0.35)] bg-white/[0.05] text-[14px] font-semibold text-fg transition-colors hover:border-[rgba(1,251,157,0.55)]"
+                  >
+                    <span className="text-[16px] font-bold">f</span>Continue with Facebook
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => pick('email')}
+                    className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn border border-[rgba(1,251,157,0.35)] bg-white/[0.05] text-[14px] font-semibold text-fg transition-colors hover:border-[rgba(1,251,157,0.55)]"
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
-                      {PICK_LABEL[p]}
-                    </button>
-                  ))}
+                      <rect x="3" y="5" width="18" height="14" rx="2" />
+                      <path d="m3 7 9 6 9-6" />
+                    </svg>
+                    Continue with email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => pick('anon')}
+                    className="tap-link self-center text-[13px] font-medium text-fg-3 transition-colors hover:text-fg"
+                  >
+                    Stay anonymous →
+                  </button>
                 </div>
               )}
 
               {idle && step === 'action' && provider && (
                 <div className="flex animate-[piIn_.5s_ease-out_both] flex-col gap-2 pl-[38px]">
                   {provider === 'google' && (
-                    <ActionButton onClick={act} variant="subtle">
+                    <ActionButton onClick={act} variant="white">
                       <span className="text-[16px] font-bold">G</span>Continue with Google
                     </ActionButton>
                   )}
@@ -646,7 +683,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                     type="button"
                     onClick={consent}
                     disabled={!(ageOk && termsOk && (!isAnonGate || humanOk))}
-                    className="h-11 rounded-input bg-green text-[14px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:bg-white/[0.08] disabled:text-fg-4"
+                    className="btn-primary-glow h-11 rounded-input text-[14px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:text-fg-4"
                   >
                     Continue
                   </button>
@@ -668,7 +705,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
               <div className="shrink-0 animate-[piIn_.45s_ease-out_both] pb-4 pl-[58px] pr-5">
                 <Link
                   href={enterHref}
-                  className="flex h-[46px] items-center justify-center gap-2 rounded-btn bg-green text-[14px] font-semibold text-ink-950 shadow-[0_10px_30px_rgba(1,251,157,0.3)]"
+                  className="btn-primary-glow flex h-[46px] items-center justify-center gap-2 rounded-btn text-[14px] font-semibold text-ink-950"
                 >
                   Enter πroka →
                 </Link>
@@ -748,7 +785,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                   type="button"
                   onClick={emailLink}
                   disabled={Boolean(cBusy)}
-                  className="flex h-[52px] items-center justify-center rounded-btn bg-green text-[15px] font-semibold text-ink-950 shadow-glow transition-colors hover:bg-green-hover disabled:opacity-70"
+                  className="btn-primary-glow flex h-[52px] items-center justify-center rounded-btn text-[15px] font-semibold text-ink-950 disabled:opacity-70"
                 >
                   {cBusy === 'Sending link…' ? cBusy : 'Email me a sign-in link'}
                 </button>
@@ -768,7 +805,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
               <button
                 type="button"
                 onClick={() => classicOAuth('google')}
-                className="btn-secondary h-11 gap-2"
+                className="btn-primary h-11 gap-2"
               >
                 <span className="text-[15px] font-bold">G</span>Google
               </button>

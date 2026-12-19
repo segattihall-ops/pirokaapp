@@ -13,7 +13,13 @@ export type CardUser = {
 
 export function Avatar({ user, size = 44 }: { user: Pick<CardUser, 'handle' | 'photo'>; size?: number }) {
   return (
-    <span className="relative shrink-0 overflow-hidden rounded-[12px] bg-ink-800" style={{ width: size, height: size }}>
+    /* Circular photo with the neon ring (references 05 and 09, Dec 19, 2026): every list
+       surface in the app reads the same way, a round photo in a thin glowing green ring
+       instead of the old rounded square. Paint only; the photo source is untouched. */
+    <span
+      className="relative shrink-0 overflow-hidden rounded-full border border-[rgba(1,251,157,0.45)] bg-ink-800 shadow-[0_0_10px_rgba(1,251,157,0.22)]"
+      style={{ width: size, height: size }}
+    >
       {user.photo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={user.photo} alt="" className="h-full w-full object-cover" />
@@ -23,6 +29,17 @@ export function Avatar({ user, size = 44 }: { user: Pick<CardUser, 'handle' | 'p
         </span>
       )}
     </span>
+  );
+}
+
+/** The product's verification mark: a filled neon shield with a dark check, the same mark
+ *  the map pins and the Discovery card draw, replacing the plain text check the row used. */
+function VerifiedBadge() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" aria-label="Verified" role="img" className="shrink-0">
+      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#01FB9D" />
+      <path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#070707" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -46,14 +63,18 @@ export function UserRow({
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-[14px] font-medium">
           <span className="truncate">{name}</span>
-          {user.verified && <span className="text-[11px] font-bold text-green">✓</span>}
+          {user.verified && <VerifiedBadge />}
         </span>
-        <span className="block truncate text-[12px] text-fg-3">
+        <span className="mt-1 block truncate text-[12px] text-fg-3">
           {meta ? (
-            <>
-              <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: meta.color }} />
-              {meta.label} · {timeLeft(user.intentEndsAt)}
-            </>
+            /* The live intent rides in a small glass pill (reference 05), with its colour
+               dot, its label and the time left, instead of loose text under the name. */
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850 px-2 py-0.5 align-middle text-[11px] font-medium text-fg-2">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: meta.color }} />
+              <span className="truncate">
+                {meta.label} · {timeLeft(user.intentEndsAt)}
+              </span>
+            </span>
           ) : (
             (sub ?? 'Not live')
           )}

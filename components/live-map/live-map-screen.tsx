@@ -286,8 +286,14 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       <div className="absolute left-3.5 top-[max(14px,var(--safe-top))] z-[5] animate-[piFade_.5s_ease-out_both]">
         <div className="glass-liquid flex items-center gap-3 rounded-chip px-4 py-2.5">
           <Wordmark size={20} />
-          <span className="text-[12.5px] text-fg-2">
-            {people.length === 1 ? '1 person nearby' : `${people.length} people nearby`}
+          {/* No people count on this surface (owner rule, no public people counts): the
+              pill carries a plain Live marker instead of the number it used to show. */}
+          <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-fg-2">
+            <span
+              className="h-[7px] w-[7px] rounded-full bg-green"
+              style={{ boxShadow: '0 0 7px rgba(1,251,157,0.9)' }}
+            />
+            Live
           </span>
         </div>
       </div>
@@ -304,7 +310,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
               type="button"
               onClick={shareMyLocation}
               disabled={sharing}
-              className="min-h-[44px] w-full rounded-btn bg-green px-5 text-[15px] font-semibold text-ink-950 shadow-glow transition-colors hover:bg-green-hover disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-primary-glow min-h-[44px] w-full rounded-btn px-5 text-[15px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {sharing ? 'Placing you…' : 'Share my location'}
             </button>
@@ -393,7 +399,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
                 type="button"
                 onClick={() => void sendInterest(selected)}
                 disabled={interestsSent.has(selected.id)}
-                className="min-h-[44px] flex-1 rounded-btn bg-green px-4.5 text-[14px] font-semibold text-ink-950 shadow-glow transition-colors hover:bg-green-hover disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-primary-glow min-h-[44px] flex-1 rounded-btn px-4.5 text-[14px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {interestsSent.has(selected.id) ? 'Interest sent' : 'Show interest'}
               </button>

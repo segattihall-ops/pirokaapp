@@ -142,7 +142,7 @@ export function FilterSheet({
             type="button"
             onClick={runSmart}
             disabled={busy}
-            className="btn-primary h-10 bg-green px-5 hover:bg-green-hover"
+            className="btn-primary-glow btn-primary h-10 px-5"
           >
             {busy ? '…' : 'Apply'}
           </button>
@@ -368,7 +368,7 @@ export function FilterSheet({
         <button
           type="button"
           onClick={onClose}
-          className="btn-primary h-12 flex-1 bg-green hover:bg-green-hover"
+          className="btn-primary-glow btn-primary h-12 flex-1"
         >
           Show {visibleCount} {visibleCount === 1 ? 'person' : 'people'}
         </button>

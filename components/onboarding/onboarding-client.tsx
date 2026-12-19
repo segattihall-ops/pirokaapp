@@ -233,24 +233,24 @@ export function OnboardingClient() {
         <div className="flex items-center gap-2">
           <Wordmark size={20} />
         </div>
-        <span className="text-xs text-fg-3">
-          Step {stepIndex + 1} of {STEPS.length}
-        </span>
       </div>
 
-      {/* Progress bar */}
-      <div
-        className="grid gap-1.5"
-        style={{ gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))` }}
-      >
-        {STEPS.map((s, i) => (
+      {/* Progress (reference 02, Dec 19, 2026): one continuous thin neon bar instead of
+          segments, with the step count on the left and the flow name on the right. The
+          fill is the same step fraction the segments showed; step logic is untouched. */}
+      <div className="-mt-2 flex flex-col gap-2">
+        <div className="flex items-baseline justify-between text-xs">
+          <span className="text-fg-3">
+            Step <span className="font-semibold text-green">{stepIndex + 1}</span> of {STEPS.length}
+          </span>
+          <span className="text-fg-3">Profile setup</span>
+        </div>
+        <div className="h-1 overflow-hidden rounded-full bg-white/10">
           <div
-            key={s}
-            className={`h-1 rounded-full transition-all duration-300 ${
-              i <= stepIndex ? 'bg-green shadow-[0_0_8px_rgba(1,251,157,0.6)]' : 'bg-white/10'
-            }`}
+            className="h-full rounded-full bg-green shadow-[0_0_8px_rgba(1,251,157,0.6)] transition-all duration-300"
+            style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }}
           />
-        ))}
+        </div>
       </div>
 
       {/* Card — remounts per step (key) so each step enters with the piIn rise. */}
@@ -587,7 +587,7 @@ export function OnboardingClient() {
             (step === 3 && !isStep3Ready) ||
             (step === 4 && photos.length > 0 && !photoCertified)
           }
-          className="btn-primary h-[50px] flex-1 rounded-[16px] bg-green text-ink-950 hover:bg-green-hover disabled:bg-white/10 disabled:text-fg-4"
+          className="btn-primary-glow h-[50px] flex-1 rounded-[16px] text-[15px] font-bold text-ink-950 disabled:cursor-not-allowed disabled:text-fg-4"
         >
           {saving ? 'Saving…' : isLast ? 'Enter πroka' : 'Continue'}
         </button>

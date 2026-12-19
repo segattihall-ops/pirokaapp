@@ -517,7 +517,7 @@ export function SafetyMenu({
                     {t('encrypted')}
                     {CRITICAL.has(reason) && ` ${t('criticalNote')}`}
                   </p>
-                  <button type="submit" disabled={busy} className="btn-primary h-11 text-[14px]">
+                  <button type="submit" disabled={busy} className="btn-primary-glow tap inline-flex h-11 items-center justify-center rounded-btn px-4.5 text-[14px] font-semibold text-ink-950 disabled:opacity-40">
                     {busy ? t('sending') : t('sendReport')}
                   </button>
                 </form>

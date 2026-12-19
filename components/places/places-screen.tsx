@@ -468,7 +468,7 @@ function SuggestSheet({ pos, onClose, onCreated }: { pos: Position; onClose: () 
         type="button"
         onClick={submit}
         disabled={busy || name.trim().length < 2}
-        className="btn-primary h-12 bg-green hover:bg-green-hover"
+        className="btn-primary-glow btn-primary h-12"
       >
         {busy ? '…' : 'Add place'}
       </button>

@@ -164,6 +164,12 @@
       0 0 48px rgba(1, 251, 157, 0.65),
       0 12px 30px rgba(0, 0, 0, 0.45);
   }
+  /* Disabled primary actions fall back to the quiet glass body: the gradient and the
+     halo both go, so a gated Continue never reads as tappable (entry consent card). */
+  .btn-primary-glow:disabled {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+  }
 }
 
 /* Keyframes referenced by arbitrary animate-[...] utilities (homepage, chat, face check). */
