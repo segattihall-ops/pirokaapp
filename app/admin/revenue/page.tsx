@@ -1,4 +1,5 @@
 import { getRevenueStats, PLAN_MONTHLY_USD } from '@/lib/billing/analytics';
+import { PAID_PLAN_NAME } from '@/lib/billing/plans';
 import { Bars, CHART_COLORS, Legend, StatCard } from '@/components/admin/charts';
 
 export const dynamic = 'force-dynamic';
@@ -9,10 +10,9 @@ const money = (n: number) =>
 export default async function RevenuePage() {
   const r = await getRevenueStats();
   const active = r.activeByPlan.plus + r.activeByPlan.premium;
-  const mix = [
-    { label: 'Plus', color: CHART_COLORS.green, value: r.activeByPlan.plus },
-    { label: 'Premium', color: CHART_COLORS.indigo, value: r.activeByPlan.premium },
-  ];
+  // One single paid plan since Dec 20, 2026: the two stored values both mean the
+  // same plan, so the mix shows the one plan under its one name (sweep defect D11).
+  const mix = [{ label: PAID_PLAN_NAME, color: CHART_COLORS.green, value: active }];
 
   return (
     <div className="flex flex-col gap-6">
@@ -45,7 +45,7 @@ export default async function RevenuePage() {
         <div
           className="mt-2 flex h-4 overflow-hidden rounded bg-white/[0.05]"
           role="img"
-          aria-label={`Plus ${r.activeByPlan.plus}, Premium ${r.activeByPlan.premium}`}
+          aria-label={`${PAID_PLAN_NAME} ${active}`}
         >
           {mix.map((m) => (
             <span

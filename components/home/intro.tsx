@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 /**
  * Launch intro — port of `runIntro()` in the Homepage prototype: a wave lights up particles that fly
@@ -8,6 +9,10 @@ import { useEffect, useRef, useState } from 'react';
  * ~4.3 s, skippable, skipped entirely under prefers-reduced-motion.
  */
 export function Intro({ onDone }: { onDone: () => void }) {
+  const t = useTranslations('entry');
+  const tAge = useTranslations('ageGate');
+  const taglineRef = useRef(tAge('headline'));
+  taglineRef.current = tAge('headline');
   const ref = useRef<HTMLDivElement>(null);
   const [transparent, setTransparent] = useState(false);
   const doneRef = useRef(false);
@@ -204,7 +209,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
               (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0.28em';
             } catch {}
             ctx.fillStyle = `rgba(153,153,153,${ta})`;
-            ctx.fillText('Know who’s ready.', cx, by + S * 0.36);
+            ctx.fillText(taglineRef.current, cx, by + S * 0.36);
             try {
               (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px';
             } catch {}
@@ -253,7 +258,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
         className="tap absolute bottom-[calc(20px+var(--safe-bottom))] right-5 rounded-chip border border-line-2 bg-white/5 px-4 text-[12px] font-medium text-fg-3 hover:text-fg"
         style={{ pointerEvents: 'auto' }}
       >
-        Skip
+        {t('skip')}
       </button>
     </div>
   );

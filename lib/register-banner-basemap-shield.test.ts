@@ -43,7 +43,12 @@ describe('register banners carry the create-account intent', () => {
   test('an anonymous session with signup intent gets account creation, not the resume', () => {
     const chat = read('components/home/signup-chat.tsx');
     assert.match(chat, /if \(signup && s\.provider === 'anonymous'\) startSignup\(s\);/);
-    assert.match(chat, /Create your free account to keep your chats, photos and connections/);
+    // The account-creation wording lives in the entry catalog since the Dec 20, 2026
+    // sweep fix (D1) wired the entry flow through the translation layer; the EN
+    // value keeps the pinned wording and startSignup speaks it through t().
+    const en = JSON.parse(read('messages/en.json')) as { entry: { signupIntro: string } };
+    assert.match(en.entry.signupIntro, /^Create your free account to keep your chats, photos and connections/);
+    assert.match(chat, /bot\(\s*t\('signupIntro'\),/);
     // The "Stay anonymous" pick is hidden in create-account mode: the visitor
     // already is anonymous, so offering it would loop them back to guest state.
     assert.match(chat, /\{!signup && \(\s*<button\s*type="button"\s*onClick=\{\(\) => pick\('anon'\)\}/);

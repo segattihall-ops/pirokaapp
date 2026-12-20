@@ -13,7 +13,7 @@
 
 export type Env = Record<string, string | undefined>;
 
-export const BILLING_DISABLED_DETAIL = 'billing disabled by BILLING_ENABLED';
+export const BILLING_DISABLED_DETAIL = 'Not open yet';
 export const BILLING_DISABLED_ERROR = 'Billing not available';
 
 const BILLING_ENABLED = 'BILLING_ENABLED';
@@ -38,6 +38,6 @@ export function checkoutConfigured(env: Env = process.env): boolean {
 /** /api/status billing row. Flag off wins over missing keys so the reason is explicit. */
 export function billingStatusDetail(env: Env = process.env): { state: 'ok' | 'off'; detail: string } {
   if (!billingEnabled(env)) return { state: 'off', detail: BILLING_DISABLED_DETAIL };
-  if (!paypalKeysPresent(env)) return { state: 'off', detail: 'PayPal keys missing' };
+  if (!paypalKeysPresent(env)) return { state: 'off', detail: 'Payment provider not configured' };
   return { state: 'ok', detail: `PayPal ${env[PAYPAL_ENV] === 'live' ? 'live' : 'sandbox'}` };
 }

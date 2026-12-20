@@ -17,6 +17,7 @@ import {
 } from '@/components/admin/console/ui';
 import { useToast } from '@/components/admin/console/shell';
 import { agoLabel, type SeedTicket } from '@/lib/admin/ts-seed';
+import { PAID_PLAN_NAME } from '@/lib/billing/plans';
 
 const CANNED: Record<string, string> = {
   PT: 'Obrigado por entrar em contato — já estou cuidando disso. Retorno aqui em até 24 horas, e antes se for uma questão de segurança.',
@@ -113,7 +114,7 @@ export default function SupportPage() {
     <>
       <ConsoleHeader
         title="Support"
-        sub="Human replies · PT, EN, ES · Premium SLA 4h"
+        sub={`Human replies · PT, EN, ES · ${PAID_PLAN_NAME} SLA 4h`}
         search
         q={q}
         onQ={setQ}
@@ -144,7 +145,7 @@ export default function SupportPage() {
                 items={[
                   { k: 'User', v: x.user },
                   { k: 'Language', v: x.lang },
-                  { k: 'Plan', v: x.prem ? 'Premium · 4h SLA' : 'Standard · 24h SLA' },
+                  { k: 'Plan', v: x.prem ? `${PAID_PLAN_NAME} · 4h SLA` : 'Standard · 24h SLA' },
                   { k: 'Opened', v: agoLabel(x.age) },
                 ]}
               />

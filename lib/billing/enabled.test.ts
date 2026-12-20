@@ -124,11 +124,11 @@ describe('BILLING_ENABLED kill switch', { concurrency: 1 }, () => {
       async () => {
         assert.equal(checkoutConfigured(), false);
         assert.equal(paypalConfigured(), false);
-        assert.deepEqual(billingStatusDetail(), { state: 'off', detail: 'PayPal keys missing' });
+        assert.deepEqual(billingStatusDetail(), { state: 'off', detail: 'Payment provider not configured' });
         const status = await getSystemStatus();
         const billing = status.components.find((c) => c.key === 'billing');
         assert.equal(billing?.state, 'off');
-        assert.equal(billing?.detail, 'PayPal keys missing');
+        assert.equal(billing?.detail, 'Payment provider not configured');
       },
     );
   });

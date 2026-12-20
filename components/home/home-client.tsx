@@ -2,24 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Intro } from './intro';
 import { LiveMap } from './live-map';
 import { SignupChat } from './signup-chat';
 import { PinIcon, ShieldCheckIcon } from '@/components/map/icons';
 import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
 import { useGeo } from './use-geo';
-
-const FOOTER: ReadonlyArray<readonly [label: string, href: string, external?: boolean]> = [
-  ['About πroka', '/how-it-works'],
-  ['Terms', '/help/terms'],
-  ['Privacy', '/help/privacy'],
-  ['Other policies', '/policies'],
-  ['Community Guidelines', '/help/guidelines'],
-  ['Safety', '/help/safety'],
-  ['Report Content', '/help/report'],
-  ['Report or Request Removal of Content', '/help/take-it-down'],
-  ['18 U.S.C. § 2257', '/help/2257'],
-];
 
 export function HomeClient({
   gated,
@@ -32,6 +21,19 @@ export function HomeClient({
   demo: boolean;
   authError?: string | null;
 }) {
+  const t = useTranslations('entry');
+  const tAge = useTranslations('ageGate');
+  const FOOTER: ReadonlyArray<readonly [label: string, href: string, external?: boolean]> = [
+    [t('footerAbout'), '/how-it-works'],
+    [t('footerTerms'), '/help/terms'],
+    [t('footerPrivacy'), '/help/privacy'],
+    [t('footerPolicies'), '/policies'],
+    [t('footerGuidelines'), '/help/guidelines'],
+    [t('footerSafety'), '/help/safety'],
+    [t('footerReport'), '/help/report'],
+    [t('footerTakeDown'), '/help/take-it-down'],
+    [t('footer2257'), '/help/2257'],
+  ];
   const { geo, label, city, precise, requestPrecise } = useGeo();
   // Remember an invite code from ?ref= so it survives through sign-up and onboarding attribution.
   useEffect(() => {
@@ -113,7 +115,7 @@ export function HomeClient({
               </span>
               <span className="hidden h-3.5 w-px self-center bg-[rgba(255,255,255,0.16)] sm:block" />
               <span className="hidden text-[13px] tracking-[0.01em] text-fg-3 sm:block">
-                Know who’s ready.
+                {tAge('headline')}
               </span>
             </div>
           </div>
@@ -126,18 +128,22 @@ export function HomeClient({
               lays out from its start (no justify-end): with justify-end, an
               overflowing line clips its first pill past the scroll origin where no
               scroll can reach it. */}
-          <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto sm:w-auto lg:flex-wrap lg:overflow-visible">
+          {/* The pills row wraps on phones (sweep fix D6, Dec 20, 2026): on one
+              nowrap scrollable line the Demo auth chip started at 354px in a
+              390px viewport and clipped 20px past the right edge. Wrapping keeps
+              every pill fully on screen; from sm up the row is one line again. */}
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap sm:overflow-x-auto lg:flex-wrap lg:overflow-visible">
             <button
               type="button"
               onClick={requestPrecise}
-              title="Approximate area — your exact location is never shown"
+              title={t('locationTitle')}
               className="flex min-h-[40px] shrink-0 items-center gap-[7px] whitespace-nowrap rounded-chip border border-line-2 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-fg-3 transition-colors hover:border-[rgba(1,251,157,0.45)] hover:text-fg"
             >
               <span className="text-green">
                 <PinIcon size={12} />
               </span>
               <span>{label}</span>
-              {!precise && <span className="text-green">· Use precise</span>}
+              {!precise && <span className="text-green">· {t('usePrecise')}</span>}
             </button>
             <div className="glass flex shrink-0 items-center gap-2 whitespace-nowrap rounded-chip px-3 py-1.5 text-[12px] text-fg-3">
               <span className="text-green">
@@ -148,16 +154,16 @@ export function HomeClient({
                   at phone widths. The full sentence returns at lg, where it fits. */}
               <span>
                 <span className="font-semibold text-fg">18+</span>{' '}
-                <span className="lg:hidden">Adults only</span>
-                <span className="hidden lg:inline">Adults only · Age verified to see photos</span>
+                <span className="lg:hidden">{t('adultsOnlyShort')}</span>
+                <span className="hidden lg:inline">{t('adultsOnlyFull')}</span>
               </span>
             </div>
             {demo && (
               <span
-                title="No Supabase keys configured — auth runs on a local demo cookie"
+                title={t('demoAuthTitle')}
                 className="rounded-chip border border-warning/40 bg-warning/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-warning"
               >
-                Demo auth
+                {t('demoAuth')}
               </span>
             )}
           </div>
@@ -182,7 +188,7 @@ export function HomeClient({
                 className="font-semibold tracking-[-0.02em] text-fg"
                 style={{ fontSize: 'clamp(26px,4.6vw,42px)', lineHeight: 1.05 }}
               >
-                {city ? `${city} has a new secret.` : 'Your city has a new secret.'}
+                {city ? t('taglineCity', { city }) : t('taglineYourCity')}
               </p>
             </div>
             <SignupChat gated={gated} signup={signup} authError={authError} />
@@ -227,7 +233,7 @@ export function HomeClient({
             <span className="rounded-[6px] border border-line-2 px-1.5 py-0.5 text-[11px] font-semibold text-fg-2">
               18+
             </span>
-            <span>You must be 18 or older to enter. © 2026 πroka</span>
+            <span>{t('footerLegal')}</span>
           </div>
         </footer>
       </div>

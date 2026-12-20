@@ -31,7 +31,12 @@ const chat = read('components/home/signup-chat.tsx');
 describe('done-state Enter navigates itself, with a hard fallback', () => {
   test('Enter is a button calling enterApp, never a Link to APP_PATH', () => {
     assert.match(chat, /<button\s+type="button"\s+onClick=\{enterApp\}/);
-    assert.ok(chat.includes('Enter πroka →'), 'the Enter label is gone');
+    // The label itself lives in the entry catalog since the Dec 20, 2026 sweep fix
+    // (D1) wired the entry flow through the translation layer; the EN value is the
+    // pinned wording and the button renders it through the translator.
+    const en = JSON.parse(read('messages/en.json')) as { entry: { enterLabel: string } };
+    assert.equal(en.entry.enterLabel, 'Enter πroka →', 'the Enter label wording changed');
+    assert.ok(chat.includes("{t('enterLabel')}"), 'the Enter button no longer renders its catalog label');
     assert.ok(
       !/<Link\s+href=\{enterHref\}/.test(chat) && !/<Link\s+href=\{APP_PATH\}/.test(chat),
       'the done-state Enter is a bare Link again',

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 /**
  * A visible human check for the anonymous entry gate: drag the shape that matches the
@@ -11,13 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 type ShapeId = 'circle' | 'square' | 'triangle' | 'star';
 
-const SHAPES: { id: ShapeId; label: string }[] = [
-  { id: 'circle', label: 'Circle' },
-  { id: 'square', label: 'Square' },
-  { id: 'triangle', label: 'Triangle' },
-  { id: 'star', label: 'Star' },
-];
-const IDS = SHAPES.map((s) => s.id);
+const IDS: ShapeId[] = ['circle', 'square', 'triangle', 'star'];
 
 function shuffled(ids: ShapeId[]): ShapeId[] {
   const a = [...ids];
@@ -60,6 +55,17 @@ function ShapeGlyph({ id, variant }: { id: ShapeId; variant: 'tray' | 'outline' 
 }
 
 export function HumanCheck({ onPassed }: { onPassed: () => void }) {
+  const t = useTranslations('entry');
+  const shapeLabel = (id: ShapeId) =>
+    t(
+      id === 'circle'
+        ? 'shapeCircle'
+        : id === 'square'
+          ? 'shapeSquare'
+          : id === 'triangle'
+            ? 'shapeTriangle'
+            : 'shapeStar',
+    );
   const rootRef = useRef<HTMLDivElement>(null);
 
   // The check mounts at the bottom of the consent card, which is taller than the chat
@@ -186,20 +192,20 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
     <div ref={rootRef} className="flex animate-[piIn_.45s_ease-out_both] flex-col gap-3">
       <p className="text-[13px] leading-[1.45] text-fg">
         {passed ? (
-          <span className="font-semibold text-green">Check complete.</span>
+          <span className="font-semibold text-green">{t('humanComplete')}</span>
         ) : (
-          'Drag the shape that matches the outline, or tap the shape, then tap the outline.'
+          t('humanInstruction')
         )}
       </p>
       <span aria-live="polite" className="sr-only">
-        {passed ? 'Human check passed.' : ''}
+        {passed ? t('humanPassedSr') : ''}
       </span>
 
       <div className="flex justify-center">
         <button
           ref={outlineRef}
           type="button"
-          aria-label="Matching outline"
+          aria-label={t('humanOutlineAria')}
           onClick={() => {
             if (selected) attempt(selected);
           }}
@@ -242,7 +248,7 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
             <button
               key={id}
               type="button"
-              aria-label={`${SHAPES.find((s) => s.id === id)?.label} shape`}
+              aria-label={t('shapeAria', { label: shapeLabel(id) })}
               aria-pressed={isSel}
               disabled={passed}
               onPointerDown={(e) => onPointerDown(e, id)}

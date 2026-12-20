@@ -24,7 +24,9 @@ export const GET = withApi('/api/admin/users', async (request: Request) => {
     if (/^[0-9a-f-]{36}$/i.test(q)) query = query.eq('id', q);
     else query = query.or(`handle.ilike.%${q.replace(/[%,]/g, '')}%,email.ilike.%${q.replace(/[%,]/g, '')}%`);
   }
-  if (plan && PLANS.includes(plan)) query = query.eq('plan', plan);
+  // 'paid' is the one paid plan: both stored values mean it since Dec 20, 2026.
+  if (plan === 'paid') query = query.in('plan', ['plus', 'premium']);
+  else if (plan && PLANS.includes(plan)) query = query.eq('plan', plan);
   if (flag === 'deleted') query = query.not('deleted_at', 'is', null);
   else if (flag === 'moderated') query = query.not('mod_step', 'is', null);
   else if (flag === 'failed_payment') query = query.eq('subscription_status', 'PAYMENT_FAILED');

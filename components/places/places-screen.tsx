@@ -233,14 +233,18 @@ export function PlacesScreen() {
                   >
                     <PlaceBadge kind={p.kind} here={p.here} going={p.going} popping={p.popping} />
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-1.5 truncate text-[14px] font-medium">
-                        <span className="truncate">{p.name}</span>
+                      {/* The name wraps instead of truncating (sweep defect D8,
+                          Dec 20, 2026): "Round-Up Saloon" clipped mid name inside
+                          its fixed row. The status tag keeps its full width and the
+                          name takes the remaining space over two lines if needed. */}
+                      <p className="flex items-start gap-1.5 text-[14px] font-medium">
+                        <span className="min-w-0 leading-snug">{p.name}</span>
                         {p.verified ? (
-                          <span className="inline-flex shrink-0 text-green" aria-label={t('verified')}>
+                          <span className="mt-0.5 inline-flex shrink-0 text-green" aria-label={t('verified')}>
                             <ShieldCheckIcon size={13} />
                           </span>
                         ) : (
-                          <span className="text-[10px] uppercase tracking-[0.1em] text-fg-4">{t('suggested')}</span>
+                          <span className="mt-0.5 shrink-0 text-[10px] uppercase tracking-[0.1em] text-fg-4">{t('suggested')}</span>
                         )}
                       </p>
                       <p className="truncate text-[12px] text-fg-3">

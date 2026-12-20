@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 export type Geo = { lat: number; lon: number };
 
@@ -50,8 +51,10 @@ function devicePosition(): Promise<Geo | null> {
  * canvas.
  */
 export function useGeo() {
+  const t = useTranslations('entry');
+  const locating = t('geoLocating');
   const [geo, setGeo] = useState<Geo | null>(null);
-  const [label, setLabel] = useState('Locating…');
+  const [label, setLabel] = useState(locating);
   /** City name from the device reverse geocode or the coarse IP lookup (or the launch-market fallback); null until known. */
   const [city, setCity] = useState<string | null>(null);
   const [precise, setPrecise] = useState(false);
@@ -69,21 +72,21 @@ export function useGeo() {
   const requestPrecise = useCallback(() => {
     if (!navigator.geolocation) return;
     setLabel((prev) => {
-      const restore = prev === 'Locating…' ? 'Nearby' : prev;
+      const restore = prev === locating ? t('geoNearby') : prev;
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const la = pos.coords.latitude;
           const lo = pos.coords.longitude;
           void reverseGeocodeCity(la, lo).then((c) =>
-            set(la, lo, c ? `Near ${c}` : 'Your area', true, c),
+            set(la, lo, c ? t('geoNearCity', { city: c }) : t('geoYourArea'), true, c),
           );
         },
         () => alive.current && setLabel(restore),
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
       );
-      return 'Locating…';
+      return locating;
     });
-  }, [set]);
+  }, [set, t, locating]);
 
   useEffect(() => {
     alive.current = true;
@@ -103,7 +106,7 @@ export function useGeo() {
       if (dev) {
         const c = await reverseGeocodeCity(dev.lat, dev.lon);
         if (!alive.current) return;
-        set(dev.lat, dev.lon, c ? `Near ${c}` : 'Your area', true, c);
+        set(dev.lat, dev.lon, c ? t('geoNearCity', { city: c }) : t('geoYourArea'), true, c);
         if (!c) {
           // The position is exact but the reverse lookup named no city; borrow
           // the city from the coarse IP lookup for the headline only, never
@@ -128,7 +131,7 @@ export function useGeo() {
           if (!r.ok) continue;
           const [la, lo, c] = f(await r.json());
           if (Number.isFinite(la) && Number.isFinite(lo) && la)
-            return set(la, lo, c ? `Near ${c}` : 'Near you', false, c ?? null);
+            return set(la, lo, c ? t('geoNearCity', { city: c }) : t('geoNearYou'), false, c ?? null);
         } catch {}
       }
       set(FALLBACK.lat, FALLBACK.lon, 'Dallas', false, 'Dallas');
@@ -136,7 +139,7 @@ export function useGeo() {
     return () => {
       alive.current = false;
     };
-  }, [set]);
+  }, [set, t]);
 
   return { geo, label, city, precise, requestPrecise };
 }

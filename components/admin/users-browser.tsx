@@ -1,6 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { PAID_PLAN_NAME } from '@/lib/billing/plans';
+
+/** Display name for a stored plan value: both stored paid values are the one plan. */
+const planLabel = (plan: string) =>
+  plan === 'free' ? 'Free' : plan === 'anonymous' ? 'Anonymous' : PAID_PLAN_NAME;
 
 type Row = {
   id: string;
@@ -136,8 +141,7 @@ export function UsersBrowser() {
         >
           <option value="">Any plan</option>
           <option value="free">Free</option>
-          <option value="plus">Plus</option>
-          <option value="premium">Premium</option>
+          <option value="paid">{PAID_PLAN_NAME}</option>
           <option value="anonymous">Anonymous</option>
         </select>
         <select
@@ -181,7 +185,7 @@ export function UsersBrowser() {
                       <p className="truncate text-fg-3">{u.email ?? u.id.slice(0, 8)}</p>
                     </td>
                     <td className="px-3 py-2 capitalize">
-                      {u.plan}
+                      {planLabel(u.plan)}
                       {u.mod_step && (
                         <span className="ml-1 rounded bg-red-900 px-1 text-[10px] uppercase text-red-200">
                           {u.mod_step}
@@ -228,14 +232,13 @@ export function UsersBrowser() {
                   Plan ({detail.user.subscription_status ?? '—'})
                 </span>
                 <select
-                  value={detail.user.plan}
+                  value={detail.user.plan === 'free' ? 'free' : 'plus'}
                   disabled={busy}
                   onChange={(e) => patch({ plan: e.target.value, reason: 'admin override' })}
                   className="input h-9 py-0"
                 >
                   <option value="free">Free</option>
-                  <option value="plus">Plus (comped)</option>
-                  <option value="premium">Premium (comped)</option>
+                  <option value="plus">{PAID_PLAN_NAME} (comped)</option>
                 </select>
               </label>
               <label className="flex flex-col gap-1">

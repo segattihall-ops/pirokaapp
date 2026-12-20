@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { AgeCheck } from '@/components/age/age-check';
 import { HumanCheck } from '@/components/home/human-check';
 import {
@@ -23,24 +24,8 @@ import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
 type Msg = { id: number; isBot?: boolean; isUser?: boolean; text: string; time?: string };
 type Step = 'ask' | 'action' | 'wait' | 'consent' | 'face' | 'done' | 'emailWait';
 type Pick = Exclude<AuthProvider, 'anonymous'> | 'anon';
+type CBusy = '' | 'sending' | 'opening' | 'facebook' | 'google';
 
-const WELCOME: Msg = {
-  id: 0,
-  isBot: true,
-  text: 'Welcome to πroka. How would you like to get in? Everything stays private by default.',
-};
-const PICK_LABEL: Record<Pick, string> = {
-  google: 'With Google',
-  facebook: 'With Facebook',
-  email: 'With my email',
-  anon: 'Stay anonymous',
-};
-const CONSENT_INTRO: Record<AuthProvider, string> = {
-  google: 'Signed in with Google. Two quick confirmations before you enter. πroka is adults only.',
-  facebook: 'Signed in with Facebook. Two quick confirmations before you enter. πroka is adults only.',
-  email: 'Link confirmed. Two quick confirmations before you enter. πroka is adults only.',
-  anonymous: 'You stay anonymous, no name, no email. Two quick confirmations first. πroka is adults only.',
-};
 const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 export function SignupChat({
@@ -53,7 +38,28 @@ export function SignupChat({
   authError?: string | null;
 }) {
   const router = useRouter();
-  const [messages, setMessages] = useState<Msg[]>([WELCOME]);
+  const t = useTranslations('entry');
+  const ta = useTranslations('account');
+  const welcome = (): Msg => ({ id: 0, isBot: true, text: t('welcome') });
+  const pickLabel = useMemo<Record<Pick, string>>(
+    () => ({
+      google: t('pickGoogle'),
+      facebook: t('pickFacebook'),
+      email: t('pickEmail'),
+      anon: t('pickAnon'),
+    }),
+    [t],
+  );
+  const consentIntro = useMemo<Record<AuthProvider, string>>(
+    () => ({
+      google: t('consentIntroGoogle'),
+      facebook: t('consentIntroFacebook'),
+      email: t('consentIntroEmail'),
+      anonymous: t('consentIntroAnonymous'),
+    }),
+    [t],
+  );
+  const [messages, setMessages] = useState<Msg[]>(() => [welcome()]);
   const [step, setStep] = useState<Step>('ask');
   const [provider, setProvider] = useState<Pick | null>(null);
   const [mode, setMode] = useState<'auth' | 'email' | 'done'>('auth');
@@ -69,7 +75,7 @@ export function SignupChat({
   const [canPasskey, setCanPasskey] = useState(false);
   const [bioLabel, setBioLabel] = useState('Face ID');
   const [cErr, setCErr] = useState('');
-  const [cBusy, setCBusy] = useState('');
+  const [cBusy, setCBusy] = useState<CBusy>('');
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -100,8 +106,8 @@ export function SignupChat({
   );
   const fail = useCallback(
     (e: unknown) =>
-      bot(e instanceof Error ? e.message : 'Something went wrong. Try again.', () => setStep('ask'), 500),
-    [bot],
+      bot(e instanceof Error ? e.message : t('somethingWrong'), () => setStep('ask'), 500),
+    [bot, t],
   );
 
   /** Continue from wherever a signed-in visitor is in the gate: consent, face check, or done. */
@@ -110,7 +116,7 @@ export function SignupChat({
       setSession(s);
       if (s.ageVerified) {
         bot(
-          gated ? "You're verified 18+. Enter πroka to continue." : "Welcome back — you're verified 18+.",
+          gated ? t('verifiedEnter') : t('verifiedWelcomeBack'),
           () => {
             setStep('done');
             setMode('done');
@@ -118,14 +124,14 @@ export function SignupChat({
           400,
         );
       } else if (!s.consentAt) {
-        bot(CONSENT_INTRO[s.provider], () => setStep('consent'), 400);
+        bot(consentIntro[s.provider], () => setStep('consent'), 400);
       } else if (s.provider === 'anonymous') {
         // Anonymous visitors never meet the provider age check. Their recorded consent is the
         // self confirmed 18+ fact, so a consented anonymous session is through the gate.
         bot(
           gated
-            ? 'You confirmed you are 18+. Enter πroka to continue.'
-            : 'Welcome back. You are in as an anonymous guest.',
+            ? t('anonConfirmedEnter')
+            : t('anonWelcomeBack'),
           () => {
             setStep('done');
             setMode('done');
@@ -134,13 +140,13 @@ export function SignupChat({
         );
       } else {
         bot(
-          'Last step: a quick on-device face check to estimate your age. The image is never stored.',
+          t('faceStep'),
           () => setStep('face'),
           400,
         );
       }
     },
-    [bot, gated],
+    [bot, gated, t, consentIntro],
   );
 
   /**
@@ -157,12 +163,12 @@ export function SignupChat({
     (s: Session) => {
       setSession(s);
       bot(
-        'Create your free account to keep your chats, photos and connections for next time, on any device. Pick how you want to create it.',
+        t('signupIntro'),
         () => setStep('ask'),
         400,
       );
     },
-    [bot],
+    [bot, t],
   );
 
   /** Resume on mount (OAuth / magic-link return, or a gate redirect). */
@@ -176,7 +182,7 @@ export function SignupChat({
       } else if (authError) {
         // A failed OAuth / magic-link return: say what went wrong instead of silently showing the welcome.
         bot(
-          `That sign-in didn't complete (${authError}). Pick an option below to try again.`,
+          t('signinFailed', { error: authError }),
           () => setStep('ask'),
           400,
         );
@@ -187,7 +193,7 @@ export function SignupChat({
     return () => {
       cancelled = true;
     };
-  }, [resume, startSignup, signup, authError, bot, router]);
+  }, [resume, startSignup, signup, authError, bot, router, t]);
 
   useEffect(() => {
     const s = scrollRef.current;
@@ -214,12 +220,12 @@ export function SignupChat({
   // A pick needs no bot reply: the tap itself is the message, and the action button that
   // appears under it says what happens next. Straight to the action, no staged typing wait.
   const pick = (p: Pick) => {
-    setMessages((m) => [...m, { id: Date.now(), isUser: true, text: PICK_LABEL[p], time: now() }]);
+    setMessages((m) => [...m, { id: Date.now(), isUser: true, text: pickLabel[p], time: now() }]);
     setProvider(p);
     setStep('action');
   };
 
-  const toConsent = (prov: AuthProvider) => bot(CONSENT_INTRO[prov], () => setStep('consent'), 400);
+  const toConsent = (prov: AuthProvider) => bot(consentIntro[prov], () => setStep('consent'), 400);
 
   const act = async () => {
     const p = provider;
@@ -235,7 +241,7 @@ export function SignupChat({
         // Supabase mode navigates away to the provider; we resume on return via fetchSession().
       } else if (p === 'email') {
         bot(
-          "What's your email?",
+          t('askEmail'),
           () => {
             setStep('done');
             setMode('email');
@@ -263,28 +269,28 @@ export function SignupChat({
   };
 
   const send = async () => {
-    const t = input.trim();
-    if (!t) return;
+    const text = input.trim();
+    if (!text) return;
     setInput('');
     if (mode === 'email') {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t))
-        return say(t, "That doesn't look like an email. Try again?", () => setStep('done'));
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text))
+        return say(text, t('emailInvalid'), () => setStep('done'));
       try {
         setStep('wait');
-        setMessages((m) => [...m, { id: Date.now(), isUser: true, text: t, time: now() }]);
-        await signInWithMagicLink(t, '/');
+        setMessages((m) => [...m, { id: Date.now(), isUser: true, text, time: now() }]);
+        await signInWithMagicLink(text, '/');
         if (isDemoClient()) {
           setSession(await fetchSession());
           setMode('auth');
           bot(
-            'Link confirmed (demo). Two quick confirmations. πroka is adults only.',
+            t('demoLinkConfirmed'),
             () => setStep('consent'),
             400,
           );
         } else {
           setMode('auth');
           bot(
-            "Link sent — it expires in 15 minutes. Open it on this device and we'll pick up right here.",
+            t('linkSent'),
             () => setStep('emailWait'),
             900,
           );
@@ -295,11 +301,11 @@ export function SignupChat({
       }
     } else if (step === 'done')
       say(
-        t,
-        'You are in. Anything on your profile can be set or changed any time under Me, Edit profile.',
+        text,
+        t('doneReply'),
         () => setStep('done'),
       );
-    else say(t, "Happy to chat once you're in. How would you like to continue?", () => setStep('ask'));
+    else say(text, t('askReply'), () => setStep('ask'));
   };
 
   // The visible human check gates only the anonymous path through the consent card. Google and
@@ -321,8 +327,8 @@ export function SignupChat({
         // ID verification belongs to registration only. An anonymous visitor who confirmed 18+
         // and passed the human check goes straight in, with photos locked as always.
         say(
-          "I'm 18+ and I accept the terms",
-          'You are in. Photos stay locked for anonymous visits. Register and verify your ID to unlock them.',
+          t('consentEcho'),
+          t('consentAnonDone'),
           () => {
             setStep('done');
             setMode('done');
@@ -331,8 +337,8 @@ export function SignupChat({
         );
       } else {
         say(
-          "I'm 18+ and I accept the terms",
-          'Last step: a quick on-device face check to estimate your age. The image is never stored.',
+          t('consentEcho'),
+          t('faceStep'),
           () => setStep('face'),
           500,
         );
@@ -341,7 +347,7 @@ export function SignupChat({
       // Back to the consent card, not the start: the checkboxes and the human check stay
       // done, so Continue is an immediate one-tap retry and nothing is silently lost.
       bot(
-        e instanceof Error ? e.message : 'Something went wrong. Tap Continue to try again.',
+        e instanceof Error ? e.message : t('consentRetry'),
         () => setStep('consent'),
         500,
       );
@@ -354,7 +360,7 @@ export function SignupChat({
       later(
         () =>
           bot(
-            "Age check passed — you're verified 18+. Welcome to πroka.",
+            t('agePassed'),
             () => {
               setStep('done');
               setMode('done');
@@ -372,7 +378,7 @@ export function SignupChat({
     timers.current = [];
     await signOut().catch(() => {});
     setSession(null);
-    setMessages([WELCOME]);
+    setMessages([welcome()]);
     setStep('ask');
     setProvider(null);
     setMode('auth');
@@ -398,8 +404,8 @@ export function SignupChat({
   };
 
   const emailLink = async () => {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cEmail.trim())) return setCErr('Enter a valid email address.');
-    setCBusy('Sending link…');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cEmail.trim())) return setCErr(ta('validEmail'));
+    setCBusy('sending');
     setCErr('');
     try {
       await signInWithMagicLink(cEmail.trim(), '/');
@@ -408,12 +414,12 @@ export function SignupChat({
       setCSent(true);
     } catch (e) {
       setCBusy('');
-      setCErr(e instanceof Error ? e.message : 'Could not send the link.');
+      setCErr(e instanceof Error ? e.message : t('couldNotSendLink'));
     }
   };
 
   const passkeyLogin = async () => {
-    setCBusy(`Opening ${bioLabel}…`);
+    setCBusy('opening');
     setCErr('');
     try {
       await signInWithPasskey();
@@ -421,11 +427,11 @@ export function SignupChat({
     } catch (e) {
       setCBusy('');
       const msg = e instanceof Error ? e.message : '';
-      if (msg !== 'Cancelled.') setCErr(msg || `Could not sign in with ${bioLabel}.`);
+      if (msg !== 'Cancelled.') setCErr(msg || t('couldNotSignInWith', { label: bioLabel }));
     }
   };
   const classicOAuth = async (p: 'google' | 'facebook') => {
-    setCBusy(p === 'facebook' ? 'Connecting to Facebook…' : 'Connecting to Google…');
+    setCBusy(p);
     setCErr('');
     try {
       await signInWithOAuth(p, '/');
@@ -437,7 +443,7 @@ export function SignupChat({
       }
     } catch (e) {
       setCBusy('');
-      setCErr(e instanceof Error ? e.message : 'Could not sign in.');
+      setCErr(e instanceof Error ? e.message : t('couldNotSignIn'));
     }
   };
 
@@ -517,7 +523,7 @@ export function SignupChat({
               <Wordmark size={18} />
               <span className="flex items-center gap-1.5 text-[12px] text-green">
                 <span className="h-[7px] w-[7px] animate-[piPulseSm_2s_infinite] rounded-full bg-green" />
-                Online
+                {t('online')}
               </span>
             </div>
           </div>
@@ -526,8 +532,8 @@ export function SignupChat({
               <button
                 type="button"
                 onClick={restart}
-                title="Start over"
-                aria-label="Start over"
+                title={t('startOver')}
+                aria-label={t('startOver')}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-line-2 bg-white/5 text-fg-3 transition-colors hover:border-[rgba(1,251,157,0.45)] hover:text-fg"
               >
                 <svg
@@ -555,7 +561,7 @@ export function SignupChat({
                 }}
                 className="h-10 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(1,251,157,0.5)]"
               >
-                Log in
+                {t('logIn')}
               </button>
             ) : (
               <button
@@ -564,7 +570,7 @@ export function SignupChat({
                 className="flex h-10 items-center gap-1.5 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(1,251,157,0.5)]"
               >
                 <ChevronLeftIcon size={12} />
-                Back to chat
+                {t('backToChat')}
               </button>
             )}
           </div>
@@ -610,14 +616,14 @@ export function SignupChat({
                     onClick={() => pick('google')}
                     className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn bg-white text-[14px] font-semibold text-ink-950 transition-colors hover:bg-fg"
                   >
-                    <span className="text-[16px] font-bold">G</span>Continue with Google
+                    <span className="text-[16px] font-bold">G</span>{t('continueGoogle')}
                   </button>
                   <button
                     type="button"
                     onClick={() => pick('facebook')}
                     className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn border border-[rgba(1,251,157,0.35)] bg-white/[0.05] text-[14px] font-semibold text-fg transition-colors hover:border-[rgba(1,251,157,0.55)]"
                   >
-                    <span className="text-[16px] font-bold">f</span>Continue with Facebook
+                    <span className="text-[16px] font-bold">f</span>{t('continueFacebook')}
                   </button>
                   <button
                     type="button"
@@ -637,7 +643,7 @@ export function SignupChat({
                       <rect x="3" y="5" width="18" height="14" rx="2" />
                       <path d="m3 7 9 6 9-6" />
                     </svg>
-                    Continue with email
+                    {t('continueEmail')}
                   </button>
                   {/* In create-account mode the visitor already IS anonymous; offering
                       "Stay anonymous" there would loop them back to the guest state
@@ -648,7 +654,7 @@ export function SignupChat({
                       onClick={() => pick('anon')}
                       className="tap-link self-center text-[13px] font-medium text-fg-3 transition-colors hover:text-fg"
                     >
-                      Stay anonymous →
+                      {t('stayAnonymous')}
                     </button>
                   )}
                 </div>
@@ -658,12 +664,12 @@ export function SignupChat({
                 <div className="flex animate-[piIn_.5s_ease-out_both] flex-col gap-2 pl-[38px]">
                   {provider === 'google' && (
                     <ActionButton onClick={act} variant="white">
-                      <span className="text-[16px] font-bold">G</span>Continue with Google
+                      <span className="text-[16px] font-bold">G</span>{t('continueGoogle')}
                     </ActionButton>
                   )}
                   {provider === 'facebook' && (
                     <ActionButton onClick={act} variant="subtle">
-                      <span className="text-[16px] font-bold">f</span>Continue with Facebook
+                      <span className="text-[16px] font-bold">f</span>{t('continueFacebook')}
                     </ActionButton>
                   )}
                   {provider === 'email' && (
@@ -681,7 +687,7 @@ export function SignupChat({
                         <rect x="3" y="5" width="18" height="14" rx="2" />
                         <path d="m3 7 9 6 9-6" />
                       </svg>
-                      Use Email Instead
+                      {t('useEmailInstead')}
                     </ActionButton>
                   )}
                   {provider === 'anon' && (
@@ -700,7 +706,7 @@ export function SignupChat({
                         <path d="m3 3 18 18" />
                         <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
                       </svg>
-                      Continue Anonymously
+                      {t('continueAnonymously')}
                     </ActionButton>
                   )}
                   <button
@@ -711,7 +717,7 @@ export function SignupChat({
                     }}
                     className="self-center p-1.5 text-[12px] font-medium text-fg-3 hover:text-fg"
                   >
-                    Choose another way
+                    {t('chooseAnother')}
                   </button>
                 </div>
               )}
@@ -733,13 +739,15 @@ export function SignupChat({
 
               {view === 'chat' && step === 'consent' && !typing && (
                 <div className="ml-[38px] flex animate-[piIn_.45s_ease-out_both] flex-col gap-3.5 rounded-[18px] border border-line-2 bg-white/5 p-4">
-                  <ConsentRow checked={ageOk} onToggle={() => setAgeOk((v) => !v)}>
-                    <span className="font-semibold">I&apos;m 18 or older.</span> πroka is for adults only.
+                  <ConsentRow checked={ageOk} onToggle={() => setAgeOk((v) => !v)} confirmLabel={t('consentConfirmAria')}>
+                    <span className="font-semibold">{t('consentAgeLead')}</span> {t('consentAgeTail')}
                   </ConsentRow>
-                  <ConsentRow checked={termsOk} onToggle={() => setTermsOk((v) => !v)}>
-                    I accept the <PolicyLink href="/help/terms">Terms of Service</PolicyLink>,{' '}
-                    <PolicyLink href="/help/privacy">Privacy Policy</PolicyLink> and{' '}
-                    <PolicyLink href="/help/guidelines">Community Guidelines</PolicyLink>.
+                  <ConsentRow checked={termsOk} onToggle={() => setTermsOk((v) => !v)} confirmLabel={t('consentConfirmAria')}>
+                    {t.rich('consentTerms', {
+                      terms: (chunks) => <PolicyLink href="/help/terms">{chunks}</PolicyLink>,
+                      privacy: (chunks) => <PolicyLink href="/help/privacy">{chunks}</PolicyLink>,
+                      guidelines: (chunks) => <PolicyLink href="/help/guidelines">{chunks}</PolicyLink>,
+                    })}
                   </ConsentRow>
                   {isAnonGate && ageOk && termsOk && (
                     <HumanCheck onPassed={() => setHumanOk(true)} />
@@ -750,16 +758,16 @@ export function SignupChat({
                     disabled={!(ageOk && termsOk && (!isAnonGate || humanOk))}
                     className="btn-primary-glow h-11 rounded-input text-[14px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:text-fg-4"
                   >
-                    Continue
+                    {t('continue')}
                   </button>
                 </div>
               )}
 
               {showFace && (
                 <div className="ml-[38px] flex animate-[piIn_.45s_ease-out_both] flex-col items-center gap-2.5 rounded-[18px] border border-line-2 bg-white/5 px-4 py-5 text-center">
-                  <span className="text-[15px] font-semibold">Verify you are 18+</span>
+                  <span className="text-[15px] font-semibold">{t('faceTitle')}</span>
                   <span className="max-w-[270px] text-[12px] leading-[1.5] text-fg-3">
-                    A quick selfie confirms your age. If it&apos;s unclear, we&apos;ll ask for a photo ID. We keep only the result.
+                    {t('faceBody')}
                   </span>
                   <AgeCheck onVerified={handleAgeVerified} />
                 </div>
@@ -773,7 +781,7 @@ export function SignupChat({
                   onClick={enterApp}
                   className="btn-primary-glow flex h-[46px] w-full items-center justify-center gap-2 rounded-btn text-[14px] font-semibold text-ink-950"
                 >
-                  Enter πroka →
+                  {t('enterLabel')}
                 </button>
               </div>
             )}
@@ -784,11 +792,11 @@ export function SignupChat({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && send()}
-                placeholder={mode === 'email' ? 'you@email.com' : 'Type a message…'}
+                placeholder={mode === 'email' ? t('emailPlaceholder') : t('messagePlaceholder')}
                 type={mode === 'email' ? 'email' : 'text'}
                 inputMode={mode === 'email' ? 'email' : 'text'}
                 autoComplete={mode === 'email' ? 'email' : 'off'}
-                aria-label={mode === 'email' ? 'Your email' : 'Message'}
+                aria-label={mode === 'email' ? t('emailAria') : t('messageAria')}
                 className="h-[46px] min-w-0 flex-1 rounded-btn border border-[rgba(255,255,255,0.08)] bg-black/[0.28] px-4 text-[14px] text-fg outline-none transition-colors placeholder:text-fg-4 focus:border-[rgba(1,251,157,0.5)]"
               />
               <button
@@ -796,15 +804,15 @@ export function SignupChat({
                 onClick={send}
                 className="btn-secondary h-[46px] px-5 text-[14px] font-semibold"
               >
-                Send
+                {t('send')}
               </button>
             </div>
           </>
         ) : (
           <div className="relative flex min-h-0 flex-1 animate-[piIn_.45s_ease-out_both] flex-col gap-3.5 overflow-y-auto px-5 pb-[22px] pt-6 lg:flex-none lg:overflow-visible">
             <div className="flex flex-col gap-1">
-              <span className="text-[20px] font-semibold tracking-[-0.02em]">Log in</span>
-              <span className="text-[13px] text-fg-3">Welcome back. No password needed.</span>
+              <span className="text-[20px] font-semibold tracking-[-0.02em]">{t('logIn')}</span>
+              <span className="text-[13px] text-fg-3">{t('classicSub')}</span>
             </div>
             {canPasskey && (
               <button
@@ -816,24 +824,26 @@ export function SignupChat({
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
                   <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9.5 16a3.5 3.5 0 0 0 5 0" />
                 </svg>
-                {cBusy.startsWith('Opening') ? cBusy : `Sign in with ${bioLabel}`}
+                {cBusy === 'opening' ? t('openingWith', { label: bioLabel }) : t('signInWith', { label: bioLabel })}
               </button>
             )}
             {cSent ? (
               <div className="flex flex-col gap-1 rounded-card border border-line-2 bg-white/[0.04] p-3.5">
-                <span className="text-[14px] font-semibold">Check your inbox</span>
+                <span className="text-[14px] font-semibold">{t('checkInbox')}</span>
                 <span className="text-[12px] text-fg-3">
-                  We sent a sign-in link to <span className="text-fg">{cEmail.trim()}</span>. Open it on this
-                  device. It expires in 15 minutes.
+                  {t.rich('sentLinkTo', {
+                    email: cEmail.trim(),
+                    emailTag: (chunks) => <span className="text-fg">{chunks}</span>,
+                  })}
                 </span>
                 <button type="button" onClick={() => setCSent(false)} className="mt-1 self-start text-[12px] text-green">
-                  Use a different email
+                  {t('differentEmail')}
                 </button>
               </div>
             ) : (
               <>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[12px] text-fg-3">Email</span>
+                  <span className="text-[12px] text-fg-3">{t('emailLabel')}</span>
                   <input
                     type="email"
                     value={cEmail}
@@ -843,7 +853,7 @@ export function SignupChat({
                     }}
                     onKeyDown={(e) => e.key === 'Enter' && emailLink()}
                     autoComplete="email webauthn"
-                    placeholder="you@email.com"
+                    placeholder={t('emailPlaceholder')}
                     className="input"
                   />
                 </label>
@@ -853,7 +863,7 @@ export function SignupChat({
                   disabled={Boolean(cBusy)}
                   className="btn-primary-glow flex h-[52px] items-center justify-center rounded-btn text-[15px] font-semibold text-ink-950 disabled:opacity-70"
                 >
-                  {cBusy === 'Sending link…' ? cBusy : 'Email me a sign-in link'}
+                  {cBusy === 'sending' ? t('sendingLink') : t('emailLinkCta')}
                 </button>
               </>
             )}
@@ -864,7 +874,7 @@ export function SignupChat({
             )}
             <div className="flex items-center gap-3 text-[12px] text-fg-4">
               <span className="h-px flex-1 bg-line-2" />
-              or
+              {t('orDivider')}
               <span className="h-px flex-1 bg-line-2" />
             </div>
             <div className="grid grid-cols-1 gap-2">
@@ -884,13 +894,13 @@ export function SignupChat({
               </button>
             </div>
             <div className="text-center text-[12px] text-fg-3">
-              New to πroka?{' '}
+              {t('newTo')}{' '}
               <button
                 type="button"
                 onClick={() => setView('chat')}
                 className="font-medium text-fg hover:text-green"
               >
-                Create account
+                {t('createAccount')}
               </button>
             </div>
           </div>
@@ -936,10 +946,12 @@ function ActionButton({
 function ConsentRow({
   checked,
   onToggle,
+  confirmLabel,
   children,
 }: {
   checked: boolean;
   onToggle: () => void;
+  confirmLabel: string;
   children: React.ReactNode;
 }) {
   // The row is a div, never a <button>: the policy links inside the label are anchors, and an
@@ -951,7 +963,7 @@ function ConsentRow({
         type="button"
         role="checkbox"
         aria-checked={checked}
-        aria-label="Confirm"
+        aria-label={confirmLabel}
         onClick={onToggle}
         className="shrink-0"
       >

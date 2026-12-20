@@ -55,6 +55,7 @@ export function PushToggle() {
         type="button"
         role="switch"
         aria-checked={enabled}
+        aria-label={t('pushHeading')}
         disabled={!supported || denied || busy}
         onClick={toggle}
         className={`tap-hit h-7 w-12 shrink-0 rounded-chip border transition-colors disabled:opacity-40 ${
