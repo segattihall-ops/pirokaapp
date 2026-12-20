@@ -20,6 +20,11 @@ export const HELP_SECTIONS = {
     title: 'Privacy Policy',
     blurb: 'How πroka handles your data.',
   },
+  'ambassador-terms': {
+    group: 'Policies',
+    title: 'Ambassador Terms & Rules',
+    blurb: 'How the Ambassador Program works and what it asks of you.',
+  },
   '2257': {
     group: 'Policies',
     title: '18 U.S.C. § 2257',
@@ -38,6 +43,7 @@ export const HELP_SLUGS: HelpSlug[] = [
   'safety',
   'terms',
   'privacy',
+  'ambassador-terms',
   '2257',
 ];
 export const isHelpSlug = (s: string): s is HelpSlug => s in HELP_SECTIONS;

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import { HELP_CONTENT } from '@/lib/help-content';
+import { HELP_SECTIONS, HELP_SLUGS } from '@/lib/help';
 
 const terms = HELP_CONTENT.terms;
 const termsText = [terms.meta, ...terms.sections.flatMap((section) => [section.heading, section.body])].join(
@@ -62,6 +63,40 @@ describe('2257 custodian', () => {
       /\d{1,5}\s+\w+\s+(Street|St|Drive|Dr|Avenue|Ave|Road|Rd|Boulevard|Blvd)/i.test(custodian.body),
       false,
     );
+  });
+});
+
+describe('Ambassador Terms & Rules', () => {
+  const doc = HELP_CONTENT['ambassador-terms'];
+  const text = [doc.meta, ...doc.sections.flatMap((section) => [section.heading, section.body])].join('\n');
+
+  test('is registered in Policies under the legal pages with the version line', () => {
+    assert.equal(HELP_SECTIONS['ambassador-terms'].group, 'Policies');
+    assert.equal(HELP_SECTIONS['ambassador-terms'].title, 'Ambassador Terms & Rules');
+    assert.ok(HELP_SLUGS.includes('ambassador-terms'));
+    assert.equal(doc.title, 'Ambassador Terms & Rules');
+    assert.equal(doc.meta, 'Version 1.0 — December 19, 2026');
+    assert.equal(doc.draft, false);
+    assert.equal(text.toLowerCase().includes('piroka.app'), false);
+  });
+
+  test('keeps the Section 2 ID verification rule word for word', () => {
+    assert.match(text, /Have completed Piroka's ID verification \(Didit\) successfully on that account\./);
+    assert.match(text, /Test access alone does not make you an active ambassador\./);
+    assert.match(text, /operated by X RankFlow Media Group LLC/i);
+  });
+
+  test('keeps the Section 5 ladder table and the founding offer', () => {
+    const s5 = doc.sections.find((section) => section.heading === '5. Referral rules');
+    assert.ok(s5);
+    assert.deepEqual(s5.table?.head, ['Confirmed referrals', 'Reward']);
+    assert.deepEqual(s5.table?.rows, [
+      ['1', 'Behind-the-scenes updates'],
+      ['3', 'Early beta window'],
+      ['5', 'Founder onboarding'],
+      ['10', 'Founding member status'],
+    ]);
+    assert.match(text, /receives 2 months of Plus free when the city opens, with no card required/);
   });
 });
 

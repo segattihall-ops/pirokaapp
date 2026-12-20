@@ -6,6 +6,7 @@ type Ambassador = {
   id: string;
   city: string;
   status: 'open' | 'active' | 'declined' | 'removed' | string;
+  source?: string;
   created_at: string;
 };
 
@@ -14,12 +15,17 @@ type Ambassador = {
 const isLive = (s: string) => s === 'open' || s === 'active';
 
 /**
- * ME → Become an ambassador. Reads GET /api/ambassadors for the member's own status; when there is no
- * live application/role it shows an apply form that POSTs city/hours/why. Ambassadors help moderate and
- * welcome newcomers in their city; approval is handled in the admin console.
+ * ME → Ambassador. Reads GET /api/ambassadors for the member's own status.
+ *
+ * Founding members (source 'waitlist') never see the application form: their founding waitlist
+ * email is the association itself. They see their founding state instead, pending ID
+ * verification until Didit is complete, then pending activation. Everyone else sees the apply
+ * form, which POSTs city/hours/why. Approval is handled in the admin console, and activation
+ * requires completed ID verification.
  */
 export function AmbassadorApply() {
   const [amb, setAmb] = useState<Ambassador | null | undefined>(undefined); // undefined = loading
+  const [idVerified, setIdVerified] = useState(false);
   const [open, setOpen] = useState(false);
   const [city, setCity] = useState('');
   const [hours, setHours] = useState('');
@@ -31,7 +37,10 @@ export function AmbassadorApply() {
   const load = useCallback(() => {
     fetch('/api/ambassadors', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { ambassador: null }))
-      .then((j) => setAmb(j.ambassador ?? null))
+      .then((j) => {
+        setAmb(j.ambassador ?? null);
+        setIdVerified(j.idVerified === true);
+      })
       .catch(() => setAmb(null));
   }, []);
   useEffect(load, [load]);
@@ -61,6 +70,7 @@ export function AmbassadorApply() {
   };
 
   const live = amb && isLive(amb.status);
+  const founding = amb?.source === 'waitlist';
 
   return (
     <div className="glass flex flex-col gap-2 rounded-card px-4 py-3">
@@ -72,7 +82,7 @@ export function AmbassadorApply() {
               amb.status === 'active' ? 'bg-sel-fill text-green' : 'text-warning'
             }`}
           >
-            {amb.status === 'active' ? 'Active' : 'Under review'}
+            {amb.status === 'active' ? 'Active' : founding ? 'Founding ambassador' : 'Under review'}
           </span>
         )}
       </div>
@@ -82,6 +92,20 @@ export function AmbassadorApply() {
       ) : amb && amb.status === 'active' ? (
         <p className="text-[13px] leading-[1.5] text-fg-2">
           You&apos;re an ambassador for {amb.city}. Thank you for keeping πroka safe and welcoming.
+        </p>
+      ) : founding && amb && amb.status === 'open' && !idVerified ? (
+        <p className="text-[13px] leading-[1.5] text-fg-2">
+          You are a founding ambassador for {amb.city} through the founding waitlist. Your badge and
+          the priority report channel activate once you complete ID verification (Didit).
+        </p>
+      ) : founding && amb && amb.status === 'open' ? (
+        <p className="text-[13px] leading-[1.5] text-fg-2">
+          You are a founding ambassador for {amb.city} through the founding waitlist. Your ID
+          verification is complete, and the Piroka team is confirming your activation.
+        </p>
+      ) : founding && amb ? (
+        <p className="text-[13px] leading-[1.5] text-fg-2">
+          Your founding ambassador association for {amb.city} is not active right now.
         </p>
       ) : amb && amb.status === 'open' ? (
         <p className="text-[13px] leading-[1.5] text-fg-2">
@@ -97,6 +121,7 @@ export function AmbassadorApply() {
 
       {amb !== undefined &&
         !live &&
+        !founding &&
         (!open ? (
           <button
             type="button"
@@ -147,6 +172,16 @@ export function AmbassadorApply() {
                 {err}
               </p>
             )}
+            <p className="text-[12px] leading-[1.5] text-fg-4">
+              Read the{' '}
+              <a href="/help/ambassador-terms" className="underline hover:text-fg-2">
+                Ambassador Terms & Rules
+              </a>{' '}
+              before you apply.
+            </p>
+            <p className="text-[12px] leading-[1.5] text-fg-4">
+              ID verification (Didit) is required before ambassador activation.
+            </p>
             <div className="flex gap-2">
               <button
                 type="button"

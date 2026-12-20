@@ -8,6 +8,7 @@ import { HelpCenter } from '@/components/help/help-center';
 import { SupportChat } from '@/components/help/support-chat';
 import { AccountStanding } from '@/components/help/account-standing';
 import { ReportForm } from '@/components/help/report-form';
+import { HelpBody } from '@/components/help/help-body';
 
 type Props = { params: { slug: string } };
 
@@ -97,9 +98,7 @@ export default function HelpPage({ params }: Props) {
               {doc.sections.map((sec) => (
                 <section key={sec.heading} className="flex flex-col gap-2 pt-2">
                   <h2 className="text-[17px] font-semibold">{sec.heading}</h2>
-                  <p className="max-w-[68ch] text-[15px] leading-[1.65] text-fg-2 [text-wrap:pretty]">
-                    {sec.body}
-                  </p>
+                  <HelpBody body={sec.body} table={sec.table} />
                 </section>
               ))}
             </>

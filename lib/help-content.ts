@@ -7,7 +7,12 @@
 
 import { CONTACT_EMAIL } from '@/lib/contact';
 
-export type Section = { heading: string; body: string };
+export type Section = {
+  heading: string;
+  body: string;
+  /** Optional table rendered where the body carries a [[table]] line (Ambassador ladder). */
+  table?: { head: string[]; rows: string[][] };
+};
 export type Content = {
   title: string;
   meta: string;
@@ -184,6 +189,132 @@ export const HELP_CONTENT: Record<string, Content> = {
         body: 'Download everything we hold, correct it, or delete it from ME → Privacy. We follow GDPR, LGPD and US state privacy laws.',
       },
       { heading: 'Contact', body: CONTACT_EMAIL.privacy },
+    ],
+  },
+  'ambassador-terms': {
+    title: 'Ambassador Terms & Rules',
+    meta: 'Version 1.0 — December 19, 2026',
+    draft: false,
+    sections: [
+      {
+        heading: 'Introduction',
+        body: `Operated by X RankFlow Media Group LLC. Questions: support@pirokaapp.com
+
+These terms govern the Piroka Ambassador Program. They sit under Piroka's Terms of Use and Privacy Policy. If anything here conflicts with those documents, the Terms of Use and Privacy Policy win.`,
+      },
+      {
+        heading: '1. What the program is',
+        body: `Piroka is an adults-only (18+) social discovery app, launching city by city. The Ambassador Program is how the first members of each city help test the app and keep it honest before and during that city's opening.
+
+Founding ambassadors come from the waitlist itself. The people who signed up early for a city are its first ambassadors. There is no separate public application round for founding ambassadors.
+
+This is a closed beta testing program. It is not a public launch, and being an ambassador does not mean your city has opened. A city opens when its founding list reaches 300 verified profiles.
+
+The heart of the program is safety. Piroka is built around verified profiles, active moderation, and a community that watches together. Ambassadors are the community part of that. The program promises a process (verification, fast reporting, answered reports), never absolute safety, and ambassadors must never promise absolute safety either.`,
+      },
+      {
+        heading: '2. Eligibility',
+        body: `To be an **active** ambassador, you must meet all four of these:
+
+1. Be 18 years of age or older.
+2. Be on the Piroka founding waitlist for your city.
+3. Have a registered Piroka account. Anonymous use does not count.
+4. Have completed Piroka's ID verification (Didit) successfully on that account.
+
+**Test access alone does not make you an active ambassador.** You may receive test access as a waitlist signup before your verification is complete. Your ambassador status, your badge, and your access to the priority report channel activate only after your ID verification is completed and your activation is confirmed by the Piroka team.
+
+Ambassador status is personal. It belongs to the verified person on the account, and it cannot be lent, transferred, or sold.`,
+      },
+      {
+        heading: '3. What an ambassador does',
+        body: `As an active ambassador, you agree to:
+
+- **Test your city.** Use the beta like a real user: the map, your profile, chat, and the safety features. Follow the test scripts and checklists we send (for example: enter anonymously first, run the age check, build your profile, test what anonymous visitors can and cannot do).
+- **Report bugs.** Tell us what breaks, what is slow, and what is confusing, with enough detail for us to reproduce it.
+- **Flag fake and scam profiles.** When you see a profile that looks fake, uses stolen photos, asks for money, or follows a scam pattern you recognize, report it through the priority channel and add the context only a local would know.
+- **Give direct feedback** on verification and moderation: what works, what gets in the way, and what scams in your city actually look like right now.
+- **Share your personal referral link and the referral copy we provide**, following the referral rules in Section 5.`,
+      },
+      {
+        heading: '4. What an ambassador is not',
+        body: `- **You are not a moderator.** You never decide anything about another user, and you never ban, suspend, warn, or discipline anyone. You report and give context. Piroka's moderation team reviews and acts.
+- **Reports are always private.** You must never publicly expose a user you reported: no posts, no stories, no group chats, no screenshots naming them, no warnings to other users identifying them.
+- **You have no access to other users' private data** beyond what the app normally shows you, and no access to moderation tools, queues, or internal systems.
+- You do not speak for Piroka. Section 7 covers this in full.`,
+      },
+      {
+        heading: '5. Referral rules',
+        body: `Your personal referral link is the only referral tool you may use.
+
+- **Personal link only.** Share your own link and the referral copy provided in the app. Do not use anyone else's link, and do not alter the link or the copy to change what it promises.
+- **No spam.** No mass unsolicited messages, no posting your link where the venue or community does not allow promotion, and no automated sending of any kind.
+- **No fake signups.** Referrals must be real people who sign up themselves, with their own information and their own consent.
+- **No self-referral.** You cannot refer yourself, a second account of yours, or accounts you control.
+- **No bots, no bought lists.** No automated traffic, no purchased contact lists, no paid signup services, and no paying people to sign up.
+- **No misleading claims.** Do not promise anything Piroka has not published: no invented user counts, no launch dates we have not announced, no features that are not live, and no claim that Piroka is completely safe.
+
+**The ladder.** Confirmed referrals (real signups through your link, from people not already on the list) count toward the founding ladder:
+
+[[table]]
+
+**The founding offer.** Everyone who joins the founding list before their city opens receives 2 months of Plus free when the city opens, with no card required. This includes the people you refer.
+
+Rewards are access benefits only. They have no cash value and cannot be transferred or sold.
+
+**Fraud.** Fake, duplicate, or self-referrals do not count. Piroka may, after review, remove fraudulent referrals, correct your counts, and remove you from the Ambassador Program. A count corrected for fraud is final once the moderation team has reviewed it.`,
+        table: {
+          head: ['Confirmed referrals', 'Reward'],
+          rows: [
+            ['1', 'Behind-the-scenes updates'],
+            ['3', 'Early beta window'],
+            ['5', 'Founder onboarding'],
+            ['10', 'Founding member status'],
+          ],
+        },
+      },
+      {
+        heading: '6. Benefits',
+        body: `Active ambassadors receive access, never money:
+
+- The **ambassador/founding badge** on your profile.
+- The **priority report channel**: your reports go into a separate queue, ahead of ordinary reports, and every ambassador report gets an answer from the moderation team.
+- **Early access** to new cities and to safety features in testing.
+- **Plus extended while you stay active** in the program, on top of the founding offer of 2 months of Plus free, no card.
+
+This program creates no employment, no contractor relationship, no salary, no wages, no commission, and no equity. You are a volunteer beta tester and community member, and nothing in these terms makes you an employee, agent, or representative of X RankFlow Media Group LLC.`,
+      },
+      {
+        heading: '7. Conduct',
+        body: `- **Honest reports only.** Report what you genuinely saw. Do not fabricate reports, exaggerate evidence, or edit screenshots to mislead.
+- **No harassment.** Do not use the program, the priority channel, or your badge to target, follow, threaten, or pressure any user.
+- **No false reports or persecution.** Filing reports to settle a personal score, or reporting a person repeatedly without new evidence, is abuse of the channel.
+- **No sharing other users' private data.** Anything you learn about another user through the app stays in the app and in your private reports to us. Nowhere else.
+- **No public representation.** You may not present yourself as speaking for Piroka, give interviews or talk to press on Piroka's behalf, or make public announcements about Piroka, unless the Piroka team asks you to in writing first. Saying you are a founding ambassador and sharing your referral link is fine.
+- **No public claims.** Do not publish user counts, signup numbers, launch dates, or verification statistics for Piroka. If it is not in an official Piroka post, it is not yours to announce.
+- Follow Piroka's Terms of Use and Community Guidelines at all times. Breaking them breaks these terms too.`,
+      },
+      {
+        heading: '8. Privacy and safety',
+        body: `- The app's location privacy rules apply to you in full. Piroka displaces every public location point by a safety margin, and you must not try to defeat that: no working out or publishing another user's real location, home, or workplace.
+- **Never screenshot-and-share other profiles.** Do not capture another user's photos or profile and post or send them outside the app. The one exception is a screenshot attached to a private report to the moderation team, which stays inside that report.
+- **Confidentiality runs both ways.** We keep your reports private and never identify you as the reporter to the user you reported. You keep our beta communications, test scripts, and unreleased feature details private until they are public.
+- If someone threatens you, pressures you, or offers you money or favors connected to the program or to a report, stop and tell us at support@pirokaapp.com.`,
+      },
+      {
+        heading: '9. Activity and removal',
+        body: `- **Monthly review.** The program starts small: 3 to 5 ambassadors per city. We review activity monthly. Ambassadors who stay active keep their place. Ambassadors who have no program activity in a review month (no testing, no reports, no referral activity, no reply to our check-in) are treated as inactive, and inactive ambassadors free the slot for the next person on the city's list.
+- **Removal for abuse.** Abuse of the priority channel, false reports, harassment, fraud under Section 5, or breaking Section 7 or 8 means removal from the program, and we may also act on your Piroka account under the Terms of Use.
+- **We can change or end the program.** Piroka may change these terms, pause the program, or end it, following the notice rule in Section 10.
+- **You can leave anytime.** Write to support@pirokaapp.com and you are out, with no penalty. Leaving the program does not delete your Piroka account or your founding waitlist place unless you ask us to remove those too.
+- When your ambassador status ends, for any reason, the badge, the priority channel, and the extended Plus under Section 6 end with it. Benefits you already earned on the founding ladder (Section 5) are not taken back, except where they were obtained by fraud.`,
+      },
+      {
+        heading: '10. Acceptance and changes',
+        body: `- **How you accept.** Until the in-app acceptance is built, you accept these terms by replying to your ambassador invitation email confirming that you have read and agree to them. When the acceptance checkbox ships in the app (the ambassador flow lives in Me), accepting there replaces the email reply, and your status activates once your ID verification under Section 2 is complete.
+- **Version.** This is Version 1.0, dated December 19, 2026.
+- **Changes.** If we change these terms in a way that matters, we will email the new version to active ambassadors before it takes effect. Continuing in the program after a change takes effect means you accept the new terms. If you do not accept, you may leave under Section 9, with no penalty.
+- **Contact.** Anything about these terms or the program: support@pirokaapp.com.`,
+      },
     ],
   },
   safety: {

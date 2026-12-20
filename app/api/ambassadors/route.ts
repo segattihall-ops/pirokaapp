@@ -11,7 +11,7 @@ const Body = z.object({
   why: z.string().trim().min(10).max(1000),
 });
 
-/** GET: the signed-in member's own ambassador status (or null). */
+/** GET: the signed-in member's own ambassador status (or null), plus their ID verification state. */
 export async function GET() {
   const g = await requireUser();
   if (g.error) return g.error;
@@ -19,12 +19,17 @@ export async function GET() {
 
   const { data } = await supabaseAdmin
     .from('ambassadors')
-    .select('id, city, status, created_at')
+    .select('id, city, status, source, created_at')
     .eq('user_id', g.session.userId)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
-  return NextResponse.json({ ambassador: data ?? null });
+  const { data: u } = await supabaseAdmin
+    .from('users')
+    .select('age_verified')
+    .eq('id', g.session.userId)
+    .maybeSingle();
+  return NextResponse.json({ ambassador: data ?? null, idVerified: u?.age_verified === true });
 }
 
 /** POST: apply to become an ambassador. One live application/role per member. */
