@@ -45,7 +45,7 @@ export default function PlusPage() {
         <div className="flex flex-col gap-1.5">
           <h2 className="text-[20px] font-semibold">{PAID_PLAN_NAME}</h2>
           <p className="text-[14px] text-fg-2">
-            New subscribers start with {PLAN_TRIAL.label} free. Paying unlocks everything.
+            New subscribers start with {PLAN_TRIAL.label}. Paying unlocks everything.
           </p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2">
