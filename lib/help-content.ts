@@ -363,4 +363,197 @@ This program creates no employment, no contractor relationship, no salary, no wa
       },
     ],
   },
+  'california-privacy': {
+    title: "California Privacy Notice",
+    meta: "Last updated December 15, 2026",
+    draft: false,
+    sections: [
+      {
+        heading: "About this document",
+        body: `This notice supplements the πroka Privacy Policy. It applies only to people who live in California. It explains the personal information πroka collects, why πroka collects it, how long πroka keeps it, and the rights California law gives you. πroka is operated by X RankFlow Media Group LLC. When this notice says we, us, or our, it means X RankFlow Media Group LLC. When it says you, it means a California resident who uses the πroka website or waitlist.`,
+      },
+      {
+        heading: "1. Information we collect",
+        body: `We collect the categories below. We collect them directly from you, from your device, and from the services that help us run the site. Identifiers. Your name, email address, and account and device identifiers. Commercial information. Your paid plan status and payment status. We do not collect or store full card numbers. Internet activity. Pages you visit, how you use the site, and the city and map features you view. Geolocation. Your approximate location, such as your city. We do not collect your exact location unless you choose to share it. Inferences. Readiness and waitlist information we derive from the information above, such as your city and your place in line. Sensitive information. Where verification applies, a verification photo and identity information you choose to provide. We use this only to verify age and identity, and we do not use it for any other purpose.`,
+      },
+      {
+        heading: "2. Why we collect it",
+        body: `We collect this information to run the waitlist, to show city readiness, to verify age and identity, to prevent fraud and abuse, to answer your requests, to improve the site, and to meet our legal duties. We do not sell personal information, and we do not share personal information for cross context behavioral advertising.`,
+      },
+      {
+        heading: "3. How long we keep it",
+        body: `We keep personal information only as long as we need it for the purposes above. Waitlist information is kept while the waitlist is active and for a limited period after launch so we can open your city and answer questions about your place in line. Verification information is kept only as long as needed to complete verification and to meet our legal duties. Reports and enforcement records are kept for up to three years. After that, we delete personal information or make it anonymous, except where the law requires us to keep it longer.`,
+      },
+      {
+        heading: "4. Your California rights",
+        body: `If you live in California, you have the following rights. Right to know. You may ask what personal information we collect, the categories and sources of that information, why we collect it, and who we share it with. Right to delete. You may ask us to delete personal information we collected from you, subject to exceptions the law allows. Right to correct. You may ask us to correct personal information that is not accurate. Right to opt out of sale or sharing. We do not sell personal information and we do not share it for cross context behavioral advertising, so there is nothing to opt out of. If that changes, we will add a clear way to opt out. Right to limit use of sensitive information. We use sensitive information only to verify age and identity and to provide the service you asked for. You may ask us to limit any other use. Right to be free from discrimination. We will not treat you differently because you exercised a right under California law.`,
+      },
+      {
+        heading: "5. How to make a request",
+        body: `Send your request to support@pirokaapp.com and tell us that you are making a California privacy request. Include your name, the email address you used on the waitlist, and what you would like us to do. We will need to verify that the request comes from you, or from a person you have authorized in writing to act for you. If you use an authorized agent, we may ask for proof that you gave that person permission. We will respond promptly and within the time California law allows. If we need more time, we will tell you why.`,
+      },
+      {
+        heading: "6. Questions",
+        body: `If you have a question about this notice, write to support@pirokaapp.com. This notice is part of the πroka Privacy Policy. The Privacy Policy explains in more detail what we collect, how we use it, and how we protect it. If this notice and the Privacy Policy disagree about a California right, this notice controls for California residents.`,
+      },
+    ],
+  },
+  'cookies': {
+    title: "Cookie Use Policy",
+    meta: "Last updated December 15, 2026",
+    draft: false,
+    sections: [
+      {
+        heading: "About this document",
+        body: `This policy explains the cookies and similar technologies πroka uses on its website and in its app, what they do, and how you can control them. It sits beside the Privacy Policy. πroka is operated by X RankFlow Media Group LLC.`,
+      },
+      {
+        heading: "1. What cookies are",
+        body: `Cookies are small files that a website places on your device. They help a website remember you, remember your choices, and understand how people use the site. πroka also uses similar technologies, such as local storage and pixels, which work in a similar way.`,
+      },
+      {
+        heading: "2. Cookies \u03c0roka uses",
+        body: `πroka uses the following types of cookies. Strictly necessary cookies. These cookies are needed for the site to work. They remember your waitlist choices, keep the site secure, and help pages load correctly. You cannot turn these cookies off in your browser without breaking parts of the site. Preferences cookies. These cookies remember your choices, such as your city and your language, so you do not have to choose them again. Analytics and performance cookies. These cookies help us understand how people use πroka, which pages are popular, and where people have trouble. We use Google Analytics for this purpose. These cookies do not identify you by name. Advertising and marketing cookies. These cookies help us show πroka to people who may be interested in it, and to measure whether our advertising works. We use advertising cookies from Meta and Google for this purpose. These cookies may collect information about the pages you visit and the ads you see.`,
+      },
+      {
+        heading: "3. How long cookies last",
+        body: `Some cookies last only while you are on the site, and are deleted when you close your browser. Others stay on your device for a set period, so the site can remember you next time. You can see how long a cookie lasts in your browser settings.`,
+      },
+      {
+        heading: "4. How to control cookies",
+        body: `You can control cookies in your browser settings. Most browsers let you block cookies, delete cookies, or ask you before a cookie is placed. If you block cookies, some parts of πroka may not work as well. You can also opt out of Google Analytics by using the Google Analytics opt out tool in your browser. To opt out of advertising cookies from Meta and Google, use the controls those companies provide in your account settings or in your browser.`,
+      },
+      {
+        heading: "5. Changes to this policy",
+        body: `We may update this policy as πroka grows and as the cookies we use change. The current version will always be the version on this page. If you have a question about cookies, write to support@pirokaapp.com.
+
+This policy is working text. We may update it as πroka grows, and the current version will always be the version on this page.`,
+      },
+    ],
+  },
+  'copyright': {
+    title: "Copyright Policy",
+    meta: "Last updated December 15, 2026",
+    draft: false,
+    sections: [
+      {
+        heading: "About this document",
+        body: `πroka respects copyright. This policy explains how to report copyright infringement on πroka, how πroka handles a report, and what happens if you post content that infringes someone else’s copyright. It sits beside the Terms of Use. πroka is operated by X RankFlow Media Group LLC.`,
+      },
+      {
+        heading: "1. Do not post content you do not have the right to post",
+        body: `Post only content you created, content you have permission to post, or content the law allows you to post. Do not post photos, videos, text, music, or other work that belongs to someone else unless you have their permission. If you post content that infringes copyright, you are responsible for it, and we may remove it.`,
+      },
+      {
+        heading: "2. How to report infringement",
+        body: `If you believe content on πroka infringes your copyright, send a notice to legal@pirokaapp.com. Your notice must include the following. Your name, address, email address, and phone number, so we can contact you. A description of the copyrighted work you believe has been infringed, or a list of the works if more than one is involved. A link to the content on πroka that you believe infringes your work, or enough detail for us to find it. A statement that you believe in good faith that the use of the work is not authorized by the copyright owner, its agent, or the law. A statement, under penalty of perjury, that the information in your notice is accurate and that you are the copyright owner or are authorized to act for the owner. Your physical or electronic signature. We may ask for more information if your notice is not complete. A notice that does not include the information above may not be acted on.`,
+      },
+      {
+        heading: "3. What we do with a notice",
+        body: `We review notices promptly. If a notice is complete and appears valid, we will remove or disable access to the content named in the notice. We may also tell the member who posted the content that it was removed because of a copyright report. We keep a record of the notice and of what we removed.`,
+      },
+      {
+        heading: "4. Counter notice",
+        body: `If your content was removed because of a copyright notice and you believe it was removed by mistake, or that you had the right to post it, you may send a counter notice to legal@pirokaapp.com. Your counter notice must include the following. Your name, address, email address, and phone number. A link to the content that was removed, or enough detail for us to find it. A statement, under penalty of perjury, that you believe in good faith that the content was removed by mistake or because of a misidentification. A statement that you consent to the jurisdiction of the federal court in the district where you live, or, if you live outside the United States, in the district where πroka is based, and that you will accept service of process from the person who sent the original notice. Your physical or electronic signature. If we receive a valid counter notice, we may restore the content after 10 business days, unless the person who sent the original notice tells us that they have filed a court action to stop the infringement.`,
+      },
+      {
+        heading: "5. Repeat infringers",
+        body: `Members who repeatedly post content that infringes copyright may have their accounts suspended or removed. We decide what counts as repeat infringement based on the number of valid notices, the seriousness of the infringement, and the member’s history.`,
+      },
+      {
+        heading: "6. Questions",
+        body: `If you have a question about this policy, write to legal@pirokaapp.com. For other legal notices, write to the same address and tell us what the notice concerns.
+
+This policy is working text. We may update it as πroka grows, and the current version will always be the version on this page.`,
+      },
+    ],
+  },
+  'acceptable-use': {
+    title: "Acceptable Use Policy",
+    meta: "Last updated December 15, 2026",
+    draft: false,
+    sections: [
+      {
+        heading: "About this document",
+        body: `This policy explains what you may and may not do on πroka. It applies to the website, the waitlist, and the app. It sits beside the Terms of Use and the Community Guidelines. If this policy and the Terms disagree, the Terms control. πroka is operated by X RankFlow Media Group LLC.`,
+      },
+      {
+        heading: "1. Use \u03c0roka only as intended",
+        body: `Use πroka to join the waitlist, to learn about launch cities, and, when the app opens, to meet and talk with other adult members. Do not use πroka for any unlawful purpose. Do not use πroka to harass, threaten, or deceive anyone, or to post or send content that breaks the Community Guidelines.`,
+      },
+      {
+        heading: "2. One account per person",
+        body: `Create only one account for yourself. Do not create accounts for other people, and do not create extra accounts to get around a suspension, a ban, or a waitlist limit. Do not share your account, your password, or any verification code. Tell us at once if you think someone else has used your account.`,
+      },
+      {
+        heading: "3. No scraping, automation, or bulk collection",
+        body: `Do not collect information from πroka in bulk. Do not scrape, crawl, or harvest profiles, photos, messages, or waitlist data. Do not use bots, scripts, or automated tools to access, search, or interact with πroka. Do not use automated tools to create accounts, to send messages, or to join the waitlist. Do not test, probe, or scan πroka for security weaknesses without our written permission.`,
+      },
+      {
+        heading: "4. Do not interfere with the service",
+        body: `Do not try to break, overload, or disrupt πroka. Do not send viruses or other harmful code. Do not try to access parts of πroka that are not open to you, and do not try to get around any technical limit, filter, or security measure. Do not reverse engineer, copy, or resell πroka, and do not use πroka content for any commercial purpose without our written permission.`,
+      },
+      {
+        heading: "5. Keep content lawful and honest",
+        body: `Do not post or send content that is unlawful, false, or misleading. Do not post content that belongs to someone else without permission. Do not post spam, advertising, or commercial solicitations unless we have agreed to them in writing. Do not use πroka to promote another service in a way that misleads members or interferes with πroka.`,
+      },
+      {
+        heading: "6. Respect other members and the law",
+        body: `Do not use πroka to buy, sell, or promote illegal goods or services. Do not use πroka to arrange any unlawful act. Follow the law in your state and country, and follow the rules in the Terms of Use and the Community Guidelines.`,
+      },
+      {
+        heading: "7. What happens if you break this policy",
+        body: `If you break this policy, we may warn you, remove content, limit what you can do on πroka, suspend your account, or remove your account. We may also report unlawful activity to the police where the law requires it. Repeated or serious breaches may lead to permanent removal.`,
+      },
+      {
+        heading: "8. Report misuse",
+        body: `If you see misuse of πroka, report it in the app or write to support@pirokaapp.com. Include a link or a clear description of what happened. We review reports promptly and we do not share your identity with the person you reported.
+
+This policy is working text. We may update it as πroka grows, and the current version will always be the version on this page.`,
+      },
+    ],
+  },
+  'take-it-down': {
+    title: "Take It Down Policy",
+    meta: "Last updated December 15, 2026",
+    draft: false,
+    sections: [
+      {
+        heading: "About this document",
+        body: `If an intimate image or video of you has been shared on πroka without your consent, you can ask us to take it down. This policy explains how to make a request, what we do with it, and how we protect your privacy. πroka is operated by X RankFlow Media Group LLC.`,
+      },
+      {
+        heading: "1. What this policy covers",
+        body: `This policy covers intimate images and videos that show you, or that you appear in, and that were shared on πroka without your consent. It also covers other content that shows you without your consent, where the content is private or intimate in nature. You do not need to be a member of πroka to make a request. You can make a request for yourself, or for a person you are authorized to act for, such as a parent or guardian acting for a person under 18.`,
+      },
+      {
+        heading: "2. How to ask for removal",
+        body: `Use the report form at /help/report, or write to support@pirokaapp.com. Tell us your name, an email address where we can reach you, a link to the content or a clear description of it, your relationship to the content, and, where it applies, a statement that the content was shared without your consent. If you are asking for someone else, tell us who you are asking for and why you are authorized to act for them. Do not send us a copy of the intimate content unless we ask you to. A link or a description is enough to start a review.`,
+      },
+      {
+        heading: "3. What we do",
+        body: `We review every request promptly and act as quickly as we can. If the content shows an intimate image or video shared without consent, we will remove it. We will also remove copies of the same content that we can identify, and we will take action on the account that posted it, which may include a warning, a suspension, or a permanent removal. We will tell you when the content has been removed, or why we have not removed it. If we need more information, we will ask you for it, and we will keep your request open while we wait.`,
+      },
+      {
+        heading: "4. Your privacy",
+        body: `We keep your request confidential. We do not share your name or your contact details with the person who posted the content. We do not share your request with anyone else except where the law requires it, or where we need to share it with the police to protect a person at risk. We keep a record of the request and of what we removed, so we can act on copies and on repeat reports.`,
+      },
+      {
+        heading: "5. If you are in danger",
+        body: `If you are in immediate danger, call 911. If you are in crisis, call or text 988 in the US, or contact your local crisis service. If you are under 18, tell a trusted adult. You can also report the content to the police, and we will cooperate with a lawful request from the police.`,
+      },
+      {
+        heading: "6. False requests",
+        body: `Do not use this form to ask for the removal of content that you know was shared with consent, or to harm another person. A false request may lead to action on your account, and we may report it where the law requires it.`,
+      },
+      {
+        heading: "7. Other ways to report",
+        body: `If the content infringes your copyright, you can also use the process in our Copyright Policy. If the content breaks our Community Guidelines or our Safety Policy, you can report it in the app. For any removal request, this page and support@pirokaapp.com are the fastest routes.`,
+      },
+      {
+        heading: "Make a request",
+        body: `Use the report form at /help/report to make a removal request. If the form does not work for you, write to support@pirokaapp.com with the same information.`,
+      },
+    ],
+  },
 };

@@ -7,6 +7,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
     { url: appUrl('/'), lastModified: now, changeFrequency: 'weekly', priority: 1 },
+    { url: appUrl('/how-it-works'), lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: appUrl('/plus'), lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: appUrl('/policies'), lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: appUrl('/status'), lastModified: now, changeFrequency: 'daily', priority: 0.3 },
     ...HELP_SLUGS.map((slug) => ({
       url: appUrl(`/help/${slug}`),

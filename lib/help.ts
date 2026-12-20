@@ -20,6 +20,31 @@ export const HELP_SECTIONS = {
     title: 'Privacy Policy',
     blurb: 'How πroka handles your data.',
   },
+  'california-privacy': {
+    group: 'Policies',
+    title: 'California Privacy Notice',
+    blurb: 'California rights, and how to use them.',
+  },
+  cookies: {
+    group: 'Policies',
+    title: 'Cookie Use Policy',
+    blurb: 'The cookies πroka uses, and how to control them.',
+  },
+  copyright: {
+    group: 'Policies',
+    title: 'Copyright Policy',
+    blurb: 'Reporting infringement, counter notices, repeat infringers.',
+  },
+  'acceptable-use': {
+    group: 'Policies',
+    title: 'Acceptable Use Policy',
+    blurb: 'What you may and may not do on πroka.',
+  },
+  'take-it-down': {
+    group: 'Policies',
+    title: 'Take It Down Policy',
+    blurb: 'Removal of intimate content shared without consent.',
+  },
   'ambassador-terms': {
     group: 'Policies',
     title: 'Ambassador Terms & Rules',
@@ -43,6 +68,11 @@ export const HELP_SLUGS: HelpSlug[] = [
   'safety',
   'terms',
   'privacy',
+  'california-privacy',
+  'cookies',
+  'copyright',
+  'acceptable-use',
+  'take-it-down',
   'ambassador-terms',
   '2257',
 ];

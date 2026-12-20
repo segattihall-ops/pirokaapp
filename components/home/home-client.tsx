@@ -10,14 +10,14 @@ import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
 import { useGeo } from './use-geo';
 
 const FOOTER: ReadonlyArray<readonly [label: string, href: string, external?: boolean]> = [
-  ['About πroka', 'https://pirokaapp.com/how-it-works', true],
+  ['About πroka', '/how-it-works'],
   ['Terms', '/help/terms'],
   ['Privacy', '/help/privacy'],
-  ['Other policies', 'https://pirokaapp.com/policies', true],
+  ['Other policies', '/policies'],
   ['Community Guidelines', '/help/guidelines'],
   ['Safety', '/help/safety'],
   ['Report Content', '/help/report'],
-  ['Report or Request Removal of Content', 'https://pirokaapp.com/take-it-down', true],
+  ['Report or Request Removal of Content', '/help/take-it-down'],
   ['18 U.S.C. § 2257', '/help/2257'],
 ];
 
