@@ -8,6 +8,7 @@ import {
   markAgeVerified,
   markPhotoVerified,
   photoWorkflowId,
+  recheckState,
   verifyDiditWebhook,
   type DiditEvent,
 } from '@/lib/age/didit';
@@ -104,19 +105,41 @@ async function apply(event: DiditEvent): Promise<Record<string, unknown>> {
   // Didit unreachable: fail so its retry (≈1 min, then ≈4 min) gets another chance.
   if (!decision) throw new Error('Could not fetch Didit decision');
   const result = evaluateDecision(decision, userId);
-  if (result.ok && !(await markAgeVerified(userId, result.method))) throw new Error('Could not grant 18+');
+  // While an ID re-check is open, only the fresh ID session `/api/age/start` bound may clear it —
+  // the same rule /api/age/verify enforces on the client path. A late Approved webhook for a
+  // session the member already had (e.g. a standard selfie approved after the re-check opened)
+  // must not lift the hold.
+  let granted = false;
+  let blockedByRecheck = false;
+  const okMethod = result.ok ? result.method : null;
+  if (result.ok) {
+    const recheck = await recheckState(userId);
+    if (recheck.recheck && (result.method !== 'id' || event.session_id !== recheck.session)) {
+      blockedByRecheck = true;
+    } else if (await markAgeVerified(userId, result.method)) {
+      granted = true;
+    } else {
+      throw new Error('Could not grant 18+');
+    }
+  }
 
   await db.from('audit_log').insert({
     actor_id: null,
-    action: result.ok ? 'age.verified' : 'age.declined',
+    action: granted ? 'age.verified' : blockedByRecheck ? 'age.recheck_grant_blocked' : 'age.declined',
     target: event.session_id,
     target_user_id: userId,
-    details: result.ok
-      ? { method: result.method, provider: 'didit' }
-      : { reason: result.reason, status: event.status },
+    details: granted
+      ? { method: okMethod, provider: 'didit' }
+      : blockedByRecheck
+        ? { method: okMethod, provider: 'didit', reason: 'recheck open; not the bound ID session' }
+        : { reason: result.ok ? 'not granted' : result.reason, status: event.status },
   });
-  void track({ userId, event: result.ok ? 'age_verified' : 'age_declined', props: { provider: 'didit' } });
-  return { status: label, verified: result.ok };
+  void track({
+    userId,
+    event: granted ? 'age_verified' : 'age_declined',
+    props: { provider: 'didit' },
+  });
+  return { status: label, verified: granted };
 }
 
 /** Selfie face-match workflow → the display-only "Photo" badge. Never touches the age gate. */

@@ -32,7 +32,7 @@ export async function userCards(ids: string[], viewer?: Session | null): Promise
 
   const now = new Date().toISOString();
   const [{ data: users }, { data: photos }, { data: statuses }, { data: ambassadorRows }] = await Promise.all([
-    supabaseAdmin.from('users').select('id, handle, verified_at, deleted_at').in('id', unique),
+    supabaseAdmin.from('users').select('id, handle, age_verified, deleted_at').in('id', unique),
     supabaseAdmin
       .from('photos')
       .select('user_id, slot, storage_key, blur_key, is_explicit, is_public')
@@ -68,7 +68,7 @@ export async function userCards(ids: string[], viewer?: Session | null): Promise
       id: u.id,
       handle: u.handle ?? null,
       photo: pinKey ? (urlOf.get(pinKey) ?? null) : null,
-      verified: Boolean(u.verified_at),
+      verified: Boolean(u.age_verified),
       isAmbassador: ambassadorActive.has(u.id),
       intent: s?.intent ?? null,
       intentEndsAt: s?.ends_at ?? null,

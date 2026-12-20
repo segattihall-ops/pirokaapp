@@ -22,16 +22,19 @@ export const POST = withApi('/api/admin/users/[id]/age-recheck', async (request:
   if (!admin) return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
 
   const { reason } = (await request.json().catch(() => ({}))) as { reason?: string };
+  // age_recheck_session is cleared so an earlier bound session can't be reused; the next
+  // /api/age/start binds a new one. Nulling it here keeps the re-check honest if it is re-run.
   const { error } = await admin.auth.admin.updateUserById(params.id, {
-    app_metadata: { age_verified: false, age_method: null, age_recheck: true },
+    app_metadata: { age_verified: false, age_method: null, age_recheck: true, age_recheck_session: null },
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   // Keep the canonical gate fact (public.users.age_verified, read by the ambassador
-  // activation gate) in step with the revocation above.
+  // activation gate) in step with the revocation above, and drop verified_at with it so the
+  // verified badge disappears at once.
   const { error: rowError } = await supabaseAdmin!
     .from('users')
-    .update({ age_verified: false })
+    .update({ age_verified: false, verified_at: null })
     .eq('id', params.id);
   if (rowError) return NextResponse.json({ error: rowError.message }, { status: 500 });
 

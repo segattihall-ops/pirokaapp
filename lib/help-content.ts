@@ -94,7 +94,7 @@ export const HELP_CONTENT: Record<string, Content> = {
   },
   terms: {
     title: 'Terms of Service',
-    meta: 'Last updated October 24, 2026',
+    meta: 'Last updated December 20, 2026',
     draft: false,
     sections: [
       {
@@ -115,7 +115,7 @@ export const HELP_CONTENT: Record<string, Content> = {
       },
       {
         heading: 'Paid plans',
-        body: 'πroka has one paid plan, the same single price for everyone. It renews at the period you chose until you cancel. You can cancel any time; the plan runs to the end of the paid period. Core features never require payment. Fees are charged by the payment provider shown at checkout, under that provider’s terms.',
+        body: 'Subscriptions are not open yet, and there is no checkout in πroka today. The terms in this section describe the paid plan and apply when subscriptions open. When subscriptions open, πroka has one paid plan at a single price for everyone: 1 week free, then US$7.99 per week, US$12.99 per month, US$29.99 for 3 months, or US$49.99 for 6 months. Founding members receive 2 months free, then the same single price applies. The plan renews at the period you chose until you cancel. You can cancel any time; the plan runs to the end of the paid period. Core features never require payment. Fees are charged by the payment provider shown at checkout, under that provider’s terms.',
       },
       {
         heading: 'Moderation',
@@ -135,19 +135,19 @@ export const HELP_CONTENT: Record<string, Content> = {
       },
       {
         heading: 'Indemnification',
-        body: 'To the extent the law allows, you will defend and indemnify the operator of πroka, [COMPANY LEGAL NAME AND ADDRESS - COUNSEL TO CONFIRM], and the people who work on the service, against claims by someone else that arise from your content, your use of πroka, or your breaking these terms or the law. You will cooperate with that defense. This does not require you to pay for a claim that exists only because we broke the law.',
+        body: 'To the extent the law allows, you will defend and indemnify the operator of πroka, X RankFlow Media Group LLC, 3839 McKinney Ave Ste 155, Dallas TX 75204, and the people who work on the service, against claims by someone else that arise from your content, your use of πroka, or your breaking these terms or the law. You will cooperate with that defense. This does not require you to pay for a claim that exists only because we broke the law.',
       },
       {
         heading: 'Copyright and DMCA',
-        body: `We respect copyright. The designated agent for notices is ${CONTACT_EMAIL.dmca}. The agent’s postal address is [COMPANY LEGAL NAME AND ADDRESS - COUNSEL TO CONFIRM]. To ask us to take something down, email a notice that includes: your physical or electronic signature; the copyrighted work you believe was used; the πroka URL or other location of the material, enough for us to find it; your name, address, telephone number, and email; a statement that you believe in good faith that the use is not authorized; and a statement, under penalty of perjury, that the notice is accurate and that you are the owner or are authorized to act for the owner. If the notice is complete enough, we remove or disable access to the material. If we remove your content, we may tell you and you may send a counter-notice to the same address. A counter-notice must include your signature, identification of what was removed and where it appeared, a statement under penalty of perjury that you believe the removal was a mistake or misidentification, your name and contact information, and a statement that you consent to the jurisdiction of the federal court for the judicial district where you live (or, if you live outside the United States, for any judicial district where the operator may be found) and that you will accept service of process from the person who sent the notice. We may restore the material after the time the law allows, unless the person who sent the notice tells us they have filed a court action. We close accounts of repeat infringers in appropriate circumstances.`,
+        body: `We respect copyright. The designated agent for notices is ${CONTACT_EMAIL.legal}. The agent’s postal address is X RankFlow Media Group LLC, 3839 McKinney Ave Ste 155, Dallas TX 75204. To ask us to take something down, email a notice that includes: your physical or electronic signature; the copyrighted work you believe was used; the πroka URL or other location of the material, enough for us to find it; your name, address, telephone number, and email; a statement that you believe in good faith that the use is not authorized; and a statement, under penalty of perjury, that the notice is accurate and that you are the owner or are authorized to act for the owner. If the notice is complete enough, we remove or disable access to the material. If we remove your content, we may tell you and you may send a counter-notice to the same address. A counter-notice must include your signature, identification of what was removed and where it appeared, a statement under penalty of perjury that you believe the removal was a mistake or misidentification, your name and contact information, and a statement that you consent to the jurisdiction of the federal court for the judicial district where you live (or, if you live outside the United States, for any judicial district where the operator may be found) and that you will accept service of process from the person who sent the notice. We may restore the material after the time the law allows, unless the person who sent the notice tells us they have filed a court action. We close accounts of repeat infringers in appropriate circumstances.`,
       },
       {
         heading: 'Disputes',
-        body: `Try informal resolution first. Email ${CONTACT_EMAIL.legal} with a short description of the dispute and your account email, and give us 30 days after we receive it before you start a formal claim. If we do not resolve it in that time, you and πroka agree to individual arbitration before a neutral arbitrator, except for the small-claims carve-out in this section. The class-action waiver means there is no class action, class arbitration, or other representative action. Either of us may still bring an individual claim in small-claims court instead of arbitration, if the claim qualifies. You may opt out of arbitration during a 30-day opt-out window after you first accept these terms, by emailing ${CONTACT_EMAIL.legal} with the subject “Arbitration opt-out”, your name, and the email on your account. Opting out does not change any other part of these terms. Nothing here takes away a right the law does not let you waive. This dispute section is draft text pending counsel review. Counsel must confirm the arbitration administrator, the rules, and the opt-out window before it is treated as final.`,
+        body: `Try informal resolution first. Email ${CONTACT_EMAIL.legal} with a short description of the dispute and your account email, and give us 30 days after we receive it before you start a formal claim. If we do not resolve it in that time, you and πroka agree to individual arbitration before a neutral arbitrator, except for the small-claims carve-out in this section. The class-action waiver means there is no class action, class arbitration, or other representative action. Either of us may still bring an individual claim in small-claims court instead of arbitration, if the claim qualifies. You may opt out of arbitration during a 30-day opt-out window after you first accept these terms, by emailing ${CONTACT_EMAIL.legal} with the subject “Arbitration opt-out”, your name, and the email on your account. Opting out does not change any other part of these terms. Nothing here takes away a right the law does not let you waive.`,
       },
       {
         heading: 'Governing law',
-        body: 'These terms are governed by the laws of [GOVERNING STATE - COUNSEL TO CONFIRM], without regard to conflict-of-law rules, except where the law where you live does not allow that choice. Venue for a dispute that is not in arbitration and is not in small-claims court is the state or federal courts located in [GOVERNING STATE - COUNSEL TO CONFIRM], except where the law gives you the right to sue somewhere else. The placeholder is not a chosen state. Counsel must confirm the governing state and the venue before this section is treated as final.',
+        body: 'These terms are governed by the laws of the State of Texas, without regard to conflict of law rules, except where the law where you live does not allow that choice. Venue for a dispute that is not in arbitration and is not in small claims court is the state or federal courts located in Dallas, Texas, except where the law gives you the right to sue somewhere else.',
       },
       {
         heading: 'Changes to these terms',
@@ -155,7 +155,7 @@ export const HELP_CONTENT: Record<string, Content> = {
       },
       {
         heading: 'Contact',
-        body: `The operator of πroka is [COMPANY LEGAL NAME AND ADDRESS - COUNSEL TO CONFIRM]. That name and address are not filled in yet; counsel must confirm them. Terms questions: ${CONTACT_EMAIL.legal}. Copyright notices: ${CONTACT_EMAIL.dmca}. Safety: ${CONTACT_EMAIL.safety}. Privacy: ${CONTACT_EMAIL.privacy}. Support: ${CONTACT_EMAIL.support}.`,
+        body: `The operator of πroka is X RankFlow Media Group LLC, 3839 McKinney Ave Ste 155, Dallas TX 75204. Terms questions: ${CONTACT_EMAIL.legal}. Copyright notices: ${CONTACT_EMAIL.legal}. Safety: ${CONTACT_EMAIL.safety}. Privacy: ${CONTACT_EMAIL.privacy}. Support: ${CONTACT_EMAIL.support}.`,
       },
     ],
   },
