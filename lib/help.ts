@@ -13,7 +13,7 @@ export const HELP_SECTIONS = {
   terms: {
     group: 'Policies',
     title: 'Terms of Service',
-    blurb: 'How πroka handles your data.',
+    blurb: 'The agreement between you and πroka.',
   },
   privacy: {
     group: 'Policies',
