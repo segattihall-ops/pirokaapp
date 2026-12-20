@@ -23,10 +23,12 @@ const FOOTER: ReadonlyArray<readonly [label: string, href: string, external?: bo
 
 export function HomeClient({
   gated,
+  signup = false,
   demo,
   authError = null,
 }: {
   gated: boolean;
+  signup?: boolean;
   demo: boolean;
   authError?: string | null;
 }) {
@@ -183,7 +185,7 @@ export function HomeClient({
                 {city ? `${city} has a new secret.` : 'Your city has a new secret.'}
               </p>
             </div>
-            <SignupChat gated={gated} authError={authError} />
+            <SignupChat gated={gated} signup={signup} authError={authError} />
           </div>
         </main>
 

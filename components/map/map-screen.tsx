@@ -1426,12 +1426,15 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             map, anonymous guests only, in πroka's own words. It carries the one fact
             an anonymous visit cannot do for itself, that an account is what keeps
             chats, photos and connections for next time, on any device. Dismissible
-            for the session; the register flow itself is the gate at /. */}
+            for the session. The link carries the create-account intent (/?signup=1):
+            a bare / resumed the guest as a returning visitor whose only account
+            action was Log in, so the tap landed on the login page instead of sign
+            up (owner report, Dec 20, 2026). */}
         {anonymous && !anonBannerGone && (
           <div className="glass pointer-events-auto flex items-center gap-2 rounded-chip py-1.5 pl-4 pr-1.5">
             <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg-2">
               You are browsing anonymously.{' '}
-              <Link href="/" className="font-semibold text-green">
+              <Link href="/?signup=1" className="font-semibold text-green">
                 Create a free account
               </Link>{' '}
               to keep your chats, photos and connections for next time, on any device.

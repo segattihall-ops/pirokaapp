@@ -43,7 +43,15 @@ const CONSENT_INTRO: Record<AuthProvider, string> = {
 };
 const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-export function SignupChat({ gated, authError = null }: { gated: boolean; authError?: string | null }) {
+export function SignupChat({
+  gated,
+  signup = false,
+  authError = null,
+}: {
+  gated: boolean;
+  signup?: boolean;
+  authError?: string | null;
+}) {
   const router = useRouter();
   const [messages, setMessages] = useState<Msg[]>([WELCOME]);
   const [step, setStep] = useState<Step>('ask');
@@ -134,13 +142,37 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     [bot, gated],
   );
 
+  /**
+   * Create-account intent (the register banners' /?signup=1): an anonymous visitor who
+   * tapped "Create a free account" is NOT resumed as a returning guest. The resume path
+   * lands them on "You are in as an anonymous guest" with Enter as the only action, and
+   * the card's one account button is Log in, so the tap read as being sent to the login
+   * page (owner report, Dec 20, 2026). Instead the picks are presented as what they are
+   * for a first account, account creation: Google, Facebook or email. Picking one runs
+   * the same act() flows as a first visit, and the new registered session then resumes
+   * through its own consent and age check like any new account.
+   */
+  const startSignup = useCallback(
+    (s: Session) => {
+      setSession(s);
+      bot(
+        'Create your free account to keep your chats, photos and connections for next time, on any device. Pick how you want to create it.',
+        () => setStep('ask'),
+        400,
+      );
+    },
+    [bot],
+  );
+
   /** Resume on mount (OAuth / magic-link return, or a gate redirect). */
   useEffect(() => {
     let cancelled = false;
     fetchSession().then((s) => {
       if (cancelled) return;
-      if (s) resume(s);
-      else if (authError) {
+      if (s) {
+        if (signup && s.provider === 'anonymous') startSignup(s);
+        else resume(s);
+      } else if (authError) {
         // A failed OAuth / magic-link return: say what went wrong instead of silently showing the welcome.
         bot(
           `That sign-in didn't complete (${authError}). Pick an option below to try again.`,
@@ -154,7 +186,7 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
     return () => {
       cancelled = true;
     };
-  }, [resume, authError, bot, router]);
+  }, [resume, startSignup, signup, authError, bot, router]);
 
   useEffect(() => {
     const s = scrollRef.current;
@@ -579,13 +611,18 @@ export function SignupChat({ gated, authError = null }: { gated: boolean; authEr
                     </svg>
                     Continue with email
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => pick('anon')}
-                    className="tap-link self-center text-[13px] font-medium text-fg-3 transition-colors hover:text-fg"
-                  >
-                    Stay anonymous →
-                  </button>
+                  {/* In create-account mode the visitor already IS anonymous; offering
+                      "Stay anonymous" there would loop them back to the guest state
+                      the register banner promised to leave. */}
+                  {!signup && (
+                    <button
+                      type="button"
+                      onClick={() => pick('anon')}
+                      className="tap-link self-center text-[13px] font-medium text-fg-3 transition-colors hover:text-fg"
+                    >
+                      Stay anonymous →
+                    </button>
+                  )}
                 </div>
               )}
 

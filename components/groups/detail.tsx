@@ -246,7 +246,7 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
               {chatErr.includes('free account') && (
                 <>
                   {' '}
-                  <Link href="/" className="font-semibold text-green">
+                  <Link href="/?signup=1" className="font-semibold text-green">
                     Create your free account
                   </Link>
                 </>

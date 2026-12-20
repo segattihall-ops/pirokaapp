@@ -211,7 +211,7 @@ export function OpenChatRoom() {
         <div className="glass flex items-center gap-2 rounded-chip py-2 pl-4 pr-3">
           <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg-2">
             You are browsing anonymously.{' '}
-            <Link href="/" className="font-semibold text-green">
+            <Link href="/?signup=1" className="font-semibold text-green">
               Create a free account
             </Link>{' '}
             to post here and keep your chats, photos and connections for next time, on any device.

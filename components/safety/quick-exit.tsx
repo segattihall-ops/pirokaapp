@@ -12,11 +12,19 @@ const ESC_WINDOW_MS = 1500;
 
 /**
  * Quick exit everywhere: Esc pressed twice within 1.5 s on any screen, plus a shield button on
- * phones (the desktop rail has its own). Mounted once in the app shell.
+ * phones (the desktop rail has its own). Mounted once in the app shell. The button is the
+ * quick exit itself, not a link to a safety page: one tap replaces the tab with a neutral
+ * site, for every session, anonymous included, with no gate in front of it by design.
  *
  * On the map the shield steps down below the composed brand header: at the default top-right spot it
  * lands exactly on the header's tune button (the round glass "Tune the map: filters" sliders button),
  * covering it and reading as the header's own icon. The exit stays one tap away, just beneath it.
+ *
+ * On every other phone screen it sits in a right-aligned column under the notification bell
+ * (BellDock: top 14px, 44px tall), never on top of it. The old spot (top 10px, right 12px)
+ * overlapped the bell's box almost exactly and the shield's z-40 painted over it, so the
+ * corner read as one floating button detached from the screen's header and the bell was
+ * untappable underneath it (owner report on the Me screen, Dec 20, 2026).
  */
 export function QuickExit() {
   const path = usePathname();
@@ -38,8 +46,8 @@ export function QuickExit() {
       type="button"
       aria-label="Quick exit"
       onClick={quickExit}
-      className={`glass tap fixed right-3 z-40 flex h-9 w-9 items-center justify-center rounded-chip border border-line-2 text-fg-3 rail:hidden ${
-        onMap ? 'top-[calc(112px+env(safe-area-inset-top))]' : 'top-[calc(10px+env(safe-area-inset-top))]'
+      className={`glass tap fixed right-3.5 z-40 flex h-9 w-9 items-center justify-center rounded-chip border border-line-2 text-fg-3 rail:hidden ${
+        onMap ? 'top-[calc(112px+var(--safe-top))]' : 'top-[calc(66px+var(--safe-top))]'
       }`}
     >
       <svg
