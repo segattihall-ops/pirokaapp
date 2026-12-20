@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Plan limit: free = main + 2 album, Plus/Premium = main + 5. Replacing an existing slot is always allowed.
+    // Plan limit: free = main + 2 album, paid = main + 5. Replacing an existing slot is always allowed.
     let replacingPublic = false;
     let hasPublic = false;
     if (supabaseAdmin) {

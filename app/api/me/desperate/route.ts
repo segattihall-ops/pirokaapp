@@ -11,7 +11,7 @@ import { effectivePlanNow } from '@/lib/billing/launch';
 
 export const dynamic = 'force-dynamic';
 
-// Prototype rules: a 30-minute red alert to people nearby, once every 3 hours, Premium only.
+// Prototype rules: a 30-minute red alert to people nearby, once every 3 hours, paid members only.
 const REACH_M = 2500;
 
 async function stateFor(userId: string): Promise<DesperateState> {
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
 
   const state = await stateFor(me);
   if (!state.allowed)
-    return NextResponse.json({ error: 'Desperate alerts are part of Premium.' }, { status: 403 });
+    return NextResponse.json({ error: 'Desperate alerts are part of πroka Paid.' }, { status: 403 });
   if (state.active)
     return NextResponse.json({ error: 'Your alert is already running.', ...state }, { status: 409 });
   if (state.nextAt) {

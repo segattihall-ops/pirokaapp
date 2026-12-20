@@ -6,6 +6,11 @@ import { paypalKeysPresent } from './enabled';
  * Env: PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID, PAYPAL_ENV (sandbox|live),
  *      NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID, NEXT_PUBLIC_PAYPAL_PLAN_PREMIUM_ID
  *
+ * Pricing decision, Dec 20, 2026: ONE single paid plan. New checkouts use the single plan id
+ * slot (NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID, kept as the canonical env name). The premium env var
+ * stays readable only so a legacy subscription carrying that plan id still maps to a paid
+ * stored value in planFromPayPalPlanId; it is never offered at checkout.
+ *
  * New checkouts are additionally gated by BILLING_ENABLED (lib/billing/enabled.ts).
  * This module stays available for existing subscriptions when that flag is off.
  */
@@ -16,6 +21,9 @@ export const PAYPAL_PLANS = {
   plus: process.env.NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID ?? '',
   premium: process.env.NEXT_PUBLIC_PAYPAL_PLAN_PREMIUM_ID ?? '',
 };
+
+/** The one PayPal plan id a new checkout subscribes to (the single paid plan). */
+export const PAID_PAYPAL_PLAN_ID = PAYPAL_PLANS.plus;
 
 export function paypalBaseUrl() {
   return process.env.PAYPAL_ENV === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';

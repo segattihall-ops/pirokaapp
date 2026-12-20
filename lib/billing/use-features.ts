@@ -34,13 +34,16 @@ export function useFeatures() {
     })();
   }, []);
 
+  // One single paid plan (Dec 20, 2026): the legacy isPlus/isPremium names both mean "paid".
+  const paid = allAccess || plan === 'plus' || plan === 'premium';
   return {
     plan,
     loading,
     allAccess,
     allAccessUntil,
     hasFeature: (feature: Feature) => allAccess || hasFeature(plan, feature),
-    isPremium: allAccess || plan === 'premium',
-    isPlus: allAccess || plan === 'plus' || plan === 'premium',
+    isPaid: paid,
+    isPremium: paid,
+    isPlus: paid,
   };
 }

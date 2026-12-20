@@ -11,7 +11,7 @@ interface Message {
  * Claude-powered people search assistant
  * Helps users find matches using natural language
  * Learns from user preferences over time
- * Part of Premium tier
+ * Part of the paid plan
  */
 export function SmartAssistant() {
   const [messages, setMessages] = useState<Message[]>([

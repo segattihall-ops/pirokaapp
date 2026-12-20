@@ -1155,7 +1155,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
 
   const sendDesperate = async () => {
     if (!premium) {
-      setNotice('Desperate alerts are part of Premium.');
+      setNotice('Desperate alerts are part of πroka Paid.');
       return;
     }
     const r = await fetch('/api/me/desperate', {

@@ -1,14 +1,14 @@
 /**
  * The ready made invite message a member can copy and send anywhere. It carries the
- * founding offer exactly as approved (2 months of Plus free, no card) and the member's
+ * founding offer (2 months free, no card, then the single price for everyone) and the member's
  * own link. Copy rule for this product surface: complete sentences, commas and periods
  * only, no hyphen or dash punctuation.
  */
 export function referralMessage(url: string): string {
   return (
     'Join me on πroka, a new social discovery app that is private by default, with verified ' +
-    'profiles and a map that shows who is ready near you. Founding members get 2 months of ' +
-    `Plus free, no card needed. Join through my link: ${url}`
+    'profiles and a map that shows who is ready near you. Founding members get 2 months ' +
+    `free, no card needed, then the single price for everyone. Join through my link: ${url}`
   );
 }
 

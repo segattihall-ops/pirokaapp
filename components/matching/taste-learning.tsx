@@ -13,7 +13,7 @@ interface TasteProfile {
  * Taste learning system
  * Tracks likes, passes, messages to build preference vector
  * Powers match scoring and recommendations
- * Premium feature with Claude AI
+ * Paid plan feature with Claude AI
  */
 export function TasteLearning({ profile }: { profile?: TasteProfile }) {
   const [stats, setStats] = useState<TasteProfile>(

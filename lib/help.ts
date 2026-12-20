@@ -4,7 +4,7 @@ export const HELP_SECTIONS = {
   support: {
     group: 'Help',
     title: 'Talk to a person',
-    blurb: 'Human support in PT and EN. SLA under 24h, Premium under 4h.',
+    blurb: 'Human support in PT and EN. SLA under 24h, paid members under 4h.',
   },
   appeals: { group: 'Help', title: 'Account standing', blurb: 'Status, the moderation ladder and appeals.' },
   report: { group: 'Help', title: 'Report content', blurb: 'Works without an account.' },

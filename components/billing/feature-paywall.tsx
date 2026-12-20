@@ -45,7 +45,7 @@ export function FeaturePaywall({
             <LockIcon size={44} />
             <h1 className="mt-2 text-h2">{featureName}</h1>
             <p className="mt-2 text-[14px] text-fg-3">
-              {description || `${featureName} is available on ${planName} and above.`}
+              {description || `${featureName} is part of ${planName}.`}
             </p>
           </div>
 
@@ -67,7 +67,7 @@ export function FeaturePaywall({
       <div>
         <LockIcon size={32} />
         <h3 className="mt-2 text-[15px] font-semibold text-fg">{featureName}</h3>
-        <p className="mt-1 text-[13px] text-fg-3">{description || `Available on ${planName}`}</p>
+        <p className="mt-1 text-[13px] text-fg-3">{description || `Part of ${planName}`}</p>
       </div>
 
       <Link href="/app/me#billing" className="btn-primary">

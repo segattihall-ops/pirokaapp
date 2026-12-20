@@ -16,7 +16,7 @@ const INVALID = "That code isn't valid or has expired.";
 
 /**
  * Redeem a campaign code (promo_codes, e.g. PRIDE26) or a friend's invite code (PIROKA-<code> from
- * referral_codes). Both grant one month of Plus; an invite also gives the inviter a month.
+ * referral_codes). Both grant one month of the paid plan; an invite also gives the inviter a month.
  */
 export const POST = withApi('/api/billing/promo', async (request: Request) => {
   const g = await requireUser();
@@ -85,7 +85,7 @@ export const POST = withApi('/api/billing/promo', async (request: Request) => {
   await db.from('audit_log').insert({ actor_id: me, action: 'billing.promo', target: code, details: { kind, plan, months } });
   void track({ userId: me, event: 'promo_redeemed', props: { kind, plan, months } });
 
-  const label = `${months} month${months > 1 ? 's' : ''} of ${plan === 'premium' ? 'Premium' : 'Plus'}`;
+  const label = `${months} month${months > 1 ? 's' : ''} of πroka Paid`;
   return NextResponse.json({
     ok: true,
     message: kind === 'invite' ? `Invite accepted: ${label}. Your friend gets a month too.` : `Code applied: ${label}.`,

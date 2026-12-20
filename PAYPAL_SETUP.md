@@ -1,6 +1,6 @@
 # PayPal Subscriptions — setup
 
-PayPal is the only payment provider. Plans: **Plus $5/mo**, **Premium $10/mo**.
+PayPal is the only payment provider. One single paid plan since Dec 20, 2026: **πroka Paid**, $12.99/mo, 1 week free trial for new subscribers, with 1 week $7.99, 3 months $29.99 and 6 months $49.99 periods.
 
 ## How it works
 
@@ -24,7 +24,7 @@ PAYPAL_CLIENT_SECRET=
 PAYPAL_WEBHOOK_ID=
 NEXT_PUBLIC_PAYPAL_CLIENT_ID=
 NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID=P-…
-NEXT_PUBLIC_PAYPAL_PLAN_PREMIUM_ID=P-…
+NEXT_PUBLIC_PAYPAL_PLAN_PREMIUM_ID= (legacy only, never offered at checkout)
 ```
 
 Webhook events to subscribe: `BILLING.SUBSCRIPTION.ACTIVATED`, `BILLING.SUBSCRIPTION.UPDATED`,
@@ -37,7 +37,7 @@ Database: `lib/db/migrations/009_paypal_billing.sql` (adds `users.paypal_subscri
 ## Test in sandbox
 
 1. Developer dashboard → **Sandbox → Accounts**: use the auto-created *personal* buyer account.
-2. Sign in to πroka, open **Me**, pick a plan, pay with the sandbox buyer.
+2. Sign in to πroka, open **Me**, pick a period, pay with the sandbox buyer.
 3. Check Supabase: `select plan, subscription_status, paypal_subscription_id from users where id = '<you>'`.
 4. Webhooks → your webhook → **Simulate** an event, or watch the live log after the real purchase.
 5. Cancel from the Me page; `plan` returns to `free`.

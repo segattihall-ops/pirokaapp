@@ -101,7 +101,7 @@ export function AnnouncementsEditor() {
           >
             <option value="all">Everyone</option>
             <option value="free">Free plan only</option>
-            <option value="paid">Plus + Premium only</option>
+            <option value="paid">Paid members only</option>
           </select>
           <input
             type="datetime-local"

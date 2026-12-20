@@ -91,7 +91,7 @@ Finally remove `NEXT_PUBLIC_AUTH_DEMO` from Production so the demo cookie can't 
 ## 2. PayPal — keys for existing subscriptions; new checkouts need `BILLING_ENABLED=true`
 
 1. https://developer.paypal.com → **Apps & Credentials** → create a REST app (Sandbox first, then Live).
-2. **Products → Subscriptions → Plans**: create *πroka Plus* ($5 / month) and *πroka Premium* ($10 / month). Copy each Plan ID (`P-…`).
+2. **Products → Subscriptions → Plans**: create the ONE paid plan, *πroka Paid* ($12.99 / month, with the 1 week free trial and the 1 week $7.99, 3 months $29.99 and 6 months $49.99 periods; pricing decision Dec 20, 2026). Copy its Plan ID (`P-…`). Do not create any plan until billing is turned on.
 3. **Webhooks** → Add webhook → URL `https://<your-domain>/api/webhooks/paypal` → subscribe to:
    `BILLING.SUBSCRIPTION.ACTIVATED`, `BILLING.SUBSCRIPTION.UPDATED`, `BILLING.SUBSCRIPTION.CANCELLED`,
    `BILLING.SUBSCRIPTION.SUSPENDED`, `BILLING.SUBSCRIPTION.EXPIRED`, `BILLING.SUBSCRIPTION.PAYMENT.FAILED`,
@@ -99,14 +99,14 @@ Finally remove `NEXT_PUBLIC_AUTH_DEMO` from Production so the demo cookie can't 
 
 | Variable | Value |
 |---|---|
-| `BILLING_ENABLED` | Leave **unset** at launch. Exactly `true` allows new Plus/Premium checkouts. Any other value stays off. Does not affect webhooks, cancellation, or receipts. |
+| `BILLING_ENABLED` | Leave **unset** at launch. Exactly `true` allows new paid plan checkouts. Any other value stays off. Does not affect webhooks, cancellation, or receipts. |
 | `PAYPAL_ENV` | `sandbox` while testing, `live` for launch |
 | `PAYPAL_CLIENT_ID` | REST app Client ID |
 | `PAYPAL_CLIENT_SECRET` | REST app Secret |
 | `PAYPAL_WEBHOOK_ID` | from step 3 |
 | `NEXT_PUBLIC_PAYPAL_CLIENT_ID` | same Client ID (renders the buttons in the browser) |
-| `NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID` | Plus plan `P-…` |
-| `NEXT_PUBLIC_PAYPAL_PLAN_PREMIUM_ID` | Premium plan `P-…` |
+| `NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID` | The single paid plan `P-…` |
+| `NEXT_PUBLIC_PAYPAL_PLAN_PREMIUM_ID` | Legacy only, maps an old subscription plan id to paid; never offered at checkout |
 
 Where it's wired: `components/billing/paypal-checkout.tsx` (buttons on **Me**), `app/api/billing/*`,
 `app/api/webhooks/paypal/route.ts` (signature-verified with PayPal before any DB write).

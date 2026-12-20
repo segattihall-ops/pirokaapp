@@ -64,7 +64,7 @@ export function SafeMeetBar({
         >
           <span>🛡️</span>
           <span>
-            SafeMeet is available on <span className="font-semibold text-green">πroka Plus</span> — upgrade to
+            SafeMeet is available on <span className="font-semibold text-green">πroka Paid</span>, upgrade to
             enable timed check-ins.
           </span>
         </Link>

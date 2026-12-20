@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true });
 }
 
-/** Premium: the learned traits, strongest first, with the member's ✓ / ✕ overrides. */
+/** Paid plan: the learned traits, strongest first, with the member's ✓ / ✕ overrides. */
 export async function GET() {
   const g = await requireUser();
   if (g.error) return g.error;

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { BILLING_UNAVAILABLE_COPY, billingOff, paypalButtonsAllowed } from '@/lib/billing/checkout-ui';
+import { planLabel } from '@/lib/billing/plans';
 
-type PlanId = 'plus' | 'premium';
 type Status = {
   configured: boolean;
   billingEnabled?: boolean;
@@ -14,24 +14,17 @@ type Status = {
 };
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID ?? '';
-const PLAN_IDS: Record<PlanId, string> = {
-  plus: process.env.NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID ?? '',
-  premium: process.env.NEXT_PUBLIC_PAYPAL_PLAN_PREMIUM_ID ?? '',
-};
+// One single paid plan (Dec 20, 2026). The single PayPal plan id lives in the canonical
+// NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID env slot; there is no second tier to pick from.
+const PAID_PLAN_ID = process.env.NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID ?? '';
 
-const PLANS: { id: PlanId; name: string; price: number; features: string[] }[] = [
-  {
-    id: 'plus',
-    name: 'Plus',
-    price: 5,
-    features: ['SafeMeet check-ins', 'Album up to 5 photos', 'Advanced filters', 'Unlimited favourites'],
-  },
-  {
-    id: 'premium',
-    name: 'Premium',
-    price: 10,
-    features: ['Everything in Plus', 'πroka Pulse activity intelligence', 'Desperate mode', 'Early access'],
-  },
+const PAID_FEATURES = [
+  'Everything πroka offers',
+  'Album up to 5 photos',
+  'Advanced filters',
+  'Travel mode',
+  'πroka Pulse intelligence',
+  'Priority support',
 ];
 
 declare global {
@@ -57,7 +50,6 @@ function loadPayPalSdk() {
 
 export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode?: 'full' | 'checkout' }) {
   const [status, setStatus] = useState<Status | null>(null);
-  const [selected, setSelected] = useState<PlanId>('plus');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string>('');
   const buttonsRef = useRef<HTMLDivElement>(null);
@@ -73,7 +65,7 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
   }, []);
 
   const subscribed = status && (status.plan === 'plus' || status.plan === 'premium');
-  const publicReady = Boolean(CLIENT_ID && PLAN_IDS.plus && PLAN_IDS.premium);
+  const publicReady = Boolean(CLIENT_ID && PAID_PLAN_ID);
   // Server status is required. Public client ids alone must not mount the PayPal SDK.
   const showButtons = paypalButtonsAllowed(status, publicReady);
   const paymentsClosed = billingOff(status);
@@ -89,7 +81,7 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
         rendered.current = window.paypal.Buttons({
           style: { shape: 'rect', color: 'gold', layout: 'vertical', label: 'subscribe' },
           createSubscription: (_data: unknown, actions: any) =>
-            actions.subscription.create({ plan_id: PLAN_IDS[selected], custom_id: userId }),
+            actions.subscription.create({ plan_id: PAID_PLAN_ID, custom_id: userId }),
           onApprove: async (data: { subscriptionID: string }) => {
             setBusy(true);
             setMsg('');
@@ -99,7 +91,7 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
               body: JSON.stringify({ subscriptionId: data.subscriptionID }),
             });
             const j = await r.json().catch(() => ({}));
-            setMsg(r.ok ? `You're on ${j.plan}. Thank you!` : (j.error ?? 'Could not confirm subscription.'));
+            setMsg(r.ok ? "You're on πroka Paid. Thank you!" : (j.error ?? 'Could not confirm subscription.'));
             setBusy(false);
             refresh();
           },
@@ -114,7 +106,7 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
     return () => {
       cancelled = true;
     };
-  }, [showButtons, subscribed, selected, userId]);
+  }, [showButtons, subscribed, userId]);
 
   const cancel = async () => {
     if (!confirm('Cancel your subscription? You keep access until the end of the billing period.')) return;
@@ -138,23 +130,12 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
             </p>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3">
-                {PLANS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setSelected(p.id)}
-                    aria-pressed={selected === p.id}
-                    className={`rounded-card border-2 p-4 text-left transition-colors ${
-                      selected === p.id
-                        ? 'border-sel-border bg-sel-fill'
-                        : 'border-line-2 hover:border-line-3'
-                    }`}
-                  >
-                    <div className="text-[15px] font-bold text-white">{p.name}</div>
-                    <div className="mt-1 text-[20px] font-bold text-green">${p.price}/mo</div>
-                  </button>
-                ))}
+              <div className="rounded-card border-2 border-sel-border bg-sel-fill p-4 text-left">
+                <div className="text-[15px] font-bold text-white">πroka Paid</div>
+                <div className="mt-1 text-[20px] font-bold text-green">$12.99/mo</div>
+                <p className="mt-1 text-[12px] text-fg-3">
+                  One single price for everyone. New subscribers start with 1 week free.
+                </p>
               </div>
               {showButtons ? (
                 <div ref={buttonsRef} className="min-h-[48px]" />
@@ -194,7 +175,7 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
             {status ? (
               subscribed ? (
                 <>
-                  <span className="font-semibold capitalize text-green">{status.plan}</span>
+                  <span className="font-semibold text-green">{planLabel(status.plan)}</span>
                   {status.status ? ` · ${status.status.toLowerCase().replace('_', ' ')}` : ''}
                 </>
               ) : (
@@ -221,35 +202,25 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
           </p>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3">
-              {PLANS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setSelected(p.id)}
-                  className={`rounded-card border-2 p-4 text-left transition-colors ${
-                    selected === p.id
-                      ? 'border-green bg-white/[0.08]'
-                      : 'border-line-2 bg-white/[0.04] hover:border-line-3'
-                  }`}
-                >
-                  <div className="text-[15px] font-bold text-white">{p.name}</div>
-                  <div className="mt-1 text-[20px] font-bold text-green">${p.price}/mo</div>
-                  <ul className="mt-3 space-y-1 text-[12px] text-fg-3">
-                    {p.features.map((f) => (
-                      <li key={f}>✓ {f}</li>
-                    ))}
-                  </ul>
-                </button>
-              ))}
+            <div className="rounded-card border-2 border-green bg-white/[0.08] p-4 text-left">
+              <div className="text-[15px] font-bold text-white">πroka Paid</div>
+              <div className="mt-1 text-[20px] font-bold text-green">$12.99/mo</div>
+              <p className="mt-1 text-[12px] text-fg-3">
+                One single price for everyone. New subscribers start with 1 week free.
+              </p>
+              <ul className="mt-3 space-y-1 text-[12px] text-fg-3">
+                {PAID_FEATURES.map((f) => (
+                  <li key={f}>✓ {f}</li>
+                ))}
+              </ul>
             </div>
 
             {showButtons ? (
               <div ref={buttonsRef} className="min-h-[48px]" />
             ) : (
               <p className="rounded-input border border-dashed border-line-2 px-3.5 py-3 text-[13px] text-fg-3">
-                Billing is not configured yet. Set <code>NEXT_PUBLIC_PAYPAL_CLIENT_ID</code> and the two plan
-                IDs.
+                Billing is not configured yet. Set <code>NEXT_PUBLIC_PAYPAL_CLIENT_ID</code> and the paid plan
+                ID.
               </p>
             )}
           </>

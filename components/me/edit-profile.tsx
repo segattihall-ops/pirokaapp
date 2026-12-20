@@ -522,7 +522,7 @@ export function EditProfile({
         <p className={HEADING}>
           Photos{' '}
           <span className="font-normal normal-case tracking-normal text-fg-4">
-            · main + {limit - 1} album{limit < 6 ? ' · Plus unlocks 5' : ''}
+            · main + {limit - 1} album{limit < 6 ? ' · πroka Paid unlocks 5' : ''}
           </span>
         </p>
         {photos.length > 0 && !photos.some((x) => x.isPublic) && (

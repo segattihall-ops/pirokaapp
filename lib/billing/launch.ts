@@ -6,7 +6,7 @@
  * (a free member stays "Free" on the billing screen and still sees upgrade CTAs), so whenever we
  * close it everyone simply reverts to the plan they actually hold.
  *
- * It is currently OPEN-ENDED ("premium for everyone, for now"): it stays on until we turn it off.
+ * It is currently OPEN-ENDED ("paid for everyone, for now"): it stays on until we turn it off.
  * To end it, set OPEN_ENDED to false — access then follows LAUNCH_ALL_ACCESS_UNTIL (set that to a
  * past date to switch it off entirely, or a future date to time-box it again).
  */
@@ -27,7 +27,9 @@ export function launchAllAccessUntil(now: number = Date.now()): string | null {
 
 /**
  * The plan a member effectively has for feature/limit checks right now. During the launch window
- * everyone is promoted to 'premium'; otherwise the stored plan is returned (unknown → 'free').
+ * everyone is promoted to a paid value ('premium', one of the two stored paid values, both mean
+ * paid since the single plan decision of Dec 20, 2026); otherwise the stored plan is returned
+ * (unknown → 'free').
  * Use this for gating, never for billing writes.
  */
 export function effectivePlanNow(

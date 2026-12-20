@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 type Trait = { key: string; label: string; weight: number; flag: 'like' | 'avoid' | null };
 
-/** ★ Your type: what πroka learned from your taps, with ✓ like / ✕ not for me per trait. Premium. */
+/** ★ Your type: what πroka learned from your taps, with ✓ like / ✕ not for me per trait. Part of πroka Paid. */
 export function YourType() {
   const [state, setState] = useState<{ locked: boolean; traits: Trait[] } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,9 +62,9 @@ export function YourType() {
         <p className="text-[13px] text-fg-3">Loading…</p>
       ) : state.locked ? (
         <p className="text-[13px] text-fg-3">
-          Premium learns your type and shows a match score on every profile.{' '}
+          πroka Paid learns your type and shows a match score on every profile.{' '}
           <a href="/app/me/plan" className="font-semibold text-green">
-            See Premium ›
+            See πroka Paid ›
           </a>
         </p>
       ) : state.traits.length === 0 ? (

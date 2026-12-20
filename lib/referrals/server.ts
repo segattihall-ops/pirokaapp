@@ -6,8 +6,8 @@ import { countConfirmedWaitlistReferrals, type WaitlistReferralRow } from './mes
 /**
  * Referrals (FEATURES §9 "Invite friends"). Each member has one stable invite code. A friend who
  * lands with `?ref=CODE` and finishes onboarding is attributed to the referrer once (migration 050
- * makes that one-per-member). The reward — a month of Plus for both — is recorded as owed on the
- * signup row; granting it is deferred while launch all-access gives everyone Plus anyway.
+ * makes that one-per-member). The reward, a month of the paid plan for both, is recorded as owed on the
+ * signup row; granting it is deferred while launch all-access gives everyone the paid plan anyway.
  */
 
 const CODE_RE = /^[A-Z0-9]{6,12}$/;

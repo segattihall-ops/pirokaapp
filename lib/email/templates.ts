@@ -1,4 +1,8 @@
 import { appUrl } from '@/lib/app-url';
+import { PAID_PLAN_LABEL, PAID_PLAN_NAME, isPaid } from '@/lib/billing/plans';
+
+/** Display name for a stored plan value in email copy: any paid value is the one paid plan. */
+const planDisplay = (plan: string) => (isPaid(plan) ? PAID_PLAN_NAME : plan);
 
 /**
  * Every email the app sends. Each template returns subject + html + text so the sender never
@@ -78,9 +82,9 @@ export const templates = {
 
   subscribed(plan: string): EmailContent {
     return {
-      subject: `You’re on πroka ${plan[0].toUpperCase()}${plan.slice(1)} ✓`,
+      subject: `You’re on ${planDisplay(plan)} ✓`,
       html: layout({
-        title: `Thanks for going ${escapeHtml(plan)}`,
+        title: `Thanks for going ${escapeHtml(planDisplay(plan))}`,
         bodyHtml:
           p('Your subscription is active. New features unlock right away on every device.') +
           p(
@@ -89,24 +93,25 @@ export const templates = {
         cta: { label: 'See your plan', url: appUrl('/app/me') },
         footerNote: 'Billing is handled by PayPal. This is a transactional receipt.',
       }),
-      text: `Thanks for going ${plan}. Your subscription is active. Manage it at ${appUrl('/app/me')}`,
+      text: `Thanks for going ${planDisplay(plan)}. Your subscription is active. Manage it at ${appUrl('/app/me')}`,
     };
   },
 
   receipt(amount: number, currency: string, plan: string, paymentId: string): EmailContent {
     const money = `${currency} ${amount.toFixed(2)}`;
+    const name = isPaid(plan) ? PAID_PLAN_LABEL : plan;
     return {
-      subject: `Receipt: ${money} for πroka ${plan}`,
+      subject: `Receipt: ${money} for πroka ${name}`,
       html: layout({
         title: 'Payment received',
         bodyHtml:
           p(
-            `We received <strong>${escapeHtml(money)}</strong> for your πroka ${escapeHtml(plan)} subscription.`,
+            `We received <strong>${escapeHtml(money)}</strong> for your πroka ${escapeHtml(name)} subscription.`,
           ) + p(`Reference: <code style="color:#aaa">${escapeHtml(paymentId)}</code>`),
         cta: { label: 'Billing & plan', url: appUrl('/app/me') },
         footerNote: 'Keep this email for your records. Charged via PayPal.',
       }),
-      text: `Payment received: ${money} for πroka ${plan}. Reference ${paymentId}.`,
+      text: `Payment received: ${money} for πroka ${name}. Reference ${paymentId}.`,
     };
   },
 
@@ -199,7 +204,7 @@ export const templates = {
 
   winback(unsubscribeUrl: string): EmailContent {
     return {
-      subject: 'Missing SafeMeet? Come back to Plus',
+      subject: 'Missing SafeMeet? Come back to πroka',
       html: layout({
         title: 'We’d love to have you back',
         bodyHtml:
@@ -209,7 +214,7 @@ export const templates = {
         cta: { label: 'Resubscribe', url: appUrl('/app/me') },
         unsubscribeUrl,
       }),
-      text: `Come back to πroka Plus: ${appUrl('/app/me')}\nUnsubscribe: ${unsubscribeUrl}`,
+      text: `Come back to πroka Paid: ${appUrl('/app/me')}\nUnsubscribe: ${unsubscribeUrl}`,
     };
   },
 

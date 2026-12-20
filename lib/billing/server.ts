@@ -129,7 +129,7 @@ export async function listReceipts(userId: string): Promise<{ receipts: Receipt[
       id: `promo-${r.id}`,
       receiptNo: `PROMO-${String(r.id).padStart(5, '0')}`,
       date: r.redeemed_at,
-      plan: `${r.plan === 'premium' ? 'Premium' : 'Plus'} · ${r.kind === 'invite' ? 'invite' : 'promo'} ${r.code}`,
+      plan: `Paid · ${r.kind === 'invite' ? 'invite' : 'promo'} ${r.code}`,
       amount: 0,
       currency: 'USD',
       status: 'Redeemed',

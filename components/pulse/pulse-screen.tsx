@@ -40,7 +40,7 @@ export function PulseScreen() {
     })();
   }, []);
 
-  // Pulse itself is free (FEATURES §5); only the Trends and Heatmap intelligence are Premium.
+  // Pulse itself is free (FEATURES §5); only the Trends and Heatmap intelligence are paid.
   const count = (intent: string) => (people ?? []).filter((p) => p.intent === intent).length;
   const live = (people ?? []).filter((p) => p.intent);
 
@@ -103,13 +103,13 @@ export function PulseScreen() {
         </>
       )}
 
-      {/* Trends Tab — Premium intelligence */}
+      {/* Trends Tab — paid intelligence */}
       {tab === 'trends' &&
         (!isPremium ? (
           <FeaturePaywall
             featureName="Pulse Trends"
             requiredPlan="premium"
-            description="See how activity rises and falls across the week — a πroka Premium insight."
+            description="See how activity rises and falls across the week, a πroka Paid insight."
           />
         ) : pos ? (
           <ActivityTrends lat={pos.lat} lon={pos.lon} />
@@ -117,13 +117,13 @@ export function PulseScreen() {
           <p className="text-center text-[13px] text-fg-3">Finding your area…</p>
         ))}
 
-      {/* Heatmap Tab — Premium intelligence */}
+      {/* Heatmap Tab — paid intelligence */}
       {tab === 'heatmap' &&
         (!isPremium ? (
           <FeaturePaywall
             featureName="Pulse Heatmap"
             requiredPlan="premium"
-            description="See where people gather near you — a πroka Premium insight."
+            description="See where people gather near you, a πroka Paid insight."
           />
         ) : pos ? (
           <ActivityHeatmap lat={pos.lat} lon={pos.lon} />

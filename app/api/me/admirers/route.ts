@@ -8,7 +8,7 @@ import { userCards } from '@/lib/users/cards';
 export const dynamic = 'force-dynamic';
 
 /**
- * Premium "Who viewed or liked you". Returns the members who liked you (an interest aimed at you that
+ * Paid plan "Who viewed or liked you". Returns the members who liked you (an interest aimed at you that
  * you have not yet seen revealed) and the members who viewed your profile, as small blurred cards.
  * Gated by effective plan, so it unlocks for everyone during launch all-access.
  */

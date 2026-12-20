@@ -4,7 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { PayPalCheckout } from '@/components/billing/paypal-checkout';
 
 import { BILLING_UNAVAILABLE_COPY, billingOff } from '@/lib/billing/checkout-ui';
-import { PLAN_CATALOG, PLAN_PRICE_USD, fmtDay, isPaid, planLabel } from '@/lib/billing/plans';
+import {
+  PLAN_CATALOG,
+  PLAN_PERIODS,
+  PLAN_PRICE_USD,
+  fmtDay,
+  isPaid,
+  planLabel,
+} from '@/lib/billing/plans';
 import { CheckIcon, CrownIcon } from '@/components/map/icons';
 
 type Status = {
@@ -55,11 +62,12 @@ const Panel = ({
 );
 
 /**
- * Plus hero (audit §5): premium dark glass panel with a CSS glow composition, the founding
+ * Paid hero (audit §5): dark glass panel with a CSS glow composition, the founding
  * offer crown pill, and one dominant green CTA. Tagline and features come from PLAN_CATALOG.
- * Rendered at the top of the plan screen, including while billing status is loading.
+ * One single paid plan since Dec 20, 2026. Rendered at the top of the plan screen,
+ * including while billing status is loading.
  */
-function PlusHero({
+function PaidHero({
   cta,
   onStart,
   subscriberLabel,
@@ -68,11 +76,11 @@ function PlusHero({
   onStart: () => void;
   subscriberLabel: string | null;
 }) {
-  const plus = PLAN_CATALOG.find((p) => p.key === 'plus');
-  if (!plus) return null;
+  const paid = PLAN_CATALOG.find((p) => p.key !== 'free');
+  if (!paid) return null;
   return (
     <section
-      aria-label="πroka Plus"
+      aria-label="πroka Paid"
       className="glass-hero relative animate-in overflow-hidden rounded-hero p-6 sm:p-7"
       style={{
         background:
@@ -95,12 +103,12 @@ function PlusHero({
       <div className="relative flex flex-col items-start gap-4">
         <span className="pill-glass px-3.5 py-1.5 text-[13px] font-bold text-green">
           <CrownIcon size={16} />
-          2 months of Plus free
+          Founding members get 2 months free
         </span>
-        <h1 className="text-h1">πroka Plus</h1>
-        <p className="text-[15px] leading-[1.55] text-fg-2">{plus.tagline}</p>
+        <h1 className="text-h1">πroka Paid</h1>
+        <p className="text-[15px] leading-[1.55] text-fg-2">{paid.tagline}</p>
         <ul className="flex flex-col gap-1.5 text-[14px] leading-[1.5] text-fg-2">
-          {plus.features.map((f) => (
+          {paid.features.map((f) => (
             <li key={f} className="flex items-start gap-2">
               <span className="mt-[3px] shrink-0 text-green">
                 <CheckIcon size={14} />
@@ -120,9 +128,9 @@ function PlusHero({
               onClick={onStart}
               className="btn-primary-glow tap inline-flex h-14 w-full items-center justify-center rounded-full px-6 text-[16px] font-bold text-ink-950 transition-all active:scale-[0.99]"
             >
-              Start with Plus
+              Start with πroka Paid
             </button>
-            <p className="text-[13px] text-fg-3">No card required</p>
+            <p className="text-[13px] text-fg-3">New subscribers start with 1 week free.</p>
           </div>
         ) : null}
       </div>
@@ -138,7 +146,7 @@ export function PlanBilling({ userId }: { userId: string }) {
   const [retain, setRetain] = useState(false);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [picking, setPicking] = useState<'plus' | 'premium' | null>(null);
+  const [picking, setPicking] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const [a, b] = await Promise.all([
@@ -169,8 +177,8 @@ export function PlanBilling({ userId }: { userId: string }) {
     return { ok: r.ok, j };
   };
 
-  const startWithPlus = () => {
-    setPicking('plus');
+  const startPaid = () => {
+    setPicking((cur) => cur ?? 'month');
     window.setTimeout(() => {
       document.getElementById('choose-a-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
@@ -179,7 +187,7 @@ export function PlanBilling({ userId }: { userId: string }) {
   if (!s)
     return (
       <div className="flex flex-col gap-4">
-        <PlusHero cta={false} onStart={() => {}} subscriberLabel={null} />
+        <PaidHero cta={false} onStart={() => {}} subscriberLabel={null} />
         <p className="text-[13px] text-fg-3">Loading your plan…</p>
       </div>
     );
@@ -238,17 +246,6 @@ export function PlanBilling({ userId }: { userId: string }) {
     else setMsg(j.error ?? 'Could not resume.');
     refresh();
   };
-  const changeAction = async (target: 'plus' | 'premium') => {
-    const { ok, j } = await post('/api/billing/change', { plan: target });
-    if (!ok) return setMsg(j.error ?? 'Could not change plan.');
-    if (j.needsCheckout) return setPicking(target);
-    if (j.approveUrl) {
-      window.location.href = j.approveUrl;
-      return;
-    }
-    setMsg(`Switched to ${planLabel(target)}. The difference is credited to your next bill.`);
-    refresh();
-  };
   const saveEmail = async () => {
     const { ok, j } = await post('/api/billing/email', { email }, 'PATCH');
     setMsg(ok ? 'Receipts will go to that address.' : (j.error ?? 'Could not save email.'));
@@ -263,65 +260,51 @@ export function PlanBilling({ userId }: { userId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <PlusHero
+      <PaidHero
         cta={!paymentsClosed && (!s.subscriptionId || Boolean(s.comp))}
-        onStart={startWithPlus}
+        onStart={startPaid}
         subscriberLabel={s.subscriptionId && isPaid(s.plan) ? `You're on πroka ${current} · ${price}` : null}
       />
 
       {!paymentsClosed && (!s.subscriptionId || s.comp) && (
-        <Panel label="Choose a plan" id="choose-a-plan" delay={60}>
-          <p className="text-[15px] font-semibold">Choose a plan</p>
+        <Panel label="Choose your period" id="choose-a-plan" delay={60}>
+          <p className="text-[15px] font-semibold">Choose your period</p>
+          <p className="text-[13px] text-fg-3">
+            One plan, one price for everyone. Every period unlocks everything, and new subscribers
+            start with 1 week free. Founding members get their first 2 months free, then this same
+            price.
+          </p>
           <div className="grid gap-3">
-            {PLAN_CATALOG.filter((p) => p.key !== 'free').map((p) => {
+            {PLAN_PERIODS.map((p) => {
               const selected = picking === p.key;
-              const isPlus = p.key === 'plus';
               return (
                 <button
                   key={p.key}
                   type="button"
-                  onClick={() => setPicking(p.key as 'plus' | 'premium')}
+                  onClick={() => setPicking(p.key)}
                   aria-pressed={selected}
-                  className={`relative flex flex-col gap-2.5 rounded-card border-2 text-left transition-all active:scale-[0.99] ${
-                    isPlus ? 'p-6' : 'p-5'
-                  } ${
+                  className={`relative flex items-center justify-between gap-3 rounded-card border-2 p-5 text-left transition-all active:scale-[0.99] ${
                     selected
                       ? 'border-transparent bg-green text-ink-950 shadow-[0_0_36px_rgba(1,251,157,0.45)]'
-                      : isPlus
-                        ? 'border-[rgba(1,251,157,0.55)] shadow-glow hover:border-green'
-                        : 'border-line-2 hover:border-line-3'
+                      : 'border-line-2 hover:border-line-3'
                   }`}
                 >
-                  {isPlus && (
-                    <span
-                      className={`absolute right-4 top-4 rounded-chip px-2.5 py-1 text-[11px] font-bold ${
-                        selected ? 'bg-ink-950 text-green' : 'bg-green text-ink-950 shadow-glow'
-                      }`}
-                    >
-                      Founding offer
-                    </span>
-                  )}
-                  <span className="text-[15px] font-bold">
-                    {p.mark} {p.name}
+                  <span className="flex flex-col gap-1">
+                    <span className="text-[15px] font-bold">{p.label}</span>
+                    {p.perMonth !== null && p.key !== 'month' && (
+                      <span className={`text-[13px] ${selected ? 'text-ink-950/75' : 'text-fg-3'}`}>
+                        ${p.perMonth.toFixed(2)} a month
+                      </span>
+                    )}
+                    {p.saving && (
+                      <span className={`text-[13px] ${selected ? 'text-ink-950/75' : 'text-fg-3'}`}>
+                        {p.saving}
+                      </span>
+                    )}
                   </span>
                   <span className={`text-[22px] font-bold ${selected ? 'text-ink-950' : 'text-green'}`}>
-                    {p.price}
+                    {p.priceLabel}
                   </span>
-                  <span className={`text-[13px] ${selected ? 'text-ink-950/75' : 'text-fg-3'}`}>{p.tagline}</span>
-                  <ul
-                    className={`flex flex-col gap-1 text-[14px] leading-[1.5] ${
-                      selected ? 'text-ink-950/80' : 'text-fg-2'
-                    }`}
-                  >
-                    {p.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <span className={`mt-[3px] shrink-0 ${selected ? '' : 'text-green'}`}>
-                          <CheckIcon size={14} />
-                        </span>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
                 </button>
               );
             })}
@@ -354,26 +337,6 @@ export function PlanBilling({ userId }: { userId: string }) {
 
         {s.subscriptionId && isPaid(s.plan) && !retain && (
           <div className="flex flex-wrap gap-2">
-            {!paymentsClosed && s.plan === 'plus' && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => changeAction('premium')}
-                className="btn-secondary"
-              >
-                Upgrade to Premium · $10/mo
-              </button>
-            )}
-            {!paymentsClosed && s.plan === 'premium' && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => changeAction('plus')}
-                className="btn-secondary"
-              >
-                Switch to Plus · $5/mo
-              </button>
-            )}
             {cancelled || paused ? (
               <button type="button" disabled={busy} onClick={resumeAction} className="btn-primary">
                 Resume subscription
@@ -396,16 +359,6 @@ export function PlanBilling({ userId }: { userId: string }) {
               <button type="button" disabled={busy} onClick={pauseAction} className="btn-primary">
                 Pause for 30 days instead
               </button>
-              {!paymentsClosed && s.plan === 'premium' && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => changeAction('plus')}
-                  className="btn-secondary"
-                >
-                  Switch to Plus · $5/mo
-                </button>
-              )}
               <button type="button" disabled={busy} onClick={cancelAction} className="btn-ghost text-danger">
                 Cancel anyway
               </button>

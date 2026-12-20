@@ -7,7 +7,7 @@ describe('referral message', () => {
     const url = 'https://pirokaapp-three.vercel.app/?ref=ABCD2345';
     const text = referralMessage(url);
     assert.ok(text.includes(url));
-    assert.ok(text.includes('2 months of Plus free, no card needed'));
+    assert.ok(text.includes('2 months free, no card needed, then the single price for everyone'));
   });
 
   test('uses no hyphen or dash punctuation', () => {

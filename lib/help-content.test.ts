@@ -96,7 +96,9 @@ describe('Ambassador Terms & Rules', () => {
       ['5', 'Founder onboarding'],
       ['10', 'Founding member status'],
     ]);
-    assert.match(text, /receives 2 months of Plus free when the city opens, with no card required/);
+    assert.match(text, /receives 2 months free when the city opens, with no card required/);
+    assert.match(text, /After those 2 months, the single price applies, the same price as everyone/);
+    assert.equal(text.includes('Plus'), false);
   });
 
   test('carries the one time US$25 gift card at 10 confirmed referrals, and no other amount', () => {

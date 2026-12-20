@@ -237,7 +237,10 @@ describe('BILLING_ENABLED kill switch', { concurrency: 1 }, () => {
     const plan = readFileSync('components/billing/plan-billing.tsx', 'utf8');
     assert.match(plan, /BILLING_UNAVAILABLE_COPY/);
     assert.match(plan, /!paymentsClosed && \(!s\.subscriptionId \|\| s\.comp\)/);
-    assert.match(plan, /!paymentsClosed && s\.plan === 'plus'/);
+    // Single paid plan (Dec 20, 2026): the screen offers periods of one plan, never a
+    // tier change between two paid plans.
+    assert.match(plan, /PLAN_PERIODS/);
+    assert.doesNotMatch(plan, /changeAction|Upgrade to Premium|Switch to Plus/);
 
     const buttons = readFileSync('components/billing/paypal-checkout.tsx', 'utf8');
     assert.match(buttons, /paypalButtonsAllowed/);

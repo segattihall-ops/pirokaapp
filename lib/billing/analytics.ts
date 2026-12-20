@@ -7,8 +7,12 @@ import type { Plan } from './paypal';
  * List-price MRR uses the plan prices shown at checkout; realised revenue comes from completed payments.
  */
 
-/** Monthly list price per plan (USD) — matches the PayPal plans described in .env.example / KEYS.md. */
-export const PLAN_MONTHLY_USD: Record<Exclude<Plan, 'free'>, number> = { plus: 5, premium: 10 };
+/**
+ * Monthly list price (USD) of the single paid plan. One price for everyone since the
+ * Dec 20, 2026 pricing decision; both stored paid values ('plus', 'premium') price the same.
+ * Counts in activeByPlan still split by the stored value, for legacy row visibility only.
+ */
+export const PLAN_MONTHLY_USD: Record<Exclude<Plan, 'free'>, number> = { plus: 12.99, premium: 12.99 };
 
 export type MonthPoint = { label: string; value: number };
 

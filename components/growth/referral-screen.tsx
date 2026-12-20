@@ -9,7 +9,7 @@ type Invite = { code: string | null; url: string | null; joined: number; waitlis
 
 /**
  * The founding ladder, as defined in the product: referral counts unlock access and status
- * rewards. The Plus promise is separate, the founding offer in the hero pill.
+ * rewards. The founding promise is separate, the founding offer in the hero pill.
  */
 const LADDER: { count: number; reward: string; icon: React.ReactNode }[] = [
   {
@@ -163,7 +163,7 @@ export function ReferralScreen() {
           </h1>
           <span className="pill-glass px-3.5 py-1.5 text-[13px] font-bold text-green">
             <CrownIcon size={16} />
-            2 months of Plus free
+            2 months free for founding members
           </span>
           <p className="text-[14px] leading-[1.55] text-fg-2">
             Invite friends. Unlock early access and more.

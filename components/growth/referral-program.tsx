@@ -8,7 +8,7 @@ type Invite = { code: string | null; url: string | null; joined: number };
 /**
  * ME → Invite friends teaser (FEATURES §9). Compact card linking to the dedicated Referrals
  * screen at /app/referrals. Shows the member's own referral code and how many friends have
- * joined through it, both from /api/referrals/me. The founding offer, 2 months of Plus free,
+ * joined through it, both from /api/referrals/me. The founding offer, 2 months free,
  * is separate from the referral ladder: 1, 3, 5 and 10 referrals unlock access and status
  * rewards, shown in full on the Referrals screen.
  */
@@ -48,7 +48,7 @@ export function ReferralProgram() {
       </div>
 
       <p className="text-[13px] leading-[1.5] text-fg-4">
-        Start with the founding offer: 2 months of Plus free. Then invite friends to climb the ladder.
+        Start with the founding offer: 2 months free, then the single price for everyone. Then invite friends to climb the ladder.
         Referrals at 1, 3, 5 and 10 unlock access and status rewards.
       </p>
 

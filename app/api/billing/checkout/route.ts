@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/server';
 import { newCheckoutClosedResponse } from '@/lib/billing/guard';
-import { PAYPAL_PLANS, paypalConfigured } from '@/lib/billing/paypal';
+import { PAID_PAYPAL_PLAN_ID, paypalConfigured } from '@/lib/billing/paypal';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +14,9 @@ export async function POST(request: Request) {
   if (!paypalConfigured()) return NextResponse.json({ error: 'Billing not configured' }, { status: 503 });
 
   const { plan } = (await request.json().catch(() => ({}))) as { plan?: string };
-  const planId = plan === 'plus' ? PAYPAL_PLANS.plus : plan === 'premium' ? PAYPAL_PLANS.premium : '';
+  // One single paid plan (Dec 20, 2026): either stored paid value names the same plan,
+  // and every new checkout subscribes to the single PayPal plan id.
+  const planId = plan === 'plus' || plan === 'premium' ? PAID_PAYPAL_PLAN_ID : '';
   if (!planId) return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
 
   return NextResponse.json({ planId, customId: session.userId, email: session.email });

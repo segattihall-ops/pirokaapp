@@ -10,7 +10,7 @@ import { supabaseAdmin } from '@/lib/db/client';
  *  - Member overrides: ✓ like (+6) or ✕ avoid (−12) per trait (taste_flags).
  *  - Score: 50 + 50·tanh(Σ(weight·0.6 + flag) / 10), clamped to 1–99.
  *
- * Only Premium members get a score. Free members can record signals, but nothing is shown to them.
+ * Only paid members get a score. Free members can record signals, but nothing is shown to them.
  */
 
 export const SIGNAL_WEIGHT = { open: 1, interest: 3, chat: 2, skip: -1 } as const;

@@ -280,7 +280,7 @@ export function ProfileSheet({
           )}
           {match?.locked && (
             <p className="rounded-card border border-dashed border-line-2 px-3.5 py-2.5 text-[12px] text-fg-3">
-              ★ See how well they match your type. Premium.
+              ★ See how well they match your type. Part of πroka Paid.
             </p>
           )}
 

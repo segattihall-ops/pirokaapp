@@ -32,7 +32,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'How do albums work?',
-    a: 'Your album is private. Unlock it for one person inside a chat, or approve when someone asks. You can lock it again at any time. Free and Anonymous accounts hold 2 photos; Plus and Premium hold 5.',
+    a: 'Your album is private. Unlock it for one person inside a chat, or approve when someone asks. You can lock it again at any time. Free and Anonymous accounts hold 2 photos; paid accounts hold 5.',
   },
   {
     q: 'Are my messages encrypted?',
@@ -48,7 +48,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Is πroka free?',
-    a: 'Yes. The map, chat, filters, communities and safety tools are free. Plus ($5/mo) adds advanced filters, travel and 5 album photos. Premium ($10/mo) adds priority support. There are no ads on any plan.',
+    a: 'Yes. The map, chat, filters, communities and safety tools are free. πroka Paid is one single price for everyone, US$12.99 a month, and new subscribers get 1 week free. It adds advanced filters, travel mode, Pulse, priority support and 5 album photos. There are no ads on any plan.',
   },
   {
     q: 'How do I download or delete my data?',
@@ -115,7 +115,7 @@ export const HELP_CONTENT: Record<string, Content> = {
       },
       {
         heading: 'Paid plans',
-        body: 'Plus and Premium renew monthly until you cancel. You can cancel any time; the plan runs to the end of the paid period. Core features never require payment. Fees are charged by the payment provider shown at checkout, under that provider’s terms.',
+        body: 'πroka has one paid plan, the same single price for everyone. It renews at the period you chose until you cancel. You can cancel any time; the plan runs to the end of the paid period. Core features never require payment. Fees are charged by the payment provider shown at checkout, under that provider’s terms.',
       },
       {
         heading: 'Moderation',
@@ -257,7 +257,7 @@ Ambassador status is personal. It belongs to the verified person on the account,
 
 [[table]]
 
-**The founding offer.** Everyone who joins the founding list before their city opens receives 2 months of Plus free when the city opens, with no card required. This includes the people you refer.
+**The founding offer.** Everyone who joins the founding list before their city opens receives 2 months free when the city opens, with no card required. After those 2 months, the single price applies, the same price as everyone. This includes the people you refer.
 
 The ladder rewards above are access benefits only. They have no cash value and cannot be transferred or sold. Separately, an ambassador whose confirmed referrals reach 10 earns a one time US$25 Amazon gift card, released after the fraud review in this section. The gift card is a promotional thank you for reaching the milestone. It is not pay per signup, and each ambassador can earn it once.
 
@@ -279,7 +279,7 @@ The ladder rewards above are access benefits only. They have no cash value and c
 - The **ambassador/founding badge** on your profile.
 - The **priority report channel**: your reports go into a separate queue, ahead of ordinary reports, and every ambassador report gets an answer from the moderation team.
 - **Early access** to new cities and to safety features in testing.
-- **Plus extended while you stay active** in the program, on top of the founding offer of 2 months of Plus free, no card.
+- **The paid plan extended while you stay active** in the program, on top of the founding offer of 2 months free, no card.
 
 This program creates no employment, no contractor relationship, no salary, no wages, no commission, and no equity. You are a volunteer beta tester and community member, and nothing in these terms makes you an employee, agent, or representative of X RankFlow Media Group LLC.`,
       },
@@ -306,7 +306,7 @@ This program creates no employment, no contractor relationship, no salary, no wa
 - **Removal for abuse.** Abuse of the priority channel, false reports, harassment, fraud under Section 5, or breaking Section 7 or 8 means removal from the program, and we may also act on your Piroka account under the Terms of Use.
 - **We can change or end the program.** Piroka may change these terms, pause the program, or end it, following the notice rule in Section 10.
 - **You can leave anytime.** Write to support@pirokaapp.com and you are out, with no penalty. Leaving the program does not delete your Piroka account or your founding waitlist place unless you ask us to remove those too.
-- When your ambassador status ends, for any reason, the badge, the priority channel, and the extended Plus under Section 6 end with it. Benefits you already earned on the founding ladder (Section 5) are not taken back, except where they were obtained by fraud.`,
+- When your ambassador status ends, for any reason, the badge, the priority channel, and the extended paid plan under Section 6 end with it. Benefits you already earned on the founding ladder (Section 5) are not taken back, except where they were obtained by fraud.`,
       },
       {
         heading: '10. Acceptance and changes',

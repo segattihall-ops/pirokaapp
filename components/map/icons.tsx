@@ -133,7 +133,7 @@ export const ChevronRightIcon = ({ size }: { size?: number }) => <Icon size={siz
 
 export const ChevronLeftIcon = ({ size }: { size?: number }) => <Icon size={size} d="M15 6l-6 6 6 6" />;
 
-/** Crown: the Plus / founding-offer mark (was hand-drawn at stroke 2 in Plus and Referrals). */
+/** Crown: the paid plan / founding-offer mark (was hand-drawn at stroke 2 in the plan and Referrals screens). */
 export const CrownIcon = ({ size }: { size?: number }) => (
   <Icon size={size} d={['M2.5 18h19', 'M3 18l-1-9 5.5 4L12 5l4.5 8L22 9l-1 9H3z']} />
 );

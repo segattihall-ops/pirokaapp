@@ -14,9 +14,11 @@ export const dynamic = 'force-dynamic';
 const Body = z.object({ plan: z.enum(['plus', 'premium']) });
 
 /**
- * Change plan on an active subscription (Premium → Plus downgrade, Plus → Premium upgrade) through
- * PayPal's revise call. When PayPal wants the buyer to approve the new price it returns an
- * `approveUrl`; the plan flips when the webhook reports the updated plan_id.
+ * Legacy route from the two tier era. Since the single paid plan decision (Dec 20, 2026) there
+ * is only one paid plan, so there is nothing to upgrade or downgrade between; the route stays
+ * wired for stored subscriptions and revises through PayPal's revise call if it is ever called.
+ * When PayPal wants the buyer to approve the new price it returns an `approveUrl`; the plan
+ * flips when the webhook reports the updated plan_id.
  */
 export const POST = withApi('/api/billing/change', async (request: Request) => {
   // A plan change revises the PayPal price. While charging is off, refuse before PayPal.

@@ -9,10 +9,10 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  // Access matrix item 45 (DECIDED Paid, Premium): Pulse data is a paid surface.
+  // Access matrix item 45 (DECIDED Paid): Pulse data is a paid surface, one single paid plan.
   // The check follows launch all-access while it lasts; anonymous never passes.
   if (!(await paidAccess(session, 'pulse')))
-    return NextResponse.json({ error: 'πroka Pulse is a Premium feature' }, { status: 403 });
+    return NextResponse.json({ error: 'πroka Pulse is part of πroka Paid' }, { status: 403 });
   if (!supabaseAdmin) return NextResponse.json({ type: 'FeatureCollection', features: [] });
 
   const { lat, lng, radiusMeters = 25000 } = (await request.json().catch(() => ({}))) as {

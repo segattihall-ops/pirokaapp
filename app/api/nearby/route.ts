@@ -47,7 +47,7 @@ export type NearbyPerson = {
   intentEndsAt: string | null;
   /** "Can travel" radius in miles, only while that intent is live. */
   travelMi: number | null;
-  /** Premium "Desperate" alert — a red blinking ring until this time. */
+  /** Paid plan "Desperate" alert, a red blinking ring until this time. */
   desperateUntil: string | null;
   /** Heat alert (065) — the pin circle turns red and pulses until this time. */
   heatUntil: string | null;
@@ -60,7 +60,7 @@ export type NearbyPerson = {
   relationship?: 'stranger' | 'chatted' | 'mutual' | 'meet';
   /** The server signed the original main image only for an authorized mutual/Meet. */
   photoRevealed?: boolean;
-  /** Premium-only score from stored, unexpired match_scores; never fabricated. */
+  /** Paid-only score from stored, unexpired match_scores; never fabricated. */
   matchScore?: number | null;
   /** Optional public self-described attributes; absent until supported by profile storage. */
   age?: number | null;
@@ -232,7 +232,7 @@ export async function GET(request: Request) {
   };
 
   // Only use relationships involving this requester. The result never reveals who anyone else chatted with.
-  // Do not infer chat/mutual from verification, online state or Premium subscriptions.
+  // Do not infer chat/mutual from verification, online state or paid subscriptions.
   const relationshipOf = new Map<string, 'chatted' | 'mutual' | 'meet'>();
   const scoreOf = new Map<string, number>();
   const clearPhotoKeyOf = new Map<string, string>();

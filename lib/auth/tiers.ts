@@ -12,7 +12,8 @@ import { isPaid } from '@/lib/billing/plans';
  *  - anonymous  — no account; entered through the 18+ consent card. No photos
  *    anywhere, no group posting, no participation.
  *  - registered — a free account (any non-anonymous provider).
- *  - paid       — a registered account whose STORED plan is Plus or Premium.
+ *  - paid       — a registered account whose STORED plan is a paid value ('plus' or
+ *                 'premium'; one single paid plan since Dec 20, 2026, both values mean paid).
  *
  * The tier reads the stored plan only: billing is off, and this module never
  * writes billing state. Today every registered account resolves to

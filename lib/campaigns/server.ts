@@ -7,9 +7,9 @@ import { unsubscribeUrl } from '@/lib/email/unsubscribe';
 export const SEGMENTS = [
   { key: 'all', label: 'Everyone with an email' },
   { key: 'free', label: 'Free plan' },
-  { key: 'plus', label: 'Plus' },
-  { key: 'premium', label: 'Premium' },
-  { key: 'paid', label: 'Plus + Premium' },
+  { key: 'plus', label: 'Paid, stored as plus' },
+  { key: 'premium', label: 'Paid, stored as premium' },
+  { key: 'paid', label: 'All paid members' },
   { key: 'new_7d', label: 'Joined in the last 7 days' },
   { key: 'inactive_7d', label: 'Inactive 7+ days' },
   { key: 'inactive_30d', label: 'Inactive 30+ days' },

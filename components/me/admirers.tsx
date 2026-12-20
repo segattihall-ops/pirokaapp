@@ -74,10 +74,10 @@ export function Admirers() {
       <div className="glass flex flex-col gap-2 rounded-card px-4 py-3">
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Who’s into you</p>
         <p className="text-[13px] leading-[1.5] text-fg-4">
-          See who liked and viewed your profile with Premium.
+          See who liked and viewed your profile with πroka Paid.
         </p>
         <Link href="/app/me/plan" className="btn-primary-glow tap mt-1 inline-flex h-10 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950">
-          Unlock with Premium
+          Unlock with πroka Paid
         </Link>
       </div>
     );

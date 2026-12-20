@@ -19,7 +19,7 @@ export default async function RevenuePage() {
       <div>
         <h1 className="text-h2 sm:text-h1">Revenue</h1>
         <p className="mt-1 text-[12px] text-fg-4">
-          MRR uses list prices (Plus ${PLAN_MONTHLY_USD.plus}, Premium ${PLAN_MONTHLY_USD.premium}); revenue
+          MRR uses the single list price (${PLAN_MONTHLY_USD.plus} a month for every paid member, either stored value); revenue
           uses completed PayPal payments.
         </p>
       </div>

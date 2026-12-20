@@ -1,7 +1,7 @@
 /**
  * Launch kill switch for new PayPal charges.
  *
- * New Plus/Premium checkouts run only when BILLING_ENABLED is exactly "true".
+ * New paid plan checkouts run only when BILLING_ENABLED is exactly "true".
  * Unset, empty, "false", "1", and "TRUE" all stay off. PayPal keys may remain set.
  *
  * Do not fold this into paypalConfigured(). Webhooks, cancellation, pause/resume,

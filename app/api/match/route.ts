@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 const Q = z.object({ userId: z.string().uuid() });
 
-/** Match score for a profile. Premium only; everyone else gets `locked: true` and no number. */
+/** Match score for a profile. Paid members only; everyone else gets `locked: true` and no number. */
 export async function GET(request: Request) {
   const g = await requireUser();
   if (g.error) return g.error;
