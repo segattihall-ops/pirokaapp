@@ -13,17 +13,19 @@ const custodian = HELP_CONTENT['2257'].sections.find((section) => section.headin
 
 describe('Terms of Service', () => {
   test('shows a last-updated date and a DMCA section, and does not name piroka.app', () => {
-    assert.equal(terms.meta, 'Last updated October 24, 2026');
+    assert.equal(terms.meta, 'Last updated December 20, 2026');
     assert.ok(terms.sections.some((section) => section.heading === 'Copyright and DMCA'));
     assert.match(termsText, /DMCA/);
     assert.equal(termsText.toLowerCase().includes('piroka.app'), false);
-    assert.ok(termsText.includes(CONTACT_EMAIL.dmca));
-    assert.equal(CONTACT_EMAIL.dmca, 'dmca@pirokaapp.com');
+    assert.ok(termsText.includes(CONTACT_EMAIL.legal));
+    assert.ok(termsText.includes('X RankFlow Media Group LLC'));
+    assert.ok(termsText.includes('3839 McKinney Ave Ste 155, Dallas TX 75204'));
+    assert.ok(termsText.includes('State of Texas'));
   });
 
-  test('covers the launch clauses and the counsel placeholders', () => {
-    assert.match(termsText, /\[GOVERNING STATE - COUNSEL TO CONFIRM\]/);
-    assert.match(termsText, /\[COMPANY LEGAL NAME AND ADDRESS - COUNSEL TO CONFIRM\]/);
+  test('covers the launch clauses and leaves no counsel placeholders', () => {
+    assert.equal(termsText.includes('COUNSEL TO CONFIRM'), false);
+    assert.equal(termsText.includes('pending counsel review'), false);
     for (const phrase of [
       'at least 18',
       'Minors are prohibited',
@@ -54,15 +56,44 @@ describe('Terms of Service', () => {
 });
 
 describe('2257 custodian', () => {
-  test('keeps the compliance mailbox and marks the missing address for counsel', () => {
+  test('names the operator as custodian and keeps the compliance mailbox', () => {
     assert.ok(custodian);
-    assert.match(custodian.body, /\[COMPANY LEGAL NAME AND ADDRESS - COUNSEL TO CONFIRM\]/);
+    assert.ok(custodian.body.includes('X RankFlow Media Group LLC'));
+    assert.ok(custodian.body.includes('3839 McKinney Ave Ste 155, Dallas TX 75204'));
+    assert.equal(custodian.body.includes('πroka, Inc.'), false);
+    assert.equal(custodian.body.includes('COUNSEL TO CONFIRM'), false);
     assert.ok(custodian.body.includes(CONTACT_EMAIL.compliance));
     assert.equal(custodian.body.toLowerCase().includes('piroka.app'), false);
-    assert.equal(
-      /\d{1,5}\s+\w+\s+(Street|St|Drive|Dr|Avenue|Ave|Road|Rd|Boulevard|Blvd)/i.test(custodian.body),
-      false,
-    );
+  });
+});
+
+describe('Age Verification Policy', () => {
+  const doc = HELP_CONTENT['age-verification'];
+  const text = [doc.meta, ...doc.sections.flatMap((section) => [section.heading, section.body])].join('\n');
+
+  test('is registered in Policies and describes the real gate and the Didit overlay', () => {
+    assert.equal(HELP_SECTIONS['age-verification'].group, 'Policies');
+    assert.equal(HELP_SECTIONS['age-verification'].title, 'Age Verification Policy');
+    assert.ok(HELP_SLUGS.includes('age-verification'));
+    assert.equal(doc.title, 'Age Verification Policy');
+    assert.equal(doc.draft, false);
+    assert.match(text, /entry gate/);
+    assert.match(text, /date of birth/);
+    assert.match(text, /human check/);
+    assert.match(text, /Didit/);
+    assert.match(text, /explicit photos/);
+    assert.match(text, /health card/);
+    assert.equal(text.includes('COUNSEL TO CONFIRM'), false);
+  });
+});
+
+describe('legal surface placeholders', () => {
+  test('no help document carries a counsel placeholder or the draft dispute note', () => {
+    for (const [slug, doc] of Object.entries(HELP_CONTENT)) {
+      const text = [doc.meta, ...doc.sections.flatMap((section) => [section.heading, section.body])].join('\n');
+      assert.equal(text.includes('COUNSEL TO CONFIRM'), false, slug);
+      assert.equal(text.includes('pending counsel review'), false, slug);
+    }
   });
 });
 

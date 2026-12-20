@@ -68,7 +68,7 @@ export const HELP_CONTENT: Record<string, Content> = {
       },
       {
         heading: 'Adults only',
-        body: 'Everyone on πroka is 18 or older and has passed an age check. Anything involving a minor is removed immediately and reported to the authorities.',
+        body: 'Everyone on πroka enters through the age gate, where they give their date of birth, confirm they are 18 or older, and pass a human check. Some features ask for ID verification on top of that before they open. Anything involving a minor is removed immediately and reported to the authorities.',
       },
       {
         heading: 'No hate',
@@ -174,11 +174,11 @@ export const HELP_CONTENT: Record<string, Content> = {
       },
       {
         heading: 'Location',
-        body: 'We store your location at reduced precision and delete location history after 24 hours. Others only see an approximate area unless you both turn on Meet Mode.',
+        body: 'We keep one current location for your account, not a history of where you have been. Your position is stored on our servers, and the point other members see is displaced by a safety margin, so others see an approximate area. A location point stops appearing on the map 24 hours after it was captured. Your stored location stays until you publish a new one, remove your location, or delete your account. Others only see an approximate area unless you both turn on Meet Mode.',
       },
       {
         heading: 'Age verification',
-        body: 'Your face check runs on your device. We keep only the result (18+ yes/no), never the image.',
+        body: 'ID verification is run by Didit, our verification provider, on Didit’s own pages. Didit receives your selfie and, when the check needs it, your ID document and face data, and performs the check. We receive and keep only the result and the method used. We never receive or store your document or selfie images.',
       },
       {
         heading: 'Abuse reports',
@@ -189,6 +189,37 @@ export const HELP_CONTENT: Record<string, Content> = {
         body: 'Download everything we hold, correct it, or delete it from ME → Privacy. We follow GDPR, LGPD and US state privacy laws.',
       },
       { heading: 'Contact', body: CONTACT_EMAIL.privacy },
+    ],
+  },
+  'age-verification': {
+    title: 'Age Verification Policy',
+    meta: 'Last updated December 20, 2026',
+    draft: false,
+    sections: [
+      {
+        heading: 'Adults only',
+        body: 'πroka is a service for adults. You must be 18 or older to enter πroka, to create an account, and to use any part of the service. If we believe an account belongs to a minor, or that content involves a minor, we remove the content, close the account, and report child sexual abuse material to the authorities as the law requires.',
+      },
+      {
+        heading: 'The entry gate',
+        body: 'Before you can see the map or use the service, you pass the entry gate. At the gate you give your date of birth, you confirm that you are 18 or older, and you complete a human check that confirms a real person is entering. If the date of birth you give makes you under 18, the gate does not let you in.',
+      },
+      {
+        heading: 'ID verification',
+        body: 'Some features require ID verification on top of the entry gate. ID verification is required before you can post explicit photos, before you can use the health card, and before you can use the filter that shows only members who have completed ID verification. Ambassador activation also requires ID verification. Until your ID verification passes, the features that require it stay locked.',
+      },
+      {
+        heading: 'How ID verification works',
+        body: 'ID verification is run by Didit, our verification provider. When a feature asks for it, we send you to a check hosted by Didit. The standard check starts with a selfie age estimation. When the result is close to the threshold or unclear, the same session asks for an ID document and a face match. We receive and keep only the result and the method used. We never receive or store your document or selfie images.',
+      },
+      {
+        heading: 'Pending and failed checks',
+        body: 'A check can come back pending or not approved. While a check is pending, and when a check is not approved, the features that require ID verification stay locked. You can start a new check from the same place in the app. If a report suggests that a member may be under 18, we can require that member to complete the ID document check before they continue using the service.',
+      },
+      {
+        heading: 'Contact',
+        body: `Questions about age verification: ${CONTACT_EMAIL.support}. Legal questions: ${CONTACT_EMAIL.legal}.`,
+      },
     ],
   },
   'ambassador-terms': {
@@ -324,7 +355,7 @@ This program creates no employment, no contractor relationship, no salary, no wa
     sections: [
       {
         heading: 'Before you meet',
-        body: 'Check trust signals — human, photo and phone verification. Video chat first if you’re unsure. Meet somewhere public the first time.',
+        body: 'Check the trust signals on a profile: the human check, photo verification and the email verification badge. Video chat first if you’re unsure. Meet somewhere public the first time.',
       },
       {
         heading: 'SafeMeet',
@@ -351,7 +382,7 @@ This program creates no employment, no contractor relationship, no salary, no wa
     sections: [
       {
         heading: 'Exemption',
-        body: 'πroka does not produce sexually explicit content. All content is created by users, who are verified as 18 or older before they can post.',
+        body: 'πroka does not produce sexually explicit content. All content is created by users. Every user enters through the age gate and confirms they are 18 or older before they can post, and the features that require ID verification stay locked until that verification passes.',
       },
       {
         heading: 'User-generated content',
@@ -359,7 +390,7 @@ This program creates no employment, no contractor relationship, no salary, no wa
       },
       {
         heading: 'Custodian of records',
-        body: `πroka, Inc. · Compliance Officer · [COMPANY LEGAL NAME AND ADDRESS - COUNSEL TO CONFIRM] · ${CONTACT_EMAIL.compliance}`,
+        body: `X RankFlow Media Group LLC · Compliance Officer · 3839 McKinney Ave Ste 155, Dallas TX 75204 · ${CONTACT_EMAIL.compliance}`,
       },
     ],
   },
@@ -400,7 +431,7 @@ This program creates no employment, no contractor relationship, no salary, no wa
   },
   'cookies': {
     title: "Cookie Use Policy",
-    meta: "Last updated December 15, 2026",
+    meta: "Last updated December 20, 2026",
     draft: false,
     sections: [
       {
@@ -413,7 +444,7 @@ This program creates no employment, no contractor relationship, no salary, no wa
       },
       {
         heading: "2. Cookies \u03c0roka uses",
-        body: `πroka uses the following types of cookies. Strictly necessary cookies. These cookies are needed for the site to work. They remember your waitlist choices, keep the site secure, and help pages load correctly. You cannot turn these cookies off in your browser without breaking parts of the site. Preferences cookies. These cookies remember your choices, such as your city and your language, so you do not have to choose them again. Analytics and performance cookies. These cookies help us understand how people use πroka, which pages are popular, and where people have trouble. We use Google Analytics for this purpose. These cookies do not identify you by name. Advertising and marketing cookies. These cookies help us show πroka to people who may be interested in it, and to measure whether our advertising works. We use advertising cookies from Meta and Google for this purpose. These cookies may collect information about the pages you visit and the ads you see.`,
+        body: `πroka uses the following types of cookies. Strictly necessary cookies. These cookies are needed for the site to work. They remember your waitlist choices, keep the site secure, and help pages load correctly. You cannot turn these cookies off in your browser without breaking parts of the site. Preferences cookies. These cookies remember your choices, such as your city and your language, so you do not have to choose them again. Analytics and performance cookies. πroka measures how people use the app with its own first party analytics. Events are recorded on our own servers in our own database, and this measurement does not place third party analytics cookies on your device. When we turn it on, our servers may mirror the same events to PostHog so we can read them there. That mirroring happens between servers and sets no cookie on your device. Advertising and marketing cookies. πroka does not use advertising cookies, and no advertiser or ad network places cookies through πroka.`,
       },
       {
         heading: "3. How long cookies last",
@@ -421,7 +452,7 @@ This program creates no employment, no contractor relationship, no salary, no wa
       },
       {
         heading: "4. How to control cookies",
-        body: `You can control cookies in your browser settings. Most browsers let you block cookies, delete cookies, or ask you before a cookie is placed. If you block cookies, some parts of πroka may not work as well. You can also opt out of Google Analytics by using the Google Analytics opt out tool in your browser. To opt out of advertising cookies from Meta and Google, use the controls those companies provide in your account settings or in your browser.`,
+        body: `You can control cookies in your browser settings. Most browsers let you block cookies, delete cookies, or ask you before a cookie is placed. If you block cookies, some parts of πroka may not work as well.`,
       },
       {
         heading: "5. Changes to this policy",

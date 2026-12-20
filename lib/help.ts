@@ -20,6 +20,11 @@ export const HELP_SECTIONS = {
     title: 'Privacy Policy',
     blurb: 'How πroka handles your data.',
   },
+  'age-verification': {
+    group: 'Policies',
+    title: 'Age Verification Policy',
+    blurb: 'How the entry gate and ID verification work.',
+  },
   'california-privacy': {
     group: 'Policies',
     title: 'California Privacy Notice',
@@ -68,6 +73,7 @@ export const HELP_SLUGS: HelpSlug[] = [
   'safety',
   'terms',
   'privacy',
+  'age-verification',
   'california-privacy',
   'cookies',
   'copyright',

@@ -38,6 +38,7 @@ const SECTION_KEY: Record<HelpSlug, string> = {
   safety: 'safety',
   terms: 'terms',
   privacy: 'privacy',
+  'age-verification': 'ageVerification',
   'california-privacy': 'californiaPrivacy',
   cookies: 'cookies',
   copyright: 'copyright',
