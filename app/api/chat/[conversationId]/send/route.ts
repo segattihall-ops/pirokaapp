@@ -5,6 +5,8 @@ import { ensureUserRow } from '@/lib/db/users';
 import { getConversationForUser, getHandle, isBlocked, peerOf } from '@/lib/chat/server';
 import { CHAT_PHOTOS_REGISTER_ERROR } from '@/lib/api/guard';
 import { eitherHeld } from '@/lib/safety/hold-db';
+import { verifiedOnlyBlocksMessage } from '@/lib/safety/verified-only-db';
+import { VERIFIED_ONLY_MESSAGE_ERROR } from '@/lib/safety/verified-only';
 import { sendPushToUser } from '@/lib/push/server';
 import { waitUntil } from '@vercel/functions';
 
@@ -29,6 +31,13 @@ export async function POST(request: Request, { params }: { params: { conversatio
     return NextResponse.json({ error: 'Not available' }, { status: 403 });
   if (await eitherHeld(session.userId, peerId))
     return NextResponse.json({ error: 'Not available' }, { status: 403 });
+  // The recipient's verifiedOnly preference (matrix item 57; security audit
+  // F1, Dec 20, 2026), read live on every send: an unverified sender cannot
+  // send into a thread whose other member has the preference on, including a
+  // thread opened before the preference was turned on. Applies to every
+  // envelope kind, text and photo alike.
+  if (await verifiedOnlyBlocksMessage(supabaseAdmin, session.userId, peerId))
+    return NextResponse.json({ error: VERIFIED_ONLY_MESSAGE_ERROR }, { status: 403 });
 
   const {
     ciphertext,

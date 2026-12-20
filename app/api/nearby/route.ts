@@ -10,6 +10,7 @@ import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
 import { mainPhotoOf, pinPhotoKey, viewerSeesPhotos, type PhotoFacts } from '@/lib/profile/photo-access';
 import { ageFromBirthDate } from '@/lib/profile/options';
 import { heldAmong } from '@/lib/safety/hold-db';
+import { verifiedOnlyEnabled } from '@/lib/safety/verified-only';
 import { activeAmbassadorSet } from '@/lib/ambassadors/active';
 import { rateLimit, tooMany } from '@/lib/api/rate-limit';
 
@@ -113,7 +114,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'lat and lon required' }, { status: 400 });
   }
 
-  const [{ data: rows, error }, { data: spots }, tripResult] = await Promise.all([
+  const [{ data: rows, error }, { data: spots }, tripResult, viewerPrefsResult] = await Promise.all([
     supabaseAdmin.rpc('nearby_users', {
       user_lat: lat,
       user_lon: lon,
@@ -128,9 +129,25 @@ export async function GET(request: Request) {
       radius_m: 50000,
       requester_id: session.userId,
     }),
+    supabaseAdmin.from('users').select('safety_prefs').eq('id', session.userId).maybeSingle(),
   ]);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const tripRows = tripResult.error ? [] : (tripResult.data ?? []);
+
+  // The viewer's own verifiedOnly preference (matrix item 57; security audit
+  // F1, Dec 20, 2026) is also a discovery promise: Edit Profile words it
+  // "Hide profiles that are not verified". It was stored and shown but never
+  // applied here, so this read enforces it server-side: while it is on, only
+  // ID verified members are returned, on the people list (whose rows carry
+  // the flag from the RPC) and on the visitors list (whose rows do not, so
+  // their age_verified is read by id further down). A failed preference read
+  // is logged and hides nobody, the posture of the other lookups in this
+  // route; the messaging gate re-reads the preference at enforcement time.
+  if (viewerPrefsResult.error)
+    console.error('nearby: viewer prefs lookup failed', viewerPrefsResult.error.code, viewerPrefsResult.error.message);
+  const viewerVerifiedOnly =
+    !viewerPrefsResult.error &&
+    verifiedOnlyEnabled(viewerPrefsResult.data?.safety_prefs as { verifiedOnly?: unknown } | null);
 
   // nearby_users intentionally exposes only public_geo. Everything else about a person is fetched by id
   // from tables that hold no location at all, so widening the pins never widens the location RPC.
@@ -211,6 +228,22 @@ export async function GET(request: Request) {
   // never signed for a pin, for any viewer class. The RPC and its location privacy
   // boundary are untouched: this is the same by-id batch pattern as profiles above.
   const tripIds: string[] = (tripRows ?? []).map((t: any) => t.user_id).filter(Boolean);
+  // Visitor rows carry no verified flag, so while the viewer's verifiedOnly
+  // preference is on their age_verified is read by id (the same by-id batch
+  // pattern as the profiles below) and unverified visitors are dropped from
+  // the response. A failed lookup is logged and filters nobody, matching the
+  // people list's preference-read posture above.
+  let verifiedTripIds: Set<string> | null = null;
+  if (viewerVerifiedOnly && tripIds.length > 0) {
+    const { data: tripVerified, error: tripVerifiedError } = await supabaseAdmin
+      .from('users')
+      .select('id')
+      .in('id', tripIds)
+      .eq('age_verified', true);
+    if (tripVerifiedError)
+      console.error('nearby: visitor verified lookup failed', tripVerifiedError.code, tripVerifiedError.message);
+    else verifiedTripIds = new Set((tripVerified ?? []).map((r: { id: string }) => r.id));
+  }
   const pinIds = [...new Set([...ids, ...tripIds])];
   const photosOf = new Map<string, PhotoFacts[]>();
   let photosKnown = false;
@@ -346,6 +379,7 @@ export async function GET(request: Request) {
   ]);
   const people: NearbyPerson[] = (rows ?? [])
     .filter((r: any) => !intent || r.intent === intent)
+    .filter((r: any) => !viewerVerifiedOnly || r.verified === true)
     .map((r: any) => {
       const status = statusOf.get(r.id);
       const p = profileOf.get(r.id);
@@ -408,6 +442,7 @@ export async function GET(request: Request) {
   const visiblePeople = held.size ? people.filter((p) => !held.has(p.id)) : people;
   const visitors: Visitor[] = (tripRows ?? [])
     .filter((t: { user_id?: string }) => !t.user_id || !held.has(t.user_id))
+    .filter((t: { user_id?: string }) => !verifiedTripIds || (!!t.user_id && verifiedTripIds.has(t.user_id)))
     .map((t: any) => {
       const pinKey = pinKeyOf(t.user_id, t.photo_blur_key);
       return {

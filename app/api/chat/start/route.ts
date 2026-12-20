@@ -6,6 +6,8 @@ import { track } from '@/lib/analytics/server';
 import { EVENTS } from '@/lib/analytics/events';
 import { rateLimit, tooMany } from '@/lib/api/rate-limit';
 import { eitherHeld } from '@/lib/safety/hold-db';
+import { verifiedOnlyBlocksMessage } from '@/lib/safety/verified-only-db';
+import { VERIFIED_ONLY_MESSAGE_ERROR } from '@/lib/safety/verified-only';
 import { getLimitState } from '@/lib/safety/moderation-db';
 import { LIMIT_NEW_CHAT_ERROR } from '@/lib/safety/moderation';
 import { SIGNAL_WEIGHT } from '@/lib/taste/learn';
@@ -54,6 +56,15 @@ export async function POST(request: Request) {
     .limit(1);
   if (blocked?.length) return NextResponse.json({ error: 'Not available' }, { status: 403 });
   if (await eitherHeld(me, peerId)) return NextResponse.json({ error: 'Not available' }, { status: 403 });
+
+  // The recipient's verifiedOnly preference (matrix item 57; security audit
+  // F1, Dec 20, 2026): a member who opted into verified-only contact refuses
+  // a conversation start from anyone who is not ID verified, anonymous
+  // sessions included. Checked before the existing-conversation return, so
+  // turning the preference on also closes the start path into a thread that
+  // already exists; the send route applies the same rule per message.
+  if (await verifiedOnlyBlocksMessage(supabaseAdmin, me, peerId))
+    return NextResponse.json({ error: VERIFIED_ONLY_MESSAGE_ERROR }, { status: 403 });
 
   const { data: existing } = await supabaseAdmin
     .from('conversations')

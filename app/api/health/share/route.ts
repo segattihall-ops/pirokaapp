@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/db/client';
 import { requireUser } from '@/lib/api/guard';
+import { healthCardVerified, readSharedHealthCard } from '@/lib/health/card-read';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,14 +23,10 @@ export async function POST(request: Request) {
     const { granteeId } = parsed.data;
     if (!supabaseAdmin) return NextResponse.json({ error: 'Not configured' }, { status: 503 });
 
-    // Check that user has a verified health card
-    const { data: card, error: cardError } = await supabaseAdmin
-      .from('health_cards')
-      .select('status')
-      .eq('user_id', userId)
-      .single();
-
-    if (cardError || !card || card.status !== 'verified') {
+    // Check that user has a verified health card. The encrypted schema keeps
+    // the verification marker in verified_month; the old `status` column no
+    // longer exists (security audit F2, Dec 20, 2026).
+    if (!(await healthCardVerified(supabaseAdmin, userId))) {
       return NextResponse.json({ error: 'Health card not verified' }, { status: 403 });
     }
 
@@ -57,28 +54,18 @@ export async function GET(request: Request) {
   try {
     if (!supabaseAdmin) return NextResponse.json({ error: 'Not configured' }, { status: 503 });
 
-    // `?owner=<uuid>`: fetch that member's verified health card, but only if they have shared it with
+    // `?owner=<uuid>`: fetch that member's health card, but only if they have shared it with
     // me. Used to surface a shared card to the recipient inside a chat thread.
+    // The read runs on the encrypted schema through lib/health/card-read
+    // (security audit F2, Dec 20, 2026): the same row the owner's own
+    // GET /api/health returns, and null whenever no live share grants it.
     const ownerParam = new URL(request.url).searchParams.get('owner');
     if (ownerParam) {
       const owner = z.string().uuid().safeParse(ownerParam);
       if (!owner.success) return NextResponse.json({ error: 'Invalid owner' }, { status: 400 });
 
-      const { data: share } = await supabaseAdmin
-        .from('health_shares')
-        .select('owner_id')
-        .eq('owner_id', owner.data)
-        .eq('grantee_id', userId)
-        .maybeSingle();
-      if (!share) return NextResponse.json({ card: null });
-
-      const { data: card } = await supabaseAdmin
-        .from('health_cards')
-        .select('status, hiv_month, sti_month, prevention')
-        .eq('user_id', owner.data)
-        .eq('status', 'verified')
-        .maybeSingle();
-      return NextResponse.json({ card: card ?? null }, { headers: { 'Cache-Control': 'private, no-store' } });
+      const card = await readSharedHealthCard(supabaseAdmin, owner.data, userId);
+      return NextResponse.json({ card }, { headers: { 'Cache-Control': 'private, no-store' } });
     }
 
     const { data, error } = await supabaseAdmin
