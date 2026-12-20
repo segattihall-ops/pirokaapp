@@ -34,6 +34,8 @@ import {
   timeLeftLabel,
 } from './pins';
 import { Wordmark } from '@/components/logo';
+import { AmbassadorTag } from '@/components/profile/ambassador-tag';
+import { useTranslations } from 'next-intl';
 import { NotificationBell } from '@/components/notifications/bell';
 import {
   BoltIcon,
@@ -74,11 +76,7 @@ type MapLayers = { people: boolean; activity: boolean; labels: boolean };
 
 /** Header segmented control: Map shows everyone, Nearby keeps the 2-mile reach, Online keeps live presence. */
 type MapMode = 'map' | 'nearby' | 'online';
-const MAP_MODES: { key: MapMode; label: string }[] = [
-  { key: 'map', label: 'Map' },
-  { key: 'nearby', label: 'Nearby' },
-  { key: 'online', label: 'Online' },
-];
+const MAP_MODES: MapMode[] = ['map', 'nearby', 'online'];
 // Labels default off: the prototype keeps map pins clean (name/time surface in the hover card and profile).
 const DEFAULT_LAYERS: MapLayers = { people: true, activity: true, labels: false };
 
@@ -142,6 +140,8 @@ function withPos(p: NearbyPerson, showPosition: boolean): NearbyPerson {
 }
 
 export function MapScreen({ userId, anonymous = false }: { userId: string; anonymous?: boolean }) {
+  const t = useTranslations('map');
+  const tNav = useTranslations('nav');
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
@@ -673,7 +673,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     // loaded preference (an explicit Hidden choice hides it) as soon as the self profile lands.
     you.style.display = isSelfPinVisible(selfCard.visibility) ? '' : 'none';
     youRef.current = new maplibregl.Marker({ element: you }).setLngLat([pos.lon, pos.lat]).addTo(map);
-    you.setAttribute('aria-label', 'You (approximate)');
+    you.setAttribute('aria-label', t('youApprox'));
     you.addEventListener('click', (e) => {
       e.stopPropagation();
       setShowMyCard(true);
@@ -730,13 +730,13 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         )
       : 360;
     const left = status?.ends_at ? timeLeftLabel(status.ends_at, now) : '';
-    const label = meta ? meta.label + (left ? ` · ${left}` : '') : 'You';
+    const label = meta ? meta.label + (left ? ` · ${left}` : '') : t('you');
     updateYouElement(el, {
       color: '#01FB9D',
       degrees,
       photo: selfCard.photo,
       desperate: Boolean(desperate?.active) || Boolean(heatMine?.active),
-      alertLabel: desperate?.active ? 'Desperate' : heatMine?.active ? 'Heat alert' : undefined,
+      alertLabel: desperate?.active ? t('desperateLabel') : heatMine?.active ? t('heatAlertLabel') : undefined,
       label,
     });
   }, [status, now, desperate, heatMine, selfCard.photo, selfCard.visibility]);
@@ -943,7 +943,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           id: pl.id,
           lat: pl.lat,
           lon: pl.lon,
-          label: `${pl.name} · ${pl.here} here`,
+          label: t('placeHere', { name: pl.name, count: pl.here }),
           build: () => placePinElement(pl),
           onClick: () => router.push('/app/places'),
         });
@@ -952,7 +952,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           id: ev.id,
           lat: ev.lat,
           lon: ev.lon,
-          label: `${ev.name} · ${ev.time} · ${ev.going} going`,
+          label: t('eventGoing', { name: ev.name, time: ev.time, count: ev.going }),
           build: () => eventPinElement(ev),
           onClick: () => router.push('/app/places?tab=events'),
         });
@@ -961,7 +961,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           id: `group:${g.id}`,
           lat: g.lat,
           lon: g.lon,
-          label: `${g.name} · group · ${g.members} member${g.members === 1 ? '' : 's'}`,
+          label: t('groupMembers', { name: g.name, count: g.members }),
           build: () => groupPinElement(g),
           onClick: () => router.push(`/app/groups/${g.id}`),
         });
@@ -971,7 +971,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         id: a.id,
         lat: a.lat,
         lon: a.lon,
-        label: `${a.handle || 'Traveler'} · ${a.when}`,
+        label: `${a.handle || t('traveler')} · ${a.when}`,
         build: () => arrivalPinElement(a),
         onClick: () => setShowVisitors(true),
       });
@@ -1151,11 +1151,11 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
       ? areaLabel.split(',')[0]
       : onDallas
         ? 'Dallas'
-        : 'Your area';
+        : t('yourArea');
 
   const sendDesperate = async () => {
     if (!premium) {
-      setNotice('Desperate alerts are part of πroka Paid.');
+      setNotice(t('desperatePaid'));
       return;
     }
     const r = await fetch('/api/me/desperate', {
@@ -1220,7 +1220,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     }).catch(() => null);
     const j = r ? await r.json().catch(() => null) : null;
     if (r?.ok) {
-      setNotice('Report sent. Our team will take a look.');
+      setNotice(t('reportSent'));
       if (j?.hidden) setHeatAlerts((list) => list.filter((a) => a.id !== alertId));
     } else if (j?.error) {
       setNotice(j.error);
@@ -1268,7 +1268,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
       {onDallas && <SkylineBackdrop />}
       {!pos && (
         <div className="absolute inset-0 flex items-center justify-center text-[13px] text-fg-3">
-          Finding your area…
+          {t('findingArea')}
         </div>
       )}
 
@@ -1306,11 +1306,8 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           role="status"
           className="glass pointer-events-none absolute left-1/2 top-[18%] z-[61] flex -translate-x-1/2 flex-col items-center gap-1 rounded-card px-5 py-3.5 text-center"
         >
-          <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-danger">Alert sent</p>
-          <p className="text-[13px] text-fg-2">
-            Nearby for 30 minutes. {alertSent.reached} {alertSent.reached === 1 ? 'person' : 'people'} in
-            reach.
-          </p>
+          <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-danger">{t('alertSentTitle')}</p>
+          <p className="text-[13px] text-fg-2">{t('alertSentBody', { count: alertSent.reached })}</p>
         </div>
       )}
 
@@ -1325,7 +1322,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           <button
             type="button"
             aria-expanded={filtersOpen}
-            aria-label="Tune the map: filters and layers"
+            aria-label={t('tuneAria')}
             onClick={() => setFiltersOpen(true)}
             className="glass-liquid tap pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-full text-fg-2 hover:text-fg"
           >
@@ -1342,9 +1339,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         <div
           className="glass-liquid pointer-events-auto mx-auto flex rounded-chip p-1"
           role="tablist"
-          aria-label="Map mode"
+          aria-label={t('mapModeAria')}
         >
-          {MAP_MODES.map((m) => {
+          {MAP_MODES.map((key) => {
+            const m = { key };
             const active = mode === m.key;
             return (
               <button
@@ -1366,7 +1364,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
                 ) : (
                   <BoltIcon size={14} />
                 )}
-                {m.label}
+                {key === 'map' ? tNav('map') : t(`modes.${key}`)}
               </button>
             );
           })}
@@ -1387,12 +1385,12 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
                 onClick={() => setShowStatus(true)}
                 className="tap-link text-[13px] font-semibold"
               >
-                Set your intent
+                {t('setIntent')}
               </button>
               <button
                 type="button"
                 onClick={() => setIntentDismissed(true)}
-                aria-label="Dismiss the intent prompt"
+                aria-label={t('dismissIntent')}
                 className="tap flex h-8 w-8 items-center justify-center rounded-full text-fg-3 hover:text-fg"
               >
                 <CloseIcon size={13} />
@@ -1402,18 +1400,18 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         ) : showLocPrompt ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="glass pointer-events-auto flex items-center gap-1.5 rounded-chip py-1 pl-4 pr-1.5">
-              <span className="text-[13px] text-fg-2">Showing your approximate area.</span>
+              <span className="text-[13px] text-fg-2">{t('approxArea')}</span>
               <button
                 type="button"
                 onClick={() => locate(true).then(refresh)}
                 className="tap-link text-[13px] font-semibold text-green"
               >
-                Use my location
+                {t('useMyLocation')}
               </button>
               <button
                 type="button"
                 onClick={() => setLocDismissed(true)}
-                aria-label="Dismiss the location prompt"
+                aria-label={t('dismissLocation')}
                 className="tap flex h-8 w-8 items-center justify-center rounded-full text-fg-3 hover:text-fg"
               >
                 <CloseIcon size={13} />
@@ -1433,16 +1431,18 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         {anonymous && !anonBannerGone && (
           <div className="glass pointer-events-auto flex items-center gap-2 rounded-chip py-1.5 pl-4 pr-1.5">
             <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg-2">
-              You are browsing anonymously.{' '}
-              <Link href="/?signup=1" className="font-semibold text-green">
-                Create a free account
-              </Link>{' '}
-              to keep your chats, photos and connections for next time, on any device.
+              {t.rich('anonBody', {
+                link: (chunks) => (
+                  <Link href="/?signup=1" className="font-semibold text-green">
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </p>
             <button
               type="button"
               onClick={() => setAnonBannerGone(true)}
-              aria-label="Dismiss the create account banner"
+              aria-label={t('dismissAnon')}
               className="tap flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-fg-3 hover:text-fg"
             >
               <CloseIcon size={13} />
@@ -1457,7 +1457,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           <button
             type="button"
             onClick={() => setShowTravel(true)}
-            aria-label="Choose a city"
+            aria-label={t('chooseCity')}
             className="glass tap flex h-10 shrink-0 items-center gap-1.5 rounded-chip px-3.5 text-[12.5px] font-semibold"
           >
             <span className="text-green">
@@ -1472,25 +1472,25 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
 
         {view && (
           <div className="pointer-events-auto flex items-center justify-between rounded-input border border-sel-border bg-ink-850/90 px-3 py-2 text-[12px] backdrop-blur-md">
-            <span className="truncate">Browsing {view.label}. Your pin stays home.</span>
+            <span className="truncate">{t('browsing', { label: view.label })}</span>
             <button
               type="button"
               onClick={() => travelTo(null)}
               className="tap-link ml-3 shrink-0 font-semibold text-green"
             >
-              Back to me
+              {t('backToMe')}
             </button>
           </div>
         )}
 
         {despActive && (
           <div className="pointer-events-auto flex items-center gap-2.5 self-start rounded-input border border-danger bg-[rgba(239,68,68,0.16)] px-3 py-2 text-[12px] backdrop-blur-md">
-            <span className="font-bold">You&apos;re desperate</span>
+            <span className="font-bold">{t('youDesperate')}</span>
             <span className="text-fg-2">
-              {despLeftMin}m left · seen by {desperate?.active?.reached ?? 0} nearby
+              {t('desperateMeta', { min: despLeftMin, count: desperate?.active?.reached ?? 0 })}
             </span>
             <button type="button" onClick={stopDesperate} className="tap-link font-semibold text-green">
-              Stop
+              {t('stop')}
             </button>
           </div>
         )}
@@ -1500,10 +1500,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             <span className="text-[#ef4444]">
               <FlameIcon size={14} />
             </span>
-            <span className="font-bold">Your heat alert is live</span>
-            <span className="text-fg-2">{heatLeftMin}m left</span>
+            <span className="font-bold">{t('heatLive')}</span>
+            <span className="text-fg-2">{t('minutesLeft', { min: heatLeftMin })}</span>
             <button type="button" onClick={stopHeat} className="tap-link font-semibold text-green">
-              Stop
+              {t('stop')}
             </button>
           </div>
         )}
@@ -1524,7 +1524,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
               </span>
               <span className="min-w-0">
                 <span className="block truncate font-bold">
-                  {heatBanner.name} is ready right now
+                  {t('heatReady', { name: heatBanner.name })}
                   {heatBanner.positionEmoji ? ` ${heatBanner.positionEmoji}` : ''}
                 </span>
                 <span className="block text-fg-2">
@@ -1533,7 +1533,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
                     heatBanner.distanceM != null && Number.isFinite(heatBanner.distanceM)
                       ? distanceLabel(heatBanner.distanceM)
                       : null,
-                    `${heatBannerLeftMin}m left`,
+                    t('minutesLeft', { min: heatBannerLeftMin }),
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -1543,10 +1543,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             <button
               type="button"
               onClick={() => reportHeat(heatBanner.id)}
-              aria-label={`Report the heat alert from ${heatBanner.name}`}
+              aria-label={t('reportHeatAria', { name: heatBanner.name })}
               className="tap-link shrink-0 px-1 font-semibold text-fg-3 hover:text-fg"
             >
-              Report
+              {t('report')}
             </button>
           </div>
         )}
@@ -1564,16 +1564,16 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
               ?
             </span>
             <span className="flex min-w-0 flex-col">
-              <span className="text-[13px] font-bold">Someone nearby is interested in you</span>
-              <span className="text-[12px] text-fg-3">See who liked you</span>
+              <span className="text-[13px] font-bold">{t('interestedTitle')}</span>
+              <span className="text-[12px] text-fg-3">{t('seeWhoLiked')}</span>
             </span>
-            <span className="shrink-0 text-[12px] font-semibold text-green">See →</span>
+            <span className="shrink-0 text-[12px] font-semibold text-green">{t('see')}</span>
           </button>
         )}
 
         {(notice || !configured) && (
           <p className="pointer-events-auto w-fit max-w-full self-start rounded-chip border border-line-2 bg-ink-850/90 px-3 py-2 text-[12px] text-fg-3 backdrop-blur-md">
-            {!configured ? 'Discovery needs Supabase — add the keys and run the migrations.' : notice}
+            {!configured ? t('discoveryNeeds') : notice}
           </p>
         )}
       </div>
@@ -1586,7 +1586,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         <div className="glass-liquid flex flex-col overflow-hidden rounded-[16px]">
           <button
             type="button"
-            aria-label="Zoom in"
+            aria-label={t('zoomIn')}
             onClick={() => mapRef.current?.zoomIn({ duration: 350 })}
             className="tap flex h-11 w-11 items-center justify-center text-fg-2 hover:text-fg"
           >
@@ -1595,7 +1595,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           <span className="h-px bg-line-1" />
           <button
             type="button"
-            aria-label="Zoom out"
+            aria-label={t('zoomOut')}
             onClick={() => mapRef.current?.zoomOut({ duration: 350 })}
             className="tap flex h-11 w-11 items-center justify-center text-fg-2 hover:text-fg"
           >
@@ -1604,7 +1604,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         </div>
         <button
           type="button"
-          aria-label="Locate me"
+          aria-label={t('locateMe')}
           onClick={() =>
             pos && mapRef.current?.flyTo({ center: [pos.lon, pos.lat], zoom: 14, duration: 700 })
           }
@@ -1616,7 +1616,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           <button
             type="button"
             onClick={() => setAiOpen(true)}
-            aria-label="Chat with πroka"
+            aria-label={t('chatWith')}
             className="glass-liquid tap flex h-11 w-11 items-center justify-center rounded-full"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-[16px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.5)]">
@@ -1655,21 +1655,19 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             <button
               type="button"
               onClick={() => setZeroDismissed(true)}
-              aria-label="Dismiss"
+              aria-label={t('dismiss')}
               className="tap absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full text-fg-3 hover:text-fg"
             >
               <CloseIcon size={13} />
             </button>
             <Wordmark size={19} />
-            <p className="text-[13px] text-fg-2">
-              No one nearby yet. Set your intent so people can find you.
-            </p>
+            <p className="text-[13px] text-fg-2">{t('zeroBody')}</p>
             <button
               type="button"
               onClick={() => setShowStatus(true)}
               className="tap-link text-[13px] font-semibold text-green"
             >
-              Set your intent
+              {t('setIntent')}
             </button>
           </div>
         )}
@@ -1712,7 +1710,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             <button
               type="button"
               onClick={() => setPromo(null)}
-              aria-label="Dismiss"
+              aria-label={t('dismiss')}
               className="tap shrink-0 text-[18px] text-fg-3"
             >
               ×
@@ -1723,7 +1721,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         {scrubOpen ? (
           <div className="glass pointer-events-auto flex w-[min(520px,100%)] flex-col gap-2 rounded-sheet px-4 py-3">
             <div className="flex items-center justify-between">
-              <span className="text-[13px] font-semibold">{scrubbed ? `In ${fmtDur(scrub)}` : 'Right now'}</span>
+              <span className="text-[13px] font-semibold">{scrubbed ? t('inDuration', { duration: fmtDur(scrub) }) : t('rightNow')}</span>
               <div className="flex items-center gap-2">
                 {scrubbed && (
                   <button
@@ -1731,13 +1729,13 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
                     onClick={() => setScrub(0)}
                     className="tap-link text-[11px] font-semibold text-green"
                   >
-                    Back to now
+                    {t('backToNow')}
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => setScrubOpen(false)}
-                  aria-label="Close time scrubber"
+                  aria-label={t('closeScrubber')}
                   className="tap-link text-[16px] text-fg-3"
                 >
                   ×
@@ -1751,11 +1749,11 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
               step={15}
               value={scrub}
               onChange={(e) => setScrub(Number(e.target.value))}
-              aria-label="Time from now"
+              aria-label={t('timeFromNow')}
               className="w-full"
             />
             <div className="flex justify-between text-[10px] text-fg-4">
-              <span>Now</span>
+              <span>{t('nowLabel')}</span>
               <span>+2h</span>
               <span>+4h</span>
               <span>+6h</span>
@@ -1765,7 +1763,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           <button
             type="button"
             onClick={() => setScrubOpen(true)}
-            aria-label="Ready now: open the time scrubber"
+            aria-label={t('readyNowAria')}
             className="tap pointer-events-auto flex items-center gap-3 rounded-chip border border-[rgba(1,251,157,0.5)] bg-ink-850/90 py-2.5 pl-4 pr-5 shadow-[0_0_28px_rgba(1,251,157,0.28)] backdrop-blur-md"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(1,251,157,0.65)]">
@@ -1774,7 +1772,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
               </svg>
             </span>
             <span className="flex flex-col items-start leading-tight">
-              <span className="text-[15px] font-bold">{scrubbed ? `In ${fmtDur(scrub)}` : 'Ready now'}</span>
+              <span className="text-[15px] font-bold">{scrubbed ? t('inDuration', { duration: fmtDur(scrub) }) : t('readyNow')}</span>
             </span>
             <span className="text-green">
               <ChevronUpIcon size={15} />
@@ -1827,13 +1825,13 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             )}
           </span>
           <span className="flex min-w-0 flex-1 items-center gap-3.5 text-[13px] font-semibold text-fg-2">
-            <span>Nearby</span>
+            <span>{t('modes.nearby')}</span>
             <span className="flex items-center gap-1.5">
               <span
                 className="h-[7px] w-[7px] rounded-full bg-green"
                 style={{ boxShadow: '0 0 7px rgba(1,251,157,0.9)' }}
               />
-              <span>Online now</span>
+              <span>{t('onlineNow')}</span>
             </span>
           </span>
           {visitors.length > 0 && (
@@ -1842,7 +1840,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
               onClick={() => setShowVisitors(true)}
               className="tap flex shrink-0 items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850/90 px-3 text-[12px] font-medium"
             >
-              <PlaneIcon /> Visiting
+              <PlaneIcon /> {t('visiting')}
             </button>
           )}
         </div>
@@ -1989,6 +1987,8 @@ function HoverPreview({
   mapWidth: number;
   mapHeight: number;
 }) {
+  const t = useTranslations('map');
+  const tCommon = useTranslations('common');
   const meta = intentMeta(person.intent);
   const time = person.intentEndsAt
     ? fmtDur(Math.max(0, (new Date(person.intentEndsAt).getTime() - now) / 60_000))
@@ -2041,47 +2041,50 @@ function HoverPreview({
             style={{ background: meta?.color ?? '#666666' }}
           />
           <span className="truncate">
-            {meta?.label ?? 'On the map'}
+            {meta?.label ?? t('onTheMap')}
             {time && ` · ${time}`}
           </span>
         </span>
         {hasScore && (
           <span className="absolute right-2.5 top-10 rounded-chip bg-green px-2 py-1 text-[11px] font-bold text-ink-950">
-            {Math.round(person.matchScore! * 100)}% your type
+            {t('yourType', { score: Math.round(person.matchScore! * 100) })}
           </span>
         )}
         {blur > 0 && person.photo && (
           <span className="absolute bottom-2.5 left-2.5 rounded-chip bg-ink-950/80 px-2 py-1 text-[10px] text-fg-2">
-            Blurred until mutual
+            {t('blurredUntilMutual')}
           </span>
         )}
       </div>
       <div className="flex flex-col gap-1 px-[14px] pb-[14px] pt-3">
         <div className="flex items-center gap-2 text-[15px] font-semibold">
           <span className="truncate">
-            {person.handle ? `@${person.handle}` : 'Anonymous'}
+            {person.handle ? `@${person.handle}` : t('anonymous')}
             {typeof person.age === 'number' && person.age >= 18 ? `, ${person.age}` : ''}
           </span>
           {flag && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={flag}
-              alt="Origin"
+              alt={t('originAlt')}
               width={20}
               height={14}
               className="h-[14px] w-5 rounded-[3px] object-cover"
             />
           )}
+          {person.isAmbassador && <AmbassadorTag label={tCommon('ambassador')} />}
         </div>
         <span className="text-[12px] text-fg-2">
           {[position, person.body, approx(person.distanceM)].filter(Boolean).join(' · ')}
         </span>
         {typeof person.responseMinutes === 'number' && person.responseMinutes >= 0 && (
           <span className="text-[11px] text-fg-3">
-            Replies in {person.responseMinutes <= 5 ? 'minutes' : `~${person.responseMinutes} min`}
+            {person.responseMinutes <= 5
+              ? t('repliesMinutes')
+              : t('repliesIn', { min: person.responseMinutes })}
           </span>
         )}
-        <span className="text-[11px] text-fg-4">Click to open profile</span>
+        <span className="text-[11px] text-fg-4">{t('clickToOpen')}</span>
       </div>
     </div>
   );

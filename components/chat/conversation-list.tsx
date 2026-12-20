@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/people/user-row';
 import { LockIcon } from '@/components/map/icons';
+import { useTranslations } from 'next-intl';
 
 type Conversation = {
   id: string;
@@ -13,16 +14,18 @@ type Conversation = {
   lastAt: string | null;
 };
 
-function ago(iso: string | null) {
-  if (!iso) return '';
-  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return 'now';
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  return `${Math.floor(s / 86400)}d`;
-}
+
 
 export function ConversationList() {
+  const t = useTranslations('chats');
+  const ago = (iso: string | null) => {
+    if (!iso) return '';
+    const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 60) return t('list.now');
+    if (s < 3600) return `${Math.floor(s / 60)}m`;
+    if (s < 86400) return `${Math.floor(s / 3600)}h`;
+    return `${Math.floor(s / 86400)}d`;
+  };
   const router = useRouter();
   const [state, setState] = useState<{ configured: boolean; conversations: Conversation[] } | null>(null);
   const [handle, setHandle] = useState('');
@@ -47,16 +50,16 @@ export function ConversationList() {
     });
     const j = await r.json().catch(() => ({}));
     setBusy(false);
-    if (!r.ok) return setErr(j.error ?? 'Could not start chat');
+    if (!r.ok) return setErr(j.error ?? t('list.startError'));
     router.push(`/app/chats/${j.id}`);
   };
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] text-fg-3">Direct Messages</h2>
+        <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] text-fg-3">{t('list.directMessages')}</h2>
         <a href="/app/chats/area" className="tap text-[12px] font-medium text-green hover:text-green/80">
-          Area Board
+          {t('list.areaBoard')}
         </a>
       </div>
       <form
@@ -69,7 +72,7 @@ export function ConversationList() {
         <input
           value={handle}
           onChange={(e) => setHandle(e.target.value)}
-          placeholder="Start a chat by @handle"
+          placeholder={t('list.startPlaceholder')}
           className="input h-11"
           autoComplete="off"
         />
@@ -78,7 +81,7 @@ export function ConversationList() {
           disabled={busy || !handle.trim()}
           className="btn-primary-glow btn-primary h-11 shrink-0"
         >
-          {busy ? '…' : 'Chat'}
+          {busy ? '…' : t('list.chat')}
         </button>
       </form>
       {err && (
@@ -88,13 +91,13 @@ export function ConversationList() {
       )}
 
       {state === null ? (
-        <p className="text-[13px] text-fg-3">Loading…</p>
+        <p className="text-[13px] text-fg-3">{t('list.loading')}</p>
       ) : !state.configured ? (
         <p className="rounded-input border border-dashed border-line-2 px-3.5 py-3 text-[13px] text-fg-3">
-          Chat needs Supabase. Add the keys and run the migrations.
+          {t('list.needsSupabase')}
         </p>
       ) : state.conversations.length === 0 ? (
-        <p className="text-[13px] text-fg-3">No conversations yet.</p>
+        <p className="text-[13px] text-fg-3">{t('list.noConversations')}</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {state.conversations.map((c, i) => (
@@ -105,10 +108,10 @@ export function ConversationList() {
               >
                 <span className="flex items-center gap-2 font-medium">
                   <Avatar user={{ handle: c.peer.handle, photo: c.peer.photo }} size={36} />
-                  {c.peer.handle ? `@${c.peer.handle}` : 'Anonymous'}
+                  {c.peer.handle ? `@${c.peer.handle}` : t('list.anonymous')}
                   {c.mutual && (
                     <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-green">
-                      mutual
+                      {t('list.mutual')}
                     </span>
                   )}
                 </span>
@@ -122,7 +125,7 @@ export function ConversationList() {
         <span className="mr-1 inline-block align-[-2px]">
           <LockIcon size={12} />
         </span>
-        Messages are end-to-end encrypted on this device. Sign out clears the keys.
+        {t('list.encryptedNote')}
       </p>
     </div>
   );

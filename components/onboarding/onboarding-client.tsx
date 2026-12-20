@@ -9,10 +9,12 @@ import { PhotoCertify } from '@/components/me/photo-certify';
 import { PHOTO_CERTIFICATION_VERSION } from '@/lib/upload/certification';
 import { CheckIcon, CloseIcon, PlusIcon } from '@/components/map/icons';
 import { COMM, GENDER, ICONS, ORIENT, PRONOUNS, SHOW_ME, VIS_OPTS } from '@/lib/profile/options';
+import { useTranslations } from 'next-intl';
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
 export function OnboardingClient() {
+  const t = useTranslations('onboarding');
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   const [mode, setMode] = useState<'named' | 'anon'>('named');
@@ -101,7 +103,7 @@ export function OnboardingClient() {
           ...(ref ? { ref } : {}),
         }),
       });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? 'Could not save your profile');
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? t('saveError'));
 
       for (let slot = 0; slot < photos.length; slot++) {
         const blob = await (await fetch(photos[slot])).blob();
@@ -111,7 +113,7 @@ export function OnboardingClient() {
         fd.append('certified', 'true');
         fd.append('certificationVersion', PHOTO_CERTIFICATION_VERSION);
         const u = await fetch('/api/onboarding/photos/upload', { method: 'POST', body: fd });
-        if (!u.ok) throw new Error((await u.json().catch(() => ({}))).error ?? 'Photo upload failed');
+        if (!u.ok) throw new Error((await u.json().catch(() => ({}))).error ?? t('photoUploadError'));
       }
 
       if (coords) {
@@ -135,7 +137,7 @@ export function OnboardingClient() {
       } catch {}
       router.push('/app/map');
     } catch (e) {
-      setSaveErr(e instanceof Error ? e.message : 'Something went wrong');
+      setSaveErr(e instanceof Error ? e.message : t('somethingWrong'));
       setSaving(false);
     }
   };
@@ -175,50 +177,36 @@ export function OnboardingClient() {
   };
 
   const stepTitles: Record<Step, [string, string]> = {
-    1: [
-      'How do you want to show up?',
-      mode === 'anon'
-        ? 'Anonymous is two quick steps. Add a name, identities or photos later in ME.'
-        : 'Stay anonymous or pick a name. You can switch any time.',
-    ],
-    2: ['Who are you?', 'Add gender, orientation and communities from the lists — as many as fit, or none.'],
+    1: [t('steps.step1Title'), mode === 'anon' ? t('steps.step1AnonSub') : t('steps.step1NamedSub')],
+    2: [t('steps.step2Title'), t('steps.step2Sub')],
     3:
       mode === 'anon'
-        ? [
-            'Quick setup',
-            'Pick who you want to see, allow location, and you’re in. Name, photos and identities are optional — add them later in ME.',
-          ]
-        : [
-            'Who do you want to see?',
-            'This shapes your map and your Pulse. Safety defaults apply from day one.',
-          ],
-    4: ['Add photos', 'One main photo and up to two in your private album.'],
-    5: [
-      'Location & privacy',
-      "We use your location to show who's nearby. Others only ever see an approximate area.",
-    ],
+        ? [t('steps.quickTitle'), t('steps.quickSub')]
+        : [t('steps.step3Title'), t('steps.step3Sub')],
+    4: [t('steps.step4Title'), t('steps.step4Sub')],
+    5: [t('steps.step5Title'), t('steps.step5Sub')],
   };
 
   const locationRow = (
     <div className="border-white/8 bg-white/3 flex items-center justify-between gap-3 rounded-[16px] border px-3.5 py-3.5">
       <div className="space-y-0.5">
-        <span className="text-sm font-semibold">Location</span>
+        <span className="text-sm font-semibold">{t('location.label')}</span>
         <span className="text-xs text-fg-3">
-          {location === 'idle' && 'Needed to show people and places near you.'}
-          {location === 'asking' && 'Waiting for permission…'}
-          {location === 'ok' && 'Using your approximate location.'}
-          {location === 'denied' && "Blocked — we'll use your city from your network instead."}
+          {location === 'idle' && t('location.idle')}
+          {location === 'asking' && t('location.asking')}
+          {location === 'ok' && t('location.ok')}
+          {location === 'denied' && t('location.denied')}
         </span>
       </div>
       {location === 'idle' && (
         <button onClick={askLocation} className="btn-secondary shrink-0 px-3.5 py-1.5 text-xs">
-          Allow
+          {t('location.allow')}
         </button>
       )}
       {location === 'ok' && (
         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-green">
           <CheckIcon size={12} />
-          On
+          {t('location.on')}
         </span>
       )}
     </div>
@@ -241,9 +229,9 @@ export function OnboardingClient() {
       <div className="-mt-2 flex flex-col gap-2">
         <div className="flex items-baseline justify-between text-xs">
           <span className="text-fg-3">
-            Step <span className="font-semibold text-green">{stepIndex + 1}</span> of {STEPS.length}
+            {t('progress.step')} <span className="font-semibold text-green">{stepIndex + 1}</span> {t('progress.of', { total: STEPS.length })}
           </span>
-          <span className="text-fg-3">Profile setup</span>
+          <span className="text-fg-3">{t('progress.profileSetup')}</span>
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-white/10">
           <div
@@ -268,8 +256,8 @@ export function OnboardingClient() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2">
               {[
-                { k: 'named', l: 'Display name', s: 'Pick a handle. Never your legal name.' },
-                { k: 'anon', l: 'Anonymous', s: 'No name. Shown as "Anonymous".' },
+                { k: 'named', l: t('modeNamed.label'), s: t('modeNamed.sub') },
+                { k: 'anon', l: t('modeAnon.label'), s: t('modeAnon.sub') },
               ].map((opt) => (
                 <button
                   key={opt.k}
@@ -291,20 +279,20 @@ export function OnboardingClient() {
 
             {mode === 'named' && (
               <label className="block space-y-1.5">
-                <span className="text-xs font-medium text-fg-3">Display name</span>
+                <span className="text-xs font-medium text-fg-3">{t('displayName')}</span>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={24}
-                  placeholder="Anything but your legal name"
+                  placeholder={t('displayNamePlaceholder')}
                   className="input"
                 />
               </label>
             )}
 
             <div className="space-y-2">
-              <span className="text-sm font-semibold">Pronouns</span>
+              <span className="text-sm font-semibold">{t('pronouns')}</span>
               <div className="flex flex-wrap gap-1.5">
                 {PRONOUNS.map((p) => (
                   <button
@@ -324,7 +312,7 @@ export function OnboardingClient() {
                 type="text"
                 value={customPronoun}
                 onChange={(e) => setCustomPronoun(e.target.value)}
-                placeholder="Or write your own"
+                placeholder={t('customPronounPlaceholder')}
                 className="input mt-2"
               />
             </div>
@@ -337,8 +325,8 @@ export function OnboardingClient() {
                 </svg>
               </span>
               <span className="space-y-0.5">
-                <span className="block text-sm font-semibold">Age Verified 18+</span>
-                <span className="block text-xs text-fg-3">Your birthday is never shown.</span>
+                <span className="block text-sm font-semibold">{t('ageVerified')}</span>
+                <span className="block text-xs text-fg-3">{t('birthdayNeverShown')}</span>
               </span>
             </div>
           </div>
@@ -347,12 +335,10 @@ export function OnboardingClient() {
         {/* Step 2: Identities — list pickers instead of 66 chips */}
         {step === 2 && (
           <div className="space-y-4">
-            <ListPick label="Gender identity" options={GENDER} value={gender} onChange={setGender} />
-            <ListPick label="Orientation" options={ORIENT} value={orientation} onChange={setOrientation} />
-            <ListPick label="Communities" options={COMM} value={community} onChange={setCommunity} />
-            <p className="text-xs text-fg-3">
-              Pick as many as fit, or none. You can hide any of them from your public profile later.
-            </p>
+            <ListPick label={t('genderLabel')} options={GENDER} value={gender} onChange={setGender} />
+            <ListPick label={t('orientationLabel')} options={ORIENT} value={orientation} onChange={setOrientation} />
+            <ListPick label={t('communitiesLabel')} options={COMM} value={community} onChange={setCommunity} />
+            <p className="text-xs text-fg-3">{t('identitiesNote')}</p>
           </div>
         )}
 
@@ -360,7 +346,7 @@ export function OnboardingClient() {
         {step === 3 && (
           <div className="space-y-4">
             <div className="space-y-2">
-              <span className="text-sm font-semibold">Who do you want to see?</span>
+              <span className="text-sm font-semibold">{t('steps.step3Title')}</span>
               <div className="grid grid-cols-3 gap-2">
                 {SHOW_ME.map(([l, s]) => (
                   <button
@@ -379,7 +365,7 @@ export function OnboardingClient() {
             </div>
 
             <div className="space-y-2">
-              <span className="text-sm font-semibold">Your intent <span className="font-normal text-fg-3">(optional)</span></span>
+              <span className="text-sm font-semibold">{t('yourIntent')} <span className="font-normal text-fg-3">{t('optional')}</span></span>
               <div className="grid grid-cols-3 gap-2">
                 {INTENTS.map((i) => (
                   <button
@@ -407,27 +393,16 @@ export function OnboardingClient() {
             {mode === 'anon' ? (
               <>
                 {locationRow}
-                <p className="text-xs text-fg-3">
-                  Safety defaults are on: photos stay blurred until it&apos;s mutual and explicit first
-                  messages are filtered. Change anything later in ME.
-                </p>
+                <p className="text-xs text-fg-3">{t('anonSafetyNote')}</p>
               </>
             ) : (
               <div className="space-y-2">
-                <span className="text-sm font-semibold">Safety defaults</span>
+                <span className="text-sm font-semibold">{t('safetyDefaults')}</span>
                 <div className="space-y-2">
                   {[
-                    { k: 'blurPhotos', l: 'Blur photos until mutual', s: 'Yours and theirs' },
-                    {
-                      k: 'verifiedOnly',
-                      l: 'Only verified humans can message me',
-                      s: 'Cuts spam and fake accounts',
-                    },
-                    {
-                      k: 'strangerFilter',
-                      l: 'Filter explicit first messages',
-                      s: 'You can still open them',
-                    },
+                    { k: 'blurPhotos', l: t('safetyBlur.label'), s: t('safetyBlur.sub') },
+                    { k: 'verifiedOnly', l: t('safetyVerified.label'), s: t('safetyVerified.sub') },
+                    { k: 'strangerFilter', l: t('safetyFilter.label'), s: t('safetyFilter.sub') },
                   ].map(({ k, l, s }) => (
                     <button
                       key={k}
@@ -471,15 +446,15 @@ export function OnboardingClient() {
                   {photos[i] ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={photos[i]} alt="uploaded" className="h-full w-full object-cover" />
+                      <img src={photos[i]} alt={t('uploadedAlt')} className="h-full w-full object-cover" />
                       {i === 0 && (
                         <span className="absolute left-1.5 top-1.5 rounded-full bg-green px-2 py-0.5 text-[10px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
-                          Main
+                          {t('mainBadge')}
                         </span>
                       )}
                       <button
                         onClick={() => setPhotos(photos.filter((_, j) => j !== i))}
-                        aria-label="Remove photo"
+                        aria-label={t('removePhoto')}
                         className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/80 text-fg transition-colors hover:text-green"
                       >
                         <CloseIcon size={13} />
@@ -493,22 +468,18 @@ export function OnboardingClient() {
                       <span className="text-green">
                         <PlusIcon size={24} />
                       </span>
-                      <span className="text-xs font-medium">{i === 0 ? 'Main photo' : 'Album'}</span>
+                      <span className="text-xs font-medium">{i === 0 ? t('mainPhoto') : t('album')}</span>
                     </button>
                   )}
                 </div>
               ))}
             </div>
-            <p className="text-xs text-fg-3">
-              Your first photo becomes your public photo, the one the map shows to everyone. The
-              others form your private album, and you can mark any photo explicit later in Edit
-              Profile.
-            </p>
+            <p className="text-xs text-fg-3">{t('photosNote')}</p>
             {photos.length > 0 && (
               <PhotoCertify checked={photoCertified} onChange={setPhotoCertified} />
             )}
             <button onClick={() => setStep(5)} className="text-xs font-medium text-fg-3 hover:text-fg">
-              Stay faceless for now
+              {t('stayFaceless')}
             </button>
             <input
               ref={fileRef}
@@ -527,7 +498,7 @@ export function OnboardingClient() {
             {locationRow}
 
             <div className="space-y-2">
-              <span className="text-sm font-semibold">Others see you as</span>
+              <span className="text-sm font-semibold">{t('othersSee')}</span>
               <div className="grid grid-cols-3 gap-2">
                 {VIS_OPTS.map(([l, s]) => (
                   <button
@@ -545,7 +516,7 @@ export function OnboardingClient() {
             </div>
 
             <div className="space-y-2">
-              <span className="text-sm font-semibold">App icon on your phone</span>
+              <span className="text-sm font-semibold">{t('appIcon')}</span>
               <div className="grid grid-cols-4 gap-2">
                 {ICONS.map(([l, g, bg, fg]) => (
                   <button
@@ -564,9 +535,7 @@ export function OnboardingClient() {
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-fg-3">
-                Disguised icons change the name and icon on your home screen. Add a PIN in ME → Privacy.
-              </p>
+              <p className="text-xs text-fg-3">{t('appIconNote')}</p>
             </div>
           </div>
         )}
@@ -576,7 +545,7 @@ export function OnboardingClient() {
       <div className="flex gap-2">
         {stepIndex > 0 && (
           <button onClick={() => setStep(STEPS[stepIndex - 1])} className="btn-secondary">
-            Back
+            {t('back')}
           </button>
         )}
         <button
@@ -589,7 +558,7 @@ export function OnboardingClient() {
           }
           className="btn-primary-glow h-[50px] flex-1 rounded-[16px] text-[15px] font-bold text-ink-950 disabled:cursor-not-allowed disabled:text-fg-4"
         >
-          {saving ? 'Saving…' : isLast ? 'Enter πroka' : 'Continue'}
+          {saving ? t('saving') : isLast ? t('enter') : t('continueAction')}
         </button>
       </div>
       {saveErr && (
@@ -598,7 +567,7 @@ export function OnboardingClient() {
         </p>
       )}
 
-      <p className="text-center text-xs text-fg-4">Everything here can be changed later in ME.</p>
+      <p className="text-center text-xs text-fg-4">{t('changeLater')}</p>
     </div>
   );
 }
@@ -615,12 +584,13 @@ function ListPick({
   value: string[];
   onChange: (next: string[]) => void;
 }) {
+  const t = useTranslations('onboarding');
   const remaining = options.filter((o) => !value.includes(o));
   return (
     <div className="space-y-2">
       <div className="flex justify-between text-xs font-semibold">
         <span>{label}</span>
-        {value.length > 0 && <span className="text-fg-3">{value.length} selected</span>}
+        {value.length > 0 && <span className="text-fg-3">{t('listPick.selected', { count: value.length })}</span>}
       </div>
       {value.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
@@ -629,7 +599,7 @@ function ListPick({
               key={v}
               type="button"
               onClick={() => onChange(value.filter((x) => x !== v))}
-              aria-label={`Remove ${v}`}
+              aria-label={t('listPick.remove', { value: v })}
               className="bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs"
             >
               {v}
@@ -642,12 +612,12 @@ function ListPick({
       )}
       <select
         value=""
-        aria-label={`Add ${label.toLowerCase()}`}
+        aria-label={t('listPick.addLabel', { label: label.toLowerCase() })}
         onChange={(e) => e.target.value && onChange([...value, e.target.value])}
         className="input h-11"
         disabled={remaining.length === 0}
       >
-        <option value="">{remaining.length ? `Add ${label.toLowerCase()}…` : 'All added'}</option>
+        <option value="">{remaining.length ? t('listPick.addOption', { label: label.toLowerCase() }) : t('listPick.allAdded')}</option>
         {remaining.map((o) => (
           <option key={o} value={o}>
             {o}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 /**
  * "It's mutual" reveal (FEATURES §4): a white flash, grayscale confetti, then the card. Confetti is
@@ -14,6 +15,7 @@ const MARKS = Array.from({ length: 22 }, (_, i) => ({
 }));
 
 export function MutualReveal({ name, onClose }: { name: string; onClose: () => void }) {
+  const t = useTranslations('sheet');
   const [flash, setFlash] = useState(true);
   useEffect(() => {
     const a = setTimeout(() => setFlash(false), 450);
@@ -28,7 +30,7 @@ export function MutualReveal({ name, onClose }: { name: string; onClose: () => v
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="It's mutual"
+      aria-label={t('mutual.title')}
       className="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden bg-black/70 px-6"
       onClick={onClose}
     >
@@ -50,11 +52,11 @@ export function MutualReveal({ name, onClose }: { name: string; onClose: () => v
         ))}
       </div>
       <div className="glass relative flex w-full max-w-[320px] flex-col items-center gap-3 rounded-hero px-6 py-7 text-center">
-        <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-fg-3">It&apos;s mutual</p>
+        <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-fg-3">{t('mutual.title')}</p>
         <p className="text-[22px] font-semibold tracking-[-0.02em]">{name}</p>
-        <p className="text-[13px] text-fg-3">You both said yes. Say hi while you&apos;re both free.</p>
+        <p className="text-[13px] text-fg-3">{t('mutual.body')}</p>
         <button type="button" onClick={onClose} className="btn-primary mt-1 w-full bg-green hover:bg-green-hover">
-          Keep looking
+          {t('mutual.keepLooking')}
         </button>
       </div>
     </div>

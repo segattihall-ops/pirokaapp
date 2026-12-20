@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type Point = { bucket: string; active: number };
 
 /** Real hourly activity for the member's area, from the snapshot cron. Never fabricated. */
 export function ActivityTrends({ lat, lon }: { lat: number; lon: number }) {
+  const t = useTranslations('pulse.trends');
   const [points, setPoints] = useState<Point[] | null>(null);
 
   useEffect(() => {
@@ -16,12 +18,12 @@ export function ActivityTrends({ lat, lon }: { lat: number; lon: number }) {
   }, [lat, lon]);
 
   if (points === null) {
-    return <div className="text-center text-[13px] text-fg-3">Loading trends…</div>;
+    return <div className="text-center text-[13px] text-fg-3">{t('loading')}</div>;
   }
   if (points.length < 2) {
     return (
       <div className="text-center text-[13px] text-fg-3">
-        Collecting activity for your area — the curve fills in over the next hours. Check back soon.
+        {t('empty')}
       </div>
     );
   }
@@ -33,9 +35,9 @@ export function ActivityTrends({ lat, lon }: { lat: number; lon: number }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-semibold text-fg-3">ACTIVE MEMBERS · LAST 24H</span>
+        <span className="text-[12px] font-semibold text-fg-3">{t('heading')}</span>
         <span className="text-[11px] text-fg-4">
-          Peak {peak.active} · {peakHour}
+          {t('peak', { count: peak.active, hour: peakHour })}
         </span>
       </div>
       <div className="flex h-[140px] items-end gap-1">
@@ -46,7 +48,7 @@ export function ActivityTrends({ lat, lon }: { lat: number; lon: number }) {
             <div
               key={p.bucket}
               className="flex flex-1 flex-col items-center gap-1"
-              title={`${p.active} active`}
+              title={t('activeTitle', { count: p.active })}
             >
               <div
                 className="w-full rounded-t-[4px] bg-green"

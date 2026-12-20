@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -14,10 +15,11 @@ interface Message {
  * Part of the paid plan
  */
 export function SmartAssistant() {
+  const t = useTranslations('ask');
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: 'Hey! I\'m your personal search assistant. Tell me what you\'re looking for and I\'ll help you find your perfect match.',
+      content: t('greeting'),
     },
   ]);
   const [input, setInput] = useState('');
@@ -44,7 +46,7 @@ export function SmartAssistant() {
           ...prev,
           {
             role: 'assistant',
-            content: data.response || 'Found some great matches for you!',
+            content: data.response || t('foundMatchesFallback'),
           },
         ]);
       }
@@ -76,7 +78,7 @@ export function SmartAssistant() {
           </div>
         ))}
         {loading && (
-          <div className="text-center text-fg-3 text-[12px]">Thinking...</div>
+          <div className="text-center text-fg-3 text-[12px]">{t('thinking')}</div>
         )}
       </div>
 
@@ -87,7 +89,7 @@ export function SmartAssistant() {
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyPress={e => e.key === 'Enter' && handleSend()}
-            placeholder="Tell me what you\'re looking for..."
+            placeholder={t('assistantPlaceholder')}
             className="flex-1 p-2 rounded bg-white/5 text-white text-[12px] placeholder-fg-4 focus:outline-none focus:ring-2 focus:ring-green"
             disabled={loading}
           />
@@ -96,7 +98,7 @@ export function SmartAssistant() {
             disabled={loading || !input.trim()}
             className="btn-primary-glow px-4 py-2 rounded-btn text-ink-950 font-bold text-[12px] disabled:opacity-50"
           >
-            Send
+            {t('send')}
           </button>
         </div>
       </div>

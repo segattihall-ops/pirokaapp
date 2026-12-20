@@ -9,6 +9,7 @@ import { isMissingSchema } from '@/lib/db/schema-errors';
 import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
 import { profilePhotoFor, viewerCanSeeExplicit, viewerSeesPhotos } from '@/lib/profile/photo-access';
 import { ageFromBirthDate } from '@/lib/profile/options';
+import { activeAmbassadorSet } from '@/lib/ambassadors/active';
 
 export const dynamic = 'force-dynamic';
 
@@ -176,6 +177,9 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   // Stats (058): absent on an unpatched database. The birth date derives `age` here and is
   // never copied into the response.
   const st = statsRes.error ? null : statsRes.data;
+  // Ambassador honour flag (Dec 20, 2026): true only when this member's ambassadors row
+  // is 'active'. A public honour, so it rides with the name for every viewer class.
+  const isAmbassador = (await activeAmbassadorSet([id])).has(id);
   return NextResponse.json({
     id: u.id,
     handle: u.handle,
@@ -205,6 +209,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
       visitingFrom: anonViewer ? null : (st?.visiting_from ?? null),
     },
     verified: Boolean(u.verified_at),
+    isAmbassador,
     emailVerified: Boolean(u.email_verified),
     photoVerified: Boolean(u.photo_verified),
     plan: u.plan,

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { CATEGORY_LABEL, type Event, type RSVPStatus } from '@/lib/events/types';
+import { useTranslations } from 'next-intl';
 
 interface EventCardProps {
   event: Event;
@@ -22,6 +23,7 @@ const icon = {
 };
 
 export default function EventCard({ event, onRsvp }: EventCardProps) {
+  const t = useTranslations('events');
   const startDate = new Date(event.starts_at);
   const endDate = new Date(event.ends_at);
   const now = new Date();
@@ -35,7 +37,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
     });
     if (!res.ok) {
       const j = (await res.json().catch(() => null)) as { error?: string } | null;
-      throw new Error(j?.error ?? 'Could not update your RSVP');
+      throw new Error(j?.error ?? t('couldNotRsvp'));
     }
     return res.json();
   };
@@ -44,14 +46,14 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
     mutationFn: (status: RSVPStatus) => call(event.my_rsvp_status ? 'PATCH' : 'POST', status),
     onMutate: () => setErr(null),
     onSuccess: (_d, status) => onRsvp?.(status),
-    onError: (e) => setErr(e instanceof Error ? e.message : 'Could not update your RSVP'),
+    onError: (e) => setErr(e instanceof Error ? e.message : t('couldNotRsvp')),
   });
 
   const unrsvp = useMutation({
     mutationFn: () => call('DELETE'),
     onMutate: () => setErr(null),
     onSuccess: () => onRsvp?.(null),
-    onError: (e) => setErr(e instanceof Error ? e.message : 'Could not update your RSVP'),
+    onError: (e) => setErr(e instanceof Error ? e.message : t('couldNotRsvp')),
   });
 
   const isPast = endDate < now;
@@ -81,7 +83,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
               <rect x="3" y="5" width="18" height="16" rx="3" />
               <path d="M3 10h18M8 3v4M16 3v4" />
             </svg>
-            {isToday ? 'Today' : startDate.toLocaleDateString()} ·{' '}
+            {isToday ? t('today') : startDate.toLocaleDateString()} ·{' '}
             {startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </span>
           <span className="flex items-center gap-1.5">
@@ -89,7 +91,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
               <circle cx="9" cy="8" r="3.2" />
               <path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 6M20.5 19a5 5 0 0 0-4-4.8" />
             </svg>
-            {event.attendee_count || 0} going{event.max_attendees ? ` / ${event.max_attendees}` : ''}
+            {event.max_attendees ? t('goingWithMax', { count: event.attendee_count || 0, max: event.max_attendees }) : t('goingCount', { count: event.attendee_count || 0 })}
           </span>
         </div>
 
@@ -107,7 +109,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
                   disabled={busy}
                   className="tap h-10 flex-1 rounded-btn border border-line-3 text-[13px] font-medium text-fg disabled:opacity-40"
                 >
-                  Not going
+                  {t('notGoing')}
                 </button>
                 <button
                   type="button"
@@ -118,7 +120,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
                     going ? 'bg-green text-ink-950 shadow-glow' : 'border border-sel-border bg-sel-fill text-green'
                   }`}
                 >
-                  {going ? 'Going' : 'Going'}
+                  {t('going')}
                 </button>
               </>
             ) : (
@@ -129,7 +131,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
                   disabled={busy}
                   className="tap h-10 flex-1 rounded-btn border border-line-3 text-[13px] font-medium text-fg disabled:opacity-40"
                 >
-                  Interested
+                  {t('interested')}
                 </button>
                 <button
                   type="button"
@@ -137,7 +139,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
                   disabled={busy}
                   className="btn-primary-glow tap h-10 flex-1 rounded-btn text-[13px] font-semibold text-ink-950 transition-all disabled:opacity-40"
                 >
-                  Going
+                  {t('going')}
                 </button>
               </>
             )}
@@ -148,7 +150,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
             {err}
           </p>
         )}
-        {isPast && <p className="text-[12px] text-fg-4">Event has ended</p>}
+        {isPast && <p className="text-[12px] text-fg-4">{t('ended')}</p>}
       </div>
     </article>
   );

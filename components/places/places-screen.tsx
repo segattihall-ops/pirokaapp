@@ -16,22 +16,24 @@ import { useAutoCheckin } from '@/lib/places/auto-checkin';
 import { PlaceDetailSheet } from './place-detail-sheet';
 import { Flame, Glyph, KIND_LABEL, PlaceBadge, crowdWord, etaLabel } from './place-glyphs';
 import { FlameIcon, PlusIcon, ShieldCheckIcon } from '@/components/map/icons';
+import { useTranslations } from 'next-intl';
 
 const KINDS = Object.keys(KIND_LABEL);
 type Tab = 'places' | 'events' | 'groups' | 'testing';
-const TABS: [Tab, string][] = [
-  ['places', 'Places'],
-  ['events', 'Events'],
-  ['groups', 'Groups'],
-  ['testing', 'Testing'],
-];
-const ETAS: { min: 15 | 30 | 60; label: string }[] = [
-  { min: 15, label: '15 min' },
-  { min: 30, label: '30 min' },
-  { min: 60, label: '1 hour' },
-];
 
 export function PlacesScreen() {
+  const t = useTranslations('placesScreen');
+  const ETAS: { min: 15 | 30 | 60; label: string }[] = [
+    { min: 15, label: t('eta15') },
+    { min: 30, label: t('eta30') },
+    { min: 60, label: t('eta60') },
+  ];
+  const TABS: [Tab, string][] = [
+    ['places', t('tabPlaces')],
+    ['events', t('tabEvents')],
+    ['groups', t('tabGroups')],
+    ['testing', t('tabTesting')],
+  ];
   const [pos, setPos] = useState<Position | null>(null);
   const [places, setPlaces] = useState<Place[] | null>(null);
   const [configured, setConfigured] = useState(true);
@@ -92,8 +94,8 @@ export function PlacesScreen() {
     [places],
   );
   useAutoCheckin(going, (id) => {
-    const name = places?.find((p) => p.id === id)?.name ?? 'the venue';
-    setToast(`You arrived at ${name} — checked in.`);
+    const name = places?.find((p) => p.id === id)?.name ?? t('venueFallback');
+    setToast(t('arrivedToast', { name }));
     if (pos) load(pos);
   });
 
@@ -105,7 +107,7 @@ export function PlacesScreen() {
       body: JSON.stringify({ placeId: place.id }),
     }).catch(() => null);
     setBusy(null);
-    if (!response?.ok) return setErr((await response?.json().catch(() => ({})))?.error ?? 'Could not vote');
+    if (!response?.ok) return setErr((await response?.json().catch(() => ({})))?.error ?? t('couldNotVote'));
     if (pos) load(pos);
   };
 
@@ -124,7 +126,7 @@ export function PlacesScreen() {
           body: JSON.stringify({ placeId: place.id }),
         });
     setBusy(null);
-    if (!r.ok) return setErr((await r.json().catch(() => ({}))).error ?? 'Could not check in');
+    if (!r.ok) return setErr((await r.json().catch(() => ({}))).error ?? t('couldNotCheckIn'));
     if (pos) load(pos);
   };
 
@@ -132,8 +134,8 @@ export function PlacesScreen() {
     <section className="mx-auto flex w-full max-w-[560px] animate-in flex-col gap-4 px-4 py-6 sm:px-6 sm:py-10">
       <div className="flex items-end justify-between gap-3 pr-14 rail:pr-16">
         <div>
-          <span className="eyebrow">Live places</span>
-          <h1 className="text-h2 sm:text-h1">What&apos;s happening</h1>
+          <span className="eyebrow">{t('eyebrow')}</span>
+          <h1 className="text-h2 sm:text-h1">{t('title')}</h1>
         </div>
         {tab === 'places' && (
           <button
@@ -142,7 +144,7 @@ export function PlacesScreen() {
             className="btn-secondary h-10 shrink-0 gap-1.5 text-[13px]"
           >
             <PlusIcon size={14} />
-            Suggest a place
+            {t('suggestPlace')}
           </button>
         )}
         {tab === 'groups' && (
@@ -153,11 +155,11 @@ export function PlacesScreen() {
             aria-expanded={newGroup}
           >
             {newGroup ? (
-              'Cancel'
+              t('cancel')
             ) : (
               <>
                 <PlusIcon size={14} />
-                New group
+                {t('newGroup')}
               </>
             )}
           </button>
@@ -169,11 +171,11 @@ export function PlacesScreen() {
             className="btn-secondary h-10 shrink-0 gap-1.5 text-[13px]"
           >
             <PlusIcon size={14} />
-            Create event
+            {t('createEvent')}
           </button>
         )}
       </div>
-      <div className="flex gap-1.5" role="tablist" aria-label="Places sections">
+      <div className="flex gap-1.5" role="tablist" aria-label={t('sectionsAria')}>
         {TABS.map(([value, label]) => (
           <button
             key={value}
@@ -189,13 +191,12 @@ export function PlacesScreen() {
       </div>
       {tab === 'places' && (
         <p className="text-[13px] text-fg-3">
-          Check in to show you&apos;re there (4 h) or say you&apos;re going with an arrival time — you&apos;re checked in
-          automatically when you get there. Only counts are public, never who.
+          {t('checkinIntro')}
         </p>
       )}
       {!configured && (
         <p className="rounded-input border border-dashed border-line-2 px-3.5 py-3 text-[13px] text-fg-3">
-          Places need Supabase — add the keys and run the migrations.
+          {t('needsSupabase')}
         </p>
       )}
       {err && (
@@ -212,9 +213,9 @@ export function PlacesScreen() {
       {tab === 'places' && (
         <div className="flex flex-col gap-1.5">
           {places === null ? (
-            <p className="text-[13px] text-fg-3">Finding places near you…</p>
+            <p className="text-[13px] text-fg-3">{t('findingPlaces')}</p>
           ) : places.length === 0 ? (
-            <p className="text-[13px] text-fg-3">No places within 10 miles yet. Be the first to suggest one.</p>
+            <p className="text-[13px] text-fg-3">{t('noPlaces')}</p>
           ) : (
             places.map((p, i) => {
               const mine = p.my?.kind ?? null;
@@ -228,18 +229,18 @@ export function PlacesScreen() {
                     type="button"
                     onClick={() => setDetail(p)}
                     className="tap -mx-1 flex items-start gap-3 rounded-input px-1 text-left"
-                    aria-label={`${p.name} details`}
+                    aria-label={t('detailsAria', { name: p.name })}
                   >
                     <PlaceBadge kind={p.kind} here={p.here} going={p.going} popping={p.popping} />
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-1.5 truncate text-[14px] font-medium">
                         <span className="truncate">{p.name}</span>
                         {p.verified ? (
-                          <span className="inline-flex shrink-0 text-green" aria-label="Verified">
+                          <span className="inline-flex shrink-0 text-green" aria-label={t('verified')}>
                             <ShieldCheckIcon size={13} />
                           </span>
                         ) : (
-                          <span className="text-[10px] uppercase tracking-[0.1em] text-fg-4">suggested</span>
+                          <span className="text-[10px] uppercase tracking-[0.1em] text-fg-4">{t('suggested')}</span>
                         )}
                       </p>
                       <p className="truncate text-[12px] text-fg-3">
@@ -251,13 +252,13 @@ export function PlacesScreen() {
                     <div className="text-right text-[12px] leading-tight">
                       <p className="flex items-center justify-end gap-1 font-semibold text-fg">
                         {p.popping && (
-                          <span className="text-danger" aria-label="It's popping">
+                          <span className="text-danger" aria-label={t('itsPoppingAria')}>
                             <Flame />
                           </span>
                         )}
                         {crowdWord(p.here)}
                       </p>
-                      <p className={p.going ? 'text-fg-2' : 'text-fg-4'}>{p.going} on the way</p>
+                      <p className={p.going ? 'text-fg-2' : 'text-fg-4'}>{t('onTheWay', { count: p.going })}</p>
                     </div>
                   </button>
                   <div className="flex gap-2">
@@ -267,7 +268,7 @@ export function PlacesScreen() {
                       onClick={() => checkin(p, mine === 'here' ? null : 'here')}
                       className={`chip h-11 flex-1 justify-center ${mine === 'here' ? 'chip-selected' : ''}`}
                     >
-                      {mine === 'here' ? `Here · ${timeLeft(p.my!.expiresAt)}` : "I'm here"}
+                      {mine === 'here' ? t('hereWithTime', { time: timeLeft(p.my!.expiresAt) }) : t('imHere')}
                     </button>
                     <button
                       type="button"
@@ -275,15 +276,15 @@ export function PlacesScreen() {
                       onClick={() => (mine === 'going' ? checkin(p, null) : setGoingFor(p))}
                       className={`chip h-11 flex-1 justify-center ${mine === 'going' ? 'chip-selected' : ''}`}
                     >
-                      {mine === 'going' ? `Going · ${etaLabel(p.my!.etaAt)}` : "I'm going"}
+                      {mine === 'going' ? t('goingWithEta', { eta: etaLabel(p.my!.etaAt) }) : t('imGoing')}
                     </button>
                   </div>
-                  <p className="text-[12px] text-fg-3">{heatLabel(heatOf({ here: p.here, arriving: p.going }))} · {p.popVotes}/5 popping votes</p>
+                  <p className="text-[12px] text-fg-3">{t('poppingVotes', { heat: heatLabel(heatOf({ here: p.here, arriving: p.going })), votes: p.popVotes })}</p>
                   {mine === 'here' && (
                     <button type="button" disabled={busy === p.id} onClick={() => votePopping(p)}
                       className="tap flex min-h-11 items-center justify-center gap-2 rounded-btn border border-line-2 text-[12px] font-semibold text-fg-2 hover:text-fg">
                       <FlameIcon size={16} />
-                      It&apos;s popping! · {p.popVotes}/5
+                      {t('itsPoppingButton', { votes: p.popVotes })}
                     </button>
                   )}
                 </div>
@@ -296,9 +297,9 @@ export function PlacesScreen() {
       {tab === 'events' && (
         <div className="flex flex-col gap-3">
           {events === null ? (
-            <p className="text-[13px] text-fg-3">Finding events near you…</p>
+            <p className="text-[13px] text-fg-3">{t('findingEvents')}</p>
           ) : events.length === 0 ? (
-            <p className="text-[13px] text-fg-3">No events nearby yet. Events people create around you show up here.</p>
+            <p className="text-[13px] text-fg-3">{t('noEvents')}</p>
           ) : (
             events.map((e) => <EventCard key={e.id} event={e} onRsvp={() => pos && loadEvents(pos)} />)
           )}
@@ -307,9 +308,9 @@ export function PlacesScreen() {
 
       {tab === 'groups' && (
         <div className="flex flex-col gap-3">
-          <p className="text-[13px] text-fg-3">Communities near you. Join one to open its group chat.</p>
+          <p className="text-[13px] text-fg-3">{t('groupsIntro')}</p>
           {!pos ? (
-            <p className="text-[13px] text-fg-3">Finding your location…</p>
+            <p className="text-[13px] text-fg-3">{t('findingLocation')}</p>
           ) : (
             <>
               {newGroup && (
@@ -317,7 +318,7 @@ export function PlacesScreen() {
                   <CreateGroupForm
                     initialLat={pos.lat}
                     initialLng={pos.lon}
-                    initialLocationName="Near me"
+                    initialLocationName={t('nearMe')}
                     onSuccess={() => setNewGroup(false)}
                   />
                 </div>
@@ -331,10 +332,9 @@ export function PlacesScreen() {
       {tab === 'testing' && <TestingDirectory />}
 
       {goingFor && (
-        <Sheet title={`Going to ${goingFor.name}`} onClose={() => setGoingFor(null)}>
+        <Sheet title={t('goingToTitle', { name: goingFor.name })} onClose={() => setGoingFor(null)}>
           <p className="text-[13px] text-fg-3">
-            When will you get there? You&apos;re checked in automatically on arrival. Two no-shows pause
-            &ldquo;I&apos;m going&rdquo; for 5 days.
+            {t('goingSheetBody')}
           </p>
           <div className="grid grid-cols-3 gap-2">
             {ETAS.map((e) => (
@@ -397,6 +397,7 @@ export function PlacesScreen() {
 }
 
 function SuggestSheet({ pos, onClose, onCreated }: { pos: Position; onClose: () => void; onCreated: () => void }) {
+  const t = useTranslations('placesScreen');
   const [name, setName] = useState('');
   const [kind, setKind] = useState('bar');
   const [address, setAddress] = useState('');
@@ -420,18 +421,16 @@ function SuggestSheet({ pos, onClose, onCreated }: { pos: Position; onClose: () 
       }),
     });
     setBusy(false);
-    if (!r.ok) return setErr((await r.json().catch(() => ({}))).error ?? 'Could not add place');
+    if (!r.ok) return setErr((await r.json().catch(() => ({}))).error ?? t('couldNotAdd'));
     onCreated();
   };
 
   return (
-    <Sheet title="Suggest a place" onClose={onClose}>
+    <Sheet title={t('suggestTitle')} onClose={onClose}>
       <p className="text-[13px] text-fg-3">
-        It&apos;s added at your current position
-        {pos.precise ? '' : ' (approximate — turn on location for accuracy)'} and marked as suggested until
-        verified.
+        {pos.precise ? t('suggestBodyPrecise') : t('suggestBodyApprox')}
       </p>
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className="input h-12" maxLength={80} />
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('namePlaceholder')} className="input h-12" maxLength={80} />
       <div className="flex flex-wrap gap-1.5">
         {KINDS.map((k) => (
           <button
@@ -447,14 +446,14 @@ function SuggestSheet({ pos, onClose, onCreated }: { pos: Position; onClose: () 
       <input
         value={address}
         onChange={(e) => setAddress(e.target.value)}
-        placeholder="Address (optional)"
+        placeholder={t('addressPlaceholder')}
         className="input h-12"
         maxLength={160}
       />
       <textarea
         value={description}
         onChange={(e) => setDescription(e.target.value)}
-        placeholder="Description and notes (optional) — what is this place, what should people know?"
+        placeholder={t('descriptionPlaceholder')}
         className="input min-h-20 py-3"
         maxLength={1000}
         rows={3}
@@ -470,7 +469,7 @@ function SuggestSheet({ pos, onClose, onCreated }: { pos: Position; onClose: () 
         disabled={busy || name.trim().length < 2}
         className="btn-primary-glow btn-primary h-12"
       >
-        {busy ? '…' : 'Add place'}
+        {busy ? '…' : t('addPlace')}
       </button>
     </Sheet>
   );

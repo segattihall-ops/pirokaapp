@@ -18,11 +18,15 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  *    session that never passed the consent card gets nothing, however it was created —
  *    direct /app/map navigation and OAuth or magic-link returns included.
  *  - Registered — consented AND holding a real account (non-anonymous provider): the
- *    groups API (access matrix items 31, 42a, 42b), chat and interest (items 27, 28
- *    and 19). Anonymous sessions are answered with the register message there, never
- *    the age message. Chat takes Registered alone: the access matrix puts ID
- *    verification on explicit photos, the health card and the verified-humans filter,
- *    never on messaging (matrix, Dec 17, 2026; gate corrected Dec 19, 2026).
+ *    groups API (access matrix items 31, 42a, 42b), interest (item 19), chat photos
+ *    and video ring (items 26 and 28). Anonymous sessions are answered with the
+ *    register message there, never the age message. One to one chat TEXT messaging
+ *    is the exception: it sits at the consented tier since the owner's Dec 20, 2026
+ *    order ("Os perfil anônimos podem mandar mensagem"), so a consented anonymous
+ *    session may start a conversation and exchange text. ID verification is never
+ *    a messaging requirement at either tier: the access matrix puts it on explicit
+ *    photos, the health card and the verified-humans filter only (matrix, Dec 17,
+ *    2026; messaging gate corrected Dec 19, 2026).
  *  - Verified — signed in AND age-verified: participation beyond the registered
  *    tier. Posting, albums, Meet Mode and converting to a real (Google/email)
  *    account all require the 18+ check.
@@ -130,20 +134,31 @@ const apiConsentedWrite = (p: string, method: string) =>
 const apiGroupsRegistered = (p: string, consented: boolean, registered: boolean) =>
   consented && registered && matchPrefix(['/api/groups'], p);
 /**
- * Chat, chat keys and interest sit at the REGISTERED tier of the access matrix
- * (items 27, 28 and 19, approved Dec 17, 2026): a consented session with a real
- * account may use them whether or not the age check is on record, and an anonymous
- * session is answered with the register message, never the age message. Until
- * Dec 19, 2026 these prefixes fell through to the age gate, so a registered member
- * who had not finished the face check, and every anonymous guest, was refused with
- * "Age verification required", a step an anonymous guest can never complete
- * (provider verification is registration-only) and one the matrix never asked of
- * messaging. The register message per prefix, for the anonymous special case below.
+ * Interest sits at the REGISTERED tier of the access matrix (item 19, approved
+ * Dec 17, 2026), and /api/chat stays in this family for its registered-only
+ * paths (the photo subpath and video ring, items 26 and 28): a consented
+ * session with a real account may use them whether or not the age check is on
+ * record, and an anonymous session is answered with the register message,
+ * never the age message. Until Dec 19, 2026 these prefixes fell through to
+ * the age gate, so a registered member who had not finished the face check
+ * was refused with "Age verification required", a step the matrix never asked
+ * of messaging.
+ *
+ * One to one chat TEXT messaging left this family on Dec 20, 2026 (owner
+ * order: anonymous profiles may send messages): chat start, the conversation
+ * list, message history and the text send sit at the consented tier in
+ * apiChatConsented below, open to consented anonymous sessions. Interest did
+ * not move; the owner named messages only.
+ *
+ * The encryption keys are not in this family at all: key reads sit with the
+ * consented SFW reads and key publishing with the consented writes (Dec 20,
+ * 2026), because an anonymous peer who can never publish keys can never be
+ * encrypted to. An earlier draft of this family listed /api/keys, which made
+ * the anonymous register refusal below defeat that placement.
  */
-const API_REGISTERED_TIER = ['/api/chat', '/api/keys', '/api/interest'];
+const API_REGISTERED_TIER = ['/api/chat', '/api/interest'];
 const REGISTER_MESSAGE: Record<string, string> = {
   '/api/chat': 'Create a free account to chat',
-  '/api/keys': 'Create a free account to chat',
   '/api/interest': 'Create a free account to show interest',
 };
 const apiRegisteredTier = (p: string, consented: boolean, registered: boolean) =>
@@ -169,16 +184,52 @@ const HEAT_REGISTER_ERROR = 'Create a free account to send a heat alert';
 const apiHeatWrite = (p: string, method: string) =>
   method !== 'GET' && matchPrefix(['/api/heat-alerts'], p) && !matchPrefix(['/api/heat-alerts/report'], p);
 /**
+ * One to one chat splits by path and method since the owner's Dec 20, 2026
+ * order opened text messaging to anonymous profiles. The text paths (start a
+ * conversation, list conversations, read history and threads, send) sit at
+ * the CONSENTED tier: any session past the consent card, anonymous included,
+ * may use them, with the same protective hold, block, rate limit and content
+ * guards the routes apply to registered senders. The photo subpath stays
+ * registered (chat photos do not apply to anonymous: no sending, no viewing,
+ * and the chat screen shows neither the photo button nor the recent photos
+ * strip to an anonymous viewer), and video ring stays registered as a chat
+ * extra rather than a message. The routes repeat both refusals, so a call
+ * that reaches them without this layer gets the same answer.
+ */
+const CHAT_PHOTOS_REGISTER_ERROR = 'Create a free account to use photos in chat';
+const apiChatConsented = (p: string, method: string) =>
+  (method === 'POST' && p === '/api/chat/start') ||
+  (method === 'GET' && p === '/api/chat/conversations') ||
+  (method === 'GET' && /^\/api\/chat\/[^/]+\/(messages|thread)$/.test(p)) ||
+  (method === 'POST' && /^\/api\/chat\/[^/]+\/send$/.test(p));
+const apiChatPhoto = (p: string) => /^\/api\/chat\/[^/]+\/photo$/.test(p);
+/**
+ * The refusal an anonymous session gets on a /api/chat path, or null when the
+ * path is open to it at the consented tier. Photo paths carry the photo
+ * message; every other path that stays registered (ring, and anything new
+ * under /api/chat by default) carries the chat register message, so new chat
+ * surfaces fail closed for anonymous sessions until they are opened on
+ * purpose.
+ */
+const anonymousChatRefusal = (p: string, method: string): string | null => {
+  if (!matchPrefix(['/api/chat'], p)) return null;
+  if (apiChatPhoto(p)) return CHAT_PHOTOS_REGISTER_ERROR;
+  if (apiChatConsented(p, method)) return null;
+  return REGISTER_MESSAGE['/api/chat'];
+};
+/**
  * True when a signed-in but un-verified member is allowed to call this API route. Pregate
  * routes are open to any signed-in member; the SFW reads and the own-location writes also
- * require consent on record; groups, chat, keys, interest and open chat writes additionally
- * require a registered account.
+ * require consent on record; groups, interest and the registered-only chat paths
+ * additionally require a registered account; the one to one chat text paths require
+ * consent only.
  */
 const apiAllowedUnverified = (p: string, method: string, consented: boolean, registered: boolean) =>
   apiPreGate(p) ||
   (consented && (apiSfwRead(p, method) || apiConsentedWrite(p, method))) ||
   apiGroupsRegistered(p, consented, registered) ||
   apiRegisteredTier(p, consented, registered) ||
+  (consented && apiChatConsented(p, method)) ||
   (consented && registered && apiOpenChatWrite(p, method)) ||
   (consented && registered && apiHeatWrite(p, method));
 
@@ -241,13 +292,21 @@ export async function middleware(req: NextRequest) {
     return NextResponse.json({ error: 'Create a free account to post in groups' }, { status: 403 });
   }
 
-  // Chat, keys and interest: the same register message for an anonymous session
-  // (access matrix items 27, 28 and 19). A registered session passes this family
-  // at the registered tier inside apiAllowedUnverified below.
+  // Chat and interest: the register message for an anonymous session, never
+  // the age message (access matrix items 27 and 19). Chat is split since the
+  // owner's Dec 20, 2026 order: the text messaging paths are open to a
+  // consented anonymous session and fall through to the consented family
+  // below, while the paths that stay registered (photos, ring) stop here
+  // with the matching refusal. Interest stays registered in full. A
+  // registered session passes these families at the registered tier inside
+  // apiAllowedUnverified below.
   if (pathname.startsWith('/api/') && signedIn && !registered) {
-    const prefix = API_REGISTERED_TIER.find((x) => pathname === x || pathname.startsWith(`${x}/`));
-    if (prefix) {
-      return NextResponse.json({ error: REGISTER_MESSAGE[prefix] }, { status: 403 });
+    const chatRefusal = anonymousChatRefusal(pathname, req.method);
+    if (chatRefusal) {
+      return NextResponse.json({ error: chatRefusal }, { status: 403 });
+    }
+    if (matchPrefix(['/api/interest'], pathname)) {
+      return NextResponse.json({ error: REGISTER_MESSAGE['/api/interest'] }, { status: 403 });
     }
   }
 

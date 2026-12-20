@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface PhotoVerificationProps {
   onPhotoCapture?: (photo: File) => void;
@@ -13,6 +14,7 @@ interface PhotoVerificationProps {
  * Marks verified_at on success
  */
 export function PhotoVerification({ onPhotoCapture }: PhotoVerificationProps) {
+  const t = useTranslations('health');
   const [isCapturing, setIsCapturing] = useState(false);
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'verifying' | 'success' | 'failed'>('idle');
@@ -68,20 +70,18 @@ export function PhotoVerification({ onPhotoCapture }: PhotoVerificationProps) {
 
   return (
     <div className="glass flex flex-col gap-4 rounded-hero p-6">
-      <h2 className="text-[18px] font-bold text-white">Verify Your Photo</h2>
+      <h2 className="text-[18px] font-bold text-white">{t('photo.heading')}</h2>
 
       {!capturedPhoto ? (
         <>
-          <p className="text-[14px] text-fg-3">
-            Take a selfie to verify you match your profile photos. This helps keep our community safe and authentic.
-          </p>
+          <p className="text-[14px] text-fg-3">{t('photo.intro')}</p>
 
           <button
             onClick={handleCaptureStart}
             disabled={isCapturing}
             className="btn-primary-glow w-full py-3 rounded-btn text-ink-950 font-bold disabled:opacity-50"
           >
-            {isCapturing ? 'Starting camera...' : 'Start Camera'}
+            {isCapturing ? t('photo.startingCamera') : t('photo.startCamera')}
           </button>
         </>
       ) : (
@@ -89,7 +89,7 @@ export function PhotoVerification({ onPhotoCapture }: PhotoVerificationProps) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={capturedPhoto}
-            alt="Captured selfie"
+            alt={t('photo.capturedAlt')}
             className="w-full rounded-lg border border-line-2"
           />
 
@@ -101,25 +101,25 @@ export function PhotoVerification({ onPhotoCapture }: PhotoVerificationProps) {
               }}
               className="flex-1 py-2 rounded-lg bg-white/10 text-white font-semibold text-[12px]"
             >
-              Retake
+              {t('photo.retake')}
             </button>
             <button
               onClick={handleVerify}
               disabled={status === 'verifying'}
               className="btn-primary-glow flex-1 py-2 rounded-btn text-ink-950 font-bold disabled:opacity-50"
             >
-              {status === 'verifying' ? 'Verifying...' : 'Verify'}
+              {status === 'verifying' ? t('photo.verifying') : t('photo.verify')}
             </button>
           </div>
 
           {status === 'success' && (
             <div className="p-3 rounded-lg bg-green/20 border border-green text-green text-[12px]">
-              ✓ Photo verified! Your profile is now flagged as authentic.
+              {t('photo.success')}
             </div>
           )}
           {status === 'failed' && (
             <div className="p-3 rounded-lg bg-red-900/20 border border-red-600 text-red-400 text-[12px]">
-              Photo verification failed. Make sure it clearly shows your face.
+              {t('photo.failed')}
             </div>
           )}
         </>

@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Avatar } from '@/components/people/user-row';
+import { AmbassadorTag } from '@/components/profile/ambassador-tag';
 import { getPosition, type Position } from '@/lib/geo/client';
 
 type RoomMessage = {
@@ -10,6 +12,7 @@ type RoomMessage = {
   userId: string;
   name: string;
   handle: string | null;
+  isAmbassador: boolean;
   photo: string | null;
   mine: boolean;
   body: string;
@@ -43,6 +46,7 @@ function ago(iso: string) {
  * every avatar here renders as an initial.
  */
 export function OpenChatRoom() {
+  const tCommon = useTranslations('common');
   const [pos, setPos] = useState<Position | null>(null);
   const [room, setRoom] = useState<RoomState | null>(null);
   const [text, setText] = useState('');
@@ -183,8 +187,9 @@ export function OpenChatRoom() {
             <div key={m.id} className="flex items-start gap-2.5">
               <Avatar user={{ handle: m.handle, photo: m.photo }} size={36} />
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-baseline gap-x-2">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-[13px] font-semibold text-fg">{m.name}</span>
+                  {m.isAmbassador && <AmbassadorTag label={tCommon('ambassador')} />}
                   <span className="text-[11px] text-fg-3">{ago(m.createdAt)}</span>
                 </p>
                 <p className="whitespace-pre-wrap break-words text-[14px] leading-snug text-fg-2">

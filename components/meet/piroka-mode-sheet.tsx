@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface PirokaModeState {
   isActive: boolean;
@@ -10,6 +11,7 @@ interface PirokaModeState {
 }
 
 export function PirokaModeSheet({ onClose }: { onClose: () => void }) {
+  const t = useTranslations('meet');
   const [mode, setMode] = useState<PirokaModeState>({
     isActive: false,
     destinationCity: '',
@@ -49,7 +51,7 @@ export function PirokaModeSheet({ onClose }: { onClose: () => void }) {
   if (loading) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-ink-950/50">
-        <p className="text-fg-3">Loading…</p>
+        <p className="text-fg-3">{t('travel.loading')}</p>
       </div>
     );
   }
@@ -57,8 +59,8 @@ export function PirokaModeSheet({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-ink-950/50 sm:items-center sm:justify-center">
       <div className="w-full max-w-sm rounded-t-card bg-ink-950 p-6 sm:rounded-card">
-        <h2 className="text-h3">Travel Mode</h2>
-        <p className="mt-1 text-[13px] text-fg-3">Broadcast your location when traveling — stay discoverable on the road</p>
+        <h2 className="text-h3">{t('travel.heading')}</h2>
+        <p className="mt-1 text-[13px] text-fg-3">{t('travel.intro')}</p>
 
         <div className="mt-6 flex flex-col gap-4">
           {/* Toggle */}
@@ -69,17 +71,17 @@ export function PirokaModeSheet({ onClose }: { onClose: () => void }) {
               onChange={(e) => setMode({ ...mode, isActive: e.target.checked })}
               className="h-4 w-4 rounded"
             />
-            <span className="text-[14px]">Enable Travel Mode</span>
+            <span className="text-[14px]">{t('travel.enable')}</span>
           </label>
 
           {/* Destination (only if active) */}
           {mode.isActive && (
             <>
               <div>
-                <label className="text-[12px] font-semibold text-fg-3">Destination City</label>
+                <label className="text-[12px] font-semibold text-fg-3">{t('travel.destination')}</label>
                 <input
                   type="text"
-                  placeholder="e.g., Miami, Barcelona"
+                  placeholder={t('travel.destinationPlaceholder')}
                   value={mode.destinationCity}
                   onChange={(e) => setMode({ ...mode, destinationCity: e.target.value })}
                   className="mt-1.5 w-full rounded-input border border-line-1 bg-ink-850 px-3 py-2 text-[14px]"
@@ -94,19 +96,19 @@ export function PirokaModeSheet({ onClose }: { onClose: () => void }) {
                   onChange={(e) => setMode({ ...mode, appearsInDestination: e.target.checked })}
                   className="mt-0.5 h-4 w-4 rounded"
                 />
-                <span className="flex-1 text-[14px]">Show in destination search</span>
+                <span className="flex-1 text-[14px]">{t('travel.showInSearch')}</span>
               </label>
 
               {/* Reveal date */}
               <div>
-                <label className="text-[12px] font-semibold text-fg-3">When to appear (optional)</label>
+                <label className="text-[12px] font-semibold text-fg-3">{t('travel.revealLabel')}</label>
                 <input
                   type="date"
                   value={mode.revealDate || ''}
                   onChange={(e) => setMode({ ...mode, revealDate: e.target.value || null })}
                   className="mt-1.5 w-full rounded-input border border-line-1 bg-ink-850 px-3 py-2 text-[14px]"
                 />
-                <p className="mt-1 text-[12px] text-fg-3">Leave blank to appear immediately</p>
+                <p className="mt-1 text-[12px] text-fg-3">{t('travel.revealHint')}</p>
               </div>
             </>
           )}
@@ -114,10 +116,10 @@ export function PirokaModeSheet({ onClose }: { onClose: () => void }) {
           {/* Actions */}
           <div className="mt-6 flex gap-2">
             <button onClick={onClose} className="btn-secondary flex-1">
-              Cancel
+              {t('travel.cancel')}
             </button>
             <button onClick={handleSave} disabled={saving} className="btn-primary flex-1">
-              {saving ? 'Saving…' : 'Save'}
+              {saving ? t('travel.saving') : t('travel.save')}
             </button>
           </div>
         </div>

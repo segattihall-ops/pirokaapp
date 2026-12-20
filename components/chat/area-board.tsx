@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getPosition, type Position } from '@/lib/geo/client';
+import { useTranslations } from 'next-intl';
 
 type AreaMessage = {
   id: number;
@@ -19,6 +20,7 @@ const MAX_POLL_MS = 5 * 60_000;
 const MAX_FAILURES = 5; // after this many fetches in a row fail, stop polling until the user resumes
 
 export function AreaBoard({ userId: _userId }: { userId: string }) {
+  const t = useTranslations('chats');
   const [pos, setPos] = useState<Position | null>(null);
   const [messages, setMessages] = useState<AreaMessage[]>([]);
   const [text, setText] = useState('');
@@ -63,7 +65,7 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
           failuresRef.current += 1;
           if (failuresRef.current >= MAX_FAILURES) {
             setPaused(true);
-            setErr('Could not reach the board. Updates paused.');
+            setErr(t('area.pausedError'));
             return;
           }
           const backoff = Math.min(BASE_POLL_MS * 2 ** (failuresRef.current - 1), MAX_POLL_MS);
@@ -116,14 +118,14 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
         body: JSON.stringify({ lat: pos.lat, lon: pos.lon, content: text.trim() }),
       });
       if (!r.ok) {
-        setErr((await r.json().catch(() => ({}))).error ?? 'Failed to post');
+        setErr((await r.json().catch(() => ({}))).error ?? t('area.postFailed'));
         return;
       }
       setText('');
       // A successful post means the network is back: clear any pause and refresh now.
       resume();
     } catch {
-      setErr('Failed to post');
+      setErr(t('area.postFailed'));
     } finally {
       setBusy(false);
     }
@@ -157,7 +159,7 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
         body: JSON.stringify({ lat: pos.lat, lon: pos.lon, content: replyText.trim(), parentId: id }),
       });
       if (!r.ok) {
-        setErr((await r.json().catch(() => ({}))).error ?? 'Failed to reply');
+        setErr((await r.json().catch(() => ({}))).error ?? t('area.replyFailed'));
         return;
       }
       setReplyText('');
@@ -167,7 +169,7 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
         prev.map((m) => (m.id === id ? { ...m, reply_count: (m.reply_count ?? 0) + 1 } : m)),
       );
     } catch {
-      setErr('Failed to reply');
+      setErr(t('area.replyFailed'));
     } finally {
       setReplyBusy(false);
     }
@@ -177,11 +179,11 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
     <section className="mx-auto flex w-full max-w-[560px] animate-in flex-col gap-4 px-4 py-6 sm:px-6 sm:py-10">
       <div className="flex items-baseline justify-between gap-4">
         <div>
-          <span className="eyebrow">Chats</span>
-          <h1 className="text-h2 sm:text-h1">Area Board</h1>
+          <span className="eyebrow">{t('area.eyebrow')}</span>
+          <h1 className="text-h2 sm:text-h1">{t('area.heading')}</h1>
         </div>
         <a href="/app/chats" className="tap text-[13px] font-medium text-green hover:text-green/80">
-          Messages
+          {t('area.messagesLink')}
         </a>
       </div>
 
@@ -195,14 +197,14 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Share something with your area…"
+          placeholder={t('area.sharePlaceholder')}
           maxLength={500}
           className="input min-h-20 resize-none"
         />
         <div className="flex items-center justify-between">
           <span className="text-[12px] text-fg-3">{text.length}/500</span>
           <button type="submit" disabled={busy || !text.trim() || !pos} className="btn-primary">
-            {busy ? '…' : 'Post'}
+            {busy ? '…' : t('area.post')}
           </button>
         </div>
       </form>
@@ -216,16 +218,16 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
               onClick={resume}
               className="tap-link shrink-0 text-[12px] font-semibold text-green"
             >
-              Resume
+              {t('area.resume')}
             </button>
           )}
         </div>
       )}
 
       {!pos ? (
-        <p className="text-[13px] text-fg-3">Finding your location…</p>
+        <p className="text-[13px] text-fg-3">{t('area.findingLocation')}</p>
       ) : messages.length === 0 ? (
-        <p className="text-[13px] text-fg-3">No messages in this area yet.</p>
+        <p className="text-[13px] text-fg-3">{t('area.noMessages')}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {messages.map((msg) => {
@@ -238,8 +240,8 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
                 <div className="mt-2 flex items-center gap-3">
                   <p className="text-[11px] text-fg-4">
                     {msg.distance_m < 1000
-                      ? `${msg.distance_m}m away`
-                      : `${(msg.distance_m / 1000).toFixed(1)}km away`}
+                      ? t('area.awayMeters', { count: msg.distance_m })
+                      : t('area.awayKm', { count: (msg.distance_m / 1000).toFixed(1) })}
                   </p>
                   <button
                     type="button"
@@ -247,16 +249,16 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
                     aria-expanded={open}
                     className="tap-link text-[11px] font-semibold text-green"
                   >
-                    {count > 0 ? `${count} ${count === 1 ? 'reply' : 'replies'}` : 'Reply'}
+                    {count > 0 ? t('area.repliesCount', { count }) : t('area.reply')}
                   </button>
                 </div>
 
                 {open && (
                   <div className="mt-3 flex flex-col gap-2 border-t border-line-1 pt-3">
                     {thread === undefined ? (
-                      <p className="text-[12px] text-fg-3">Loading…</p>
+                      <p className="text-[12px] text-fg-3">{t('area.loading')}</p>
                     ) : thread.length === 0 ? (
-                      <p className="text-[12px] text-fg-3">No replies yet. Be the first.</p>
+                      <p className="text-[12px] text-fg-3">{t('area.noReplies')}</p>
                     ) : (
                       thread.map((rep) => (
                         <p
@@ -277,7 +279,7 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
                       <textarea
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
-                        placeholder="Write a reply…"
+                        placeholder={t('area.replyPlaceholder')}
                         maxLength={280}
                         rows={1}
                         className="input min-h-10 flex-1 resize-none py-2 text-[13px]"
@@ -287,7 +289,7 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
                         disabled={replyBusy || !replyText.trim() || !pos}
                         className="btn-secondary h-10 shrink-0 text-[13px]"
                       >
-                        {replyBusy ? '…' : 'Send'}
+                        {replyBusy ? '…' : t('area.send')}
                       </button>
                     </form>
                   </div>
@@ -298,7 +300,7 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
         </ul>
       )}
 
-      <p className="text-[12px] text-fg-4">Public messages within 5km. Share safely — block users anytime.</p>
+      <p className="text-[12px] text-fg-4">{t('area.footer')}</p>
     </section>
   );
 }

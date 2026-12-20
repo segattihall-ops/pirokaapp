@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type Trait = { key: string; label: string; weight: number; flag: 'like' | 'avoid' | null };
 
 /** ★ Your type: what πroka learned from your taps, with ✓ like / ✕ not for me per trait. Part of πroka Paid. */
 export function YourType() {
+  const tMe = useTranslations('me');
   const [state, setState] = useState<{ locked: boolean; traits: Trait[] } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +39,7 @@ export function YourType() {
   };
 
   const reset = async () => {
-    if (!confirm('Reset what πroka learned about your type?')) return;
+    if (!confirm(tMe('yourTypeResetConfirm'))) return;
     setBusy(true);
     await fetch('/api/taste', { method: 'DELETE' });
     setBusy(false);
@@ -45,30 +47,30 @@ export function YourType() {
   };
 
   return (
-    <section aria-label="Your type" className="glass flex flex-col gap-3 rounded-card px-4 py-4">
+    <section aria-label={tMe('yourTypeHeading')} className="glass flex flex-col gap-3 rounded-card px-4 py-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[14px] font-semibold">★ Your type</p>
-          <p className="text-[12px] text-fg-3">Learned from what you open, like and chat. You stay in control.</p>
+          <p className="text-[14px] font-semibold">★ {tMe('yourTypeHeading')}</p>
+          <p className="text-[12px] text-fg-3">{tMe('yourTypeHint')}</p>
         </div>
         {state && !state.locked && state.traits.length > 0 && (
           <button type="button" onClick={reset} disabled={busy} className="btn-ghost h-10 shrink-0 text-[12px]">
-            Reset
+            {tMe('yourTypeReset')}
           </button>
         )}
       </div>
 
       {!state ? (
-        <p className="text-[13px] text-fg-3">Loading…</p>
+        <p className="text-[13px] text-fg-3">{tMe('loading')}</p>
       ) : state.locked ? (
         <p className="text-[13px] text-fg-3">
-          πroka Paid learns your type and shows a match score on every profile.{' '}
+          {tMe('yourTypeLocked')}{' '}
           <a href="/app/me/plan" className="font-semibold text-green">
-            See πroka Paid ›
+            {tMe('yourTypeSeePaid')}
           </a>
         </p>
       ) : state.traits.length === 0 ? (
-        <p className="text-[13px] text-fg-3">Open a few profiles and it starts to learn.</p>
+        <p className="text-[13px] text-fg-3">{tMe('yourTypeEmpty')}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {state.traits.map((t) => (
@@ -82,7 +84,7 @@ export function YourType() {
                   disabled={busy}
                   className={`chip h-10 ${t.flag === 'like' ? 'chip-selected' : ''}`}
                 >
-                  ✓ Like
+                  ✓ {tMe('yourTypeLike')}
                 </button>
                 <button
                   type="button"
@@ -91,7 +93,7 @@ export function YourType() {
                   disabled={busy}
                   className={`chip h-10 ${t.flag === 'avoid' ? 'chip-selected' : ''}`}
                 >
-                  ✕ Not for me
+                  ✕ {tMe('yourTypeAvoid')}
                 </button>
               </span>
             </li>

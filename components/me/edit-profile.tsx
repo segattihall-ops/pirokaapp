@@ -33,6 +33,7 @@ import { OriginSelector } from '@/components/profile/origin-selector';
 import { isPaid, planLabel } from '@/lib/billing/plans';
 import { INTENTS, timeLeft } from '@/lib/geo/client';
 import { CloseIcon, LockIcon, PlusIcon, ShieldCheckIcon } from '@/components/map/icons';
+import { useTranslations } from 'next-intl';
 
 type MyStatus = { intent: string; starts_at: string; ends_at: string; travel_mi: number | null } | null;
 type MyLocation = { lat: number; lng: number; updatedAt: string } | null;
@@ -81,6 +82,8 @@ export function EditProfile({
   /** True when the session itself is anonymous: photos stay locked until the member registers. */
   accountAnonymous?: boolean;
 }) {
+  const t = useTranslations('edit');
+  const tp = useTranslations('profile');
   const router = useRouter();
   const [p, setP] = useState<Profile | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -107,7 +110,7 @@ export function EditProfile({
 
   const load = useCallback(async () => {
     const r = await fetch('/api/me/profile', { cache: 'no-store' }).catch(() => null);
-    if (!r?.ok) return setErr('Could not load your profile');
+    if (!r?.ok) return setErr(t('loadFail'));
     const j = (await r.json()) as { profile: Profile; photos: Photo[]; photoLimit: number };
     // Load the extra attributes (position, ethnicity, origin) before revealing the form, so the
     // orphan-until-now editors mount with their real initial values (they read initial props once).
@@ -153,7 +156,7 @@ export function EditProfile({
     const handle = anonymous ? null : (p.handle ?? '').replace(/^@/, '');
     if (!anonymous && !HANDLE_RE.test(handle ?? '')) {
       setSaving(false);
-      return setErr('Pick a name of 2–24 letters, numbers, dots or dashes');
+      return setErr(t('nameInvalid'));
     }
     const r = await fetch('/api/me/profile', {
       method: 'PATCH',
@@ -183,7 +186,7 @@ export function EditProfile({
     });
     const j = await r.json().catch(() => ({}));
     setSaving(false);
-    if (!r.ok) return setErr(j.error ?? 'Could not save');
+    if (!r.ok) return setErr(j.error ?? t('saveFail'));
     setSaved(true);
     router.refresh();
   };
@@ -196,7 +199,7 @@ export function EditProfile({
     try {
       if (!intent) {
         const r = await fetch('/api/me/status', { method: 'DELETE' });
-        if (!r.ok) throw new Error('Could not clear your intent');
+        if (!r.ok) throw new Error(t('intentClearFail'));
         setMyStatus(null);
       } else {
         const r = await fetch('/api/me/status', {
@@ -205,11 +208,11 @@ export function EditProfile({
           body: JSON.stringify({ intent, hours: 2, travelMi: intent === 'travel' ? 5 : undefined }),
         });
         const j = (await r.json().catch(() => ({}))) as { status?: MyStatus; error?: string };
-        if (!r.ok) throw new Error(j.error ?? 'Could not set your intent');
+        if (!r.ok) throw new Error(j.error ?? t('intentSetFail'));
         setMyStatus(j.status ?? null);
       }
     } catch (e) {
-      setPlaceErr(e instanceof Error ? e.message : 'Could not update your intent');
+      setPlaceErr(e instanceof Error ? e.message : t('intentUpdateFail'));
     }
     setIntentBusy(false);
   };
@@ -235,11 +238,11 @@ export function EditProfile({
         public?: { lat: number; lng: number };
         error?: string;
       };
-      if (!r.ok) throw new Error(j.error ?? 'Could not update your location');
+      if (!r.ok) throw new Error(j.error ?? t('locationUpdateFail'));
       if (j.public)
         setMyLocation({ lat: j.public.lat, lng: j.public.lng, updatedAt: new Date().toISOString() });
     } catch {
-      setPlaceErr('Could not get this device location. Check the browser location permission.');
+      setPlaceErr(t('locationDeviceFail'));
     }
     setLocBusy(false);
   };
@@ -265,7 +268,7 @@ export function EditProfile({
   const pick = (slot: number) => {
     if (accountAnonymous) {
       return setPhotoErr(
-        'Photos are locked on anonymous accounts. Register and verify your ID to add photos.',
+        t('photosLocked'),
       );
     }
     setPhotoErr('');
@@ -273,7 +276,7 @@ export function EditProfile({
   };
 
   const remove = async (slot: number) => {
-    if (!confirm(slot === 0 ? 'Remove your main photo?' : 'Remove this album photo?')) return;
+    if (!confirm(slot === 0 ? t('photoRemoveMainConfirm') : t('photoRemoveAlbumConfirm'))) return;
     setUploading(slot);
     await fetch('/api/me/photos', {
       method: 'DELETE',
@@ -299,7 +302,7 @@ export function EditProfile({
     setUploading(null);
     if (!r?.ok) {
       const j = (await r?.json().catch(() => ({}))) as { error?: string };
-      return setPhotoErr(j.error ?? 'Could not update that photo');
+      return setPhotoErr(j.error ?? t('photoUpdateFail'));
     }
     load();
   };
@@ -314,7 +317,7 @@ export function EditProfile({
         : { isExplicit: true, ...(ph.isPublic ? { isPublic: false } : {}) },
     );
 
-  if (!p) return <p className="py-10 text-center text-[13px] text-fg-3">{err || 'Loading…'}</p>;
+  if (!p) return <p className="py-10 text-center text-[13px] text-fg-3">{err || t('loading')}</p>;
 
   const chips = (
     label: string,
@@ -324,7 +327,7 @@ export function EditProfile({
   ) => (
     <section className="glass flex flex-col gap-2 rounded-card px-4 py-3.5">
       <p className={HEADING}>
-        {label} <span className="font-normal normal-case tracking-normal text-fg-4">· up to {max}</span>
+        {label} <span className="font-normal normal-case tracking-normal text-fg-4">· {t('upTo', { max })}</span>
       </p>
       <div className="flex flex-wrap gap-1.5">
         {options.map((o) => {
@@ -354,7 +357,7 @@ export function EditProfile({
   ) => (
     <div className="flex flex-col gap-2">
       <p className={HEADING}>
-        {label} <span className="font-normal normal-case tracking-normal text-fg-4">· up to {max}</span>
+        {label} <span className="font-normal normal-case tracking-normal text-fg-4">· {t('upTo', { max })}</span>
       </p>
       <div className="flex flex-wrap gap-1.5">
         {options.map((o) => {
@@ -417,12 +420,12 @@ export function EditProfile({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={ph.url}
-              alt={slot === 0 ? 'Main photo' : `Album photo ${slot}`}
+              alt={slot === 0 ? t('photoMainAlt') : t('photoAlbumAlt', { slot })}
               className="h-full w-full object-cover"
             />
             {hero && (
               <span className="pointer-events-none absolute left-2 top-2 rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
-                Main
+                {t('photoMain')}
               </span>
             )}
             <button
@@ -431,13 +434,13 @@ export function EditProfile({
               disabled={busy}
               className="tap absolute bottom-1.5 left-1.5 rounded-chip bg-black/70 px-2.5 text-[11px] font-semibold text-fg"
             >
-              Replace
+              {t('photoReplace')}
             </button>
             <button
               type="button"
               onClick={() => remove(slot)}
               disabled={busy}
-              aria-label={`Remove photo ${slot}`}
+              aria-label={t('photoRemove', { slot })}
               className="tap absolute right-1 top-1 flex items-center justify-center rounded-full bg-black/70 text-fg transition-colors hover:text-green"
             >
               <CloseIcon size={15} />
@@ -448,12 +451,12 @@ export function EditProfile({
             type="button"
             onClick={() => pick(slot)}
             disabled={busy}
-            aria-label={slot === 0 ? 'Add main photo' : `Add album photo ${slot}`}
+            aria-label={slot === 0 ? t('photoAddMain') : t('photoAddAlbum', { slot })}
             className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-fg-3 hover:text-fg"
           >
             <span className="text-green">{busy ? '…' : <PlusIcon size={hero ? 30 : 22} />}</span>
             <span className={hero ? 'text-[13px] font-semibold' : 'text-[11px] font-medium'}>
-              {slot === 0 ? 'Main' : 'Album'}
+              {slot === 0 ? t('photoMain') : t('photoAlbum')}
             </span>
           </button>
         )}
@@ -467,12 +470,12 @@ export function EditProfile({
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-0.5">
           {ph.isPublic && (
             <span className="rounded-chip border border-green/50 px-2 py-0.5 text-[11px] font-semibold text-green">
-              Public photo
+              {t('photoPublic')}
             </span>
           )}
           {ph.isExplicit && (
             <span className="rounded-chip border border-line-2 px-2 py-0.5 text-[11px] font-semibold text-fg-2">
-              Explicit
+              {t('photoExplicit')}
             </span>
           )}
           {!ph.isPublic && !ph.isExplicit && (
@@ -482,7 +485,7 @@ export function EditProfile({
               disabled={busy}
               className="text-[11px] font-semibold text-fg-2 underline-offset-2 transition-colors hover:text-green disabled:opacity-50"
             >
-              Make public
+              {t('photoMakePublic')}
             </button>
           )}
           <button
@@ -491,7 +494,7 @@ export function EditProfile({
             disabled={busy}
             className="text-[11px] font-semibold text-fg-2 underline-offset-2 transition-colors hover:text-green disabled:opacity-50"
           >
-            {ph.isExplicit ? 'Unmark explicit' : 'Mark explicit'}
+            {ph.isExplicit ? t('photoUnmarkExplicit') : t('photoMarkExplicit')}
           </button>
         </div>
       )}
@@ -507,13 +510,13 @@ export function EditProfile({
           {p.verified && (
             <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2.5 py-1 text-[11px] font-semibold text-green">
               <ShieldCheckIcon size={12} />
-              Verified
+              {t('verified')}
             </span>
           )}
           {ageVerified && (
             <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2.5 py-1 text-[11px] font-semibold text-green">
               <ShieldCheckIcon size={12} />
-              Age Verified 18+
+              {t('ageVerified')}
             </span>
           )}
           {isPaid(p.plan) && (
@@ -527,17 +530,16 @@ export function EditProfile({
       {/* Photos */}
       <section className="glass flex flex-col gap-2 rounded-card px-4 py-3.5">
         <p className={HEADING}>
-          Photos{' '}
+          {t('photosHeading')}{' '}
           <span className="font-normal normal-case tracking-normal text-fg-4">
-            · main + {limit - 1} album{limit < 6 ? ' · πroka Paid unlocks 5' : ''}
+            {t('photosSummary', { count: limit - 1 })}{limit < 6 ? ` · ${t('photosPaidUnlocks')}` : ''}
           </span>
         </p>
         {photos.length > 0 && !photos.some((x) => x.isPublic) && (
           <div className="flex flex-col gap-2 rounded-[14px] border border-green/40 bg-green/5 px-3 py-2.5">
-            <p className="text-[13px] font-semibold text-fg">Choose your public photo</p>
+            <p className="text-[13px] font-semibold text-fg">{t('photoChoosePublic')}</p>
             <p className="text-[12px] leading-snug text-fg-3">
-              Your public photo is the one the map and lists show to everyone. Pick a
-              non-explicit photo. Until you do, your pin shows a blurred photo.
+              {t('photoChoosePublicBody')}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {photos
@@ -550,13 +552,12 @@ export function EditProfile({
                     disabled={uploading === x.slot}
                     className="chip disabled:opacity-50"
                   >
-                    {x.slot === 0 ? 'Main photo' : `Album ${x.slot}`}
+                    {x.slot === 0 ? t('photoMainAlt') : t('photoAlbumNamed', { slot: x.slot })}
                   </button>
                 ))}
               {photos.every((x) => x.isExplicit) && (
                 <p className="text-[12px] text-fg-3">
-                  All your photos are marked explicit. Add a non-explicit photo to have a
-                  public one.
+                  {t('photoAllExplicit')}
                 </p>
               )}
             </div>
@@ -565,13 +566,11 @@ export function EditProfile({
         {slotCard(0, true)}
         <div className="grid grid-cols-3 gap-2">{slots.slice(1).map((slot) => slotCard(slot))}</div>
         <p className="text-[12px] text-fg-4">
-          Location data is stripped from every photo. Album photos stay blurred until you let
-          someone in. Explicit photos stay blurred for everyone except members who registered
-          and verified their age.
+          {t('photosNote')}
         </p>
         {accountAnonymous && (
           <p className="text-[12px] text-fg-4">
-            Photos are locked on anonymous accounts. Register and verify your ID to add photos.
+            {t('photosLocked')}
           </p>
         )}
         {flowSlot !== null && (
@@ -593,29 +592,29 @@ export function EditProfile({
 
       {/* Name */}
       <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
-        <p className={HEADING}>Name</p>
+        <p className={HEADING}>{t('nameHeading')}</p>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setAnonymous(false)}
             className={`chip flex-1 justify-center ${!anonymous ? 'chip-selected' : ''}`}
           >
-            @ name
+            {t('nameAtName')}
           </button>
           <button
             type="button"
             onClick={() => setAnonymous(true)}
             className={`chip flex-1 justify-center ${anonymous ? 'chip-selected' : ''}`}
           >
-            Anonymous
+            {t('nameAnonymous')}
           </button>
         </div>
         {!anonymous && (
           <input
             value={p.handle ?? ''}
             onChange={(e) => setP({ ...p, handle: e.target.value })}
-            placeholder="yourname"
-            aria-label="Name"
+            placeholder={t('namePlaceholder')}
+            aria-label={t('nameHeading')}
             maxLength={25}
             autoCapitalize="none"
             autoCorrect="off"
@@ -625,8 +624,8 @@ export function EditProfile({
         <textarea
           value={p.bio}
           onChange={(e) => setP({ ...p, bio: e.target.value.slice(0, 160) })}
-          placeholder="Bio (160 characters)"
-          aria-label="Bio"
+          placeholder={t('bioPlaceholder')}
+          aria-label={t('bioLabel')}
           rows={3}
           className="input"
         />
@@ -637,7 +636,7 @@ export function EditProfile({
           removable chip of its own (it used to stay stored but invisible here). */}
       <section className="glass flex flex-col gap-2 rounded-card px-4 py-3.5">
         <p className={HEADING}>
-          Pronouns <span className="font-normal normal-case tracking-normal text-fg-4">· up to 3</span>
+          {t('pronouns')} <span className="font-normal normal-case tracking-normal text-fg-4">· {t('upTo', { max: 3 })}</span>
         </p>
         <div className="flex flex-wrap gap-1.5">
           {PRONOUNS.map((o) => {
@@ -662,7 +661,7 @@ export function EditProfile({
                 key={x}
                 type="button"
                 aria-pressed={true}
-                title="Remove this pronoun"
+                title={t('pronounRemove')}
                 onClick={() => setP({ ...p, pronouns: p.pronouns.filter((y) => y !== x) })}
                 className="chip chip-selected"
               >
@@ -684,8 +683,8 @@ export function EditProfile({
                   setCustomPronoun('');
                 }
               }}
-              placeholder="Write your own"
-              aria-label="Write your own pronoun"
+              placeholder={t('pronounCustomPlaceholder')}
+              aria-label={t('pronounCustomPlaceholder')}
               className="input h-11 min-w-0 flex-1"
             />
             <button
@@ -699,28 +698,28 @@ export function EditProfile({
               }}
               className="btn-secondary h-11 px-4 text-[13px] font-semibold"
             >
-              Add
+              {t('add')}
             </button>
           </div>
         )}
       </section>
-      {chips('Gender', GENDER, 'gender', 5)}
-      {chips('Orientation', ORIENT, 'orientation', 5)}
-      {chips('Communities', COMM, 'communities', 8)}
+      {chips(t('gender'), GENDER, 'gender', 5)}
+      {chips(t('orientation'), ORIENT, 'orientation', 5)}
+      {chips(t('communities'), COMM, 'communities', 8)}
 
       {/* Stats & details (058) — all optional; saves with the main Save button */}
       <section className="glass flex flex-col gap-4 rounded-card px-4 py-3.5">
         <div>
-          <p className={HEADING}>Stats &amp; details</p>
+          <p className={HEADING}>{t('statsHeading')}</p>
           <p className="mt-1 text-[12px] text-fg-3">
-            All optional. Only your age is ever shown to anyone, never your birth date.
+            {t('statsNote')}
           </p>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-[12px] text-fg-3">Height</span>
+          <span className="text-[12px] text-fg-3">{tp('statsHeight')}</span>
           <div className="grid grid-cols-2 gap-2">
             <label className="flex flex-col gap-1 text-[12px] text-fg-3">
-              Feet
+              {tp('statsFeet')}
               <input
                 type="number"
                 min={3}
@@ -737,13 +736,13 @@ export function EditProfile({
                     },
                   });
                 }}
-                placeholder="e.g. 5"
-                aria-label="Height in feet"
+                placeholder={t('example', { value: '5' })}
+                aria-label={t('heightFeet')}
                 className="input h-11"
               />
             </label>
             <label className="flex flex-col gap-1 text-[12px] text-fg-3">
-              Inches
+              {tp('statsInches')}
               <input
                 type="number"
                 min={0}
@@ -760,8 +759,8 @@ export function EditProfile({
                     },
                   });
                 }}
-                placeholder="e.g. 11"
-                aria-label="Height in inches"
+                placeholder={t('example', { value: '11' })}
+                aria-label={t('heightInches')}
                 className="input h-11"
               />
             </label>
@@ -769,7 +768,7 @@ export function EditProfile({
         </div>
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1 text-[12px] text-fg-3">
-            Weight (lb)
+            {tp('statsWeight')}
             <input
               type="number"
               min={WEIGHT_LB_MIN}
@@ -782,13 +781,13 @@ export function EditProfile({
                   stats: { ...p.stats, weightLb: e.target.value === '' ? null : Number(e.target.value) },
                 })
               }
-              placeholder="e.g. 181"
-              aria-label="Weight in pounds"
+              placeholder={t('example', { value: '181' })}
+              aria-label={t('weightLabel')}
               className="input h-11"
             />
           </label>
           <label className="flex flex-col gap-1 text-[12px] text-fg-3">
-            Endowment (in)
+            {tp('statsEndowment')}
             <input
               type="number"
               min={ENDOWMENT_IN_MIN}
@@ -802,50 +801,50 @@ export function EditProfile({
                   stats: { ...p.stats, endowmentIn: e.target.value === '' ? null : Number(e.target.value) },
                 })
               }
-              placeholder="e.g. 6.5"
-              aria-label="Endowment in inches"
+              placeholder={t('example', { value: '6.5' })}
+              aria-label={t('endowmentLabel')}
               className="input h-11"
             />
           </label>
         </div>
         <label className="flex flex-col gap-1 text-[12px] text-fg-3">
-          Birth date{p.stats.age !== null ? ` · you show as ${p.stats.age}` : ''}
+          {t('birthDate')}{p.stats.age !== null ? ` · ${t('birthDateShowAs', { age: p.stats.age })}` : ''}
           <input
             type="date"
             value={p.stats.birthDate ?? ''}
             onChange={(e) => setP({ ...p, stats: { ...p.stats, birthDate: e.target.value || null } })}
-            aria-label="Birth date"
+            aria-label={t('birthDate')}
             className="input h-11"
           />
         </label>
         <label className="flex flex-col gap-1 text-[12px] text-fg-3">
-          Visiting from
+          {t('visitingFrom')}
           <input
             value={p.stats.visitingFrom}
             onChange={(e) => setP({ ...p, stats: { ...p.stats, visitingFrom: e.target.value.slice(0, 80) } })}
-            placeholder="City, Country"
-            aria-label="Visiting from"
+            placeholder={t('visitingFromPlaceholder')}
+            aria-label={t('visitingFrom')}
             className="input h-11"
           />
         </label>
-        {statSingle('Cut status', CUT_STATUS, 'cutStatus')}
-        {statChips('Practices', PRACTICES, 'practices', 12)}
-        {statChips('Comfort levels', COMFORT_LEVELS, 'comfortLevels', 10)}
-        {statChips('Kinks', KINKS, 'kinks', 12)}
-        {statChips('Into', INTO, 'into', 8)}
+        {statSingle(t('cutStatus'), CUT_STATUS, 'cutStatus')}
+        {statChips(t('practices'), PRACTICES, 'practices', 12)}
+        {statChips(t('comfortLevels'), COMFORT_LEVELS, 'comfortLevels', 10)}
+        {statChips(t('kinks'), KINKS, 'kinks', 12)}
+        {statChips(t('into'), INTO, 'into', 8)}
       </section>
 
       {/* Identity & background — position, ethnicity, origin (saved immediately) */}
       <PositionSelector selected={positionMark} onSelect={savePosition} />
       <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
-        <p className={HEADING}>Background</p>
+        <p className={HEADING}>{t('backgroundHeading')}</p>
         <EthnicityFilter initialEthnicity={ethnicity} onUpdate={setEthnicity} />
         <OriginSelector initialOrigin={origin ?? undefined} onUpdate={setOrigin} />
       </section>
 
       {/* Show me */}
       <section className="glass flex flex-col gap-2 rounded-card px-4 py-3.5">
-        <p className={HEADING}>Show me</p>
+        <p className={HEADING}>{t('showMeHeading')}</p>
         <div className="flex flex-wrap gap-1.5">
           {SHOW_ME.map(([l, s]) => {
             const on = p.showMe.includes(l);
@@ -880,14 +879,14 @@ export function EditProfile({
           immediately through their own routes, like photos and position. */}
       <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
         <div>
-          <p className={HEADING}>Intent</p>
+          <p className={HEADING}>{t('intentHeading')}</p>
           <p className="mt-1 text-[12px] text-fg-3">
-            What you are up to. It shows on the map and clears itself when the time runs out.
+            {t('intentNote')}
           </p>
         </div>
         {myStatus && (
           <p className="text-[13px] text-fg-2">
-            Live now: <span className="font-semibold text-fg">{INTENTS.find((i) => i.value === myStatus.intent)?.label ?? myStatus.intent}</span>
+            {t('intentLiveNow')} <span className="font-semibold text-fg">{INTENTS.find((i) => i.value === myStatus.intent)?.label ?? myStatus.intent}</span>
             {' · '}
             {timeLeft(myStatus.ends_at)}
           </p>
@@ -919,7 +918,7 @@ export function EditProfile({
               onClick={() => saveIntent(null)}
               className="chip disabled:opacity-40"
             >
-              Clear
+              {t('clear')}
             </button>
           )}
         </div>
@@ -927,16 +926,15 @@ export function EditProfile({
 
       <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
         <div>
-          <p className={HEADING}>Location</p>
+          <p className={HEADING}>{t('locationHeading')}</p>
           <p className="mt-1 text-[12px] text-fg-3">
-            The map only ever shows a point displaced from where you really are. This is the
-            point currently published for you.
+            {t('locationNote')}
           </p>
         </div>
         {myLocation ? (
           <p className="text-[13px] text-fg-2">
-            Published near {myLocation.lat.toFixed(3)}, {myLocation.lng.toFixed(3)}
-            {' · updated '}
+            {t('locationPublished', { lat: myLocation.lat.toFixed(3), lng: myLocation.lng.toFixed(3) })}
+            {' · ' + t('locationUpdated') + ' '}
             {new Date(myLocation.updatedAt).toLocaleString([], {
               month: 'short',
               day: 'numeric',
@@ -945,7 +943,7 @@ export function EditProfile({
             })}
           </p>
         ) : (
-          <p className="text-[13px] text-fg-2">No location published right now.</p>
+          <p className="text-[13px] text-fg-2">{t('locationNone')}</p>
         )}
         <div className="flex gap-2">
           <button
@@ -954,7 +952,7 @@ export function EditProfile({
             disabled={locBusy}
             className="btn-secondary h-11 flex-1 text-[13px] font-semibold disabled:opacity-50"
           >
-            {locBusy ? '…' : 'Update from this device'}
+            {locBusy ? '…' : t('locationUpdate')}
           </button>
           {myLocation && (
             <button
@@ -963,7 +961,7 @@ export function EditProfile({
               disabled={locBusy}
               className="btn-secondary h-11 flex-1 text-[13px] font-semibold disabled:opacity-50"
             >
-              Remove my location
+              {t('locationRemove')}
             </button>
           )}
         </div>
@@ -976,7 +974,7 @@ export function EditProfile({
 
       {/* Privacy */}
       <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
-        <p className={HEADING}>Privacy</p>
+        <p className={HEADING}>{t('privacyHeading')}</p>
         <div className="flex gap-1.5">
           {VIS_OPTS.map(([l, s]) => {
             const v = l.toLowerCase() as Profile['visibility'];
@@ -997,9 +995,9 @@ export function EditProfile({
         </div>
         {(
           [
-            ['blurPhotos', 'Blur photos until mutual', 'Yours and theirs'],
-            ['verifiedOnly', 'Verified only', 'Hide unverified profiles'],
-            ['strangerFilter', 'Stranger filter', 'Chats need a shared signal first'],
+            ['blurPhotos', t('privacyBlur'), t('privacyBlurHint')],
+            ['verifiedOnly', t('privacyVerifiedOnly'), t('privacyVerifiedOnlyHint')],
+            ['strangerFilter', t('privacyStranger'), t('privacyStrangerHint')],
           ] as const
         ).map(([k, l, s]) => {
           const on = p.safetyPrefs[k];
@@ -1025,7 +1023,7 @@ export function EditProfile({
           );
         })}
         <div className="border-t border-line-1 pt-3">
-          <p className="mb-1.5 text-[14px] font-medium">Disguise icon</p>
+          <p className="mb-1.5 text-[14px] font-medium">{t('disguiseIcon')}</p>
           <div className="flex gap-1.5">
             {ICONS.map(([name, glyph, bg, fg]) => {
               const id = name === 'πroka' ? 'piroka' : name.toLowerCase();
@@ -1052,10 +1050,10 @@ export function EditProfile({
           {err}
         </p>
       )}
-      {saved && <p className="text-[12px] text-green">Saved.</p>}
+      {saved && <p className="text-[12px] text-green">{t('saved')}</p>}
       <div className="sticky bottom-[calc(92px+var(--safe-bottom))] flex gap-2 rail:bottom-4">
         <Link href="/app/me" className="btn-secondary h-12 flex-1">
-          Back
+          {t('back')}
         </Link>
         <button
           type="button"
@@ -1063,7 +1061,7 @@ export function EditProfile({
           disabled={saving}
           className="btn-primary-glow btn-primary h-12 flex-[2]"
         >
-          {saving ? '…' : 'Save'}
+          {saving ? '…' : t('save')}
         </button>
       </div>
     </div>

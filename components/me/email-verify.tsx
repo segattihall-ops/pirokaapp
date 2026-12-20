@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type State = { emailVerified: boolean; email: string | null; configured: boolean };
 
@@ -9,6 +10,7 @@ type State = { emailVerified: boolean; email: string | null; configured: boolean
  * it. Renders nothing until email verification is available, so it never shows a dead control.
  */
 export function EmailVerify() {
+  const t = useTranslations('settings');
   const [state, setState] = useState<State | null>(null);
   const [step, setStep] = useState<'idle' | 'email' | 'code'>('idle');
   const [email, setEmail] = useState('');
@@ -29,7 +31,7 @@ export function EmailVerify() {
   if (!state || !state.configured) return null; // not available in this environment
 
   const send = async () => {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setErr('Enter a valid email address.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setErr(t('emailInvalid'));
     setBusy(true);
     setErr('');
     setMsg('');
@@ -40,9 +42,9 @@ export function EmailVerify() {
     });
     setBusy(false);
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setErr(typeof j.error === 'string' ? j.error : 'Could not send the code.');
+    if (!r.ok) return setErr(typeof j.error === 'string' ? j.error : t('emailSendFail'));
     setStep('code');
-    setMsg('Code sent by email.');
+    setMsg(t('emailCodeSent'));
   };
 
   const check = async () => {
@@ -56,32 +58,31 @@ export function EmailVerify() {
     });
     setBusy(false);
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setErr(typeof j.error === 'string' ? j.error : 'Could not verify that code.');
+    if (!r.ok) return setErr(typeof j.error === 'string' ? j.error : t('emailCheckFail'));
     setStep('idle');
     setCode('');
-    setMsg('Email verified.');
+    setMsg(t('emailVerifiedMsg'));
     void load();
   };
 
   return (
     <div className="glass flex flex-col gap-2 rounded-card px-4 py-3">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Email</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('emailHeading')}</p>
         {state.emailVerified && (
           <span className="rounded-chip bg-sel-fill px-2 py-0.5 text-[11px] font-semibold text-green">
-            Verified
+            {t('verifiedBadge')}
           </span>
         )}
       </div>
 
       {state.emailVerified ? (
         <p className="text-[13px] leading-[1.5] text-fg-2">
-          Your email is verified. An email badge shows on your profile.
+          {t('emailVerifiedBody')}
         </p>
       ) : (
         <p className="text-[13px] leading-[1.5] text-fg-4">
-          Verify an email to earn a trust badge. Your address stays private — it is never shown to
-          others.
+          {t('emailBody')}
         </p>
       )}
 
@@ -95,14 +96,14 @@ export function EmailVerify() {
           }}
           className="btn-secondary mt-1 h-10 text-[13px]"
         >
-          {state.emailVerified ? 'Verify a new email' : 'Verify my email'}
+          {state.emailVerified ? t('emailVerifyNew') : t('emailVerifyMine')}
         </button>
       ) : (
         <div className="mt-1 flex flex-col gap-2 rounded-input border border-line-1 p-3">
           {step === 'email' ? (
             <>
               <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-                Email address
+                {t('emailAddressLabel')}
                 <input
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -114,7 +115,7 @@ export function EmailVerify() {
               </label>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setStep('idle')} className="btn-secondary h-10 flex-1 text-[13px]">
-                  Cancel
+                  {t('cancel')}
                 </button>
                 <button
                   type="button"
@@ -122,14 +123,14 @@ export function EmailVerify() {
                   disabled={busy}
                   className="btn-primary-glow tap inline-flex h-10 flex-1 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
                 >
-                  {busy ? '…' : 'Send code'}
+                  {busy ? '…' : t('emailSendCode')}
                 </button>
               </div>
             </>
           ) : (
             <>
               <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-                Code sent to {email}
+                {t('emailCodeSentTo', { email })}
                 <input
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
@@ -141,7 +142,7 @@ export function EmailVerify() {
               </label>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setStep('email')} className="btn-secondary h-10 flex-1 text-[13px]">
-                  Back
+                  {t('back')}
                 </button>
                 <button
                   type="button"
@@ -149,7 +150,7 @@ export function EmailVerify() {
                   disabled={busy}
                   className="btn-primary-glow tap inline-flex h-10 flex-1 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
                 >
-                  {busy ? '…' : 'Verify'}
+                  {busy ? '…' : t('verify')}
                 </button>
               </div>
             </>

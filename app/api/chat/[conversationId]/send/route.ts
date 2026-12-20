@@ -3,6 +3,7 @@ import { getSession } from '@/lib/auth/server';
 import { supabaseAdmin } from '@/lib/db/client';
 import { ensureUserRow } from '@/lib/db/users';
 import { getConversationForUser, getHandle, isBlocked, peerOf } from '@/lib/chat/server';
+import { CHAT_PHOTOS_REGISTER_ERROR } from '@/lib/api/guard';
 import { eitherHeld } from '@/lib/safety/hold-db';
 import { sendPushToUser } from '@/lib/push/server';
 
@@ -46,6 +47,12 @@ export async function POST(request: Request, { params }: { params: { conversatio
   // is an encrypted blob in storage, uploaded through the sibling /photo route before sending.
   if (kind !== 'text' && kind !== 'photo')
     return NextResponse.json({ error: 'Unsupported kind' }, { status: 400 });
+  // Chat photos do not apply to anonymous sessions (owner order, Dec 20, 2026):
+  // an anonymous sender may exchange text here, never a photo envelope. The
+  // middleware answers the same refusal, so the message reads the same
+  // whichever layer stops the call.
+  if (kind === 'photo' && session.provider === 'anonymous')
+    return NextResponse.json({ error: CHAT_PHOTOS_REGISTER_ERROR }, { status: 403 });
 
   const minuteAgo = new Date(Date.now() - 60_000).toISOString();
   const { count } = await supabaseAdmin

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PeopleIcon, PinIcon } from '@/components/map/icons';
+import { useTranslations } from 'next-intl';
 
 interface Group {
   id: string;
@@ -21,6 +22,7 @@ interface GroupsListProps {
 }
 
 export function GroupsList({ lat, lng, radius = 50 }: GroupsListProps) {
+  const t = useTranslations('groups');
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -43,11 +45,11 @@ export function GroupsList({ lat, lng, radius = 50 }: GroupsListProps) {
   }, [lat, lng, radius]);
 
   if (loading) {
-    return <div className="text-center text-[13px] text-fg-3">Loading groups...</div>;
+    return <div className="text-center text-[13px] text-fg-3">{t('loading')}</div>;
   }
 
   if (groups.length === 0) {
-    return <div className="text-center text-[13px] text-fg-4">No groups nearby. Create one to get started!</div>;
+    return <div className="text-center text-[13px] text-fg-4">{t('empty')}</div>;
   }
 
   return (
@@ -74,7 +76,7 @@ export function GroupsList({ lat, lng, radius = 50 }: GroupsListProps) {
               </p>
               <p className="mt-0.5 flex items-center gap-1 text-[11px] text-fg-4">
                 <PeopleIcon size={12} />
-                {group.members_count} members
+                {t('membersCount', { count: group.members_count })}
               </p>
             </div>
           </div>

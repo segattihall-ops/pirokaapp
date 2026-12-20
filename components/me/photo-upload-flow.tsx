@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { CheckIcon, CloseIcon } from '@/components/map/icons';
 import { PhotoCertify } from '@/components/me/photo-certify';
 import { PHOTO_CERTIFICATION_VERSION } from '@/lib/upload/certification';
+import { useTranslations } from 'next-intl';
 
 /** Local glyphs in the app's icon recipe (24 grid, 1.8 stroke, round caps). */
 function Glyph({ d, size = 20 }: { d: string[]; size?: number }) {
@@ -94,6 +95,7 @@ export function PhotoUploadFlow({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const t = useTranslations('edit');
   const [stage, setStage] = useState<Stage>('sheet');
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [edit, setEdit] = useState<Edit>({ rot: 0, flip: false, zoom: 1, ox: 0, oy: 0 });
@@ -154,7 +156,7 @@ export function PhotoUploadFlow({
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      setErr('Could not read that image. Try another one.');
+      setErr(t('photoReadFail'));
     };
     image.src = url;
     if (fileRef.current) fileRef.current.value = '';
@@ -202,13 +204,13 @@ export function PhotoUploadFlow({
     out.width = OUT_W;
     out.height = OUT_H;
     const ctx = out.getContext('2d');
-    if (!ctx) return setErr('Could not prepare that photo. Try again.');
+    if (!ctx) return setErr(t('photoPrepareFail'));
     const { W } = frameSize();
     const k = W > 0 ? OUT_W / W : 1;
     drawEdit(ctx, img, OUT_W, OUT_H, { ...edit, ox: edit.ox * k, oy: edit.oy * k });
     out.toBlob(
       (b) => {
-        if (!b) return setErr('Could not prepare that photo. Try again.');
+        if (!b) return setErr(t('photoPrepareFail'));
         setBlob(b);
         setPreviewUrl(URL.createObjectURL(b));
         setCertified(false);
@@ -236,7 +238,7 @@ export function PhotoUploadFlow({
     );
     setBusy(false);
     if (!r?.ok) {
-      return setErr((await r?.json().catch(() => ({})))?.error ?? 'Upload failed. Try again.');
+      return setErr((await r?.json().catch(() => ({})))?.error ?? t('photoUploadFail'));
     }
     onDone();
   };
@@ -256,19 +258,19 @@ export function PhotoUploadFlow({
       <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center">
         <button
           type="button"
-          aria-label="Close"
+          aria-label={t('close')}
           onClick={onClose}
           className="absolute inset-0 bg-black/60"
         />
         <div className="glass animate-in relative z-[1] max-h-[88dvh] w-full max-w-[440px] overflow-y-auto rounded-t-sheet border border-line-2 px-5 pb-[max(20px,var(--safe-bottom,16px))] pt-5 shadow-sheet sm:rounded-sheet">
           <div className="flex flex-col gap-2">
-            <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Add photos</h2>
+            <h2 className="text-[20px] font-semibold tracking-[-0.01em]">{t('photoAddHeading')}</h2>
             <p className="text-[14px] leading-snug text-fg-2">
-              Photos follow a few rules. Read the{' '}
+              {t('photoRulesBefore')}{' '}
               <Link href="/help/guidelines" className="font-medium text-green hover:text-green-hover">
-                Photo Guidelines
+                {t('photoGuidelines')}
               </Link>{' '}
-              before you upload.
+              {t('photoRulesAfter')}
             </p>
           </div>
           {err && (
@@ -278,10 +280,10 @@ export function PhotoUploadFlow({
           )}
           <div className="flex flex-col gap-2 pt-5">
             <button type="button" onClick={() => fileRef.current?.click()} className="btn-primary w-full">
-              Upload
+              {t('photoUpload')}
             </button>
             <button type="button" onClick={onClose} className="btn-ghost w-full">
-              Cancel
+              {t('cancel')}
             </button>
           </div>
           {hiddenInput}
@@ -297,16 +299,16 @@ export function PhotoUploadFlow({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cancel"
+            aria-label={t('cancel')}
             className="tap flex items-center justify-center text-fg-2 hover:text-fg"
           >
             <CloseIcon size={20} />
           </button>
-          <h2 className="text-[15px] font-semibold">Edit photo</h2>
+          <h2 className="text-[15px] font-semibold">{t('photoEditHeading')}</h2>
           <button
             type="button"
             onClick={confirmEdit}
-            aria-label="Use this photo"
+            aria-label={t('photoUse')}
             className="tap flex items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]"
           >
             <CheckIcon size={18} />
@@ -344,14 +346,14 @@ export function PhotoUploadFlow({
 
         <div className="flex flex-col gap-3 px-5 pb-[max(18px,var(--safe-bottom,16px))] pt-2">
           <div className="flex items-center gap-3">
-            <span className="text-[12px] font-medium text-fg-3">Zoom</span>
+            <span className="text-[12px] font-medium text-fg-3">{t('photoZoom')}</span>
             <input
               type="range"
               min={1}
               max={3}
               step={0.01}
               value={edit.zoom}
-              aria-label="Zoom"
+              aria-label={t('photoZoom')}
               onChange={(e) => {
                 if (!img) return;
                 const { W, H } = frameSize();
@@ -373,7 +375,7 @@ export function PhotoUploadFlow({
               className="tap flex flex-col items-center gap-1 text-[12px] font-medium text-fg-2 hover:text-fg"
             >
               <RotateLeftIcon size={22} />
-              Rotate left
+              {t('photoRotateLeft')}
             </button>
             <button
               type="button"
@@ -384,7 +386,7 @@ export function PhotoUploadFlow({
               }`}
             >
               <FlipIcon size={22} />
-              Flip horizontal
+              {t('photoFlip')}
             </button>
           </div>
           {err && (
@@ -412,7 +414,7 @@ export function PhotoUploadFlow({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={previewUrl}
-              alt="Your edited photo"
+              alt={t('photoEditedAlt')}
               className="aspect-[4/5] max-h-[38dvh] w-full rounded-card border border-line-2 object-cover"
             />
           )}
@@ -424,9 +426,7 @@ export function PhotoUploadFlow({
           />
           {explicit && (
             <p className="text-[13px] leading-snug text-fg-2">
-              Because this photo is explicit, the map and lists will show your public photo, or a
-              blurred version of this one until you choose a public photo. You can add a
-              non-explicit photo and make it public any time from Edit Profile.
+              {t('photoExplicitNote')}
             </p>
           )}
           {err && (
@@ -444,13 +444,13 @@ export function PhotoUploadFlow({
             disabled={!certified || busy}
             className="btn-primary w-full"
           >
-            {busy ? 'Uploading…' : 'Certify & upload'}
+            {busy ? t('photoUploading') : t('photoCertifyUpload')}
           </button>
           <button type="button" onClick={() => setStage('edit')} disabled={busy} className="btn-ghost w-full">
-            Back to editor
+            {t('photoBackToEditor')}
           </button>
           <button type="button" onClick={onClose} disabled={busy} className="btn-ghost w-full">
-            Cancel
+            {t('cancel')}
           </button>
         </div>
       </div>

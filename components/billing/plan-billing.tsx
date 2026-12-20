@@ -13,6 +13,7 @@ import {
   planLabel,
 } from '@/lib/billing/plans';
 import { CheckIcon, CrownIcon } from '@/components/map/icons';
+import { useTranslations } from 'next-intl';
 
 type Status = {
   configured: boolean;
@@ -76,6 +77,7 @@ function PaidHero({
   onStart: () => void;
   subscriberLabel: string | null;
 }) {
+  const t = useTranslations('plan');
   const paid = PLAN_CATALOG.find((p) => p.key !== 'free');
   if (!paid) return null;
   return (
@@ -103,7 +105,7 @@ function PaidHero({
       <div className="relative flex flex-col items-start gap-4">
         <span className="pill-glass px-3.5 py-1.5 text-[13px] font-bold text-green">
           <CrownIcon size={16} />
-          Founding members get 2 months free
+          {t('heroFounding')}
         </span>
         <h1 className="text-h1">πroka Paid</h1>
         <p className="text-[15px] leading-[1.55] text-fg-2">{paid.tagline}</p>
@@ -128,9 +130,9 @@ function PaidHero({
               onClick={onStart}
               className="btn-primary-glow tap inline-flex h-14 w-full items-center justify-center rounded-full px-6 text-[16px] font-bold text-ink-950 transition-all active:scale-[0.99]"
             >
-              Start with πroka Paid
+              {t('heroStart')}
             </button>
-            <p className="text-[13px] text-fg-3">New subscribers start with 1 week free.</p>
+            <p className="text-[13px] text-fg-3">{t('heroTrialNote')}</p>
           </div>
         ) : null}
       </div>
@@ -139,6 +141,7 @@ function PaidHero({
 }
 
 export function PlanBilling({ userId }: { userId: string }) {
+  const t = useTranslations('plan');
   const [s, setS] = useState<Status | null>(null);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [busy, setBusy] = useState(false);
@@ -188,7 +191,7 @@ export function PlanBilling({ userId }: { userId: string }) {
     return (
       <div className="flex flex-col gap-4">
         <PaidHero cta={false} onStart={() => {}} subscriberLabel={null} />
-        <p className="text-[13px] text-fg-3">Loading your plan…</p>
+        <p className="text-[13px] text-fg-3">{t('loadingPlan')}</p>
       </div>
     );
 
@@ -196,32 +199,32 @@ export function PlanBilling({ userId }: { userId: string }) {
   const paymentsClosed = billingOff(s);
   const current = planLabel(s.plan);
   const renew = fmtDay(s.renewsAt);
-  const price = isPaid(s.plan) ? `$${PLAN_PRICE_USD[s.plan]}/mo` : 'Free';
+  const price = isPaid(s.plan) ? t('pricePerMonth', { price: `$${PLAN_PRICE_USD[s.plan]}` }) : t('free');
   const cancelled = Boolean(s.cancelAt);
   const paused = Boolean(s.pausedUntil);
 
   const statusLine = s.schemaPending
-    ? 'Billing details need a database update. Try again later.'
+    ? t('statusSchemaPending')
     : s.comp
       ? paymentsClosed
-        ? `Complimentary ${planLabel(s.comp.plan)} until ${fmtDay(s.comp.until)}.`
-        : `Complimentary ${planLabel(s.comp.plan)} until ${fmtDay(s.comp.until)}. Choose a plan before then to keep it.`
+        ? t('statusComp', { plan: planLabel(s.comp.plan), date: fmtDay(s.comp.until) })
+        : t('statusCompChoose', { plan: planLabel(s.comp.plan), date: fmtDay(s.comp.until) })
       : !isPaid(s.plan)
         ? paymentsClosed
-          ? 'Core features are free forever.'
-          : 'Core features are free forever. Upgrade any time.'
+          ? t('statusFreeForever')
+          : t('statusFreeUpgrade')
         : paused
-          ? `Paused. Resumes ${fmtDay(s.pausedUntil)}. You won't be charged until then.`
+          ? t('statusPaused', { date: fmtDay(s.pausedUntil) })
           : cancelled
-            ? `Cancelled. You keep ${current} until ${fmtDay(s.cancelAt)} and won't be charged again.`
+            ? t('statusCancelled', { plan: current, date: fmtDay(s.cancelAt) })
             : s.paymentFailedAt
-              ? 'Payment failed. Update your payment method in PayPal to keep your plan.'
-              : `Renews ${renew} · ${price}`;
+              ? t('statusPaymentFailed')
+              : t('statusRenews', { date: renew, price });
 
   const cancelAction = async () => {
     const { ok, j } = await post('/api/billing/cancel', { action: 'cancel' });
     setMsg(
-      ok ? `Cancelled. You keep ${current} until ${fmtDay(j.cancelAt)}.` : (j.error ?? 'Could not cancel.'),
+      ok ? t('cancelDone', { plan: current, date: fmtDay(j.cancelAt) }) : (j.error ?? t('cancelFail')),
     );
     setRetain(false);
     refresh();
@@ -229,31 +232,31 @@ export function PlanBilling({ userId }: { userId: string }) {
   const pauseAction = async () => {
     const { ok, j } = await post('/api/billing/cancel', { action: 'pause' });
     setMsg(
-      ok ? `Paused. Nothing is charged until ${fmtDay(j.pausedUntil)}.` : (j.error ?? 'Could not pause.'),
+      ok ? t('pauseDone', { date: fmtDay(j.pausedUntil) }) : (j.error ?? t('pauseFail')),
     );
     setRetain(false);
     refresh();
   };
   const resumeAction = async () => {
     const { ok, j } = await post('/api/billing/cancel', { action: 'resume' });
-    if (ok) setMsg('Subscription resumed.');
+    if (ok) setMsg(t('resumeDone'));
     else if (j.needsCheckout)
       setMsg(
         billingOff(s)
           ? BILLING_UNAVAILABLE_COPY
-          : 'Your subscription has ended. Choose a plan below to start again.',
+          : t('resumeEnded'),
       );
-    else setMsg(j.error ?? 'Could not resume.');
+    else setMsg(j.error ?? t('resumeFail'));
     refresh();
   };
   const saveEmail = async () => {
     const { ok, j } = await post('/api/billing/email', { email }, 'PATCH');
-    setMsg(ok ? 'Receipts will go to that address.' : (j.error ?? 'Could not save email.'));
+    setMsg(ok ? t('emailSaved') : (j.error ?? t('emailSaveFail')));
   };
   const redeem = async () => {
     if (!code.trim()) return;
     const { ok, j } = await post('/api/billing/promo', { code });
-    setMsg(ok ? j.message : (j.error ?? 'That code is not valid.'));
+    setMsg(ok ? j.message : (j.error ?? t('promoInvalid')));
     if (ok) setCode('');
     refresh();
   };
@@ -263,16 +266,14 @@ export function PlanBilling({ userId }: { userId: string }) {
       <PaidHero
         cta={!paymentsClosed && (!s.subscriptionId || Boolean(s.comp))}
         onStart={startPaid}
-        subscriberLabel={s.subscriptionId && isPaid(s.plan) ? `You're on πroka ${current} · ${price}` : null}
+        subscriberLabel={s.subscriptionId && isPaid(s.plan) ? t('heroSubscriber', { plan: current, price }) : null}
       />
 
       {!paymentsClosed && (!s.subscriptionId || s.comp) && (
-        <Panel label="Choose your period" id="choose-a-plan" delay={60}>
-          <p className="text-[15px] font-semibold">Choose your period</p>
+        <Panel label={t('choosePeriod')} id="choose-a-plan" delay={60}>
+          <p className="text-[15px] font-semibold">{t('choosePeriod')}</p>
           <p className="text-[13px] text-fg-3">
-            One plan, one price for everyone. Every period unlocks everything, and new subscribers
-            start with 1 week free. Founding members get their first 2 months free, then this same
-            price.
+            {t('choosePeriodBody')}
           </p>
           <div className="grid gap-3">
             {PLAN_PERIODS.map((p) => {
@@ -293,7 +294,7 @@ export function PlanBilling({ userId }: { userId: string }) {
                     <span className="text-[15px] font-bold">{p.label}</span>
                     {p.perMonth !== null && p.key !== 'month' && (
                       <span className={`text-[13px] ${selected ? 'text-ink-950/75' : 'text-fg-3'}`}>
-                        ${p.perMonth.toFixed(2)} a month
+                        {t('perMonthLabel', { price: `$${p.perMonth.toFixed(2)}` })}
                       </span>
                     )}
                     {p.saving && (
@@ -313,7 +314,7 @@ export function PlanBilling({ userId }: { userId: string }) {
         </Panel>
       )}
 
-      <Panel label="Current plan" delay={120}>
+      <Panel label={t('currentPlan')} delay={120}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[15px] font-semibold">
@@ -324,7 +325,7 @@ export function PlanBilling({ userId }: { userId: string }) {
           </div>
           {s.comp && (
             <span className="shrink-0 rounded-chip border border-sel-border bg-sel-fill px-2.5 py-1 text-[11px] font-semibold text-green">
-              Complimentary
+              {t('complimentary')}
             </span>
           )}
         </div>
@@ -339,11 +340,11 @@ export function PlanBilling({ userId }: { userId: string }) {
           <div className="flex flex-wrap gap-2">
             {cancelled || paused ? (
               <button type="button" disabled={busy} onClick={resumeAction} className="btn-primary">
-                Resume subscription
+                {t('resumeSubscription')}
               </button>
             ) : (
               <button type="button" disabled={busy} onClick={() => setRetain(true)} className="btn-ghost">
-                Cancel subscription
+                {t('cancelSubscription')}
               </button>
             )}
           </div>
@@ -351,16 +352,16 @@ export function PlanBilling({ userId }: { userId: string }) {
 
         {retain && s.subscriptionId && (
           <div className="flex flex-col gap-3 rounded-card border border-line-2 bg-ink-900 p-4">
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-fg-3">Before you go</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('beforeYouGo')}</p>
             <p className="text-[14px]">
-              You&apos;ll keep {current} until {renew} either way.
+              {t('keepUntil', { plan: current, date: renew })}
             </p>
             <div className="flex flex-col gap-2">
               <button type="button" disabled={busy} onClick={pauseAction} className="btn-primary">
-                Pause for 30 days instead
+                {t('pauseInstead')}
               </button>
               <button type="button" disabled={busy} onClick={cancelAction} className="btn-ghost text-danger">
-                Cancel anyway
+                {t('cancelAnyway')}
               </button>
             </div>
           </div>
@@ -373,16 +374,16 @@ export function PlanBilling({ userId }: { userId: string }) {
         )}
       </Panel>
 
-      <Panel label="Billing details" delay={180}>
+      <Panel label={t('billingDetails')} delay={180}>
         <div className="flex flex-col gap-2">
-          <p className="text-[13px] font-semibold">Payment method</p>
+          <p className="text-[13px] font-semibold">{t('paymentMethod')}</p>
           <p className="text-[13px] text-fg-3">
-            Your card is held by PayPal, not by πroka. Change it in your PayPal account.
+            {t('paymentMethodBody')}
           </p>
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="billing-email" className="text-[13px] font-semibold">
-            Billing email
+            {t('billingEmail')}
           </label>
           <div className="flex gap-2">
             <input
@@ -391,17 +392,17 @@ export function PlanBilling({ userId }: { userId: string }) {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Receipts go here (optional)"
+              placeholder={t('billingEmailPlaceholder')}
               className="input h-12"
             />
             <button type="button" onClick={saveEmail} disabled={busy} className="btn-secondary shrink-0">
-              Save
+              {t('save')}
             </button>
           </div>
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="promo-code" className="text-[13px] font-semibold">
-            Promo or invite code
+            {t('promoLabel')}
           </label>
           <div className="flex gap-2">
             <input
@@ -419,19 +420,19 @@ export function PlanBilling({ userId }: { userId: string }) {
               disabled={busy || !code.trim()}
               className="btn-secondary shrink-0"
             >
-              Redeem
+              {t('redeem')}
             </button>
           </div>
         </div>
         <p className="text-[12px] text-fg-4">
-          Subscribed on iPhone or Android? Manage it in your App Store or Google Play subscription settings.
+          {t('mobileSubscriptionNote')}
         </p>
       </Panel>
 
-      <Panel label="Receipts" delay={240}>
-        <p className="text-[13px] font-semibold">Receipts</p>
+      <Panel label={t('receipts')} delay={240}>
+        <p className="text-[13px] font-semibold">{t('receipts')}</p>
         {receipts.length === 0 ? (
-          <p className="text-[13px] text-fg-3">No charges yet.</p>
+          <p className="text-[13px] text-fg-3">{t('receiptsEmpty')}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-line-1">
             {receipts.map((r) => (
@@ -458,7 +459,7 @@ export function PlanBilling({ userId }: { userId: string }) {
                     download
                     className="tap-link text-[13px] font-medium text-green"
                   >
-                    Download
+                    {t('receiptDownload')}
                   </a>
                 </div>
               </li>

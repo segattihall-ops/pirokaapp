@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 /** "Send feedback" card for the Me screen. Opens inline; one request, no page change. */
 export function FeedbackButton() {
+  const t = useTranslations('growth');
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<'bug' | 'idea' | 'other'>('idea');
@@ -22,10 +24,10 @@ export function FeedbackButton() {
     });
     const j = await r.json().catch(() => ({}));
     setBusy(false);
-    if (!r.ok) return setMsg(j.error ?? 'Could not send. Try again.');
+    if (!r.ok) return setMsg(j.error ?? t('feedback.sendFailed'));
     setMessage('');
     setOpen(false);
-    setMsg('Thanks — we read every message.');
+    setMsg(t('feedback.thanks'));
   };
 
   return (
@@ -36,7 +38,7 @@ export function FeedbackButton() {
         className="flex items-center justify-between text-left text-[14px] font-medium"
         aria-expanded={open}
       >
-        Send feedback
+        {t('feedback.sendFeedback')}
         <span className="text-fg-4">{open ? '–' : '›'}</span>
       </button>
       {open && (
@@ -49,7 +51,7 @@ export function FeedbackButton() {
                 onClick={() => setKind(k)}
                 className={`chip capitalize ${kind === k ? 'chip-selected' : ''}`}
               >
-                {k}
+                {t(`feedback.kind.${k}` as 'feedback.kind.idea')}
               </button>
             ))}
           </div>
@@ -59,7 +61,7 @@ export function FeedbackButton() {
             rows={4}
             maxLength={2000}
             placeholder={
-              kind === 'bug' ? 'What happened, and what did you expect?' : 'What would make πroka better?'
+              kind === 'bug' ? t('feedback.bugPlaceholder') : t('feedback.ideaPlaceholder')
             }
             className="input resize-none"
           />
@@ -69,7 +71,7 @@ export function FeedbackButton() {
             disabled={busy || message.trim().length < 3}
             className="btn-primary h-10 text-[13px]"
           >
-            {busy ? 'Sending…' : 'Send'}
+            {busy ? t('feedback.sending') : t('feedback.send')}
           </button>
         </div>
       )}

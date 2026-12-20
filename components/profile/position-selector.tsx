@@ -1,6 +1,7 @@
 'use client';
 
 import { POSITION_MARKS, canonicalPositionMark, positionEmoji } from '@/lib/design/icon-paths';
+import { useTranslations } from 'next-intl';
 
 interface PositionSelectorProps {
   selected?: string | null;
@@ -9,11 +10,12 @@ interface PositionSelectorProps {
 
 /** The same seven semantic glyphs from App v2, each with its emoji alongside the word. */
 export function PositionSelector({ selected, onSelect }: PositionSelectorProps) {
+  const t = useTranslations('edit');
   const current = selected ? canonicalPositionMark(selected) : null;
 
   return (
     <div className="flex flex-col gap-3 rounded-hero border border-line-1 bg-ink-900 p-4">
-      <h3 className="text-[14px] font-semibold text-fg">Position</h3>
+      <h3 className="text-[14px] font-semibold text-fg">{t('positionHeading')}</h3>
       <div className="grid grid-cols-2 gap-2">
         {POSITION_MARKS.map((position) => (
           <button
@@ -46,7 +48,7 @@ export function PositionSelector({ selected, onSelect }: PositionSelectorProps) 
               : 'border-line-2 bg-ink-850 text-fg-2'
           }`}
         >
-          Prefer not to say
+          {t('positionPreferNotToSay')}
         </button>
       </div>
     </div>

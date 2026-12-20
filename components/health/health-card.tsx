@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface HealthStatus {
   lastTested?: Date;
@@ -20,6 +21,7 @@ interface HealthCardProps {
  * Testing site directory integration
  */
 export function HealthCard({ status, onUpdate }: HealthCardProps) {
+  const t = useTranslations('health');
   const [isEditing, setIsEditing] = useState(false);
   const [testDate, setTestDate] = useState(status?.lastTested?.toISOString().split('T')[0] || '');
 
@@ -39,10 +41,10 @@ export function HealthCard({ status, onUpdate }: HealthCardProps) {
   if (isEditing) {
     return (
       <div className="glass flex flex-col gap-4 rounded-hero p-4">
-        <h3 className="text-[14px] font-bold text-white">Update Health Status</h3>
+        <h3 className="text-[14px] font-bold text-white">{t('statusCard.updateHeading')}</h3>
 
         <div>
-          <label className="text-[12px] font-semibold text-fg-2">Last Test Date</label>
+          <label className="text-[12px] font-semibold text-fg-2">{t('statusCard.lastTestDate')}</label>
           <input
             type="date"
             value={testDate}
@@ -52,9 +54,9 @@ export function HealthCard({ status, onUpdate }: HealthCardProps) {
         </div>
 
         <div className="text-[12px] text-fg-3">
-          <p>✓ Status will be marked as Undetectable</p>
-          <p>✓ Only trusted contacts can see this</p>
-          <p>✓ All data is E2E encrypted</p>
+          <p>{t('statusCard.undetectableNote')}</p>
+          <p>{t('statusCard.trustedNote')}</p>
+          <p>{t('statusCard.encryptedNote')}</p>
         </div>
 
         <div className="flex gap-2">
@@ -63,13 +65,13 @@ export function HealthCard({ status, onUpdate }: HealthCardProps) {
             disabled={!testDate}
             className="btn-primary-glow flex-1 py-2 rounded-btn text-ink-950 font-semibold text-[12px] disabled:opacity-50"
           >
-            Save
+            {t('statusCard.save')}
           </button>
           <button
             onClick={() => setIsEditing(false)}
             className="flex-1 py-2 rounded bg-white/10 text-white font-semibold text-[12px]"
           >
-            Cancel
+            {t('statusCard.cancel')}
           </button>
         </div>
       </div>
@@ -79,12 +81,12 @@ export function HealthCard({ status, onUpdate }: HealthCardProps) {
   return (
     <div className="glass flex flex-col gap-3 rounded-hero p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-[14px] font-bold text-white">Sexual Health Status</h3>
+        <h3 className="text-[14px] font-bold text-white">{t('statusCard.heading')}</h3>
         <button
           onClick={() => setIsEditing(true)}
           className="text-[12px] text-green hover:text-green/80"
         >
-          Edit
+          {t('statusCard.edit')}
         </button>
       </div>
 
@@ -93,25 +95,25 @@ export function HealthCard({ status, onUpdate }: HealthCardProps) {
           <div className="flex items-center gap-2">
             <span className="text-[24px]">🛡️</span>
             <div>
-              <p className="text-[12px] font-semibold text-white">Undetectable</p>
+              <p className="text-[12px] font-semibold text-white">{t('statusCard.undetectable')}</p>
               <p className="text-[11px] text-fg-3">
-                Last tested {new Date(status.lastTested).toLocaleDateString()}
+                {t('statusCard.lastTested', { date: new Date(status.lastTested).toLocaleDateString() })}
               </p>
             </div>
           </div>
           {status.nextTest && (
-            <p className="text-[11px] text-fg-3">Next test due: {new Date(status.nextTest).toLocaleDateString()}</p>
+            <p className="text-[11px] text-fg-3">{t('statusCard.nextTestDue', { date: new Date(status.nextTest).toLocaleDateString() })}</p>
           )}
         </div>
       ) : (
-        <p className="text-[12px] text-fg-3">No health status recorded</p>
+        <p className="text-[12px] text-fg-3">{t('statusCard.noStatus')}</p>
       )}
 
       <button
         onClick={() => setIsEditing(true)}
         className="w-full py-2 rounded border border-line-2 bg-white/5 hover:bg-white/10 text-white text-[12px] font-semibold transition-colors"
       >
-        Add Testing Info
+        {t('statusCard.addInfo')}
       </button>
     </div>
   );

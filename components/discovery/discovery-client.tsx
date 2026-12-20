@@ -18,6 +18,7 @@ import { pinPhotoBlur } from '@/components/map/pins';
 import { getPosition } from '@/lib/geo/client';
 import { INTENTS } from '@/lib/intent';
 import { approx } from '@/lib/map/pin-anatomy';
+import { useTranslations } from 'next-intl';
 
 const RADIUS_M = 5000; // same radius the map screen requests
 
@@ -43,6 +44,7 @@ function Shield({ size = 13 }: { size?: number }) {
  * "Intent first." headline. Memoized so deck advances never re-render it.
  */
 const DiscoveryHeader = memo(function DiscoveryHeader() {
+  const t = useTranslations('discovery');
   return (
     <>
       <header className="relative flex items-center justify-center py-1">
@@ -53,20 +55,20 @@ const DiscoveryHeader = memo(function DiscoveryHeader() {
         <span aria-hidden="true" className="absolute right-0 w-[38px]" />
       </header>
 
-      <nav aria-label="Discovery views" className="glass-liquid grid grid-cols-2 rounded-full p-1">
+      <nav aria-label={t('viewsAria')} className="glass-liquid grid grid-cols-2 rounded-full p-1">
         <span
           aria-current="page"
           className="flex items-center justify-center gap-2 rounded-full bg-green py-2.5 text-[14px] font-bold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]"
         >
           <CompassIcon size={17} />
-          Discovery
+          {t('tabDiscovery')}
         </span>
         <Link
           href="/app/me"
           className="flex items-center justify-center gap-2 rounded-full py-2.5 text-[14px] font-semibold text-fg-2 transition-colors duration-200 hover:text-fg"
         >
           <PersonIcon size={17} />
-          Profile
+          {t('tabProfile')}
         </Link>
       </nav>
 
@@ -79,13 +81,13 @@ const DiscoveryHeader = memo(function DiscoveryHeader() {
           className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full bg-green/10 blur-3xl"
         />
         <h1 className="relative text-[36px] font-extrabold leading-none tracking-[-0.03em]">
-          Intent{' '}
+          {t('headlineIntent')}{' '}
           <span className="text-green" style={{ textShadow: '0 0 18px rgba(1,251,157,0.55)' }}>
-            first.
+            {t('headlineFirst')}
           </span>
         </h1>
         <p className="relative mt-2 max-w-[320px] text-sm leading-relaxed text-fg-3">
-          Discover people near you who are clear about what they&apos;re looking for.
+          {t('intro')}
         </p>
       </div>
     </>
@@ -136,6 +138,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
   onLike: () => void;
   onFavourite: () => void;
 }) {
+  const t = useTranslations('discovery');
   const [photoLoaded, setPhotoLoaded] = useState(false);
   const blur = pinPhotoBlur(person);
   const intentMeta = person.intent ? INTENTS[person.intent] : null;
@@ -162,20 +165,20 @@ const DiscoveryCard = memo(function DiscoveryCard({
         )}
         {blur > 0 && (
           <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[12px] font-semibold text-fg-2">
-            Locked until mutual
+            {t('lockedUntilMutual')}
           </span>
         )}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 to-transparent" />
         {person.verified && (
           <span className="glass absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-chip px-3 py-1.5 text-[12px] font-bold text-fg">
-            <Shield /> Verified
+            <Shield /> {t('verified')}
           </span>
         )}
         <button
           type="button"
           onClick={onLike}
           disabled={busy}
-          aria-label="Interested"
+          aria-label={t('interested')}
           className="glass tap absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full text-fg transition-all duration-200 hover:text-green active:scale-90 disabled:opacity-60"
         >
           <HeartIcon size={19} />
@@ -183,34 +186,34 @@ const DiscoveryCard = memo(function DiscoveryCard({
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2.5 p-5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
             <h2 className="text-[32px] font-bold leading-none tracking-[-0.03em]">
-              {person.handle ? `@${person.handle}` : 'Anonymous'}
+              {person.handle ? `@${person.handle}` : t('anonymous')}
               {person.age != null && <span className="text-fg-2">, {person.age}</span>}
             </h2>
             {person.verified && (
               <span className="flex items-center gap-1.5 rounded-chip bg-green px-2.5 py-1 text-[11px] font-bold text-ink-950">
-                <Shield size={11} /> ID Verified
+                <Shield size={11} /> {t('idVerified')}
               </span>
             )}
             {detail?.photoVerified && (
               <span className="glass flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-[11px] font-bold text-fg">
-                <Shield size={11} /> Photo Verified
+                <Shield size={11} /> {t('photoVerified')}
               </span>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="glass flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-[11px] font-semibold text-fg-2">
-              <PinIcon size={12} /> {approx(person.distanceM)} away
+              <PinIcon size={12} /> {t('away', { distance: approx(person.distanceM) })}
             </span>
             {person.attrs.visitingFrom && (
               <span className="glass rounded-chip px-2.5 py-1 text-[11px] font-semibold text-fg-2">
-                Visiting from {person.attrs.visitingFrom}
+                {t('visitingFrom', { place: person.attrs.visitingFrom })}
               </span>
             )}
             <span className="ml-auto flex items-center gap-1.5 text-[12px] font-semibold text-fg-2">
               <span className="text-green">
                 <LockIcon size={13} />
               </span>
-              Private by default
+              {t('privateByDefault')}
             </span>
           </div>
           {detail?.bio && <p className="text-sm leading-relaxed text-fg-2">{detail.bio}</p>}
@@ -222,7 +225,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
           <span className="text-green">
             <TargetIcon size={15} />
           </span>
-          Intent
+          {t('intentLabel')}
         </span>
         {intentMeta ? (
           <>
@@ -233,7 +236,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
             <span className="text-[12px] text-fg-3">{intentMeta.hint}</span>
           </>
         ) : (
-          <span className="text-[12px] text-fg-3">Intent not shared</span>
+          <span className="text-[12px] text-fg-3">{t('intentNotShared')}</span>
         )}
       </div>
 
@@ -241,7 +244,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
         <button
           type="button"
           onClick={onPass}
-          aria-label="Pass"
+          aria-label={t('pass')}
           className="glass tap flex h-14 w-14 items-center justify-center rounded-full text-fg-2 transition-all duration-200 hover:text-fg active:scale-90"
         >
           <CloseIcon size={20} />
@@ -252,7 +255,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
           type="button"
           onClick={onFavourite}
           disabled={busy}
-          aria-label="Save to favourites"
+          aria-label={t('saveToFavourites')}
           className="flex h-[68px] w-[68px] items-center justify-center rounded-full border border-[rgba(1,251,157,0.55)] bg-[rgba(1,251,157,0.07)] text-[30px] font-bold text-green shadow-[0_0_30px_rgba(1,251,157,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-md transition-all duration-200 hover:bg-[rgba(1,251,157,0.14)] active:scale-95 disabled:opacity-60"
           style={{ textShadow: '0 0 14px rgba(1,251,157,0.8)' }}
         >
@@ -262,7 +265,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
           type="button"
           onClick={onLike}
           disabled={busy}
-          aria-label="Interested"
+          aria-label={t('interested')}
           className="glass tap flex h-14 w-14 items-center justify-center rounded-full text-green transition-all duration-200 hover:text-fg active:scale-90 disabled:opacity-60"
         >
           <HeartIcon size={20} />
@@ -273,6 +276,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
 });
 
 export function DiscoveryClient() {
+  const t = useTranslations('discovery');
   const [people, setPeople] = useState<NearbyPerson[] | null>(null);
   const [idx, setIdx] = useState(0);
   const [detail, setDetail] = useState<Detail>(null);
@@ -366,7 +370,7 @@ export function DiscoveryClient() {
     }).catch(() => null);
     setBusy(false);
     if (r && !r.ok) {
-      setNotice('Could not send. Try again.');
+      setNotice(t('couldNotSend'));
       return;
     }
     next();
@@ -382,7 +386,7 @@ export function DiscoveryClient() {
       body: JSON.stringify({ userId: current.id }),
     }).catch(() => null);
     setBusy(false);
-    setNotice(r?.ok ? 'Saved to favourites.' : 'Could not save favourite.');
+    setNotice(r?.ok ? t('savedToFavourites') : t('couldNotSaveFavourite'));
   }, [current, busy]);
 
   // Pass has no endpoint in the product: it only advances locally, nothing is persisted.
@@ -396,19 +400,18 @@ export function DiscoveryClient() {
           <span className="animate-pulse">
             <Wordmark size={30} />
           </span>
-          <p className="text-sm text-fg-3">Loading…</p>
+          <p className="text-sm text-fg-3">{t('loading')}</p>
         </section>
       ) : !current ? (
         <section className="glass flex flex-col items-center gap-3 rounded-hero px-6 py-14 text-center animate-[piIn_.45s_ease_both]">
           <Wordmark size={30} />
-          <h2 className="text-xl font-semibold tracking-[-0.02em]">No one nearby yet</h2>
+          <h2 className="text-xl font-semibold tracking-[-0.02em]">{t('noOneNearbyTitle')}</h2>
           <p className="max-w-[320px] text-sm leading-relaxed text-fg-3">
-            Discovery shows real people near you, with photos private by default. When someone is nearby and
-            live, they will appear here.
+            {t('noOneNearbyBody')}
           </p>
           <div className="mt-2 grid w-full grid-cols-2 gap-2">
-            <TrustCard icon="lock" title="Private by default" body="Photos stay locked until it is mutual." />
-            <TrustCard icon="pin" title="Approximate location" body="Only an approximate distance is ever shown." />
+            <TrustCard icon="lock" title={t('trustPrivateTitle')} body={t('trustPrivateBody')} />
+            <TrustCard icon="pin" title={t('trustLocationTitle')} body={t('trustLocationBody')} />
           </div>
         </section>
       ) : (

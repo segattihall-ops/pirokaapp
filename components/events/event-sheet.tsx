@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Sheet } from '@/components/map/status-sheet';
 import { CATEGORY_LABEL, type EventCategory } from '@/lib/events/types';
+import { useTranslations } from 'next-intl';
 
 interface EventSheetProps {
   lat: number;
@@ -16,6 +17,7 @@ interface EventSheetProps {
 const CATEGORIES: EventCategory[] = ['party', 'meetup', 'sports', 'cultural', 'nightlife', 'other'];
 
 export default function EventSheet({ lat, lon, locationName, onClose, onCreated }: EventSheetProps) {
+  const t = useTranslations('events');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<EventCategory>('meetup');
@@ -40,7 +42,7 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
           maxAttendees: maxAttendees ? parseInt(maxAttendees, 10) : undefined,
         }),
       });
-      if (!res.ok) throw new Error((await res.text()) || 'Could not create the event');
+      if (!res.ok) throw new Error((await res.text()) || t('createError'));
       return res.json();
     },
     onSuccess: () => {
@@ -52,29 +54,28 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
   const disabled = !title.trim() || !where.trim() || !startsAt || !endsAt || create.isPending;
 
   return (
-    <Sheet title="Create an event" onClose={onClose}>
+    <Sheet title={t('createTitle')} onClose={onClose}>
       <p className="text-[13px] text-fg-3">
-        It&apos;s pinned at your current position and shows up for people nearby. Names of who&apos;s going
-        stay private.
+        {t('createIntro')}
       </p>
 
       <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-        Title
+        {t('titleLabel')}
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Underwear night at The Loft"
+          placeholder={t('titlePlaceholder')}
           maxLength={200}
           className="input h-12 font-normal text-fg"
         />
       </label>
 
       <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-        About <span className="font-normal text-fg-4">(optional)</span>
+        {t('aboutLabel')} <span className="font-normal text-fg-4">{t('optional')}</span>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="What's happening, dress code, cover…"
+          placeholder={t('aboutPlaceholder')}
           maxLength={2000}
           rows={3}
           className="input min-h-[72px] py-2 font-normal text-fg"
@@ -82,7 +83,7 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
       </label>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-semibold text-fg-3">Type</span>
+        <span className="text-[12px] font-semibold text-fg-3">{t('typeLabel')}</span>
         <div className="flex flex-wrap gap-1.5">
           {CATEGORIES.map((c) => (
             <button
@@ -98,11 +99,11 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
       </div>
 
       <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-        Where
+        {t('whereLabel')}
         <input
           value={where}
           onChange={(e) => setWhere(e.target.value)}
-          placeholder="Venue or area name"
+          placeholder={t('wherePlaceholder')}
           maxLength={160}
           className="input h-12 font-normal text-fg"
         />
@@ -110,7 +111,7 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
 
       <div className="flex gap-2">
         <label className="flex flex-1 flex-col gap-1 text-[12px] font-semibold text-fg-3">
-          Starts
+          {t('startsLabel')}
           <input
             type="datetime-local"
             value={startsAt}
@@ -119,7 +120,7 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
           />
         </label>
         <label className="flex flex-1 flex-col gap-1 text-[12px] font-semibold text-fg-3">
-          Ends
+          {t('endsLabel')}
           <input
             type="datetime-local"
             value={endsAt}
@@ -130,12 +131,12 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
       </div>
 
       <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-        Max attendees <span className="font-normal text-fg-4">(optional)</span>
+        {t('maxLabel')} <span className="font-normal text-fg-4">{t('optional')}</span>
         <input
           type="number"
           value={maxAttendees}
           onChange={(e) => setMaxAttendees(e.target.value)}
-          placeholder="Leave blank for unlimited"
+          placeholder={t('maxPlaceholder')}
           min="1"
           className="input h-12 font-normal text-fg"
         />
@@ -153,7 +154,7 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
         disabled={disabled}
         className="btn-primary-glow tap inline-flex h-12 items-center justify-center rounded-btn px-4.5 text-[14px] font-semibold text-ink-950"
       >
-        {create.isPending ? '…' : 'Create event'}
+        {create.isPending ? '…' : t('createButton')}
       </button>
     </Sheet>
   );

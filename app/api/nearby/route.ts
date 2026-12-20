@@ -10,6 +10,7 @@ import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
 import { mainPhotoOf, pinPhotoKey, viewerSeesPhotos, type PhotoFacts } from '@/lib/profile/photo-access';
 import { ageFromBirthDate } from '@/lib/profile/options';
 import { heldAmong } from '@/lib/safety/hold-db';
+import { activeAmbassadorSet } from '@/lib/ambassadors/active';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +55,9 @@ export type NearbyPerson = {
   activity: 'active' | 'recent' | 'today';
   photo: string | null;
   verified: boolean;
+  /** Active ambassador honour (Dec 20, 2026): true only when the member's ambassadors
+   *  row is 'active', read from the table in this route, never guessed by a client. */
+  isAmbassador: boolean;
   plan: string;
   attrs: NearbyAttrs;
   /** Viewer-specific relationship. No other member's relationship history is exposed. */
@@ -131,6 +135,7 @@ export async function GET(request: Request) {
   let profiles: any[] = [];
   let desperate: any[] = [];
   let heat: any[] = [];
+  let ambassadorActive = new Set<string>();
   if (ids.length > 0) {
     const [stFirst, prFirst, dp, ht] = await Promise.all([
       supabaseAdmin
@@ -186,6 +191,9 @@ export async function GET(request: Request) {
     profiles = pr.data ?? [];
     desperate = dp.data ?? [];
     heat = ht.error ? [] : (ht.data ?? []);
+    // Ambassador honour flag, same by-id batch pattern as the profiles above: the set
+    // holds only members whose ambassadors row is 'active'.
+    ambassadorActive = await activeAmbassadorSet(ids);
   }
   const statusOf = new Map(activeStatuses.map((s) => [s.user_id, s]));
   const profileOf = new Map(profiles.map((p) => [p.id, p]));
@@ -358,6 +366,7 @@ export async function GET(request: Request) {
         relationship: relationshipOf.get(r.id) ?? 'stranger',
         matchScore: scoreOf.get(r.id) ?? null,
         verified: Boolean(r.verified),
+        isAmbassador: ambassadorActive.has(r.id),
         plan: r.plan,
         age: p ? ageFromBirthDate(p.birth_date ?? null) : null,
         attrs: p

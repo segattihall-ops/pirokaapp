@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Sheet } from './status-sheet';
+import { useTranslations } from 'next-intl';
 import { addTripDays, tripNights, tripText } from '@/lib/map/pin-anatomy';
 
 export type TravelView = { lat: number; lon: number; label: string };
@@ -53,6 +54,7 @@ export function TravelSheet({
   onView: (v: TravelView | null) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations('travel');
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Hit[]>([]);
   const [searching, setSearching] = useState(false);
@@ -78,7 +80,7 @@ export function TravelSheet({
         () => null,
       );
       setSearching(false);
-      if (!r?.ok) return setErr('City search is unavailable right now');
+      if (!r?.ok) return setErr(t('searchUnavailable'));
       setErr('');
       setHits(((await r.json()) as { hits: Hit[] }).hits);
     }, 350);
@@ -98,7 +100,7 @@ export function TravelSheet({
     setErr('');
     setMsg('');
     const count = tripNights(arriveOn, departOn);
-    if (count < 1 || count > 30) return setErr('Departure must be 1–30 nights after arrival');
+    if (count < 1 || count > 30) return setErr(t('departureError'));
     const r = await fetch('/api/trips', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -109,19 +111,19 @@ export function TravelSheet({
     });
     const j = await r.json().catch(() => ({}));
     setBusy(false);
-    if (!r.ok) return setErr(j.error ?? 'Could not save the trip');
-    setMsg(`Trip saved. Favourites near ${picked.name.split(',')[0]} will hear you are coming.`);
+    if (!r.ok) return setErr(j.error ?? t('couldNotSave'));
+    setMsg(t('tripSaved', { city: picked.name.split(',')[0] }));
   };
 
   return (
-    <Sheet title="Travel" onClose={onClose}>
-      <p className="text-[13px] text-fg-3">Browse another city. Your own pin stays where you are.</p>
+    <Sheet title={t('title')} onClose={onClose}>
+      <p className="text-[13px] text-fg-3">{t('intro')}</p>
       <div className="relative">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search a city"
-          aria-label="Search a city"
+          placeholder={t('searchPlaceholder')}
+          aria-label={t('searchPlaceholder')}
           className="input h-12"
           autoComplete="off"
           autoFocus
@@ -131,11 +133,11 @@ export function TravelSheet({
             {searching && hits.length === 0 && (
               <li className="flex items-center gap-2 px-3.5 py-3 text-[13px] text-fg-4">
                 <Spinner />
-                Searching…
+                {t('searching')}
               </li>
             )}
             {!searching && hits.length === 0 && q.trim().length >= 2 && (
-              <li className="px-3.5 py-3 text-[13px] text-fg-4">No cities found.</li>
+              <li className="px-3.5 py-3 text-[13px] text-fg-4">{t('noCities')}</li>
             )}
             {hits.map((h) => {
               const [city, ...rest] = h.name.split(', ');
@@ -176,18 +178,16 @@ export function TravelSheet({
               }}
               className="tap-link text-[12px] font-semibold text-fg-3 hover:text-fg"
             >
-              Back to me
+              {t('backToMe')}
             </button>
           </div>
 
           <div className="flex flex-col gap-2 rounded-card border border-line-1 p-3.5">
-            <p className="text-[13px] font-semibold">Announce this trip</p>
-            <p className="text-[12px] text-fg-3">
-              Shows “visiting” on your profile and alerts favourites who are near that city.
-            </p>
+            <p className="text-[13px] font-semibold">{t('announceTitle')}</p>
+            <p className="text-[12px] text-fg-3">{t('announceBody')}</p>
             <div className="flex gap-2">
               <label className="flex flex-1 flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-3">
-                Arrive
+                {t('arrive')}
                 <input
                   type="date"
                   min={today()}
@@ -197,7 +197,7 @@ export function TravelSheet({
                 />
               </label>
               <label className="flex w-[110px] flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-3">
-                Arrival time
+                {t('arrivalTime')}
                 <input
                   type="time"
                   value={arrivalTime}
@@ -208,7 +208,7 @@ export function TravelSheet({
             </div>
             <div className="flex flex-wrap gap-2">
               <label className="flex min-w-[145px] flex-1 flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-3">
-                Depart
+                {t('depart')}
                 <input
                   type="date"
                   min={addTripDays(arriveOn, 1)}
@@ -221,7 +221,7 @@ export function TravelSheet({
                 />
               </label>
               <label className="flex w-[110px] flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-3">
-                Departure time
+                {t('departureTime')}
                 <input
                   type="time"
                   value={departureTime}
@@ -231,7 +231,7 @@ export function TravelSheet({
               </label>
             </div>
             <p className="text-[12px] text-fg-3">
-              {tripText({ arriveOn, nights, arrivalTime, departOn, departureTime })} · {tripNights(arriveOn, departOn)} nights
+              {tripText({ arriveOn, nights, arrivalTime, departOn, departureTime })} · {t('nights', { count: tripNights(arriveOn, departOn) })}
             </p>
             {err && (
               <p role="alert" className="text-[12px] text-danger">
@@ -245,7 +245,7 @@ export function TravelSheet({
               disabled={busy}
               className="btn-primary-glow btn-primary h-11"
             >
-              {busy ? '…' : 'Announce trip'}
+              {busy ? '…' : t('announceTrip')}
             </button>
           </div>
         </>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { intentMeta } from '@/lib/geo/client';
 import { fmtDur } from '@/lib/intent';
 import { Sheet } from './status-sheet';
+import { useTranslations } from 'next-intl';
 import type { MyStatus } from './status-sheet';
 import { FlameIcon, LockIcon } from './icons';
 
@@ -40,10 +41,11 @@ export function MyCardSheet({
   } | null;
   onHeat?: () => void;
 }) {
+  const t = useTranslations('sheet');
   const meta = intentMeta(status?.intent);
   const left = status ? fmtDur((new Date(status.ends_at).getTime() - now) / 60_000) : '';
   return (
-    <Sheet title="Your profile" onClose={onClose}>
+    <Sheet title={t('myCard.title')} onClose={onClose}>
       <div className="flex items-center gap-3">
         <span
           className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-green bg-ink-800 bg-cover bg-center text-[22px] font-bold"
@@ -52,9 +54,9 @@ export function MyCardSheet({
           {photo ? '' : 'π'}
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-[18px] font-semibold">{handle ? `@${handle}` : 'Anonymous'}</span>
+          <span className="truncate text-[18px] font-semibold">{handle ? `@${handle}` : t('profile.anonymous')}</span>
           <span className="text-[12px] font-semibold text-green">
-            {meta ? `${meta.label} · ${left} left` : 'You'}
+            {meta ? t('myCard.statusLeft', { label: meta.label, left }) : t('myCard.you')}
           </span>
         </span>
       </div>
@@ -72,8 +74,8 @@ export function MyCardSheet({
             <FlameIcon size={16} />
           </span>
           {desperate?.active
-            ? `Desperate · ${desperate.leftMin}m left — tap to stop`
-            : 'Send a Desperate alert'}
+            ? t('myCard.desperateActive', { min: desperate.leftMin })
+            : t('myCard.desperateSend')}
           {!desperate?.premium && !desperate?.active && (
             <span className="text-fg-4">
               <LockIcon size={13} />
@@ -92,7 +94,7 @@ export function MyCardSheet({
             <span className="text-[#ef4444]">
               <FlameIcon size={16} />
             </span>
-            {`Heat alert · ${heat.leftMin}m left · tap to stop`}
+            {t('myCard.heatActive', { min: heat.leftMin })}
           </button>
         ) : heat.blockedBy ? (
           <div className="flex h-11 w-full items-center justify-center gap-2 rounded-btn border border-line-2 bg-ink-850 text-[13px] font-semibold text-fg-3">
@@ -100,8 +102,8 @@ export function MyCardSheet({
               <FlameIcon size={16} />
             </span>
             {heat.blockedBy === 'cap'
-              ? `All 3 heat alerts used · next at ${heat.nextLabel}`
-              : `Next heat alert at ${heat.nextLabel}`}
+              ? t('myCard.heatCap', { time: heat.nextLabel ?? '' })
+              : t('myCard.heatNext', { time: heat.nextLabel ?? '' })}
           </div>
         ) : (
           <button
@@ -112,7 +114,7 @@ export function MyCardSheet({
             <span className="text-[#ef4444]">
               <FlameIcon size={16} />
             </span>
-            Send a heat alert
+            {t('myCard.heatSend')}
             {!heat.registered && (
               <span className="text-fg-4">
                 <LockIcon size={13} />
@@ -126,20 +128,20 @@ export function MyCardSheet({
           onClick={onEditIntent}
           className="btn-primary-glow tap inline-flex h-11 items-center justify-center rounded-btn px-4.5 text-[14px] font-semibold text-ink-950"
         >
-          {status ? 'Edit intent' : 'Set intent'}
+          {status ? t('myCard.editIntent') : t('myCard.setIntent')}
         </button>
         <Link href="/app/me/edit" className="btn-secondary h-11">
-          Edit profile
+          {t('myCard.editProfile')}
         </Link>
         <Link href="/help/safety" className="btn-secondary h-11">
-          Safety Center
+          {t('myCard.safetyCenter')}
         </Link>
         <Link href="/app/me#billing" className="btn-secondary h-11">
-          Plan &amp; billing
+          {t('myCard.planBilling')}
         </Link>
       </div>
       <Link href="/app/me" className="tap-link text-center text-[13px] font-medium text-green">
-        All settings in ME →
+        {t('myCard.allSettings')}
       </Link>
     </Sheet>
   );

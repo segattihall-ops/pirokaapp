@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { currentPushSubscription, pushSupported, subscribeToPush, unsubscribeFromPush } from '@/lib/push/client';
+import { useTranslations } from 'next-intl';
 
 export function PushToggle() {
+  const t = useTranslations('settings');
   const [supported, setSupported] = useState<boolean | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -38,15 +40,15 @@ export function PushToggle() {
   return (
     <div className="glass flex items-center justify-between rounded-card px-4 py-3.5">
       <div>
-        <p className="text-[14px] font-medium">Push notifications</p>
+        <p className="text-[14px] font-medium">{t('pushHeading')}</p>
         <p className="text-[12px] text-fg-3">
           {supported === false
-            ? 'Not available on this device or not configured'
+            ? t('pushUnavailable')
             : denied
-              ? 'Blocked in browser settings'
+              ? t('pushBlocked')
               : enabled
-                ? 'On for this device'
-                : 'Get notified about new messages'}
+                ? t('pushOn')
+                : t('pushHint')}
         </p>
       </div>
       <button

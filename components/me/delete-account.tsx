@@ -3,9 +3,11 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { clearSignalStore } from '@/lib/encryption/signal-store';
+import { useTranslations } from 'next-intl';
 
 /** Danger zone: permanent deletion with a typed confirmation. */
 export function DeleteAccount() {
+  const t = useTranslations('settings');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
@@ -22,7 +24,7 @@ export function DeleteAccount() {
     }).catch(() => null);
     if (!r?.ok) {
       setBusy(false);
-      return setErr((await r?.json().catch(() => ({})))?.error ?? 'Could not delete the account');
+      return setErr((await r?.json().catch(() => ({})))?.error ?? t('deleteFail'));
     }
     await clearSignalStore().catch(() => {});
     try {
@@ -35,20 +37,20 @@ export function DeleteAccount() {
 
   return (
     <div className="glass flex flex-col gap-2 rounded-card border-danger/30 px-4 py-3.5">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Delete account</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('deleteHeading')}</p>
       {!open ? (
         <>
-          <p className="text-[13px] text-fg-3">Removes your profile, photos, chats, favourites and keys. Reports you filed or received are kept without your name. This cannot be undone.</p>
+          <p className="text-[13px] text-fg-3">{t('deleteBody')}</p>
           <button type="button" onClick={() => setOpen(true)} className="btn-ghost h-10 self-start px-0 text-[13px] text-danger">
-            Delete my account…
+            {t('deleteOpen')}
           </button>
         </>
       ) : (
         <>
           <p className="text-[13px] text-fg-2">
-            Type <span className="font-mono font-semibold text-fg">DELETE</span> to confirm.
+            {t('deleteTypeBefore')} <span className="font-mono font-semibold text-fg">DELETE</span> {t('deleteTypeAfter')}
           </p>
-          <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Type DELETE to confirm" className="input h-11" autoComplete="off" autoCapitalize="characters" />
+          <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label={t('deleteConfirmLabel')} className="input h-11" autoComplete="off" autoCapitalize="characters" />
           {err && (
             <p role="alert" className="text-[12px] text-danger">
               {err}
@@ -56,10 +58,10 @@ export function DeleteAccount() {
           )}
           <div className="flex gap-2">
             <button type="button" onClick={() => setOpen(false)} disabled={busy} className="btn-secondary h-11 flex-1">
-              Keep it
+              {t('deleteKeep')}
             </button>
             <button type="button" onClick={wipe} disabled={busy || typed.trim() !== 'DELETE'} className="btn-primary h-11 flex-1 bg-danger text-white hover:bg-danger">
-              {busy ? '…' : 'Delete forever'}
+              {busy ? '…' : t('deleteForever')}
             </button>
           </div>
         </>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface HealthCard {
   id: string;
@@ -15,6 +16,7 @@ interface HealthCard {
 }
 
 export function HealthCardDisplay() {
+  const t = useTranslations('health');
   const [card, setCard] = useState<HealthCard | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -37,51 +39,51 @@ export function HealthCardDisplay() {
   }, []);
 
   if (loading) {
-    return <div className="text-center text-fg-3">Loading health status...</div>;
+    return <div className="text-center text-fg-3">{t('card.loading')}</div>;
   }
 
   if (!card) {
-    return <div className="text-center text-fg-4">No health card yet. Upload your test results to get started.</div>;
+    return <div className="text-center text-fg-4">{t('card.empty')}</div>;
   }
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'verified':
-        return <span className="rounded bg-green/20 px-2 py-1 text-[12px] font-medium text-green">✓ Verified</span>;
+        return <span className="rounded bg-green/20 px-2 py-1 text-[12px] font-medium text-green">{t('card.verified')}</span>;
       case 'pending':
-        return <span className="rounded bg-yellow/20 px-2 py-1 text-[12px] font-medium text-yellow">⏳ Pending review</span>;
+        return <span className="rounded bg-yellow/20 px-2 py-1 text-[12px] font-medium text-yellow">{t('card.pendingReview')}</span>;
       case 'rejected':
-        return <span className="rounded bg-red-400/20 px-2 py-1 text-[12px] font-medium text-red-300">✗ Rejected</span>;
+        return <span className="rounded bg-red-400/20 px-2 py-1 text-[12px] font-medium text-red-300">{t('card.rejected')}</span>;
       default:
-        return <span className="rounded bg-fg-4/20 px-2 py-1 text-[12px] font-medium text-fg-3">Unverified</span>;
+        return <span className="rounded bg-fg-4/20 px-2 py-1 text-[12px] font-medium text-fg-3">{t('card.unverified')}</span>;
     }
   };
 
   return (
     <div className="glass rounded-lg p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-[14px] font-semibold text-fg">Health Status</h3>
+        <h3 className="text-[14px] font-semibold text-fg">{t('card.statusHeading')}</h3>
         {getStatusBadge(card.status)}
       </div>
 
       <div className="mt-4 space-y-3">
         {card.hiv_month !== undefined && (
           <div className="text-[12px]">
-            <p className="font-medium text-fg-2">HIV Test</p>
-            <p className="text-fg-4">Last tested: {card.hiv_month} month{card.hiv_month !== 1 ? 's' : ''} ago</p>
+            <p className="font-medium text-fg-2">{t('card.hivTest')}</p>
+            <p className="text-fg-4">{t('card.lastTestedAgo', { count: card.hiv_month })}</p>
           </div>
         )}
 
         {card.sti_month !== undefined && (
           <div className="text-[12px]">
-            <p className="font-medium text-fg-2">STI Test</p>
-            <p className="text-fg-4">Last tested: {card.sti_month} month{card.sti_month !== 1 ? 's' : ''} ago</p>
+            <p className="font-medium text-fg-2">{t('card.stiTest')}</p>
+            <p className="text-fg-4">{t('card.lastTestedAgo', { count: card.sti_month })}</p>
           </div>
         )}
 
         {card.prevention && card.prevention.length > 0 && (
           <div className="text-[12px]">
-            <p className="font-medium text-fg-2">Prevention</p>
+            <p className="font-medium text-fg-2">{t('card.prevention')}</p>
             <div className="mt-1 flex flex-wrap gap-1">
               {card.prevention.map(p => (
                 <span key={p} className="rounded-full bg-green/20 px-2 py-0.5 text-green capitalize">
@@ -93,7 +95,7 @@ export function HealthCardDisplay() {
         )}
 
         <div className="text-[11px] text-fg-4">
-          Visibility: <span className="capitalize">{card.visibility.replace('_', ' ')}</span>
+          {t('card.visibility')}: <span className="capitalize">{card.visibility.replace('_', ' ')}</span>
         </div>
       </div>
     </div>

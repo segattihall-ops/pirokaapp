@@ -12,6 +12,7 @@ import { getPosition } from '@/lib/geo/client';
 import { PRESENCE_HEARTBEAT_MS } from '@/lib/geo/presence';
 import { pinPhotoBlur } from '@/components/map/pins';
 import type { NearbyPerson } from '@/app/api/nearby/route';
+import { useTranslations } from 'next-intl';
 
 /**
  * The immersive live map at /live-map: the Framer immersive build
@@ -30,18 +31,6 @@ const FALLBACK_CENTER = { lat: 32.7767, lon: -96.797 }; // launch market: Dallas
 
 type Center = { lat: number; lon: number };
 
-function formatDistance(meters: number): string {
-  if (meters < 1000) return 'Under 1 km away';
-  const km = meters / 1000;
-  return (km < 10 ? km.toFixed(1) : Math.round(km).toString()) + ' km away';
-}
-
-function activityLabel(activity: NearbyPerson['activity']): string {
-  if (activity === 'active') return 'Active now';
-  if (activity === 'recent') return 'Active in the last hour';
-  return 'Active earlier today';
-}
-
 function VerifiedShield({ size = 17 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0">
@@ -59,6 +48,17 @@ function VerifiedShield({ size = 17 }: { size?: number }) {
 }
 
 export function LiveMapScreen({ userId }: { userId: string }) {
+  const t = useTranslations('liveMap');
+  const formatDistance = (meters: number): string => {
+    if (meters < 1000) return t('underKm');
+    const km = meters / 1000;
+    return t('kmAway', { km: km < 10 ? km.toFixed(1) : Math.round(km).toString() });
+  };
+  const activityLabel = (activity: NearbyPerson['activity']): string => {
+    if (activity === 'active') return t('activeNow');
+    if (activity === 'recent') return t('activeLastHour');
+    return t('activeEarlier');
+  };
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
@@ -80,7 +80,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       cache: 'no-store',
     }).catch(() => null);
     if (!r?.ok) {
-      setNotice('The map could not load people right now.');
+      setNotice(t('loadFail'));
       return;
     }
     const j = (await r.json()) as { configured: boolean; people: NearbyPerson[] };
@@ -179,7 +179,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
   const publish = useCallback(async (): Promise<boolean> => {
     const pos = await getPosition({ ask: true, fresh: true });
     if (!pos.precise) {
-      setNotice('Location is off. Turn it on to appear on the map.');
+      setNotice(t('locationOff'));
       return false;
     }
     const r = await fetch('/api/me/location', {
@@ -190,9 +190,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
     if (!r?.ok) {
       const j = r ? ((await r.json().catch(() => null)) as { error?: string } | null) : null;
       setNotice(
-        j?.error === 'Age verification required'
-          ? 'Finish the 18+ check in the app to appear on the map.'
-          : 'We could not place you on the map. Try again in a moment.',
+        j?.error === 'Age verification required' ? t('ageCheck') : t('placeFail'),
       );
       return false;
     }
@@ -245,7 +243,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
           body: JSON.stringify({ userId: person.id }),
         }).catch(() => null);
     if (!r?.ok) {
-      setNotice('That did not save. Try again.');
+      setNotice(t('favFail'));
       return;
     }
     setFavorites((prev) => {
@@ -263,12 +261,12 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       body: JSON.stringify({ userId: person.id }),
     }).catch(() => null);
     if (!r?.ok) {
-      setNotice('Interest could not be sent. Try again.');
+      setNotice(t('interestFail'));
       return;
     }
     const result = (await r.json()) as { mutual?: boolean; alreadySent?: boolean };
     setInterestsSent((prev) => new Set(prev).add(person.id));
-    if (result.mutual) setNotice('It is mutual. Say hello in the app.');
+    if (result.mutual) setNotice(t('mutualNotice'));
   }
 
   const selectedBlur = selected ? pinPhotoBlur(selected) : 11;
@@ -293,7 +291,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
               className="h-[7px] w-[7px] rounded-full bg-green"
               style={{ boxShadow: '0 0 7px rgba(1,251,157,0.9)' }}
             />
-            Live
+            {t('live')}
           </span>
         </div>
       </div>
@@ -301,18 +299,15 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       {!publicPoint ? (
         <div className="absolute bottom-[max(14px,var(--safe-bottom))] left-3.5 z-[5] max-w-[360px] animate-[piIn_.55s_ease-out_.12s_both]">
           <div className="glass-liquid rounded-card p-4">
-            <div className="eyebrow">Your place on the map</div>
-            <p className="mb-3 mt-2 text-[13.5px] leading-relaxed text-fg-2">
-              Share your location to appear. Your exact spot is never shown. The map places you
-              inside a wide ring around it, the same privacy rule as the app.
-            </p>
+            <div className="eyebrow">{t('yourPlace')}</div>
+            <p className="mb-3 mt-2 text-[13.5px] leading-relaxed text-fg-2">{t('shareBody')}</p>
             <button
               type="button"
               onClick={shareMyLocation}
               disabled={sharing}
               className="btn-primary-glow min-h-[44px] w-full rounded-btn px-5 text-[15px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {sharing ? 'Placing you…' : 'Share my location'}
+              {sharing ? t('placingYou') : t('shareMyLocation')}
             </button>
           </div>
         </div>
@@ -321,11 +316,8 @@ export function LiveMapScreen({ userId }: { userId: string }) {
       {publicPoint && people.length === 0 ? (
         <div className="absolute bottom-[max(14px,var(--safe-bottom))] left-3.5 z-[5] max-w-[360px] animate-[piIn_.55s_ease-out_.12s_both]">
           <div className="glass-liquid rounded-card p-4">
-            <div className="eyebrow">Quiet right now</div>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-fg-2">
-              Nobody is on the map near you yet. Dallas opens first, one neighborhood at a time.
-              Your pin is live, and people nearby can find you.
-            </p>
+            <div className="eyebrow">{t('quietEyebrow')}</div>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-fg-2">{t('quietBody')}</p>
           </div>
         </div>
       ) : null}
@@ -370,7 +362,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
               <div className="min-w-0">
                 <div className="flex items-center gap-[7px]">
                   <span className="truncate text-[17px] font-semibold text-fg">
-                    {selected.handle ?? 'πroka member'}
+                    {selected.handle ?? t('memberFallback')}
                   </span>
                   {selected.verified ? <VerifiedShield size={17} /> : null}
                 </div>
@@ -396,33 +388,31 @@ export function LiveMapScreen({ userId }: { userId: string }) {
                   <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
                   <circle cx="12" cy="12" r="3" />
                 </svg>
-                Anonymous pins
+                {t('anonymousPins')}
               </span>
               <span className="pill-glass">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="4" y="11" width="16" height="10" rx="2" />
                   <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                 </svg>
-                No photos shown
+                {t('noPhotos')}
               </span>
               <span className="pill-glass">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" />
                   <path d="M8.6 12.2l2.4 2.4 4.4-5" />
                 </svg>
-                You control visibility
+                {t('youControl')}
               </span>
             </div>
-            <p className="mt-3 text-[12.5px] leading-relaxed text-fg-3">
-              Photos unlock in the app after registration and ID verification.
-            </p>
+            <p className="mt-3 text-[12.5px] leading-relaxed text-fg-3">{t('photosUnlock')}</p>
             <div className="mt-3.5 flex gap-2.5">
               <button
                 type="button"
                 onClick={() => void toggleFavorite(selected)}
                 className="btn-secondary flex-1 whitespace-nowrap"
               >
-                {favorites.has(selected.id) ? 'Saved' : 'Save'}
+                {favorites.has(selected.id) ? t('saved') : t('save')}
               </button>
               <button
                 type="button"
@@ -430,14 +420,14 @@ export function LiveMapScreen({ userId }: { userId: string }) {
                 disabled={interestsSent.has(selected.id)}
                 className="btn-primary-glow min-h-[44px] flex-1 whitespace-nowrap rounded-btn px-4.5 text-[14px] font-semibold text-ink-950 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {interestsSent.has(selected.id) ? 'Interest sent' : 'Show interest'}
+                {interestsSent.has(selected.id) ? t('interestSent') : t('showInterest')}
               </button>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
                 className="btn-secondary whitespace-nowrap"
               >
-                Close
+                {t('close')}
               </button>
             </div>
           </div>

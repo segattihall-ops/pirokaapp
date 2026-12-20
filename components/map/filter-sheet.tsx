@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Sheet } from './status-sheet';
 import { POSITION_MARKS, positionEmoji } from '@/lib/design/icon-paths';
 import { INTENT_CHIPS, type IntentChip } from '@/lib/intent';
@@ -82,6 +83,8 @@ export function FilterSheet({
   onDemand?: (v: boolean) => void;
   onTravel?: () => void;
 }) {
+  const t = useTranslations('filters');
+  const tProfile = useTranslations('profile');
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -96,7 +99,7 @@ export function FilterSheet({
   const runSmart = async () => {
     if (!query.trim()) return;
     setBusy(true);
-    setNote('πroka is reading that…');
+    setNote(t('reading'));
     // The on-device parser is always authoritative for which chips light up; the server call only
     // confirms a key is wired and refreshes the live count. It never returns health or ethnicity.
     const local = parseSmartQuery(query);
@@ -114,13 +117,13 @@ export function FilterSheet({
   };
 
   return (
-    <Sheet title="Filter" onClose={onClose}>
+    <Sheet title={t('title')} onClose={onClose}>
       <div className="flex flex-col gap-2.5 rounded-card border border-sel-border bg-gradient-to-br from-[rgba(1,251,157,0.12)] to-transparent p-3.5">
         <span className="flex items-center gap-2.5 text-[14px] font-semibold">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green text-[15px] font-bold text-ink-950">
             π
           </span>
-          Describe who you&apos;re looking for
+          {t('describe')}
         </span>
         <textarea
           value={query}
@@ -132,19 +135,19 @@ export function FilterSheet({
             }
           }}
           rows={3}
-          placeholder="e.g. vers guys hosting tonight, athletic, discreet"
-          aria-label="Describe who you're looking for"
+          placeholder={t('placeholder')}
+          aria-label={t('describe')}
           className="min-h-[84px] w-full resize-y rounded-input border border-line-2 bg-black/40 px-3.5 py-3 text-[15px] text-fg outline-none placeholder:text-fg-4"
         />
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[12px] text-fg-3">πroka sets the filters below for you.</span>
+          <span className="text-[12px] text-fg-3">{t('setsFilters')}</span>
           <button
             type="button"
             onClick={runSmart}
             disabled={busy}
             className="btn-primary-glow btn-primary h-10 px-5"
           >
-            {busy ? '…' : 'Apply'}
+            {busy ? '…' : t('apply')}
           </button>
         </div>
       </div>
@@ -152,7 +155,7 @@ export function FilterSheet({
 
       {chip !== undefined && onChip && (
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold">Intent</span>
+          <span className="text-[13px] font-semibold">{t('intent')}</span>
           <div className="flex flex-wrap gap-1.5">
             {INTENT_CHIPS.map((c) => {
               const active = chip === c.key;
@@ -168,7 +171,7 @@ export function FilterSheet({
                     className="h-1.5 w-1.5 rounded-full"
                     style={{ background: active ? '#070707' : c.color }}
                   />
-                  {c.label}
+                  {t(`intentChips.${c.key}`)}
                   {chipCounts && (
                     <span
                       className={active ? 'text-[10px] font-bold text-ink-950/70' : 'text-[10px] text-fg-4'}
@@ -211,24 +214,24 @@ export function FilterSheet({
           onClick={() => onShowPosition(!showPosition)}
           className="tap-link shrink-0 text-[12px] font-semibold text-green"
         >
-          {showPosition ? 'Hide on map' : 'Show on map'}
+          {showPosition ? t('hideOnMap') : t('showOnMap')}
         </button>
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-semibold">Age range</span>
+        <span className="text-[13px] font-semibold">{t('ageRange')}</span>
         <div className="flex items-center gap-2">
           <label className="flex flex-1 items-center gap-2 text-[12px] text-fg-3">
-            Min
+            {t('min')}
             <select
               value={filters.ageMin ?? ''}
               onChange={(e) =>
                 onChange({ ...filters, ageMin: e.target.value === '' ? null : Number(e.target.value) })
               }
               className="input h-10 flex-1"
-              aria-label="Minimum age"
+              aria-label={t('minAge')}
             >
-              <option value="">Any</option>
+              <option value="">{t('any')}</option>
               {Array.from({ length: 63 }, (_, i) => 18 + i).map((n) => (
                 <option key={n} value={n}>
                   {n}
@@ -237,16 +240,16 @@ export function FilterSheet({
             </select>
           </label>
           <label className="flex flex-1 items-center gap-2 text-[12px] text-fg-3">
-            Max
+            {t('max')}
             <select
               value={filters.ageMax ?? ''}
               onChange={(e) =>
                 onChange({ ...filters, ageMax: e.target.value === '' ? null : Number(e.target.value) })
               }
               className="input h-10 flex-1"
-              aria-label="Maximum age"
+              aria-label={t('maxAge')}
             >
-              <option value="">Any</option>
+              <option value="">{t('any')}</option>
               {Array.from({ length: 82 }, (_, i) => 18 + i).map((n) => (
                 <option key={n} value={n}>
                   {n}
@@ -255,23 +258,23 @@ export function FilterSheet({
             </select>
           </label>
         </div>
-        <p className="text-[11px] text-fg-4">Only members who shared their age appear when a range is set.</p>
+        <p className="text-[11px] text-fg-4">{t('ageNote')}</p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-semibold">Endowment minimum</span>
+        <span className="text-[13px] font-semibold">{tProfile('filterEndowmentMinimum')}</span>
         <div className="flex items-center gap-2">
           <label className="flex flex-1 items-center gap-2 text-[12px] text-fg-3">
-            At least
+            {t('atLeast')}
             <select
               value={filters.endowmentMin ?? ''}
               onChange={(e) =>
                 onChange({ ...filters, endowmentMin: e.target.value === '' ? null : Number(e.target.value) })
               }
               className="input h-10 flex-1"
-              aria-label="Minimum endowment in inches"
+              aria-label={t('minEndowment')}
             >
-              <option value="">Any</option>
+              <option value="">{t('any')}</option>
               {[4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((n) => (
                 <option key={n} value={n}>
                   {n}&quot;
@@ -280,12 +283,12 @@ export function FilterSheet({
             </select>
           </label>
         </div>
-        <p className="text-[11px] text-fg-4">Only members who shared their size appear when a minimum is set.</p>
+        <p className="text-[11px] text-fg-4">{tProfile('filterEndowmentNote')}</p>
       </div>
 
       {groups.map((g) => (
         <div key={g.key} className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold">{g.title}</span>
+          <span className="text-[13px] font-semibold">{t(`groups.${g.key}`)}</span>
           <div className="flex flex-wrap gap-1.5">
             {FILTER_OPTIONS[g.key].map((opt) => {
               const on = filters[g.key].includes(opt);
@@ -312,18 +315,16 @@ export function FilterSheet({
         </div>
       ))}
 
-      <p className="text-[11px] leading-relaxed text-fg-4">
-        Ethnicity is optional and self-described. Profiles that put people down for their race are removed.
-      </p>
+      <p className="text-[11px] leading-relaxed text-fg-4">{t('ethnicityNote')}</p>
 
       {layers && onLayers && (
         <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-semibold">Map layers</span>
+          <span className="text-[13px] font-semibold">{t('mapLayers')}</span>
           {(
             [
-              ['people', 'People pins'],
-              ['activity', 'Activity glow'],
-              ['labels', 'Pin labels'],
+              ['people', t('layerPeople')],
+              ['activity', t('layerActivity')],
+              ['labels', t('layerLabels')],
             ] as [keyof LayerState, string][]
           ).map(([key, label]) => (
             <button
@@ -346,7 +347,7 @@ export function FilterSheet({
               onClick={() => onShowPlaces(!showPlaces)}
               className="tap flex min-h-[44px] w-full items-center justify-between rounded-[11px] px-2 text-left text-[13px] hover:bg-white/5"
             >
-              <span>Places &amp; events</span>
+              <span>{t('layerPlaces')}</span>
               <LayerSwitch on={Boolean(showPlaces)} />
             </button>
           )}
@@ -358,7 +359,7 @@ export function FilterSheet({
               onClick={() => onDemand(!demand)}
               className="tap flex min-h-[44px] w-full items-center justify-between rounded-[11px] px-2 text-left text-[13px] hover:bg-white/5"
             >
-              <span>Demand heat map</span>
+              <span>{t('layerDemand')}</span>
               <LayerSwitch on={Boolean(demand)} />
             </button>
           )}
@@ -368,13 +369,11 @@ export function FilterSheet({
               onClick={onTravel}
               className="tap flex min-h-[44px] w-full items-center justify-between rounded-[11px] px-2 text-left text-[13px] hover:bg-white/5"
             >
-              <span>Travel to a city</span>
+              <span>{t('travelToCity')}</span>
               <span className="text-fg-4">→</span>
             </button>
           )}
-          <p className="px-2 pt-1 text-[10px] leading-relaxed text-fg-4">
-            Person pins use privacy-fuzzed map positions only. Locations shown are approximate.
-          </p>
+          <p className="px-2 pt-1 text-[10px] leading-relaxed text-fg-4">{t('privacyNote')}</p>
         </div>
       )}
 
@@ -388,18 +387,18 @@ export function FilterSheet({
           }}
           className="btn-secondary h-12 px-5"
         >
-          Reset
+          {t('reset')}
         </button>
         <button
           type="button"
           onClick={onClose}
           className="btn-primary-glow btn-primary h-12 flex-1"
         >
-          Show {visibleCount} {visibleCount === 1 ? 'person' : 'people'}
+          {t('showCount', { count: visibleCount })}
         </button>
       </div>
       {activeFilterCount(filters) > 0 && (
-        <p className="text-center text-[11px] text-fg-4">{activeFilterCount(filters)} filters active</p>
+        <p className="text-center text-[11px] text-fg-4">{t('activeCount', { count: activeFilterCount(filters) })}</p>
       )}
     </Sheet>
   );

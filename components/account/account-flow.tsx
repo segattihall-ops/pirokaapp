@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { isDemoClient, requestPasswordReset, signInWithMagicLink, updatePassword } from '@/lib/auth/client';
 import { APP_PATH } from '@/lib/auth/types';
+import { useTranslations } from 'next-intl';
 
 export type AccountView = 'forgot' | 'magic' | 'reset';
 type View = AccountView | 'sent' | 'done';
@@ -19,6 +20,7 @@ const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
 
 /** Port of design/Piroka Account.dc.html: forgot → sent → reset → done, and magic → sent → done. */
 export function AccountFlow({ initial }: { initial: AccountView }) {
+  const t = useTranslations('account');
   const router = useRouter();
   const [view, setView] = useState<View>(initial);
   const [email, setEmail] = useState('');
@@ -61,17 +63,17 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
       setView('sent');
       startCooldown();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Could not send the email.');
+      setErr(e instanceof Error ? e.message : t('sendEmailError'));
     } finally {
       setBusy(false);
     }
   };
 
   const rules: [string, boolean][] = [
-    ['At least 10 characters', pw.length >= 10],
-    ['A number', /\d/.test(pw)],
-    ['Upper and lower case', /[a-z]/.test(pw) && /[A-Z]/.test(pw)],
-    ['Passwords match', Boolean(pw) && pw === pw2],
+    [t('rules.length'), pw.length >= 10],
+    [t('rules.number'), /\d/.test(pw)],
+    [t('rules.case'), /[a-z]/.test(pw) && /[A-Z]/.test(pw)],
+    [t('rules.match'), Boolean(pw) && pw === pw2],
   ];
   const pwOk = rules.every((r) => r[1]);
 
@@ -86,7 +88,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
       setSentMode('reset');
       setView('done');
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Could not update the password.');
+      setErr(e instanceof Error ? e.message : t('updatePasswordError'));
     } finally {
       setBusy(false);
     }
@@ -97,42 +99,36 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
     { title: string; sub: string; icon: string; cta: string; action: (() => void) | null }
   > = {
     forgot: {
-      title: 'Reset your password',
-      sub: 'Enter the email on your account. We’ll send a secure link to set a new password.',
+      title: t('forgot.title'),
+      sub: t('forgot.sub'),
       icon: IC.key,
-      cta: 'Send reset link',
+      cta: t('forgot.cta'),
       action: () => send('reset'),
     },
     magic: {
-      title: 'Sign in with a link',
-      sub: 'No password needed. We’ll email you a one-time link that signs you in on this device.',
+      title: t('magic.title'),
+      sub: t('magic.sub'),
       icon: IC.spark,
-      cta: 'Email me a link',
+      cta: t('magic.cta'),
       action: () => send('magic'),
     },
     sent: {
-      title: 'Check your inbox',
-      sub:
-        sentMode === 'magic'
-          ? 'Tap the link in the email to sign in. It only works once.'
-          : 'Tap the link in the email to choose a new password.',
+      title: t('sent.title'),
+      sub: sentMode === 'magic' ? t('sent.magicSub') : t('sent.resetSub'),
       icon: IC.mail,
       cta: '',
       action: null,
     },
     reset: {
-      title: 'Choose a new password',
-      sub: 'You’ll be signed out everywhere else for safety.',
+      title: t('reset.title'),
+      sub: t('reset.sub'),
       icon: IC.key,
-      cta: 'Save password',
+      cta: t('reset.cta'),
       action: savePassword,
     },
     done: {
-      title: sentMode === 'magic' ? 'You’re signed in' : 'Password updated',
-      sub:
-        sentMode === 'magic'
-          ? 'Welcome back. Your map is ready.'
-          : 'Use your new password next time you log in.',
+      title: sentMode === 'magic' ? t('done.magicTitle') : t('done.resetTitle'),
+      sub: sentMode === 'magic' ? t('done.magicSub') : t('done.resetSub'),
       icon: IC.check,
       cta: '',
       action: null,
@@ -144,12 +140,12 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
   const links =
     view === 'magic'
       ? [
-          { label: 'Use a password instead', href: '/' },
-          { label: 'Forgot password?', href: '/account/forgot' },
+          { label: t('links.usePassword'), href: '/' },
+          { label: t('links.forgotPassword'), href: '/account/forgot' },
         ]
       : [
-          { label: '← Back to log in', href: '/' },
-          { label: 'Email me a sign-in link', href: '/account/magic' },
+          { label: t('links.backToLogin'), href: '/' },
+          { label: t('links.emailLink'), href: '/account/magic' },
         ];
 
   return (
@@ -182,7 +178,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
       {(view === 'forgot' || view === 'magic') && (
         <>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-medium text-fg-3">Email</span>
+            <span className="text-[12px] font-medium text-fg-3">{t('emailLabel')}</span>
             <input
               type="email"
               value={email}
@@ -202,7 +198,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
           </label>
           {bad && (
             <span role="alert" className="-mt-2 text-[12px] text-danger">
-              Enter a valid email address.
+              {t('validEmail')}
             </span>
           )}
         </>
@@ -211,10 +207,10 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
       {view === 'sent' && (
         <>
           <div className="flex flex-col gap-1.5 rounded-[16px] border border-[rgba(255,255,255,0.08)] bg-white/[0.04] p-3.5">
-            <span className="text-[13px] text-fg-3">Sent to</span>
+            <span className="text-[13px] text-fg-3">{t('sentTo')}</span>
             <span className="break-all text-[15px] font-semibold">{email}</span>
             <span className="text-[12px] text-fg-4">
-              Expires in {sentMode === 'magic' ? '15 minutes' : '30 minutes'}. Check spam if you don’t see it.
+              {t('expires', { duration: sentMode === 'magic' ? t('durationMagic') : t('durationReset') })} {t('checkSpam')}
             </span>
           </div>
           {isDemoClient() && (
@@ -223,7 +219,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
               onClick={() => (sentMode === 'magic' ? router.push(APP_PATH) : setView('reset'))}
               className="h-12 rounded-btn border border-dashed border-[rgba(1,251,157,0.6)] bg-[rgba(1,251,157,0.06)] text-[14px] font-semibold text-green"
             >
-              Open the link (demo)
+              {t('openLinkDemo')}
             </button>
           )}
           <button
@@ -233,7 +229,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
             className="h-10 text-[13px] font-medium"
             style={{ color: cooldown ? '#666' : '#01FB9D' }}
           >
-            {cooldown ? `Resend in ${cooldown}s` : 'Resend email'}
+            {cooldown ? t('resendIn', { count: cooldown }) : t('resend')}
           </button>
         </>
       )}
@@ -241,18 +237,18 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
       {view === 'reset' && (
         <>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-medium text-fg-3">New password</span>
+            <span className="text-[12px] font-medium text-fg-3">{t('newPassword')}</span>
             <input
               type="password"
               value={pw}
               onChange={(e) => setPw(e.target.value)}
               autoComplete="new-password"
-              placeholder="At least 10 characters"
+              placeholder={t('passwordPlaceholder')}
               className="input h-12 bg-black/35"
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-medium text-fg-3">Confirm password</span>
+            <span className="text-[12px] font-medium text-fg-3">{t('confirmPassword')}</span>
             <input
               type="password"
               value={pw2}
@@ -282,7 +278,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
           href={sentMode === 'magic' ? APP_PATH : '/'}
           className="btn-primary-glow flex h-12 items-center justify-center rounded-btn text-[15px] font-semibold text-ink-950"
         >
-          {sentMode === 'magic' ? 'Open πroka' : 'Back to log in'}
+          {sentMode === 'magic' ? t('openPiroka') : t('backToLoginButton')}
         </Link>
       )}
 
@@ -306,7 +302,7 @@ export function AccountFlow({ initial }: { initial: AccountView }) {
           {busy && (
             <span className="h-4 w-4 animate-[piSpin_.8s_linear_infinite] rounded-full border-2 border-[rgba(7,7,7,0.25)] border-t-ink-950" />
           )}
-          {busy ? 'Sending…' : c.cta}
+          {busy ? t('sending') : c.cta}
         </button>
       )}
 

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type Member = { user_id: string; joined_at: string; users: { id: string; handle: string | null } | null };
 type Group = {
@@ -33,6 +34,7 @@ const timeLabel = (iso: string) => {
  * the signed-in member's id, and (when a member) polls /api/groups/[id]/messages for the group chat.
  */
 export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }) {
+  const t = useTranslations('groups');
   const [group, setGroup] = useState<Group | null | undefined>(undefined); // undefined = loading
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -100,18 +102,18 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
     setBusy(true);
     setErr('');
     const r = await fetch(`/api/groups/${groupId}/join`, { method: 'POST' }).catch(() => null);
-    if (!r || (!r.ok && r.status !== 409)) setErr('Could not join this group.');
+    if (!r || (!r.ok && r.status !== 409)) setErr(t('joinError'));
     await loadGroup();
     setBusy(false);
   };
 
   const leave = async () => {
-    if (!confirm('Leave this group?')) return;
+    if (!confirm(t('leaveConfirm'))) return;
     setBusy(true);
     setErr('');
     const r = await fetch(`/api/groups/${groupId}/leave`, { method: 'DELETE' }).catch(() => null);
     if (!r || !r.ok) {
-      setErr('Could not leave this group.');
+      setErr(t('leaveError'));
       setBusy(false);
       return;
     }
@@ -144,20 +146,20 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
         // Surface the refusal instead of failing silently: the API's message
         // (e.g. the register prompt for anonymous sessions) is the explanation.
         const j = (await r.json().catch(() => null)) as { error?: string } | null;
-        setChatErr(j?.error ?? 'Could not send your message.');
+        setChatErr(j?.error ?? t('sendError'));
       }
     } finally {
       setSending(false);
     }
   };
 
-  if (group === undefined) return <p className="py-6 text-[14px] text-fg-4">Loading…</p>;
+  if (group === undefined) return <p className="py-6 text-[14px] text-fg-4">{t('detailLoading')}</p>;
   if (group === null)
     return (
       <div className="glass flex flex-col gap-3 rounded-card px-4 py-5">
-        <p className="text-[14px] text-fg-2">This group doesn’t exist or was removed.</p>
+        <p className="text-[14px] text-fg-2">{t('notExist')}</p>
         <Link href="/app/places" className="tap-link text-[13px] font-semibold text-green">
-          ‹ Back to Places
+          {t('backToPlaces')}
         </Link>
       </div>
     );
@@ -165,26 +167,26 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
   return (
     <>
       <Link href="/app/places" className="tap-link text-[13px] font-medium text-fg-3">
-        ‹ Places
+        {t('backPlaces')}
       </Link>
 
       <div className="glass flex flex-col gap-2 rounded-card px-4 py-4">
         <h1 className="text-h2">{group.name}</h1>
         <p className="text-[13px] text-fg-3">
-          {group.location_name} · {group.members_count} {group.members_count === 1 ? 'member' : 'members'}
+          {t('membersLine', { location: group.location_name, count: group.members_count })}
         </p>
         {group.description && <p className="text-[14px] leading-[1.5] text-fg-2">{group.description}</p>}
         <div className="mt-1 flex flex-wrap gap-1.5">
           {group.group_members.slice(0, 12).map((m) => (
             <span key={m.user_id} className="chip">
-              {m.users?.handle ? `@${m.users.handle}` : 'member'}
+              {m.users?.handle ? `@${m.users.handle}` : t('fallbackMember')}
             </span>
           ))}
         </div>
         <div className="mt-1 flex gap-2">
           {isMember ? (
             <button type="button" onClick={leave} disabled={busy} className="btn-secondary h-10 text-[13px]">
-              {busy ? '…' : 'Leave group'}
+              {busy ? '…' : t('leaveGroup')}
             </button>
           ) : (
             <button
@@ -193,7 +195,7 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
               disabled={busy}
               className="btn-primary-glow tap inline-flex h-10 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
             >
-              {busy ? '…' : 'Join group'}
+              {busy ? '…' : t('joinGroup')}
             </button>
           )}
         </div>
@@ -207,11 +209,11 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
       {isMember ? (
         <div className="glass flex flex-col overflow-hidden rounded-card">
           <div className="border-b border-line-1 px-4 py-3">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Group chat</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('chatHeading')}</p>
           </div>
           <div ref={scrollRef} className="flex h-[360px] flex-col gap-2.5 overflow-y-auto p-4">
             {messages.length === 0 ? (
-              <p className="m-auto text-[13px] text-fg-4">Say hello — start the conversation.</p>
+              <p className="m-auto text-[13px] text-fg-4">{t('emptyChat')}</p>
             ) : (
               messages.map((m) => {
                 const mine = m.sender_id === meId;
@@ -222,7 +224,7 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
                   >
                     {!mine && (
                       <span className="px-1 text-[11px] text-fg-4">
-                        {m.sender?.handle ? `@${m.sender.handle}` : 'member'}
+                        {m.sender?.handle ? `@${m.sender.handle}` : t('fallbackMember')}
                       </span>
                     )}
                     <span
@@ -247,7 +249,7 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
                 <>
                   {' '}
                   <Link href="/?signup=1" className="font-semibold text-green">
-                    Create your free account
+                    {t('createFreeAccount')}
                   </Link>
                 </>
               )}
@@ -259,8 +261,8 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && send()}
               maxLength={2000}
-              placeholder="Message the group…"
-              aria-label="Message the group"
+              placeholder={t('messagePlaceholder')}
+              aria-label={t('messageAria')}
               className="input h-[46px] min-w-0 flex-1 font-normal text-fg"
             />
             <button
@@ -269,13 +271,13 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
               disabled={sending || !draft.trim()}
               className="tap h-[46px] rounded-btn bg-fg px-[18px] text-[14px] font-semibold text-ink-950 disabled:opacity-50"
             >
-              Send
+              {t('send')}
             </button>
           </div>
         </div>
       ) : (
         <div className="glass rounded-card px-4 py-5 text-[13px] text-fg-4">
-          Join this group to open its chat.
+          {t('joinToChat')}
         </div>
       )}
     </>

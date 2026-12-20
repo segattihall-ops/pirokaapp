@@ -6,6 +6,7 @@ import type { PublicMeet } from '@/lib/meet/server';
 import { useFeatures } from '@/lib/billing/use-features';
 import { SafeMeetCard } from './safemeet-card';
 import { SafeMeetSheet } from './safemeet-sheet';
+import { useTranslations } from 'next-intl';
 
 /**
  * Sits under the chat header. Shows a "Start SafeMeet" row when nothing is running, the live card
@@ -19,6 +20,7 @@ export function SafeMeetBar({
   peerHandle: string | null;
 }) {
   const { hasFeature, loading: planLoading } = useFeatures();
+  const t = useTranslations('meet');
   const [meet, setMeet] = useState<PublicMeet | null | undefined>(undefined);
   const [open, setOpen] = useState(false);
 
@@ -53,8 +55,7 @@ export function SafeMeetBar({
         >
           <span>🛡️</span>
           <span>
-            Meeting up? <span className="font-semibold text-green">Start SafeMeet</span> — timed check-ins and
-            a link for someone you trust.
+            {t('bar.meetingQuestion')} <span className="font-semibold text-green">{t('bar.startSafeMeet')}</span> {t('bar.timedNote')}
           </span>
         </button>
       ) : (
@@ -64,8 +65,8 @@ export function SafeMeetBar({
         >
           <span>🛡️</span>
           <span>
-            SafeMeet is available on <span className="font-semibold text-green">πroka Paid</span>, upgrade to
-            enable timed check-ins.
+            {t('bar.paidPrefix')} <span className="font-semibold text-green">{t('bar.paidName')}</span>
+            {t('bar.paidSuffix')}
           </span>
         </Link>
       )}

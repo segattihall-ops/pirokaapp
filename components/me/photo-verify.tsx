@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type State = { photoVerified: boolean; hasPhoto: boolean; configured: boolean };
 
@@ -11,6 +12,7 @@ type State = { photoVerified: boolean; hasPhoto: boolean; configured: boolean };
  * workflow is configured for the environment, so it never shows a dead control.
  */
 export function PhotoVerify() {
+  const t = useTranslations('settings');
   const [state, setState] = useState<State | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -37,7 +39,7 @@ export function PhotoVerify() {
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.url) {
       setBusy(false);
-      return setErr(typeof j.error === 'string' ? j.error : 'Could not start the photo check.');
+      return setErr(typeof j.error === 'string' ? j.error : t('photoStartFail'));
     }
     window.location.href = j.url as string;
   };
@@ -45,21 +47,21 @@ export function PhotoVerify() {
   return (
     <div className="glass flex flex-col gap-2 rounded-card px-4 py-3">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Photo</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('photoHeading')}</p>
         {state.photoVerified && (
           <span className="rounded-chip bg-sel-fill px-2 py-0.5 text-[11px] font-semibold text-green">
-            Verified
+            {t('verifiedBadge')}
           </span>
         )}
       </div>
 
       {state.photoVerified ? (
         <p className="text-[13px] leading-[1.5] text-fg-2">
-          Your photos are verified. A photo badge shows on your profile.
+          {t('photoVerifiedBody')}
         </p>
       ) : (
         <p className="text-[13px] leading-[1.5] text-fg-4">
-          Take a quick live selfie to prove your photos are really you, and earn a trust badge.
+          {t('photoBody')}
         </p>
       )}
 
@@ -68,11 +70,11 @@ export function PhotoVerify() {
           href="/app/me/edit"
           className="btn-secondary mt-1 flex h-10 items-center justify-center text-[13px]"
         >
-          Add a profile photo first
+          {t('photoAddFirst')}
         </Link>
       ) : (
         <button type="button" onClick={start} disabled={busy} className="btn-secondary mt-1 h-10 text-[13px]">
-          {busy ? '…' : state.photoVerified ? 'Verify again' : 'Verify my photos'}
+          {busy ? '…' : state.photoVerified ? t('photoVerifyAgain') : t('photoVerifyMine')}
         </button>
       )}
 

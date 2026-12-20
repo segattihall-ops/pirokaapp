@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface Share {
   owner_id: string;
@@ -9,6 +10,7 @@ interface Share {
 }
 
 export function HealthShare() {
+  const t = useTranslations('health');
   const [owned, setOwned] = useState<Share[]>([]);
   const [granteeId, setGranteeId] = useState('');
   const [loading, setLoading] = useState(false);
@@ -33,7 +35,7 @@ export function HealthShare() {
 
   const handleShare = async () => {
     if (!granteeId) {
-      setError('Please enter a user ID');
+      setError(t('share.enterUserId'));
       return;
     }
 
@@ -50,11 +52,11 @@ export function HealthShare() {
 
       if (!res.ok) {
         const data = await res.json();
-        setError(data.error || 'Failed to share');
+        setError(data.error || t('share.failed'));
         return;
       }
 
-      setSuccess(`Shared with user`);
+      setSuccess(t('share.shared'));
       setGranteeId('');
 
       // Refresh shares
@@ -64,7 +66,7 @@ export function HealthShare() {
         setOwned(data.owned || []);
       }
     } catch (err) {
-      setError('Failed to share. Try again.');
+      setError(t('share.failedRetry'));
       console.error(err);
     } finally {
       setLoading(false);
@@ -72,7 +74,7 @@ export function HealthShare() {
   };
 
   const handleUnshare = async (id: string) => {
-    if (!confirm('Stop sharing with this user?')) return;
+    if (!confirm(t('share.stopSharingConfirm'))) return;
 
     try {
       const res = await fetch(`/api/health/share/${id}`, { method: 'DELETE' });
@@ -86,12 +88,12 @@ export function HealthShare() {
 
   return (
     <div className="glass space-y-4 rounded-lg p-4">
-      <h3 className="text-[14px] font-semibold text-fg">Share Health Status</h3>
+      <h3 className="text-[14px] font-semibold text-fg">{t('share.heading')}</h3>
 
       <div className="space-y-3">
         <input
           type="text"
-          placeholder="User ID to share with"
+          placeholder={t('share.userIdPlaceholder')}
           value={granteeId}
           onChange={e => setGranteeId(e.target.value)}
           className="w-full rounded-lg border border-line-2 bg-white/5 px-3 py-2 text-[13px] text-white placeholder-fg-4 focus:border-green focus:outline-none"
@@ -105,31 +107,28 @@ export function HealthShare() {
           disabled={!granteeId || loading}
           className="w-full rounded-lg bg-green py-2 font-medium text-ink-950 disabled:opacity-50"
         >
-          {loading ? 'Sharing...' : 'Share'}
+          {loading ? t('share.sharing') : t('share.shareAction')}
         </button>
       </div>
 
       {owned.length > 0 && (
         <div className="space-y-2 border-t border-line-1 pt-4">
-          <p className="text-[12px] font-medium text-fg-2">Shared with ({owned.length})</p>
+          <p className="text-[12px] font-medium text-fg-2">{t('share.sharedWith', { count: owned.length })}</p>
           {owned.map(share => (
             <div key={share.grantee_id} className="flex items-center justify-between rounded bg-white/5 p-2">
-              <p className="text-[12px] text-fg-3">User: {share.grantee_id.slice(0, 8)}...</p>
+              <p className="text-[12px] text-fg-3">{t('share.userLabel', { id: share.grantee_id.slice(0, 8) })}</p>
               <button
                 onClick={() => handleUnshare(share.grantee_id)}
                 className="text-[11px] text-fg-4 hover:text-red-400"
               >
-                Remove
+                {t('share.remove')}
               </button>
             </div>
           ))}
         </div>
       )}
 
-      <p className="text-[11px] text-fg-4">
-        Only verified health status is shared. Recipients can see your test dates and prevention methods, but never personal
-        details.
-      </p>
+      <p className="text-[11px] text-fg-4">{t('share.note')}</p>
     </div>
   );
 }

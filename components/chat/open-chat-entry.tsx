@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getPosition } from '@/lib/geo/client';
 import { FALLBACK_CITY, nearestLaunchCity, type LaunchCity } from '@/lib/geo/cities';
+import { useTranslations } from 'next-intl';
 
 /**
  * The pinned open chat entry at the top of the Chats tab (owner ruling,
@@ -12,6 +13,7 @@ import { FALLBACK_CITY, nearestLaunchCity, type LaunchCity } from '@/lib/geo/cit
  * members can post, and the card says exactly that before anyone taps in.
  */
 export function OpenChatEntryCard() {
+  const t = useTranslations('chats');
   const [city, setCity] = useState<LaunchCity>(FALLBACK_CITY);
 
   useEffect(() => {
@@ -30,20 +32,20 @@ export function OpenChatEntryCard() {
     <Link
       href="/app/open-chat"
       className="glass tap flex items-center gap-3 rounded-card px-4 py-3.5"
-      aria-label={`Open the ${city.name} open chat`}
+      aria-label={t('openEntry.ariaLabel', { city: city.name })}
     >
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(1,251,157,0.45)] bg-ink-800 text-[17px] font-bold text-green shadow-[0_0_10px_rgba(1,251,157,0.22)]">
         π
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="text-[15px] font-semibold text-fg">{city.name} open chat</span>
+          <span className="text-[15px] font-semibold text-fg">{t('openEntry.title', { city: city.name })}</span>
           <span className="pill-glass px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-green">
-            Open to read
+            {t('openEntry.openToRead')}
           </span>
         </span>
         <span className="mt-0.5 block text-[12.5px] leading-snug text-fg-2">
-          Everyone in {city.name} can read along. Members can post.
+          {t('openEntry.body', { city: city.name })}
         </span>
       </span>
       <span aria-hidden className="shrink-0 text-[18px] leading-none text-fg-3">

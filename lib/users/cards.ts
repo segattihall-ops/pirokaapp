@@ -2,6 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from '@/lib/db/client';
 import { photoUrls } from '@/lib/upload/storage';
 import { pinPhotoKey, viewerSeesPhotos, type PhotoFacts } from '@/lib/profile/photo-access';
+import { activeAmbassadorIds } from '@/lib/ambassadors/flags';
 import { getSession } from '@/lib/auth/server';
 import type { Session } from '@/lib/auth/types';
 
@@ -10,6 +11,9 @@ export type UserCard = {
   handle: string | null;
   photo: string | null;
   verified: boolean;
+  /** Active ambassador honour (Dec 20, 2026): true only when the member's ambassadors
+   *  row is 'active'. Derived here from the table, never guessed by a client. */
+  isAmbassador: boolean;
   intent: string | null;
   intentEndsAt: string | null;
 };
@@ -27,7 +31,7 @@ export async function userCards(ids: string[], viewer?: Session | null): Promise
   const seesPhotos = viewerSeesPhotos(effectiveViewer);
 
   const now = new Date().toISOString();
-  const [{ data: users }, { data: photos }, { data: statuses }] = await Promise.all([
+  const [{ data: users }, { data: photos }, { data: statuses }, { data: ambassadorRows }] = await Promise.all([
     supabaseAdmin.from('users').select('id, handle, verified_at, deleted_at').in('id', unique),
     supabaseAdmin
       .from('photos')
@@ -38,7 +42,9 @@ export async function userCards(ids: string[], viewer?: Session | null): Promise
       .select('user_id, intent, ends_at')
       .in('user_id', unique)
       .gt('ends_at', now),
+    supabaseAdmin.from('ambassadors').select('user_id, status').in('user_id', unique),
   ]);
+  const ambassadorActive = activeAmbassadorIds(ambassadorRows ?? []);
   const photosOf = new Map<string, PhotoFacts[]>();
   for (const p of photos ?? []) {
     const list = photosOf.get(p.user_id) ?? [];
@@ -63,6 +69,7 @@ export async function userCards(ids: string[], viewer?: Session | null): Promise
       handle: u.handle ?? null,
       photo: pinKey ? (urlOf.get(pinKey) ?? null) : null,
       verified: Boolean(u.verified_at),
+      isAmbassador: ambassadorActive.has(u.id),
       intent: s?.intent ?? null,
       intentEndsAt: s?.ends_at ?? null,
     });

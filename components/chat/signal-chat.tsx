@@ -126,12 +126,17 @@ export function SignalChat({
   peerUserId,
   peerHandle,
   peerPhoto = null,
+  viewerAnonymous = false,
 }: {
   conversationId: string;
   userId: string;
   peerUserId: string;
   peerHandle: string | null;
   peerPhoto?: string | null;
+  // Chat photos do not apply to anonymous sessions (owner order, Dec 20, 2026):
+  // an anonymous viewer gets no photo button, no recent photos strip, and a
+  // locked placeholder where a photo message sits. Text messaging is open.
+  viewerAnonymous?: boolean;
 }) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -371,7 +376,7 @@ export function SignalChat({
 
   /** Encrypt the photo on-device, upload only the ciphertext blob, then send its descriptor. */
   const sendPhoto = async (file: File) => {
-    if (photoBusy || sending) return;
+    if (viewerAnonymous || photoBusy || sending) return;
     if (peerReady === false) {
       // The waiting state above the composer explains; a picked file is not queued.
       setError('');
@@ -461,7 +466,7 @@ export function SignalChat({
 
       <MeetPropose conversationId={conversationId} meId={userId} peerHandle={peerHandle} />
 
-      {chatPhotos.length > 0 && (
+      {!viewerAnonymous && chatPhotos.length > 0 && (
         <section aria-label="Photos in this chat" className="border-b border-line-1 px-3 py-2 sm:px-4">
           <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">
             Photos in this chat
@@ -516,7 +521,16 @@ export function SignalChat({
               } ${m.failed ? 'opacity-60' : ''}`}
             >
               {m.photo ? (
-                <PhotoBubble conversationId={conversationId} descriptor={m.photo} blurred={!m.mine && !bothPosted} />
+                viewerAnonymous ? (
+                  <p className="flex items-center gap-1.5 text-[13px]">
+                    <span className="shrink-0">
+                      <LockIcon size={13} />
+                    </span>
+                    Photos are not shown on anonymous visits.
+                  </p>
+                ) : (
+                  <PhotoBubble conversationId={conversationId} descriptor={m.photo} blurred={!m.mine && !bothPosted} />
+                )
               ) : (
                 <p className="whitespace-pre-wrap break-words">
                   {m.text ?? (m.failed ? 'Could not decrypt this message' : 'Sent from another device')}
@@ -554,31 +568,35 @@ export function SignalChat({
         }}
         className="flex gap-2 border-t border-line-1 px-3 py-2.5 sm:px-4"
       >
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          aria-hidden="true"
-          tabIndex={-1}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) void sendPhoto(f);
-          }}
-        />
-        <button
-          type="button"
-          aria-label="Send a photo"
-          disabled={sending || photoBusy}
-          onClick={() => fileRef.current?.click()}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg-3 transition-colors hover:text-fg disabled:opacity-50"
-        >
-          {photoBusy ? (
-            <span aria-hidden="true">…</span>
-          ) : (
-            <ImageIcon size={20} />
-          )}
-        </button>
+        {!viewerAnonymous && (
+          <>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              aria-hidden="true"
+              tabIndex={-1}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void sendPhoto(f);
+              }}
+            />
+            <button
+              type="button"
+              aria-label="Send a photo"
+              disabled={sending || photoBusy}
+              onClick={() => fileRef.current?.click()}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg-3 transition-colors hover:text-fg disabled:opacity-50"
+            >
+              {photoBusy ? (
+                <span aria-hidden="true">…</span>
+              ) : (
+                <ImageIcon size={20} />
+              )}
+            </button>
+          </>
+        )}
         <input
           value={input}
           onChange={(e) => onType(e.target.value)}

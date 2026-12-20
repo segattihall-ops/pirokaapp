@@ -171,6 +171,7 @@ export function demoWorld(center: { lat: number; lon: number }): DemoWorld {
       activity: Math.random() < 0.6 ? 'active' : Math.random() < 0.6 ? 'recent' : 'today',
       photo: null,
       verified: Math.random() < 0.5,
+      isAmbassador: false,
       plan: Math.random() < 0.3 ? 'premium' : 'free',
       attrs: {
         gender: [gender],

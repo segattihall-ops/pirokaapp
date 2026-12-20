@@ -1,80 +1,88 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 
-type Lang = 'pt' | 'en';
 type Msg = { me: boolean; text: string };
 
-// Copy from the prototype. The app has no assistant backend, so Ana's first reply is the honest auto-acknowledgement
-// a human team would send; it never pretends a person has already read the message.
-const REPLY: Record<
-  Lang,
-  {
-    hi: string;
-    ack: string;
-    tag: string;
-    ph: string;
-    send: string;
-    status: string;
-    cta: string;
-    topics: string[];
-  }
-> = {
-  en: {
-    hi: 'Hi, I’m Ana, πroka’s guided helper. Tell me what’s going on and I’ll point you the right way.',
-    ack: 'Thanks. For anything that needs a person — safety, your account, or a removal — send it through Report content below so it reaches our Trust & Safety team. If anyone is in immediate danger, contact local emergency services first.',
-    tag: 'Answers common questions · routes anything urgent to a person',
-    ph: 'Write to Ana…',
-    send: 'Send',
-    status: 'Guided help',
-    cta: 'Reach a person → Report content',
-    topics: ['My account was hacked', 'Someone is harassing me', 'I was banned', 'Billing question'],
-  },
-  pt: {
-    hi: 'Oi, eu sou a Ana, a ajudante guiada do πroka. Conta o que está acontecendo que eu te direciono.',
-    ack: 'Obrigada. Para qualquer coisa que precise de uma pessoa — segurança, sua conta ou uma remoção — envie por Denunciar conteúdo abaixo, assim chega à nossa equipe de Confiança e Segurança. Se alguém estiver em perigo imediato, ligue primeiro para a emergência.',
-    tag: 'Responde dúvidas comuns · encaminha o urgente para uma pessoa',
-    ph: 'Escreva para a Ana…',
-    send: 'Enviar',
-    status: 'Ajuda guiada',
-    cta: 'Falar com uma pessoa → Denunciar conteúdo',
-    topics: ['Minha conta foi invadida', 'Estou sendo assediado(a)', 'Fui banido(a)', 'Dúvida de pagamento'],
-  },
-};
+const LANGS = [
+  { code: 'en', label: 'English', api: 'EN' },
+  { code: 'pt-BR', label: 'Português', api: 'PT' },
+  { code: 'es', label: 'Español', api: 'ES' },
+] as const;
 
+/**
+ * Ana, the guided support helper. Her copy comes from the `support` catalog in the member's
+ * chosen language, and the language toggle on this page drives the same global setting as the
+ * Settings selector (the `piroka_locale` cookie plus the profile mirror), so the whole screen,
+ * chips included, always speaks one language. The app has no assistant backend, so Ana's reply
+ * is the honest auto acknowledgement a human team would send; it never pretends a person has
+ * already read the message.
+ */
 export function SupportChat() {
-  const [lang, setLang] = useState<Lang>('pt');
-  const [msgs, setMsgs] = useState<Msg[]>([{ me: false, text: REPLY.pt.hi }]);
+  const locale = useLocale();
+  const t = useTranslations('support');
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  const [msgs, setMsgs] = useState<Msg[]>([{ me: false, text: t('greeting') }]);
   const [draft, setDraft] = useState('');
   const [typing, setTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const openedRef = useRef(false);
-  const L = REPLY[lang];
+  const greetedLocaleRef = useRef(locale);
+
+  const topics = [t('topics.hacked'), t('topics.harassing'), t('topics.banned'), t('topics.billing')];
 
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [msgs, typing]);
 
+  // A language switch re-renders this screen from the catalog. Until the member has written
+  // anything, the lone greeting follows the new language; after that the history stays as it
+  // was written, like a real conversation, and new replies arrive in the new language.
+  useEffect(() => {
+    if (greetedLocaleRef.current !== locale) {
+      greetedLocaleRef.current = locale;
+      if (!openedRef.current) setMsgs([{ me: false, text: t('greeting') }]);
+    }
+  }, [locale, t]);
+
+  const changeLanguage = (code: string) => {
+    if (code === locale) return;
+    try {
+      document.cookie = `piroka_locale=${code}; path=/; max-age=31536000; samesite=lax`;
+    } catch {}
+    fetch('/api/me/language', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language: code }),
+    }).catch(() => {});
+    startTransition(() => router.refresh());
+  };
+
   const say = (text: string) => {
-    const t = text.trim();
-    if (!t || typing) return;
-    setMsgs((m) => [...m, { me: true, text: t }]);
+    const trimmed = text.trim();
+    if (!trimmed || typing) return;
+    setMsgs((m) => [...m, { me: true, text: trimmed }]);
     setDraft('');
     setTyping(true);
     // Open one real support ticket for the conversation so the team can follow up (fire-and-forget).
     if (!openedRef.current) {
       openedRef.current = true;
+      const apiLang = LANGS.find((l) => l.code === locale)?.api ?? 'EN';
       void fetch('/api/support', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic: t.slice(0, 120), body: t, lang: lang.toUpperCase() }),
+        body: JSON.stringify({ topic: trimmed.slice(0, 120), body: trimmed, lang: apiLang }),
       }).catch(() => {});
     }
+    const ack = t('ack');
     setTimeout(() => {
       setTyping(false);
-      setMsgs((m) => [...m, { me: false, text: L.ack }]);
+      setMsgs((m) => [...m, { me: false, text: ack }]);
     }, 1200);
   };
 
@@ -82,33 +90,33 @@ export function SupportChat() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <span className="flex flex-col gap-1">
-          <h1 className="text-h1">Support</h1>
-          <span className="text-[14px] text-fg-3">{L.tag}</span>
+          <h1 className="text-h1">{t('title')}</h1>
+          <span className="text-[14px] text-fg-3">{t('tag')}</span>
         </span>
-        <div className="flex gap-1 rounded-input bg-ink-800 p-1" role="tablist" aria-label="Language">
-          {(['pt', 'en'] as Lang[]).map((k) => (
+        <div className="flex gap-1 rounded-input bg-ink-800 p-1" role="tablist" aria-label={t('languageLabel')}>
+          {LANGS.map((lang) => (
             <button
-              key={k}
+              key={lang.code}
               type="button"
               role="tab"
-              aria-selected={lang === k}
-              onClick={() => setLang(k)}
-              className={`h-8 rounded-input px-3 text-[12px] font-semibold text-fg ${lang === k ? 'bg-ink-750' : ''}`}
+              aria-selected={locale === lang.code}
+              onClick={() => changeLanguage(lang.code)}
+              className={`h-8 rounded-input px-3 text-[12px] font-semibold text-fg ${locale === lang.code ? 'bg-ink-750' : ''}`}
             >
-              {k === 'pt' ? 'Português' : 'English'}
+              {lang.label}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="flex flex-col overflow-hidden rounded-card border border-line-1 bg-ink-900">
+      <div className="glass flex flex-col overflow-hidden rounded-card">
         <div className="flex items-center gap-3 border-b border-line-1 px-4 py-3.5">
           <span className="flex h-[38px] w-[38px] items-center justify-center rounded-chip border border-sel-border bg-ink-750 text-[14px] font-bold text-green">
             A
           </span>
           <span className="flex flex-col gap-0.5">
-            <span className="text-[14px] font-semibold">Ana · πroka Support</span>
-            <span className="text-[12px] text-fg-3">{L.status}</span>
+            <span className="text-[14px] font-semibold">{t('anaName')}</span>
+            <span className="text-[12px] text-fg-3">{t('status')}</span>
           </span>
         </div>
         <div
@@ -135,7 +143,7 @@ export function SupportChat() {
           {typing && (
             <div
               className="flex gap-1.5 self-start rounded-card rounded-bl-input bg-ink-800 p-3.5"
-              aria-label="Ana is typing"
+              aria-label={t('typing')}
             >
               {[0, 0.15, 0.3].map((d) => (
                 <span
@@ -148,9 +156,9 @@ export function SupportChat() {
           )}
         </div>
         <div className="flex flex-wrap gap-1.5 px-4 pb-2.5">
-          {L.topics.map((t) => (
-            <button key={t} type="button" onClick={() => say(t)} className="chip">
-              {t}
+          {topics.map((topic) => (
+            <button key={topic} type="button" onClick={() => say(topic)} className="chip">
+              {topic}
             </button>
           ))}
         </div>
@@ -159,8 +167,8 @@ export function SupportChat() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && say(draft)}
-            placeholder={L.ph}
-            aria-label={L.ph}
+            placeholder={t('placeholder')}
+            aria-label={t('placeholder')}
             className="h-[46px] min-w-0 flex-1 rounded-btn border border-line-2 bg-ink-800 px-3.5 text-[14px] text-fg outline-none placeholder:text-fg-4 focus:border-sel-border"
           />
           <button
@@ -168,7 +176,7 @@ export function SupportChat() {
             onClick={() => say(draft)}
             className="tap h-[46px] rounded-btn bg-fg px-[18px] text-[14px] font-semibold text-ink-950"
           >
-            {L.send}
+            {t('send')}
           </button>
         </div>
       </div>
@@ -176,12 +184,9 @@ export function SupportChat() {
         href="/help/report"
         className="tap-link flex items-center gap-1.5 text-[13px] font-medium text-green"
       >
-        {L.cta}
+        {t('cta')}
       </Link>
-      <span className="text-[12px] text-fg-4">
-        Ana answers from πroka’s help articles. Messages here are not a live chat — anything that needs a
-        person goes through Report content, which reaches our team.
-      </span>
+      <span className="text-[12px] text-fg-4">{t('note')}</span>
     </>
   );
 }

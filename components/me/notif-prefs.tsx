@@ -1,16 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
-const ROWS: { key: string; label: string; hint: string }[] = [
-  { key: 'messages', label: 'Messages', hint: 'New encrypted messages' },
-  { key: 'match', label: 'Mutual interest', hint: 'When someone you liked likes you back' },
-  { key: 'arrival', label: 'Arrivals', hint: 'Favourites landing in your city' },
-  { key: 'status', label: 'Status', hint: 'Favourites going live nearby' },
-  { key: 'safety', label: 'Safety', hint: 'SafeMeet check-ins and alerts' },
-];
+const ROW_KEYS = ['messages', 'match', 'arrival', 'status', 'safety'] as const;
 
 export function NotifPrefs() {
+  const t = useTranslations('settings');
   const [prefs, setPrefs] = useState<Record<string, boolean> | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
 
@@ -37,8 +33,9 @@ export function NotifPrefs() {
 
   return (
     <div className="glass flex flex-col rounded-card px-4 py-2">
-      <p className="py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Notify me about</p>
-      {ROWS.map((row) => {
+      <p className="py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('notifHeading')}</p>
+      {ROW_KEYS.map((key) => {
+        const row = { key, label: t(`notif.${key}Label`), hint: t(`notif.${key}Hint`) };
         const on = prefs?.[row.key] !== false;
         return (
           <div key={row.key} className="flex items-center justify-between border-t border-line-1 py-3">

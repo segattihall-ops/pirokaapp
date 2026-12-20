@@ -21,6 +21,7 @@ export default async function ConversationPage({ params }: { params: { conversat
       peerUserId={peerId}
       peerHandle={peer.handle}
       peerPhoto={peer.photo}
+      viewerAnonymous={session.provider === 'anonymous'}
     />
   );
 }

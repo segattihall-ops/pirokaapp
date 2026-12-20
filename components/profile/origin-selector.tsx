@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { COUNTRIES } from '@/lib/countries';
+import { useTranslations } from 'next-intl';
 
 interface OriginSelectorProps {
   initialOrigin?: string;
@@ -9,6 +10,7 @@ interface OriginSelectorProps {
 }
 
 export function OriginSelector({ initialOrigin, onUpdate }: OriginSelectorProps) {
+  const t = useTranslations('edit');
   const [selected, setSelected] = useState<string | null>(initialOrigin || null);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -71,7 +73,7 @@ export function OriginSelector({ initialOrigin, onUpdate }: OriginSelectorProps)
 
   return (
     <div className="space-y-2">
-      <label className="text-[12px] font-semibold text-fg-2">Origin (Optional)</label>
+      <label className="text-[12px] font-semibold text-fg-2">{t('originLabel')}</label>
 
       <div className="relative">
         <button
@@ -79,7 +81,7 @@ export function OriginSelector({ initialOrigin, onUpdate }: OriginSelectorProps)
           disabled={loading}
           className="w-full rounded-lg border border-line-2 bg-white/5 px-3 py-2 text-left text-[13px] text-fg hover:border-line-1 disabled:opacity-50"
         >
-          {selectedCountry ? `${selectedCountry.flag} ${selectedCountry.name}` : 'Select a country...'}
+          {selectedCountry ? `${selectedCountry.flag} ${selectedCountry.name}` : t('originSelect')}
         </button>
 
         {open && (
@@ -109,7 +111,7 @@ export function OriginSelector({ initialOrigin, onUpdate }: OriginSelectorProps)
           disabled={loading}
           className="text-[11px] text-fg-4 hover:text-fg-3 disabled:opacity-50"
         >
-          Clear selection
+          {t('originClear')}
         </button>
       )}
     </div>

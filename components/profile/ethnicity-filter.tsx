@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface EthnicityFilterProps {
   initialEthnicity?: string[];
@@ -14,6 +15,8 @@ const ETHNICITIES = [
 ];
 
 export function EthnicityFilter({ initialEthnicity = [], onUpdate }: EthnicityFilterProps) {
+  const t = useTranslations('edit');
+  const tp = useTranslations('profile');
   const [selected, setSelected] = useState<string[]>(initialEthnicity);
   const [loading, setLoading] = useState(false);
 
@@ -50,7 +53,7 @@ export function EthnicityFilter({ initialEthnicity = [], onUpdate }: EthnicityFi
   return (
     <div className="flex flex-col gap-2">
       <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">
-        Ethnicity <span className="font-normal normal-case tracking-normal text-fg-4">(optional)</span>
+        {tp('ethnicity')} <span className="font-normal normal-case tracking-normal text-fg-4">{t('optionalParen')}</span>
       </label>
       <div className="grid grid-cols-2 gap-1.5">
         {ETHNICITIES.map((eth) => {

@@ -5,9 +5,11 @@ import { distanceLabel, intentMeta, timeLeft } from '@/lib/geo/client';
 import { POSITION_LABEL } from './filters';
 import { flagUrl } from './place-pins';
 import { Sheet } from './status-sheet';
+import { useTranslations } from 'next-intl';
 
 /** Profile view for a simulated (demo) person — there is no backend row to fetch, so it renders the demo data. */
 export function DemoProfileSheet({ person, onClose }: { person: NearbyPerson; onClose: () => void }) {
+  const t = useTranslations('sheet');
   const meta = intentMeta(person.intent);
   const a = person.attrs;
   const tags = [
@@ -26,7 +28,7 @@ export function DemoProfileSheet({ person, onClose }: { person: NearbyPerson; on
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h2 className="truncate text-[20px] font-semibold tracking-[-0.02em]">
-              {person.handle ? `@${person.handle}` : 'Anonymous'}
+              {person.handle ? `@${person.handle}` : t('profile.anonymous')}
             </h2>
             {person.verified && <span className="text-[12px] font-bold text-green">✓</span>}
             {a.origin && (
@@ -58,9 +60,9 @@ export function DemoProfileSheet({ person, onClose }: { person: NearbyPerson; on
         </div>
       )}
       <p className="rounded-input border border-line-2 bg-white/[0.03] px-3 py-2.5 text-[12px] leading-relaxed text-fg-3">
-        Demo profile. Connect Supabase and add members to message, share albums and start Meet Mode for real.
+        {t('demo.note')}
       </p>
-      <p className="text-center text-[11px] text-fg-4">Messages are end-to-end encrypted.</p>
+      <p className="text-center text-[11px] text-fg-4">{t('profile.encryptedNote')}</p>
     </Sheet>
   );
 }

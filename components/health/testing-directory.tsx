@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
 /** Anonymous counter for the clinic's partner dashboard (no member data). Fire-and-forget. */
 function countPartnerTap(kind: 'call' | 'directions', siteId: string) {
@@ -31,6 +32,7 @@ interface TestingSite {
  * Part of sexual health features
  */
 export function TestingDirectory() {
+  const t = useTranslations('health');
   const [sites, setSites] = useState<TestingSite[]>([]);
   const [testType, setTestType] = useState<string>('all');
   const [loading, setLoading] = useState(false);
@@ -61,7 +63,7 @@ export function TestingDirectory() {
 
   return (
     <div className="glass flex flex-col gap-4 rounded-hero p-6">
-      <h2 className="text-[18px] font-bold text-white">Testing Sites</h2>
+      <h2 className="text-[18px] font-bold text-white">{t('directory.heading')}</h2>
 
       <div className="flex gap-2 overflow-x-auto">
         <button
@@ -70,7 +72,7 @@ export function TestingDirectory() {
             testType === 'all' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
-          All Tests
+          {t('directory.allTests')}
         </button>
         <button
           onClick={() => setTestType('STI')}
@@ -78,7 +80,7 @@ export function TestingDirectory() {
             testType === 'STI' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
-          STI Testing
+          {t('directory.stiTesting')}
         </button>
         <button
           onClick={() => setTestType('HIV')}
@@ -86,7 +88,7 @@ export function TestingDirectory() {
             testType === 'HIV' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
-          HIV Testing
+          {t('directory.hivTesting')}
         </button>
         <button
           onClick={() => setTestType('PrEP')}
@@ -99,9 +101,9 @@ export function TestingDirectory() {
       </div>
 
       {loading ? (
-        <div className="py-8 text-center text-fg-3">Loading sites...</div>
+<div className="py-8 text-center text-fg-3">{t('directory.loading')}</div>
       ) : filtered.length === 0 ? (
-        <div className="py-8 text-center text-fg-3">No testing sites found</div>
+        <div className="py-8 text-center text-fg-3">{t('directory.empty')}</div>
       ) : (
         <div className="max-h-[400px] space-y-3 overflow-y-auto">
           {filtered.map((site) => (
@@ -116,7 +118,7 @@ export function TestingDirectory() {
                   </p>
                   {site.notes && <p className="mt-1 text-[11px] text-fg-4">{site.notes}</p>}
                 </div>
-                {site.verified && <p className="text-[12px] font-semibold text-green">✓ Verified</p>}
+                {site.verified && <p className="text-[12px] font-semibold text-green">{t('directory.verified')}</p>}
               </div>
               <div className="mt-3 flex gap-2">
                 <a
@@ -124,7 +126,7 @@ export function TestingDirectory() {
                   onClick={() => countPartnerTap('call', site.id)}
                   className="flex-1 rounded bg-green py-2 text-center text-[12px] font-semibold text-ink-950"
                 >
-                  Call
+                  {t('directory.call')}
                 </a>
                 <a
                   href={`https://maps.google.com/?q=${encodeURIComponent(site.address)}`}
@@ -133,7 +135,7 @@ export function TestingDirectory() {
                   rel="noopener noreferrer"
                   className="flex-1 rounded bg-white/10 py-2 text-center text-[12px] font-semibold text-white"
                 >
-                  Directions
+                  {t('directory.directions')}
                 </a>
               </div>
             </div>

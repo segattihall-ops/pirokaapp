@@ -5,6 +5,7 @@ import { Sheet } from '@/components/map/status-sheet';
 import type { PlaceDetail } from '@/app/api/places/[id]/route';
 import type { PlaceChatMessage } from '@/app/api/places/[id]/chat/route';
 import { distanceLabel, timeLeft } from '@/lib/geo/client';
+import { useTranslations } from 'next-intl';
 import { Flame, KIND_LABEL, PlaceBadge, crowdWord, etaLabel, fmtHour } from './place-glyphs';
 
 const CHAT_POLL_MS = 30_000;
@@ -28,6 +29,7 @@ export function PlaceDetailSheet({
   onChanged?: () => void;
   busy: boolean;
 }) {
+  const t = useTranslations('placesScreen.detail');
   const [d, setD] = useState<PlaceDetail | null>(null);
   const [err, setErr] = useState('');
   const [msgs, setMsgs] = useState<PlaceChatMessage[] | null>(null);
@@ -42,9 +44,9 @@ export function PlaceDetailSheet({
 
   const load = useCallback(async () => {
     const r = await fetch(`/api/places/${placeId}`, { cache: 'no-store' }).catch(() => null);
-    if (!r) return setErr('Could not load this place');
+    if (!r) return setErr(t('couldNotLoad'));
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setErr(j.error ?? 'Could not load this place');
+    if (!r.ok) return setErr(j.error ?? t('couldNotLoad'));
     setD(j as PlaceDetail);
   }, [placeId]);
 
@@ -70,7 +72,7 @@ export function PlaceDetailSheet({
     if (!d) return;
     const r = await fetch(`/api/places/${placeId}/vote`, { method: d.myVote ? 'DELETE' : 'POST' });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setErr(j.error ?? 'Could not vote');
+    if (!r.ok) return setErr(j.error ?? t('couldNotVote'));
     setD({ ...d, votes: j.votes, popping: j.popping, myVote: j.mine });
     onChanged?.();
   };
@@ -87,7 +89,7 @@ export function PlaceDetailSheet({
     });
     setSending(false);
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setChatErr(j.error ?? 'Could not send');
+    if (!r.ok) return setChatErr(j.error ?? t('couldNotSend'));
     setText('');
     loadChat();
   };
@@ -108,7 +110,7 @@ export function PlaceDetailSheet({
     });
     setDescBusy(false);
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setDescErr(j.error ?? 'Could not save');
+    if (!r.ok) return setDescErr(j.error ?? t('couldNotSave'));
     setD({ ...d, description: j.description ?? null });
     setDescDraft(null);
     onChanged?.();
@@ -140,7 +142,7 @@ export function PlaceDetailSheet({
         </p>
       )}
       {!d ? (
-        <p className="text-[13px] text-fg-3">Loading…</p>
+        <p className="text-[13px] text-fg-3">{t('loading')}</p>
       ) : (
         <>
           <div className="flex items-start gap-3">
@@ -149,11 +151,11 @@ export function PlaceDetailSheet({
               <h2 className="flex items-center gap-1.5 text-[20px] font-semibold tracking-[-0.02em]">
                 <span className="truncate">{d.name}</span>
                 {d.verified ? (
-                  <span className="text-[12px] font-bold text-green" aria-label="Verified">
+                  <span className="text-[12px] font-bold text-green" aria-label={t('verified')}>
                     ✓
                   </span>
                 ) : (
-                  <span className="text-[10px] uppercase tracking-[0.1em] text-fg-4">suggested</span>
+                  <span className="text-[10px] uppercase tracking-[0.1em] text-fg-4">{t('suggested')}</span>
                 )}
               </h2>
               <p className="text-[12px] text-fg-3">
@@ -165,7 +167,7 @@ export function PlaceDetailSheet({
                 {crowdWord(d.here)}
                 {d.popping && (
                   <span className="ml-1.5 inline-flex items-center gap-1 text-danger">
-                    <Flame /> popping
+                    <Flame /> {t('popping')}
                   </span>
                 )}
               </p>
@@ -175,10 +177,10 @@ export function PlaceDetailSheet({
           <div className="grid grid-cols-4 gap-1.5">
             {(
               [
-                ['Here now', d.here],
-                ['On the way', d.onTheWay],
-                ['Visitors', d.visitors],
-                ['Peak', d.peakHour != null ? fmtHour(d.peakHour) : d.peakHint ?? '—'],
+                [t('hereNow'), d.here],
+                [t('onTheWayLabel'), d.onTheWay],
+                [t('visitors'), d.visitors],
+                [t('peak'), d.peakHour != null ? fmtHour(d.peakHour) : d.peakHint ?? '—'],
               ] as [string, number | string][]
             ).map(([label, v]) => (
               <div key={label} className="glass flex flex-col items-center rounded-input px-1 py-2 text-center">
@@ -190,13 +192,13 @@ export function PlaceDetailSheet({
 
           {(d.description || d.mine || d.createdBy) && (
             <section className="flex flex-col gap-1.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">About this place</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('about')}</p>
               {descDraft !== null && d.mine ? (
                 <>
                   <textarea
                     value={descDraft}
                     onChange={(e) => setDescDraft(e.target.value)}
-                    placeholder="What is this place, what should people know?"
+                    placeholder={t('descriptionPlaceholder')}
                     className="input min-h-20 py-2.5 text-[13px]"
                     maxLength={1000}
                     rows={3}
@@ -214,10 +216,10 @@ export function PlaceDetailSheet({
                       onClick={saveDescription}
                       className="chip chip-selected h-9 flex-1 justify-center"
                     >
-                      {descBusy ? 'Saving…' : 'Save description'}
+                      {descBusy ? t('saving') : t('saveDescription')}
                     </button>
                     <button type="button" onClick={() => setDescDraft(null)} className="chip h-9 flex-1 justify-center">
-                      Cancel
+                      {t('cancel')}
                     </button>
                   </div>
                 </>
@@ -226,20 +228,20 @@ export function PlaceDetailSheet({
                   {d.description ? (
                     <p className="whitespace-pre-wrap text-[13px] leading-snug text-fg-2">{d.description}</p>
                   ) : (
-                    <p className="text-[12px] text-fg-4">No description yet.</p>
+                    <p className="text-[12px] text-fg-4">{t('noDescription')}</p>
                   )}
                   <div className="flex gap-3 text-[12px]">
                     {d.mine && (
                       <button type="button" onClick={() => setDescDraft(d.description ?? '')} className="tap font-semibold text-green">
-                        {d.description ? 'Edit description' : 'Add a description'}
+                        {d.description ? t('editDescription') : t('addDescription')}
                       </button>
                     )}
                     {!d.mine && d.createdBy &&
                       (reported ? (
-                        <span className="text-fg-4">Reported, our team will take a look</span>
+                        <span className="text-fg-4">{t('reported')}</span>
                       ) : (
                         <button type="button" onClick={reportPlace} className="tap text-fg-4 underline underline-offset-2">
-                          Report this place
+                          {t('reportPlace')}
                         </button>
                       ))}
                   </div>
@@ -255,7 +257,7 @@ export function PlaceDetailSheet({
               onClick={() => (mine === 'here' ? refreshAfter(onLeave) : refreshAfter(onCheckin))}
               className={`chip h-11 flex-1 justify-center ${mine === 'here' ? 'chip-selected' : ''}`}
             >
-              {mine === 'here' ? `Here · ${timeLeft(d.my!.expiresAt)}` : 'Check in'}
+              {mine === 'here' ? t('hereWithTime', { time: timeLeft(d.my!.expiresAt) }) : t('checkIn')}
             </button>
             <button
               type="button"
@@ -263,7 +265,7 @@ export function PlaceDetailSheet({
               onClick={() => (mine === 'going' ? refreshAfter(onLeave) : onGoing())}
               className={`chip h-11 flex-1 justify-center ${mine === 'going' ? 'chip-selected' : ''}`}
             >
-              {mine === 'going' ? `Going · ${etaLabel(d.my!.etaAt)}` : "I'm going"}
+              {mine === 'going' ? t('goingWithEta', { eta: etaLabel(d.my!.etaAt) }) : t('imGoing')}
             </button>
           </div>
           {mine === 'here' && (
@@ -276,20 +278,20 @@ export function PlaceDetailSheet({
               }`}
             >
               <Flame size={14} />
-              {d.myVote ? 'You said it’s popping' : 'It’s popping!'}
+              {d.myVote ? t('youSaidPopping') : t('itsPopping')}
               <span className="text-fg-3">
-                · {d.votes}/5
+                {t('votesSuffix', { votes: d.votes })}
               </span>
             </button>
           )}
 
           <section className="flex flex-col gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Place chat · last 12 h</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('chatHeading')}</p>
             <div ref={listRef} className="flex max-h-56 flex-col gap-1.5 overflow-y-auto rounded-input bg-ink-950/60 p-2">
               {msgs === null ? (
-                <p className="text-[12px] text-fg-4">Loading…</p>
+                <p className="text-[12px] text-fg-4">{t('loading')}</p>
               ) : msgs.length === 0 ? (
-                <p className="text-[12px] text-fg-4">Nobody has said anything here yet.</p>
+                <p className="text-[12px] text-fg-4">{t('nobodySaid')}</p>
               ) : (
                 msgs.map((m) => (
                   <div key={m.id} className={`flex flex-col ${m.mine ? 'items-end' : 'items-start'}`}>
@@ -301,7 +303,7 @@ export function PlaceDetailSheet({
                       {m.body}
                     </span>
                     <span className="mt-0.5 text-[10px] text-fg-4">
-                      {m.mine ? 'You' : m.name} ·{' '}
+                      {m.mine ? t('you') : m.name} ·{' '}
                       {new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
                     </span>
                   </div>
@@ -319,14 +321,14 @@ export function PlaceDetailSheet({
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 maxLength={280}
-                placeholder="Say something to everyone here"
-                aria-label="Message"
+                placeholder={t('messagePlaceholder')}
+                aria-label={t('messageAria')}
                 className="input h-11 flex-1"
               />
               <button
                 type="submit"
                 disabled={sending || !text.trim()}
-                aria-label="Send"
+                aria-label={t('sendAria')}
                 className="btn-primary-glow tap flex h-11 w-11 shrink-0 items-center justify-center rounded-chip text-ink-950 disabled:opacity-40"
               >
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -339,7 +341,7 @@ export function PlaceDetailSheet({
                 {chatErr}
               </p>
             )}
-            <p className="text-[11px] text-fg-4">Moderated, not encrypted. Only counts are public, never who.</p>
+            <p className="text-[11px] text-fg-4">{t('chatNote')}</p>
           </section>
         </>
       )}

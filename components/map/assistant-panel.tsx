@@ -5,15 +5,11 @@ import { MAP_ICON_PATHS } from '@/lib/design/icon-paths';
 import type { NearbyPerson } from '@/app/api/nearby/route';
 import { distanceLabel, intentMeta } from '@/lib/geo/client';
 import { parseSmartQuery, type Filters } from './filters';
+import { useTranslations } from 'next-intl';
 
 type Msg = { bot?: boolean; me?: boolean; text: string; cards?: NearbyPerson[] };
 
-const SUGGESTIONS = [
-  'Who’s hosting near me?',
-  'Vers guys under a mile',
-  'Write me an opener',
-  'Is this area safe?',
-];
+const SUGGESTION_KEYS = ['suggestionHosting', 'suggestionVers', 'suggestionOpener', 'suggestionSafe'] as const;
 
 /**
  * The π assistant. It reads your words, sets the map filters (same on-device parser as the Filter sheet),
@@ -33,10 +29,11 @@ export function AssistantPanel({
   onOpenPerson: (id: string) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations('assistantPanel');
   const [msgs, setMsgs] = useState<Msg[]>([
     {
       bot: true,
-      text: 'Hi, I’m πroka. Tell me who you’re in the mood to meet, or ask me anything about the app or staying safe.',
+      text: t('greeting'),
     },
   ]);
   const [draft, setDraft] = useState('');
@@ -49,23 +46,23 @@ export function AssistantPanel({
   }, [msgs, busy]);
 
   const answer = (q: string): Msg => {
-    const t = q.toLowerCase();
-    if (/(drug|chems?|\bpnp\b|party ?n ?play|meth|\bghb\b|\btina\b|molly|coke)/.test(t)) {
+    const ql = q.toLowerCase();
+    if (/(drug|chems?|\bpnp\b|party ?n ?play|meth|\bghb\b|\btina\b|molly|coke)/.test(ql)) {
       return {
         bot: true,
-        text: 'I can’t help find, buy or arrange drugs. If you use, harm reduction matters: never use alone, don’t mix GHB with alcohol, test for fentanyl, carry naloxone, and PEP works within 72 hours. See Chemsex & party safety in ME, or call 911 in an emergency.',
+        text: t('drugsAnswer'),
       };
     }
-    if (/(opener|what.*say|message|text|first)/.test(t)) {
+    if (/(opener|what.*say|message|text|first)/.test(ql)) {
       return {
         bot: true,
-        text: 'Keep it specific and low-pressure. Try: “Hey — your profile caught my eye. You around tonight?” or react to one detail they shared. Lead with a question so it’s easy to reply.',
+        text: t('openerAnswer'),
       };
     }
-    if (/(safe|safety|risky|danger)/.test(t)) {
+    if (/(safe|safety|risky|danger)/.test(ql)) {
       return {
         bot: true,
-        text: 'Meet in public first, tell someone where you’re going, and use SafeMeet for timed check-ins and a trusted-contact link. Exact location only shares for 2 hours in Meet Mode. Quick exit is Esc twice.',
+        text: t('safetyAnswer'),
       };
     }
     const parsed = parseSmartQuery(q);
@@ -77,9 +74,7 @@ export function AssistantPanel({
     const lead = /^try/i.test(parsed.note) ? '' : `${parsed.note}. `;
     return {
       bot: true,
-      text: cards.length
-        ? `${lead}Here are the closest people available now:`
-        : `${lead}No one matches right now — try widening your filters.`,
+      text: cards.length ? `${lead}${t('closestLead')}` : `${lead}${t('noMatch')}`,
       cards,
     };
   };
@@ -99,7 +94,7 @@ export function AssistantPanel({
 
   return (
     <section
-      aria-label="πroka assistant"
+      aria-label={t('aria')}
       className="glass fixed inset-0 z-50 flex h-dvh w-full flex-col overflow-hidden rounded-none shadow-panel rail:inset-x-auto rail:bottom-4 rail:right-4 rail:top-auto rail:h-[min(560px,70dvh)] rail:w-[390px] rail:rounded-sheet"
     >
       <div className="flex items-center justify-between border-b border-line-1 px-4 py-3.5">
@@ -109,13 +104,13 @@ export function AssistantPanel({
           </span>
           <span className="flex flex-col">
             <span className="text-[14px] font-semibold">πroka</span>
-            <span className="text-[11px] text-green">{premium ? 'Knows your type · Online' : 'Online'}</span>
+            <span className="text-[11px] text-green">{premium ? t('knowsYourType') : t('online')}</span>
           </span>
         </span>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close assistant"
+          aria-label={t('close')}
           className="tap flex h-9 w-9 items-center justify-center rounded-full border border-line-2 text-fg-3 hover:text-fg"
         >
           ×
@@ -148,7 +143,7 @@ export function AssistantPanel({
                       style={{ background: meta?.color ?? '#666' }}
                     />
                     <span className="truncate">
-                      {c.handle ? `@${c.handle}` : 'Anonymous'} · {meta?.label ?? 'nearby'}
+                      {c.handle ? `@${c.handle}` : t('anonymous')} · {meta?.label ?? t('nearby')}
                     </span>
                   </span>
                   <span className="shrink-0 text-[12px] text-green">{distanceLabel(c.distanceM)}</span>
@@ -170,14 +165,14 @@ export function AssistantPanel({
         )}
         {msgs.length === 1 && !busy && (
           <div className="flex flex-wrap gap-1.5">
-            {SUGGESTIONS.map((s) => (
+            {SUGGESTION_KEYS.map((k) => (
               <button
-                key={s}
+                key={k}
                 type="button"
-                onClick={() => send(s)}
+                onClick={() => send(t(k))}
                 className="rounded-chip border border-line-2 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium hover:border-sel-border"
               >
-                {s}
+                {t(k)}
               </button>
             ))}
           </div>
@@ -188,11 +183,11 @@ export function AssistantPanel({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && send(draft)}
-          placeholder="Ask anything — who’s around, an opener, safety…"
-          aria-label="Message πroka"
+          placeholder={t('placeholder')}
+          aria-label={t('messageAria')}
           className="input h-11 min-w-0 flex-1 rounded-chip"
         />
-        <button type="button" aria-label="Send" onClick={() => send(draft)} disabled={!draft.trim() || busy} className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:opacity-50">
+        <button type="button" aria-label={t('send')} onClick={() => send(draft)} disabled={!draft.trim() || busy} className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:opacity-50">
           <span className="btn-primary-glow flex h-10 w-10 items-center justify-center rounded-full text-ink-950"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d={MAP_ICON_PATHS.sendArrow} /></svg></span>
         </button>
       </div>

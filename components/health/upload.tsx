@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 export function HealthUpload({ onSuccess }: { onSuccess?: () => void }) {
+  const t = useTranslations('health');
   const [file, setFile] = useState<File | null>(null);
   const [testType, setTestType] = useState<'hiv' | 'sti'>('hiv');
   const [testDate, setTestDate] = useState('');
@@ -19,7 +21,7 @@ export function HealthUpload({ onSuccess }: { onSuccess?: () => void }) {
 
   const handleUpload = async () => {
     if (!file || !testDate) {
-      setError('Please select a file and test date');
+      setError(t('upload.selectFileError'));
       return;
     }
 
@@ -43,7 +45,7 @@ export function HealthUpload({ onSuccess }: { onSuccess?: () => void }) {
 
         if (!res.ok) {
           const data = await res.json();
-          setError(data.error || 'Upload failed');
+          setError(data.error || t('upload.uploadFailed'));
           return;
         }
 
@@ -56,7 +58,7 @@ export function HealthUpload({ onSuccess }: { onSuccess?: () => void }) {
       };
       reader.readAsDataURL(file);
     } catch (err) {
-      setError('Upload failed. Please try again.');
+      setError(t('upload.uploadFailedRetry'));
       console.error(err);
     } finally {
       setLoading(false);
@@ -66,7 +68,7 @@ export function HealthUpload({ onSuccess }: { onSuccess?: () => void }) {
   if (verified) {
     return (
       <div className="rounded-lg border border-green/30 bg-green/10 p-4 text-center">
-        <p className="text-[13px] font-medium text-green">✓ Test result uploaded and verified</p>
+        <p className="text-[13px] font-medium text-green">{t('upload.verifiedMessage')}</p>
       </div>
     );
   }
@@ -74,19 +76,19 @@ export function HealthUpload({ onSuccess }: { onSuccess?: () => void }) {
   return (
     <div className="glass space-y-4 rounded-lg p-4">
       <div>
-        <label className="text-[12px] font-semibold text-fg-2">Test Type</label>
+        <label className="text-[12px] font-semibold text-fg-2">{t('upload.testType')}</label>
         <select
           value={testType}
           onChange={e => setTestType(e.target.value as 'hiv' | 'sti')}
           className="mt-2 w-full rounded-lg border border-line-2 bg-white/5 px-3 py-2 text-[13px] text-white focus:border-green focus:outline-none"
         >
-          <option value="hiv">HIV Test</option>
-          <option value="sti">STI Panel</option>
+          <option value="hiv">{t('upload.hivTest')}</option>
+          <option value="sti">{t('upload.stiPanel')}</option>
         </select>
       </div>
 
       <div>
-        <label className="text-[12px] font-semibold text-fg-2">Test Date</label>
+        <label className="text-[12px] font-semibold text-fg-2">{t('upload.testDate')}</label>
         <input
           type="date"
           value={testDate}
@@ -96,7 +98,7 @@ export function HealthUpload({ onSuccess }: { onSuccess?: () => void }) {
       </div>
 
       <div>
-        <label className="text-[12px] font-semibold text-fg-2">Test Result Photo</label>
+        <label className="text-[12px] font-semibold text-fg-2">{t('upload.resultPhoto')}</label>
         <input
           type="file"
           accept="image/*"
@@ -113,13 +115,10 @@ export function HealthUpload({ onSuccess }: { onSuccess?: () => void }) {
         disabled={!file || !testDate || loading}
         className="w-full rounded-lg bg-green py-2 font-medium text-ink-950 disabled:opacity-50"
       >
-        {loading ? 'Verifying...' : 'Upload & Verify'}
+        {loading ? t('upload.verifying') : t('upload.uploadVerify')}
       </button>
 
-      <p className="text-[11px] text-fg-4">
-        Your test photo will be analyzed securely. We never store the image — only the verified result. Low-confidence results
-        go to our review team.
-      </p>
+      <p className="text-[11px] text-fg-4">{t('upload.note')}</p>
     </div>
   );
 }

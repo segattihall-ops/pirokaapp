@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BILLING_UNAVAILABLE_COPY, billingOff, paypalButtonsAllowed } from '@/lib/billing/checkout-ui';
 import { planLabel } from '@/lib/billing/plans';
+import { useTranslations } from 'next-intl';
 
 type Status = {
   configured: boolean;
@@ -18,14 +19,7 @@ const CLIENT_ID = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID ?? '';
 // NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID env slot; there is no second tier to pick from.
 const PAID_PLAN_ID = process.env.NEXT_PUBLIC_PAYPAL_PLAN_PLUS_ID ?? '';
 
-const PAID_FEATURES = [
-  'Everything πroka offers',
-  'Album up to 5 photos',
-  'Advanced filters',
-  'Travel mode',
-  'πroka Pulse intelligence',
-  'Priority support',
-];
+const PAID_FEATURE_KEYS = ['featureEverything', 'featureAlbum', 'featureFilters', 'featureTravel', 'featurePulse', 'featureSupport'] as const;
 
 declare global {
   interface Window {
@@ -49,6 +43,7 @@ function loadPayPalSdk() {
 }
 
 export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode?: 'full' | 'checkout' }) {
+  const t = useTranslations('plan');
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string>('');
@@ -91,13 +86,13 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
               body: JSON.stringify({ subscriptionId: data.subscriptionID }),
             });
             const j = await r.json().catch(() => ({}));
-            setMsg(r.ok ? "You're on πroka Paid. Thank you!" : (j.error ?? 'Could not confirm subscription.'));
+            setMsg(r.ok ? t('paypalSubscribed') : (j.error ?? t('paypalConfirmFail')));
             setBusy(false);
             refresh();
           },
           onError: (e: unknown) => {
             console.error(e);
-            setMsg('PayPal could not start the subscription.');
+            setMsg(t('paypalStartFail'));
           },
         });
         rendered.current.render(buttonsRef.current);
@@ -109,11 +104,11 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
   }, [showButtons, subscribed, userId]);
 
   const cancel = async () => {
-    if (!confirm('Cancel your subscription? You keep access until the end of the billing period.')) return;
+    if (!confirm(t('paypalCancelConfirm'))) return;
     setBusy(true);
     const r = await fetch('/api/billing/cancel', { method: 'POST' });
     const j = await r.json().catch(() => ({}));
-    setMsg(r.ok ? 'Subscription cancelled.' : (j.error ?? 'Could not cancel.'));
+    setMsg(r.ok ? t('paypalCancelled') : (j.error ?? t('paypalCancelFail')));
     setBusy(false);
     refresh();
   };
@@ -123,7 +118,7 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
       <div className="flex flex-col gap-3">
         {!subscribed &&
           (status === null ? (
-            <p className="text-[13px] text-fg-3">Loading…</p>
+            <p className="text-[13px] text-fg-3">{t('loading')}</p>
           ) : paymentsClosed ? (
             <p className="rounded-input border border-dashed border-line-2 px-3.5 py-3 text-[13px] text-fg-3">
               {BILLING_UNAVAILABLE_COPY}
@@ -132,15 +127,15 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
             <>
               <div className="rounded-card border-2 border-sel-border bg-sel-fill p-4 text-left">
                 <div className="text-[15px] font-bold text-white">πroka Paid</div>
-                <div className="mt-1 text-[20px] font-bold text-green">$12.99/mo</div>
+                <div className="mt-1 text-[20px] font-bold text-green">{t('pricePerMonth', { price: '$12.99' })}</div>
                 <p className="mt-1 text-[12px] text-fg-3">
-                  One single price for everyone. New subscribers start with 1 week free.
+                  {t('singlePriceNote')}
                 </p>
               </div>
               {showButtons ? (
                 <div ref={buttonsRef} className="min-h-[48px]" />
               ) : (
-                <p className="text-[13px] text-fg-3">Billing is not configured yet.</p>
+                <p className="text-[13px] text-fg-3">{t('billingNotConfigured')}</p>
               )}
             </>
           ))}
@@ -157,20 +152,20 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
     <div className="flex flex-col gap-5 rounded-hero border border-line-1 bg-ink-900 p-5 sm:p-6">
       {status?.allAccess && (
         <div className="rounded-card border border-sel-border bg-sel-fill px-4 py-3">
-          <p className="text-[14px] font-semibold text-green">All features unlocked</p>
+          <p className="text-[14px] font-semibold text-green">{t('allAccessHeading')}</p>
           <p className="mt-0.5 text-[13px] text-fg-2">
-            Everyone gets every feature free
+            {t('allAccessBody')}
             {status.allAccessUntil
-              ? ` until ${new Date(status.allAccessUntil).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`
-              : ' right now'}
-            {paymentsClosed ? '.' : '. Subscribe any time to keep them later.'}
+              ? ` ${t('allAccessUntil', { date: new Date(status.allAccessUntil).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) })}`
+              : ` ${t('allAccessNow')}`}
+            {paymentsClosed ? '.' : ` ${t('allAccessSubscribe')}`}
           </p>
         </div>
       )}
 
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-[18px] font-bold text-white">Your plan</h2>
+          <h2 className="text-[18px] font-bold text-white">{t('yourPlan')}</h2>
           <p className="text-[13px] text-fg-3">
             {status ? (
               subscribed ? (
@@ -179,23 +174,23 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
                   {status.status ? ` · ${status.status.toLowerCase().replace('_', ' ')}` : ''}
                 </>
               ) : (
-                'Free'
+                t('free')
               )
             ) : (
-              'Loading…'
+              t('loading')
             )}
           </p>
         </div>
         {subscribed && (
           <button type="button" onClick={cancel} disabled={busy} className="btn-secondary h-10 text-[13px]">
-            Cancel
+            {t('cancel')}
           </button>
         )}
       </div>
 
       {!subscribed &&
         (status === null ? (
-          <p className="text-[13px] text-fg-3">Loading…</p>
+          <p className="text-[13px] text-fg-3">{t('loading')}</p>
         ) : paymentsClosed ? (
           <p className="rounded-input border border-dashed border-line-2 px-3.5 py-3 text-[13px] text-fg-3">
             {BILLING_UNAVAILABLE_COPY}
@@ -204,13 +199,13 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
           <>
             <div className="rounded-card border-2 border-green bg-white/[0.08] p-4 text-left">
               <div className="text-[15px] font-bold text-white">πroka Paid</div>
-              <div className="mt-1 text-[20px] font-bold text-green">$12.99/mo</div>
+              <div className="mt-1 text-[20px] font-bold text-green">{t('pricePerMonth', { price: '$12.99' })}</div>
               <p className="mt-1 text-[12px] text-fg-3">
-                One single price for everyone. New subscribers start with 1 week free.
+                {t('singlePriceNote')}
               </p>
               <ul className="mt-3 space-y-1 text-[12px] text-fg-3">
-                {PAID_FEATURES.map((f) => (
-                  <li key={f}>✓ {f}</li>
+                {PAID_FEATURE_KEYS.map((k) => (
+                  <li key={k}>✓ {t(`paid.${k}`)}</li>
                 ))}
               </ul>
             </div>
@@ -219,8 +214,7 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
               <div ref={buttonsRef} className="min-h-[48px]" />
             ) : (
               <p className="rounded-input border border-dashed border-line-2 px-3.5 py-3 text-[13px] text-fg-3">
-                Billing is not configured yet. Set <code>NEXT_PUBLIC_PAYPAL_CLIENT_ID</code> and the paid plan
-                ID.
+                {t('billingNotConfiguredDetail')}
               </p>
             )}
           </>

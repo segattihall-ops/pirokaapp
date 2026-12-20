@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { PublicMeet } from '@/lib/meet/server';
 import { SafeMeetCard } from './safemeet-card';
+import { useTranslations } from 'next-intl';
 
 /** On Me: the running SafeMeet, if any, so check-ins are one tap away from anywhere. */
 export function SafeMeetMe() {
+  const t = useTranslations('settings');
   const [meet, setMeet] = useState<PublicMeet | null>(null);
   useEffect(() => {
     fetch('/api/meet', { cache: 'no-store' })
@@ -20,7 +22,7 @@ export function SafeMeetMe() {
       <SafeMeetCard meet={meet} onChange={setMeet} />
       {meet.conversationId && (
         <Link href={`/app/chats/${meet.conversationId}`} className="tap-link self-end text-[12px] font-semibold text-green">
-          Open the chat ›
+          {t('safemeetOpenChat')}
         </Link>
       )}
     </div>

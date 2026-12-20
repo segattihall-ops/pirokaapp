@@ -39,3 +39,13 @@ export function anonymousGroupRefusal(session: Session): NextResponse | null {
     ? NextResponse.json({ error: GROUPS_REGISTER_ERROR }, { status: 403 })
     : null;
 }
+
+/**
+ * The chat photos refusal (owner order, Dec 20, 2026): one to one chat text
+ * messaging is open to consented anonymous sessions, but chat photos are not,
+ * because the anonymous tier has no photos anywhere. The chat photo route
+ * refuses anonymous uploads and signed reads with this message, the send
+ * route refuses the photo kind with it, and the middleware answers with the
+ * same words, so the refusal reads the same whichever layer stops the call.
+ */
+export const CHAT_PHOTOS_REGISTER_ERROR = 'Create a free account to use photos in chat';

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type Announcement = { id: string; title: string; body: string; url: string | null };
 const KEY = 'piroka_dismissed_announcements';
@@ -16,6 +17,7 @@ function dismissed(): string[] {
 
 /** One banner at a time (newest first); dismissals persist per device. */
 export function AnnouncementBanner() {
+  const t = useTranslations('growth');
   const [item, setItem] = useState<Announcement | null>(null);
 
   useEffect(() => {
@@ -52,14 +54,14 @@ export function AnnouncementBanner() {
               onClick={close}
               className="tap-link mt-1 inline-block text-[12px] font-semibold text-green"
             >
-              Learn more ›
+              {t('announcement.learnMore')}
             </Link>
           )}
         </div>
         <button
           type="button"
           onClick={close}
-          aria-label="Dismiss announcement"
+          aria-label={t('announcement.dismiss')}
           className="tap-hit -mr-1 -mt-1 h-8 w-8 rounded-full text-fg-3 hover:text-fg"
         >
           ×

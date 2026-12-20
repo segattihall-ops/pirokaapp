@@ -73,6 +73,7 @@ export function SignupChat({
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const enterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(setTimeout(fn, ms));
@@ -202,7 +203,13 @@ export function SignupChat({
     if (s) s.scrollTop = s.scrollHeight;
   }, [humanOk]);
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout);
+      if (enterTimer.current) clearTimeout(enterTimer.current);
+    },
+    [],
+  );
 
   // A pick needs no bot reply: the tap itself is the message, and the action button that
   // appears under it says what happens next. Straight to the action, no staged typing wait.
@@ -450,7 +457,28 @@ export function SignupChat({
   // and nothing server-side ever forced onboarding before the map, so /app/map is the
   // honest target for verified sessions too. /onboarding stays reachable for verified
   // sessions from inside the app; middleware's verified gating of it is unchanged.
-  const enterHref = APP_PATH;
+  //
+  // Enter is a button running the navigation itself, never a bare <Link> (dead Enter,
+  // owner report Dec 20, 2026). Every other way into the app from this screen already
+  // navigates with router.push (the returning anonymous pick in act(), the passkey and
+  // classic sign-ins in afterSignIn()); the done-state Enter was the one transition
+  // left to a Link, whose click rides the router's prefetch and flight cache. That
+  // path can silently never commit: the tap is delivered, the flight fetch fires or
+  // is suppressed, the URL never changes and the router then ignores further clicks
+  // on the link, while a plain browser navigation to the same URL is served at once
+  // (reproduced locally in the phone-shaped entry flow; the server gate was verified
+  // open for the owner's own session, consent_at on record, so nothing server-side
+  // was bouncing him). So: push with the router, and if the navigation has not
+  // committed shortly after, fall back to a plain navigation to the same URL. The
+  // fallback is a no-op whenever the router did its job, because the pathname has
+  // already changed by the time it checks.
+  const enterApp = useCallback(() => {
+    router.push(APP_PATH);
+    if (enterTimer.current) clearTimeout(enterTimer.current);
+    enterTimer.current = setTimeout(() => {
+      if (window.location.pathname !== APP_PATH) window.location.assign(APP_PATH);
+    }, 1200);
+  }, [router]);
 
   return (
     <div className="flex w-full max-w-[440px] flex-1 animate-[piIn_.9s_.15s_cubic-bezier(.2,.7,.2,1)_both] flex-col gap-3 lg:flex-none">
@@ -740,12 +768,13 @@ export function SignupChat({
 
             {showEnter && (
               <div className="shrink-0 animate-[piIn_.45s_ease-out_both] pb-4 pl-[58px] pr-5">
-                <Link
-                  href={enterHref}
-                  className="btn-primary-glow flex h-[46px] items-center justify-center gap-2 rounded-btn text-[14px] font-semibold text-ink-950"
+                <button
+                  type="button"
+                  onClick={enterApp}
+                  className="btn-primary-glow flex h-[46px] w-full items-center justify-center gap-2 rounded-btn text-[14px] font-semibold text-ink-950"
                 >
                   Enter πroka →
-                </Link>
+                </button>
               </div>
             )}
 

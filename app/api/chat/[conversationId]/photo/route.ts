@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/server';
 import { supabaseAdmin } from '@/lib/db/client';
 import { getConversationForUser, isBlocked, peerOf } from '@/lib/chat/server';
+import { CHAT_PHOTOS_REGISTER_ERROR } from '@/lib/api/guard';
 import { eitherHeld } from '@/lib/safety/hold-db';
 import { photoUrl } from '@/lib/upload/storage';
 
@@ -32,6 +33,10 @@ export async function POST(request: Request, { params }: { params: { conversatio
   const session = await getSession();
   if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!supabaseAdmin) return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
+  // Chat photos do not apply to anonymous sessions (owner order, Dec 20, 2026):
+  // no sending, exactly as the middleware answers before this route.
+  if (session.provider === 'anonymous')
+    return NextResponse.json({ error: CHAT_PHOTOS_REGISTER_ERROR }, { status: 403 });
 
   const g = await gate(params.conversationId, session.userId);
   if ('error' in g) return g.error;
@@ -61,6 +66,10 @@ export async function GET(request: Request, { params }: { params: { conversation
   const session = await getSession();
   if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!supabaseAdmin) return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
+  // And no viewing either: the anonymous tier receives no photos anywhere, so
+  // a signed chat photo URL is never minted for an anonymous session.
+  if (session.provider === 'anonymous')
+    return NextResponse.json({ error: CHAT_PHOTOS_REGISTER_ERROR }, { status: 403 });
 
   const g = await gate(params.conversationId, session.userId);
   if ('error' in g) return g.error;

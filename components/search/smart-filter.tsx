@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 /**
  * Smart search with Claude validation
@@ -11,6 +12,7 @@ import { useState } from 'react';
  * - Returns structured filters
  */
 export function SmartFilter() {
+  const t = useTranslations('ask');
   const [prompt, setPrompt] = useState('');
   const [results, setResults] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -40,11 +42,11 @@ export function SmartFilter() {
   return (
     <div className="flex flex-col gap-4 rounded-hero border border-line-1 bg-ink-900 p-4">
       <div>
-        <label className="text-[12px] font-semibold text-fg-2">What are you looking for?</label>
+        <label className="text-[12px] font-semibold text-fg-2">{t('filterLabel')}</label>
         <textarea
           value={prompt}
           onChange={e => setPrompt(e.target.value)}
-          placeholder="e.g., 'Show me guys in their 20s who are into hiking and have verified photos'"
+          placeholder={t('filterPlaceholder')}
           className="w-full mt-2 p-3 rounded-lg border border-line-2 bg-white/5 text-white text-[14px] placeholder-fg-4 focus:border-green focus:outline-none resize-none"
           rows={3}
         />
@@ -55,12 +57,12 @@ export function SmartFilter() {
         disabled={!prompt.trim() || loading}
         className="w-full py-2 rounded-lg bg-green text-ink-950 font-medium disabled:opacity-50"
       >
-        {loading ? 'Searching...' : 'Search'}
+        {loading ? t('searching') : t('search')}
       </button>
 
       {results && (
         <div className="text-[12px] text-fg-3">
-          <p>Found {results.count || 0} matches</p>
+          <p>{t('foundCount', { count: results.count || 0 })}</p>
           {results.filters && (
             <div className="mt-2 space-y-1">
               {Object.entries(results.filters).map(([key, value]) => (

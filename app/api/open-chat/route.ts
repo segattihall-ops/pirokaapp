@@ -32,6 +32,8 @@ export type OpenChatMessage = {
   userId: string;
   name: string;
   handle: string | null;
+  /** Active ambassador honour (Dec 20, 2026), from the author's user card. */
+  isAmbassador: boolean;
   photo: string | null;
   mine: boolean;
   body: string;
@@ -61,6 +63,7 @@ async function shapeMessages(
       userId: r.user_id,
       name: displayName(card?.handle),
       handle: card?.handle ?? null,
+      isAmbassador: card?.isAmbassador ?? false,
       // userCards already applied the photo rule for this viewer: an
       // anonymous session receives no photo for anyone, so the room renders
       // initials for it without a second check here.

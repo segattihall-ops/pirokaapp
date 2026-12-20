@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type Cell = { lat: number; lon: number; count: number };
 
 /** Live density around the member — real current hotspots, not a stored/empty table. */
 export function ActivityHeatmap({ lat, lon }: { lat: number; lon: number }) {
+  const t = useTranslations('pulse.heatmap');
   const [cells, setCells] = useState<Cell[] | null>(null);
 
   useEffect(() => {
@@ -16,12 +18,12 @@ export function ActivityHeatmap({ lat, lon }: { lat: number; lon: number }) {
   }, [lat, lon]);
 
   if (cells === null) {
-    return <div className="text-center text-[13px] text-fg-3">Loading activity heatmap…</div>;
+    return <div className="text-center text-[13px] text-fg-3">{t('loading')}</div>;
   }
   if (cells.length === 0) {
     return (
       <div className="text-center text-[13px] text-fg-3">
-        No clusters active near you right now. Hotspots appear where 3+ people gather.
+        {t('empty')}
       </div>
     );
   }
@@ -31,8 +33,8 @@ export function ActivityHeatmap({ lat, lon }: { lat: number; lon: number }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-semibold text-fg-3">ACTIVITY HOTSPOTS</span>
-        <span className="text-[11px] text-fg-4">Live · within 25 mi</span>
+        <span className="text-[12px] font-semibold text-fg-3">{t('heading')}</span>
+        <span className="text-[11px] text-fg-4">{t('liveWithin')}</span>
       </div>
       <div className="grid max-h-[300px] gap-2 overflow-y-auto">
         {cells.map((c, i) => {
@@ -43,9 +45,9 @@ export function ActivityHeatmap({ lat, lon }: { lat: number; lon: number }) {
               className="glass flex items-center gap-3 rounded-card px-3 py-2"
             >
               <div className="flex-1">
-                <span className="text-[13px] font-semibold text-fg">{c.count} active</span>
+                <span className="text-[13px] font-semibold text-fg">{t('activeCount', { count: c.count })}</span>
                 <span className="ml-2 text-[11px] text-fg-4">
-                  {share >= 0.75 ? 'Packed' : share >= 0.4 ? 'Busy' : 'Lively'}
+                  {share >= 0.75 ? t('packed') : share >= 0.4 ? t('busy') : t('lively')}
                 </span>
               </div>
               <div

@@ -13,7 +13,9 @@ import {
 import { flagUrl } from './place-pins';
 import { formatEndowmentIn, formatHeightIn, formatWeightLb } from '@/lib/profile/units';
 import { SafetyMenu } from '@/components/chat/safety-menu';
+import { AmbassadorTag } from '@/components/profile/ambassador-tag';
 import { Sheet } from './status-sheet';
+import { useTranslations } from 'next-intl';
 import { MutualReveal } from './mutual-reveal';
 
 type Profile = {
@@ -36,6 +38,9 @@ type Profile = {
     visitingFrom: string | null;
   };
   verified: boolean;
+  /** Active ambassador honour (Dec 20, 2026): the server sets it only when the
+   *  member's ambassadors row is 'active'. */
+  isAmbassador?: boolean;
   emailVerified?: boolean;
   photoVerified?: boolean;
   plan: string;
@@ -61,6 +66,8 @@ export function ProfileSheet({
   onClose: () => void;
 }) {
   const router = useRouter();
+  const t = useTranslations('sheet');
+  const tCommon = useTranslations('common');
   const [p, setP] = useState<Profile | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState<'' | 'message' | 'album' | 'fav' | 'interest'>('');
@@ -78,9 +85,9 @@ export function ProfileSheet({
     });
     const j = await r.json().catch(() => ({}));
     setBusy('');
-    if (!r.ok) return setErr(j.error ?? 'Could not send');
+    if (!r.ok) return setErr(j.error ?? t('profile.couldNotSend'));
     setSignalled(true);
-    if (j.mutual) setReveal(j.reveal?.name ?? 'Someone');
+    if (j.mutual) setReveal(j.reveal?.name ?? t('profile.someone'));
   };
 
   const [match, setMatch] = useState<{ locked: boolean; score?: number | null; reasons?: string[] } | null>(null);
@@ -99,9 +106,9 @@ export function ProfileSheet({
   useEffect(() => {
     fetch(`/api/users/${userId}`, { cache: 'no-store' })
       .then(async (r) =>
-        r.ok ? setP(await r.json()) : setErr((await r.json().catch(() => ({}))).error ?? 'Not found'),
+        r.ok ? setP(await r.json()) : setErr((await r.json().catch(() => ({}))).error ?? t('profile.notFound')),
       )
-      .catch(() => setErr('Could not load profile'));
+      .catch(() => setErr(t('profile.couldNotLoad')));
   }, [userId]);
 
   const message = async () => {
@@ -113,7 +120,7 @@ export function ProfileSheet({
     });
     const j = await r.json().catch(() => ({}));
     setBusy('');
-    if (!r.ok) return setErr(j.error ?? 'Could not start chat');
+    if (!r.ok) return setErr(j.error ?? t('profile.couldNotStartChat'));
     router.push(`/app/chats/${j.id}`);
   };
 
@@ -128,7 +135,7 @@ export function ProfileSheet({
     });
     const j = await r.json().catch(() => ({}));
     setBusy('');
-    if (!r.ok) return setErr(j.error ?? 'Could not send request');
+    if (!r.ok) return setErr(j.error ?? t('profile.couldNotSendRequest'));
     setP({ ...p, albumRequest: j.state === 'unlocked' ? 'unlocked' : j.state });
   };
 
@@ -142,7 +149,7 @@ export function ProfileSheet({
       body: JSON.stringify({ userId }),
     });
     setBusy('');
-    if (!r.ok) return setErr((await r.json().catch(() => ({}))).error ?? 'Could not update favourites');
+    if (!r.ok) return setErr((await r.json().catch(() => ({}))).error ?? t('profile.couldNotUpdateFavourites'));
     setP({ ...p, favorite: !p.favorite });
   };
 
@@ -155,7 +162,7 @@ export function ProfileSheet({
       {err && !p ? (
         <p className="py-6 text-center text-[13px] text-fg-3">{err}</p>
       ) : !p ? (
-        <p className="py-6 text-center text-[13px] text-fg-3">Loading…</p>
+        <p className="py-6 text-center text-[13px] text-fg-3">{t('profile.loading')}</p>
       ) : (
         <>
           <div className="flex items-start gap-4">
@@ -170,32 +177,33 @@ export function ProfileSheet({
               )}
               {main?.blurred && (
                 <span className="absolute inset-x-0 bottom-0 bg-black/60 py-0.5 text-center text-[10px] font-semibold text-fg-2">
-                  Blurred until mutual
+                  {t('profile.blurredUntilMutual')}
                 </span>
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="truncate text-[20px] font-semibold tracking-[-0.02em]">
-                  {p.handle ? `@${p.handle}` : 'Anonymous'}
+                  {p.handle ? `@${p.handle}` : t('profile.anonymous')}
                 </h2>
                 {p.verified && <span className="text-[12px] font-bold text-green">✓</span>}
                 {p.emailVerified && (
                   <span
-                    title="Email verified"
+                    title={t('profile.emailVerified')}
                     className="rounded-chip bg-sel-fill px-1.5 py-0.5 text-[10px] font-semibold text-green"
                   >
-                    Email
+                    {t('profile.emailBadge')}
                   </span>
                 )}
                 {p.photoVerified && (
                   <span
-                    title="Photo verified — a live selfie matched these photos"
+                    title={t('profile.photoVerified')}
                     className="rounded-chip bg-sel-fill px-1.5 py-0.5 text-[10px] font-semibold text-green"
                   >
-                    Photo
+                    {t('profile.photoBadge')}
                   </span>
                 )}
+                {p.isAmbassador && <AmbassadorTag label={tCommon('ambassador')} />}
               </div>
               {p.originCode && (
                 <p className="mt-1 flex items-center gap-2 text-[12px] text-fg-2">
@@ -203,11 +211,11 @@ export function ProfileSheet({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={flagUrl(p.originCode)} alt="" width={20} height={14} className="h-[14px] w-5 rounded-[3px] object-cover" />
                   )}
-                  <span>{p.trips.length ? 'Coming from' : 'From'} {p.originCode}</span>
+                  <span>{p.trips.length ? t('profile.comingFrom', { code: p.originCode }) : t('profile.from', { code: p.originCode })}</span>
                 </p>
               )}
               <p className="text-[12px] text-fg-3">
-                {p.pronouns.length ? p.pronouns.join(' / ') : 'no pronouns set'}
+                {p.pronouns.length ? p.pronouns.join(' / ') : t('profile.noPronouns')}
                 {p.age != null ? ` · ${p.age}` : ''}
                 {distanceM !== null ? ` · ${approx(distanceM)}` : ''}
               </p>
@@ -230,7 +238,7 @@ export function ProfileSheet({
                 </div>
               )}
               {p.stats?.visitingFrom && (
-                <p className="mt-0.5 text-[12px] text-fg-2">Visiting from {p.stats.visitingFrom}</p>
+                <p className="mt-0.5 text-[12px] text-fg-2">{t('profile.visitingFrom', { place: p.stats.visitingFrom })}</p>
               )}
               {meta && (
                 <p className="mt-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-chip border border-line-2 px-2.5 py-1 text-[12px] font-semibold">
@@ -246,7 +254,7 @@ export function ProfileSheet({
                   onClick={toggleFavorite}
                   disabled={busy === 'fav'}
                   aria-pressed={p.favorite}
-                  aria-label={p.favorite ? 'Remove from favourites' : 'Add to favourites'}
+                  aria-label={p.favorite ? t('profile.removeFavourite') : t('profile.addFavourite')}
                   className={`tap-hit flex h-10 w-10 items-center justify-center rounded-[12px] border text-[18px] transition-colors ${
                     p.favorite
                       ? 'border-sel-border bg-sel-fill text-green'
@@ -267,12 +275,12 @@ export function ProfileSheet({
                 style={{
                   background: `conic-gradient(#01FB9D ${Math.round((match.score / 100) * 360)}deg, rgba(255,255,255,0.12) 0)`,
                 }}
-                aria-label={`${match.score}% your type`}
+                aria-label={t('profile.yourType', { score: match.score })}
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-900">{match.score}</span>
               </span>
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold">★ {match.score}% your type</p>
+                <p className="text-[13px] font-semibold">★ {t('profile.yourType', { score: match.score })}</p>
                 {match.reasons && match.reasons.length > 0 && (
                   <p className="truncate text-[12px] text-fg-3">{match.reasons.join(' · ')}</p>
                 )}
@@ -281,7 +289,7 @@ export function ProfileSheet({
           )}
           {match?.locked && (
             <p className="rounded-card border border-dashed border-line-2 px-3.5 py-2.5 text-[12px] text-fg-3">
-              ★ See how well they match your type. Part of πroka Paid.
+              ★ {t('profile.matchLocked')}
             </p>
           )}
 
@@ -292,8 +300,8 @@ export function ProfileSheet({
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline-block align-[-3px]"><path d={MAP_ICON_PATHS.plane} /></svg>{' '}
               {p.trips
                 .map(
-                  (t) =>
-                    `${t.city.split(',')[0]} · ${tripText(t)} (${t.nights} night${t.nights === 1 ? '' : 's'})`,
+                  (trip) =>
+                    `${trip.city.split(',')[0]} · ${tripText(trip)} (${t('profile.tripNights', { count: trip.nights })})`,
                 )
                 .join(' · ')}
             </p>
@@ -357,7 +365,7 @@ export function ProfileSheet({
             <div>
               <div className="mb-1.5 flex items-center justify-between">
                 <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">
-                  Album · {album.length} {p.albumUnlocked ? '' : '· private'}
+                  {t('profile.albumTitle', { count: album.length })}{p.albumUnlocked ? '' : ` · ${t('profile.albumPrivate')}`}
                 </p>
                 {p.albumRequest === 'none' || p.albumRequest === 'declined' ? (
                   <button
@@ -366,10 +374,10 @@ export function ProfileSheet({
                     disabled={busy === 'album'}
                     className="tap-link text-[12px] font-semibold text-green"
                   >
-                    {busy === 'album' ? '…' : 'Request access'}
+                    {busy === 'album' ? '…' : t('profile.requestAccess')}
                   </button>
                 ) : p.albumRequest === 'pending' ? (
-                  <span className="text-[12px] text-fg-3">Requested</span>
+                  <span className="text-[12px] text-fg-3">{t('profile.requested')}</span>
                 ) : null}
               </div>
               <div className="grid grid-cols-5 gap-1.5">
@@ -399,7 +407,7 @@ export function ProfileSheet({
               aria-pressed={signalled}
               className="btn-secondary h-12"
             >
-              {signalled ? 'Interested · sent' : busy === 'interest' ? '…' : 'Interested'}
+              {signalled ? t('profile.interestedSent') : busy === 'interest' ? '…' : t('profile.interested')}
             </button>
           )}
           {p.albumRequest !== 'self' && (
@@ -409,10 +417,10 @@ export function ProfileSheet({
               disabled={busy === 'message'}
               className="btn-primary-glow btn-primary h-12"
             >
-              {busy === 'message' ? '…' : p.conversation ? 'Open chat' : 'Message'}
+              {busy === 'message' ? '…' : p.conversation ? t('profile.openChat') : t('profile.message')}
             </button>
           )}
-          <p className="text-center text-[11px] text-fg-4">Messages are end-to-end encrypted.</p>
+          <p className="text-center text-[11px] text-fg-4">{t('profile.encryptedNote')}</p>
         </>
       )}
       {reveal && <MutualReveal name={reveal} onClose={() => setReveal(null)} />}

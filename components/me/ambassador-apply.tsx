@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type Ambassador = {
   id: string;
@@ -24,6 +25,7 @@ const isLive = (s: string) => s === 'open' || s === 'active';
  * requires completed ID verification.
  */
 export function AmbassadorApply() {
+  const t = useTranslations('me');
   const [amb, setAmb] = useState<Ambassador | null | undefined>(undefined); // undefined = loading
   const [idVerified, setIdVerified] = useState(false);
   const [open, setOpen] = useState(false);
@@ -46,8 +48,8 @@ export function AmbassadorApply() {
   useEffect(load, [load]);
 
   const submit = async () => {
-    if (city.trim().length < 1) return setErr('Tell us your city.');
-    if (why.trim().length < 10) return setErr('A sentence or two on why helps us decide.');
+    if (city.trim().length < 1) return setErr(t('ambassadorCityRequired'));
+    if (why.trim().length < 10) return setErr(t('ambassadorWhyShort'));
     setBusy(true);
     setErr('');
     setMsg('');
@@ -58,12 +60,12 @@ export function AmbassadorApply() {
         body: JSON.stringify({ city: city.trim(), hours: hours.trim() || undefined, why: why.trim() }),
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error ?? 'Could not send your application.');
-      setMsg('Application sent — our team will be in touch.');
+      if (!r.ok) throw new Error(j.error ?? t('ambassadorSendFail'));
+      setMsg(t('ambassadorSent'));
       setOpen(false);
       load();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Something went wrong');
+      setErr(e instanceof Error ? e.message : t('somethingWentWrong'));
     } finally {
       setBusy(false);
     }
@@ -75,47 +77,45 @@ export function AmbassadorApply() {
   return (
     <div className="glass flex flex-col gap-2 rounded-card px-4 py-3">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Ambassador</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('ambassadorHeading')}</p>
         {live && (
           <span
             className={`rounded-chip px-2 py-0.5 text-[11px] font-semibold ${
               amb.status === 'active' ? 'bg-sel-fill text-green' : 'text-warning'
             }`}
           >
-            {amb.status === 'active' ? 'Active' : founding ? 'Founding ambassador' : 'Under review'}
+            {amb.status === 'active' ? t('ambassadorActive') : founding ? t('ambassadorFounding') : t('ambassadorUnderReview')}
           </span>
         )}
       </div>
 
       {amb === undefined ? (
-        <p className="py-1 text-[13px] text-fg-4">Loading…</p>
+        <p className="py-1 text-[13px] text-fg-4">{t('loading')}</p>
       ) : amb && amb.status === 'active' ? (
         <p className="text-[13px] leading-[1.5] text-fg-2">
-          You&apos;re an ambassador for {amb.city}. Thank you for keeping πroka safe and welcoming.
+          {t('ambassadorActiveBody', { city: amb.city })}
         </p>
       ) : founding && amb && amb.status === 'open' && !idVerified ? (
         <p className="text-[13px] leading-[1.5] text-fg-2">
-          You are a founding ambassador for {amb.city} through the founding waitlist. Your badge and
-          the priority report channel activate once you complete ID verification (Didit).
+          {t('ambassadorFoundingPendingId', { city: amb.city })}
         </p>
       ) : founding && amb && amb.status === 'open' ? (
         <p className="text-[13px] leading-[1.5] text-fg-2">
-          You are a founding ambassador for {amb.city} through the founding waitlist. Your ID
-          verification is complete, and the Piroka team is confirming your activation.
+          {t('ambassadorFoundingPendingActivation', { city: amb.city })}
         </p>
       ) : founding && amb ? (
         <p className="text-[13px] leading-[1.5] text-fg-2">
-          Your founding ambassador association for {amb.city} is not active right now.
+          {t('ambassadorFoundingInactive', { city: amb.city })}
         </p>
       ) : amb && amb.status === 'open' ? (
         <p className="text-[13px] leading-[1.5] text-fg-2">
-          Your application for {amb.city} is under review. We&apos;ll let you know soon.
+          {t('ambassadorReviewBody', { city: amb.city })}
         </p>
       ) : (
         <p className="text-[13px] leading-[1.5] text-fg-4">
           {amb && amb.status === 'declined'
-            ? 'Your last application wasn’t accepted. You’re welcome to apply again.'
-            : 'Help moderate and welcome newcomers in your city. Ambassadors can hide content pending review and verify places and events — they can’t ban or see private data.'}
+            ? t('ambassadorDeclinedBody')
+            : t('ambassadorIntro')}
         </p>
       )}
 
@@ -132,38 +132,38 @@ export function AmbassadorApply() {
             }}
             className="btn-secondary mt-1 h-10 text-[13px]"
           >
-            Become an ambassador
+            {t('ambassadorBecome')}
           </button>
         ) : (
           <div className="mt-1 flex flex-col gap-2 rounded-input border border-line-1 p-3">
             <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-              City
+              {t('ambassadorCity')}
               <input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 maxLength={120}
-                placeholder="Where you’d help"
+                placeholder={t('ambassadorCityPlaceholder')}
                 className="input h-11 font-normal text-fg"
               />
             </label>
             <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-              Time per week <span className="font-normal text-fg-4">(optional)</span>
+              {t('ambassadorHours')} <span className="font-normal text-fg-4">{t('optional')}</span>
               <input
                 value={hours}
                 onChange={(e) => setHours(e.target.value)}
                 maxLength={40}
-                placeholder="e.g. 2–3 hours"
+                placeholder={t('ambassadorHoursPlaceholder')}
                 className="input h-11 font-normal text-fg"
               />
             </label>
             <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-              Why you
+              {t('ambassadorWhy')}
               <textarea
                 value={why}
                 onChange={(e) => setWhy(e.target.value)}
                 maxLength={1000}
                 rows={3}
-                placeholder="What makes you a good ambassador for this community?"
+                placeholder={t('ambassadorWhyPlaceholder')}
                 className="input py-2 font-normal text-fg"
               />
             </label>
@@ -173,14 +173,14 @@ export function AmbassadorApply() {
               </p>
             )}
             <p className="text-[12px] leading-[1.5] text-fg-4">
-              Read the{' '}
+              {t('ambassadorReadBefore')}{' '}
               <a href="/help/ambassador-terms" className="underline hover:text-fg-2">
-                Ambassador Terms & Rules
+                {t('ambassadorTerms')}
               </a>{' '}
-              before you apply.
+              {t('ambassadorBeforeApply')}
             </p>
             <p className="text-[12px] leading-[1.5] text-fg-4">
-              ID verification (Didit) is required before ambassador activation.
+              {t('ambassadorIdRequired')}
             </p>
             <div className="flex gap-2">
               <button
@@ -188,7 +188,7 @@ export function AmbassadorApply() {
                 onClick={() => setOpen(false)}
                 className="btn-secondary h-10 flex-1 text-[13px]"
               >
-                Cancel
+                {t('cancel')}
               </button>
               <button
                 type="button"
@@ -196,7 +196,7 @@ export function AmbassadorApply() {
                 disabled={busy}
                 className="btn-primary-glow tap inline-flex h-10 flex-1 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
               >
-                {busy ? 'Sending…' : 'Send application'}
+                {busy ? t('ambassadorSending') : t('ambassadorSend')}
               </button>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { LogoTile, Wordmark } from '@/components/logo';
 
 /**
@@ -10,26 +11,27 @@ import { LogoTile, Wordmark } from '@/components/logo';
  */
 export const JOIN_URL = 'https://pirokaapp.com/#join';
 
-const NAV: ReadonlyArray<readonly [label: string, href: string]> = [
-  ['How it works', '/how-it-works'],
-  ['Pricing', '/plus'],
-  ['Safety', '/help/safety'],
-  ['Policies', '/policies'],
-  ['Help', '/help/help'],
+const NAV: ReadonlyArray<readonly [key: string, href: string]> = [
+  ['howItWorks', '/how-it-works'],
+  ['pricing', '/plus'],
+  ['safety', '/help/safety'],
+  ['policies', '/policies'],
+  ['help', '/help/help'],
 ];
 
-const FOOTER: ReadonlyArray<readonly [label: string, href: string]> = [
-  ['Terms', '/help/terms'],
-  ['Privacy', '/help/privacy'],
-  ['Other policies', '/policies'],
-  ['Community Guidelines', '/help/guidelines'],
-  ['Safety', '/help/safety'],
-  ['Report Content', '/help/report'],
-  ['Report or Request Removal of Content', '/help/take-it-down'],
-  ['18 U.S.C. § 2257', '/help/2257'],
+const FOOTER: ReadonlyArray<readonly [key: string, href: string]> = [
+  ['terms', '/help/terms'],
+  ['privacy', '/help/privacy'],
+  ['otherPolicies', '/policies'],
+  ['guidelines', '/help/guidelines'],
+  ['safety', '/help/safety'],
+  ['reportContent', '/help/report'],
+  ['reportRemoval', '/help/take-it-down'],
+  ['usc2257', '/help/2257'],
 ];
 
-export function PublicShell({ children }: { children: ReactNode }) {
+export async function PublicShell({ children }: { children: ReactNode }) {
+  const t = await getTranslations('pub');
   return (
     <div className="flex min-h-dvh flex-col bg-ink-950 text-fg">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line-1 px-[clamp(18px,4vw,40px)] py-[18px]">
@@ -37,21 +39,21 @@ export function PublicShell({ children }: { children: ReactNode }) {
           <LogoTile size={36} />
           <Wordmark />
         </Link>
-        <nav aria-label="Public" className="flex flex-wrap items-center gap-1.5">
-          {NAV.map(([label, href]) => (
+        <nav aria-label={t('navLabel')} className="flex flex-wrap items-center gap-1.5">
+          {NAV.map(([key, href]) => (
             <Link
               key={href}
               href={href}
               className="tap flex h-[38px] items-center rounded-input px-3 text-[13px] font-medium text-fg-2 hover:text-fg"
             >
-              {label}
+              {t(`nav.${key}`)}
             </Link>
           ))}
           <a
             href={JOIN_URL}
             className="btn-primary-glow tap ml-1 flex h-[38px] items-center rounded-input px-4 text-[13px] font-semibold"
           >
-            Join the founding list
+            {t('join')}
           </a>
         </nav>
       </header>
@@ -62,14 +64,11 @@ export function PublicShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-line-1 px-[clamp(18px,4vw,40px)] py-7">
         <div className="mx-auto flex w-full max-w-[880px] flex-col gap-4">
-          <p className="text-[13px] leading-relaxed text-fg-3">
-            An independent founding list for adults 18+. Your location is always displaced by a 250–800 metre
-            safety margin. Support: support@pirokaapp.com
-          </p>
-          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
-            {FOOTER.map(([label, href]) => (
-              <Link key={href + label} href={href} className="text-[13px] text-fg-2 hover:text-fg">
-                {label}
+          <p className="text-[13px] leading-relaxed text-fg-3">{t('about')}</p>
+          <nav aria-label={t('legalLabel')} className="flex flex-wrap gap-x-5 gap-y-2">
+            {FOOTER.map(([key, href]) => (
+              <Link key={href + key} href={href} className="text-[13px] text-fg-2 hover:text-fg">
+                {t(`footer.${key}`)}
               </Link>
             ))}
           </nav>

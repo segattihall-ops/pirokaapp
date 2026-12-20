@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface Favorite {
   userId: string;
@@ -23,6 +24,7 @@ interface FavoritesProps {
  * Syncs with taste learning system
  */
 export function Favorites({ favorites = [], onRemove }: FavoritesProps) {
+  const t = useTranslations('discovery.favorites');
   const [filter, setFilter] = useState<'all' | 'starred'>('all');
 
   const displayed = favorites.filter(f => {
@@ -45,8 +47,8 @@ export function Favorites({ favorites = [], onRemove }: FavoritesProps) {
   return (
     <div className="glass flex flex-col gap-4 rounded-hero p-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-[18px] font-bold text-white">Favorites</h2>
-        <span className="text-[12px] text-fg-3">{displayed.length} profiles</span>
+        <h2 className="text-[18px] font-bold text-white">{t('title')}</h2>
+        <span className="text-[12px] text-fg-3">{t('profilesCount', { count: displayed.length })}</span>
       </div>
 
       {/* Filter */}
@@ -59,7 +61,7 @@ export function Favorites({ favorites = [], onRemove }: FavoritesProps) {
               : 'bg-white/10 text-white hover:bg-white/20'
           }`}
         >
-          All ({favorites.length})
+          {t('allWithCount', { count: favorites.length })}
         </button>
         <button
           onClick={() => setFilter('starred')}
@@ -69,7 +71,7 @@ export function Favorites({ favorites = [], onRemove }: FavoritesProps) {
               : 'bg-white/10 text-white hover:bg-white/20'
           }`}
         >
-          Starred ({favorites.filter(f => f.starred).length})
+          {t('starredWithCount', { count: favorites.filter(f => f.starred).length })}
         </button>
       </div>
 
@@ -78,8 +80,8 @@ export function Favorites({ favorites = [], onRemove }: FavoritesProps) {
         {displayed.length === 0 ? (
           <div className="text-center text-fg-3 py-8 text-[12px]">
             {filter === 'starred'
-              ? 'No starred favorites yet'
-              : 'No favorites yet. Start liking profiles!'}
+              ? t('noStarred')
+              : t('noFavorites')}
           </div>
         ) : (
           displayed.map(fav => (
@@ -93,7 +95,7 @@ export function Favorites({ favorites = [], onRemove }: FavoritesProps) {
                 <div className="flex gap-2 mt-1">
                   {fav.matchScore && (
                     <span className="text-[10px] text-green font-bold">
-                      {fav.matchScore}% match
+                      {t('match', { score: fav.matchScore })}
                     </span>
                   )}
                   <span className="text-[10px] text-fg-4">{fav.distance.toFixed(1)} km</span>

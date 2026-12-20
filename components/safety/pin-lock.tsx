@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 // PIN lock is a per-device privacy gate (FEATURES §9), not account auth: the PIN never leaves the
 // device. We store only a SHA-256 hash in localStorage, and a per-session "unlocked" flag so the lock
@@ -22,7 +23,7 @@ const readPinHash = (): string | null => {
 };
 export const hasPinSet = () => readPinHash() !== null;
 
-function Keypad({ onDigit, onDelete }: { onDigit: (d: string) => void; onDelete: () => void }) {
+function Keypad({ onDigit, onDelete, deleteLabel }: { onDigit: (d: string) => void; onDelete: () => void; deleteLabel: string }) {
   return (
     <div className="grid grid-cols-3 gap-3">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
@@ -46,7 +47,7 @@ function Keypad({ onDigit, onDelete }: { onDigit: (d: string) => void; onDelete:
       <button
         type="button"
         onClick={onDelete}
-        aria-label="Delete"
+        aria-label={deleteLabel}
         className="tap flex h-16 items-center justify-center rounded-btn text-fg-3 hover:text-fg"
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -76,6 +77,7 @@ function Dots({ n }: { n: number }) {
  * whole authed app. Renders nothing when no PIN is set or the session is already unlocked.
  */
 export function PinLock() {
+  const t = useTranslations('settings');
   const [locked, setLocked] = useState(false);
   const [entry, setEntry] = useState('');
   const [err, setErr] = useState(false);
@@ -122,21 +124,22 @@ export function PinLock() {
     <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-7 bg-ink-950 px-8">
       <div className="flex flex-col items-center gap-2">
         <span className="text-[26px] font-bold text-green">π</span>
-        <p className="text-[15px] font-semibold text-fg">Enter your PIN</p>
+        <p className="text-[15px] font-semibold text-fg">{t('pinEnter')}</p>
       </div>
       <div className={err ? 'animate-pulse' : ''}>
         <Dots n={entry.length} />
       </div>
       <div className="w-full max-w-[280px]">
-        <Keypad onDigit={push} onDelete={() => setEntry((e) => e.slice(0, -1))} />
+        <Keypad onDigit={push} onDelete={() => setEntry((e) => e.slice(0, -1))} deleteLabel={t('pinDelete')} />
       </div>
-      {err && <p className="text-[12px] text-danger">Wrong PIN — try again.</p>}
+      {err && <p className="text-[12px] text-danger">{t('pinWrong')}</p>}
     </div>
   );
 }
 
 /** ME → Privacy: set, change, or turn off the device PIN lock. */
 export function PinSettings() {
+  const t = useTranslations('settings');
   const [set, setSet] = useState(false);
   const [mode, setMode] = useState<'idle' | 'new' | 'confirm'>('idle');
   const [first, setFirst] = useState('');
@@ -159,7 +162,7 @@ export function PinSettings() {
     setMode('idle');
     setFirst('');
     setEntry('');
-    setMsg('PIN lock is on.');
+    setMsg(t('pinOnMsg'));
   }, []);
 
   const push = (d: string) => {
@@ -176,7 +179,7 @@ export function PinSettings() {
         if (mode === 'confirm') {
           if (next === first) void finish(next);
           else {
-            setMsg('PINs didn’t match — start again.');
+            setMsg(t('pinMismatch'));
             setMode('new');
             setFirst('');
           }
@@ -197,19 +200,19 @@ export function PinSettings() {
     }
     setSet(false);
     setMode('idle');
-    setMsg('PIN lock is off.');
+    setMsg(t('pinOffMsg'));
   };
 
   return (
     <div className="glass flex flex-col gap-2 rounded-card px-4 py-3">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">PIN lock</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('pinHeading')}</p>
         <span className={`text-[11px] font-semibold ${set ? 'text-green' : 'text-fg-4'}`}>
-          {set ? 'On' : 'Off'}
+          {set ? t('on') : t('off')}
         </span>
       </div>
       <p className="text-[13px] leading-[1.5] text-fg-4">
-        A 4-digit code to open πroka on this device. It stays on your device and is never sent anywhere.
+        {t('pinBody')}
       </p>
 
       {mode === 'idle' ? (
@@ -224,7 +227,7 @@ export function PinSettings() {
             }}
             className="btn-secondary h-10 flex-1 text-[13px]"
           >
-            {set ? 'Change PIN' : 'Set a PIN'}
+            {set ? t('pinChange') : t('pinSet')}
           </button>
           {set && (
             <button
@@ -232,18 +235,18 @@ export function PinSettings() {
               onClick={turnOff}
               className="btn-secondary h-10 flex-1 text-[13px] text-danger"
             >
-              Turn off
+              {t('pinTurnOff')}
             </button>
           )}
         </div>
       ) : (
         <div className="mt-1 flex flex-col items-center gap-4 rounded-input border border-line-1 p-3">
           <p className="text-[13px] font-medium text-fg-2">
-            {mode === 'new' ? 'Choose a 4-digit PIN' : 'Re-enter to confirm'}
+            {mode === 'new' ? t('pinChoose') : t('pinConfirm')}
           </p>
           <Dots n={entry.length} />
           <div className="w-full max-w-[260px]">
-            <Keypad onDigit={push} onDelete={() => setEntry((e) => e.slice(0, -1))} />
+            <Keypad onDigit={push} onDelete={() => setEntry((e) => e.slice(0, -1))} deleteLabel={t('pinDelete')} />
           </div>
           <button
             type="button"
@@ -254,7 +257,7 @@ export function PinSettings() {
             }}
             className="tap-link text-[12px] font-semibold text-fg-3"
           >
-            Cancel
+            {t('cancel')}
           </button>
         </div>
       )}

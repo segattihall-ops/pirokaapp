@@ -13,8 +13,10 @@ import { useFeatures } from '@/lib/billing/use-features';
 import { FeaturePaywall } from '@/components/billing/feature-paywall';
 import { ActivityHeatmap } from './activity-heatmap';
 import { ActivityTrends } from './activity-trends';
+import { useTranslations } from 'next-intl';
 
 export function PulseScreen() {
+  const t = useTranslations('pulse');
   const router = useRouter();
   const { isPremium } = useFeatures();
   const [people, setPeople] = useState<NearbyPerson[] | null>(null);
@@ -46,26 +48,26 @@ export function PulseScreen() {
 
   return (
     <section className="mx-auto flex w-full max-w-[560px] animate-in flex-col gap-4 px-4 py-6 sm:px-6 sm:py-10">
-      <span className="eyebrow">Pulse</span>
-      <h1 className="text-h2 sm:text-h1">Activity Intelligence</h1>
+      <span className="eyebrow">{t('eyebrow')}</span>
+      <h1 className="text-h2 sm:text-h1">{t('title')}</h1>
       {!configured && (
         <p className="rounded-input border border-dashed border-line-2 px-3.5 py-3 text-[13px] text-fg-3">
-          Pulse needs Supabase — add the keys and run the migrations.
+          {t('needsSupabase')}
         </p>
       )}
 
       {/* Tab Navigation — the app-wide segmented treatment: glass pill, filled glowing active. */}
       <div className="glass flex gap-1 rounded-full p-1">
-        {(['people', 'trends', 'heatmap'] as const).map((t) => (
+        {(['people', 'trends', 'heatmap'] as const).map((tabKey) => (
           <button
-            key={t}
-            onClick={() => setTab(t)}
-            aria-pressed={tab === t}
+            key={tabKey}
+            onClick={() => setTab(tabKey)}
+            aria-pressed={tab === tabKey}
             className={`flex-1 rounded-full px-3 py-2 text-[12px] font-semibold capitalize transition-all duration-200 active:scale-[0.98] ${
-              tab === t ? 'bg-green text-ink-950 shadow-glow' : 'text-fg-3 hover:text-fg'
+              tab === tabKey ? 'bg-green text-ink-950 shadow-glow' : 'text-fg-3 hover:text-fg'
             }`}
           >
-            {t}
+            {tabKey === 'people' ? t('tabPeople') : tabKey === 'trends' ? t('tabTrends') : t('tabHeatmap')}
           </button>
         ))}
       </div>
@@ -93,10 +95,9 @@ export function PulseScreen() {
 
           {hotspots.length > 0 && (
             <p className="text-[13px] text-fg-3">
-              {hotspots.length} hotspot{hotspots.length > 1 ? 's' : ''} within 25 mi · busiest has{' '}
-              {hotspots[0].count} people.{' '}
+              {t('hotspotsLine', { count: hotspots.length, busiest: hotspots[0].count })}{' '}
               <Link href="/app/map" className="text-green">
-                See the map
+                {t('seeMap')}
               </Link>
             </p>
           )}
@@ -109,12 +110,12 @@ export function PulseScreen() {
           <FeaturePaywall
             featureName="Pulse Trends"
             requiredPlan="premium"
-            description="See how activity rises and falls across the week, a πroka Paid insight."
+            description={t('trendsPaywallDesc')}
           />
         ) : pos ? (
           <ActivityTrends lat={pos.lat} lon={pos.lon} />
         ) : (
-          <p className="text-center text-[13px] text-fg-3">Finding your area…</p>
+          <p className="text-center text-[13px] text-fg-3">{t('findingArea')}</p>
         ))}
 
       {/* Heatmap Tab — paid intelligence */}
@@ -123,20 +124,20 @@ export function PulseScreen() {
           <FeaturePaywall
             featureName="Pulse Heatmap"
             requiredPlan="premium"
-            description="See where people gather near you, a πroka Paid insight."
+            description={t('heatmapPaywallDesc')}
           />
         ) : pos ? (
           <ActivityHeatmap lat={pos.lat} lon={pos.lon} />
         ) : (
-          <p className="text-center text-[13px] text-fg-3">Finding your area…</p>
+          <p className="text-center text-[13px] text-fg-3">{t('findingArea')}</p>
         ))}
 
       <div className="flex flex-col gap-1.5">
         {people === null ? (
-          <p className="text-[13px] text-fg-3">Loading…</p>
+          <p className="text-[13px] text-fg-3">{t('loading')}</p>
         ) : live.length === 0 ? (
           <p className="text-[13px] text-fg-3">
-            Nobody has set an intent nearby yet. Be the first from the map.
+            {t('nobodyIntent')}
           </p>
         ) : (
           live.map((p, ix) => {
@@ -163,7 +164,7 @@ export function PulseScreen() {
                   <span className="flex items-center gap-1.5 truncate text-[14px] font-medium">
                     @{p.handle}
                     {p.verified && (
-                      <span className="inline-flex shrink-0 text-green" aria-label="Verified">
+                      <span className="inline-flex shrink-0 text-green" aria-label={t('verified')}>
                         <ShieldCheckIcon size={13} />
                       </span>
                     )}
@@ -190,7 +191,7 @@ export function PulseScreen() {
       {/* π assistant — also available on Pulse (FEATURES §11) */}
       <button
         type="button"
-        aria-label="Ask πroka"
+        aria-label={t('askPiroka')}
         onClick={() => setAiOpen(true)}
         className="tap fixed bottom-[calc(84px+var(--safe-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-green text-[22px] font-bold text-ink-950 shadow-glow transition-transform duration-200 active:scale-95 rail:bottom-6"
       >

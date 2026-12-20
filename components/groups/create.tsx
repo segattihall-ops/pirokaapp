@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 interface CreateGroupProps {
   initialLat: number;
@@ -11,6 +12,7 @@ interface CreateGroupProps {
 }
 
 export function CreateGroupForm({ initialLat, initialLng, initialLocationName, onSuccess }: CreateGroupProps) {
+  const t = useTranslations('groups');
   const router = useRouter();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -38,7 +40,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
 
       if (!res.ok) {
         const data = await res.json();
-        setError(data.error || 'Failed to create group');
+        setError(data.error || t('createFailed'));
         return;
       }
 
@@ -46,7 +48,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
       if (onSuccess) onSuccess();
       router.push(`/groups/${group.id}`);
     } catch (err) {
-      setError('Network error');
+      setError(t('networkError'));
       console.error(err);
     } finally {
       setLoading(false);
@@ -56,12 +58,12 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
   return (
     <form onSubmit={handleSubmit} className="glass flex flex-col gap-4 rounded-hero p-4">
       <div>
-        <label className="text-[12px] font-semibold text-fg-2">Group name</label>
+        <label className="text-[12px] font-semibold text-fg-2">{t('nameLabel')}</label>
         <input
           type="text"
           value={name}
           onChange={e => setName(e.target.value)}
-          placeholder="e.g., Hiking enthusiasts"
+          placeholder={t('namePlaceholder')}
           maxLength={100}
           required
           className="w-full mt-2 p-3 rounded-lg border border-line-2 bg-white/5 text-white text-[14px] placeholder-fg-4 focus:border-green focus:outline-none"
@@ -69,11 +71,11 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
       </div>
 
       <div>
-        <label className="text-[12px] font-semibold text-fg-2">Description</label>
+        <label className="text-[12px] font-semibold text-fg-2">{t('descriptionLabel')}</label>
         <textarea
           value={description}
           onChange={e => setDescription(e.target.value)}
-          placeholder="What's this group about?"
+          placeholder={t('descriptionPlaceholder')}
           maxLength={500}
           className="w-full mt-2 p-3 rounded-lg border border-line-2 bg-white/5 text-white text-[14px] placeholder-fg-4 focus:border-green focus:outline-none resize-none"
           rows={2}
@@ -82,7 +84,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
       </div>
 
       <div>
-        <label className="text-[12px] font-semibold text-fg-2">Photo URL (optional)</label>
+        <label className="text-[12px] font-semibold text-fg-2">{t('photoLabel')}</label>
         <input
           type="url"
           value={photo}
@@ -92,7 +94,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
         />
       </div>
 
-      <div className="text-[12px] text-fg-4">Location: {initialLocationName}</div>
+      <div className="text-[12px] text-fg-4">{t('locationLabel', { name: initialLocationName })}</div>
 
       {error && <div className="p-2 rounded bg-red-400/20 text-red-300 text-[12px]">{error}</div>}
 
@@ -101,7 +103,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
         disabled={!name.trim() || loading}
         className="btn-primary-glow w-full py-2 rounded-btn text-ink-950 font-medium disabled:opacity-50"
       >
-        {loading ? 'Creating...' : 'Create Group'}
+        {loading ? t('creating') : t('createButton')}
       </button>
     </form>
   );

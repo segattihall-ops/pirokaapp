@@ -139,6 +139,7 @@ const person = (endowmentIn: number | null): NearbyPerson => ({
   activity: 'active',
   photo: null,
   verified: false,
+  isAmbassador: false,
   plan: 'free',
   age: 30,
   attrs: {
@@ -186,8 +187,15 @@ describe('member facing sources carry no metric units and no size chips', () => 
     assert.ok(!src.includes('Weight (kg)'));
     assert.ok(!src.includes('centimetres'));
     assert.ok(!src.includes('kilograms'));
-    assert.ok(src.includes('Weight (lb)'));
-    assert.ok(src.includes('Endowment (in)'));
+    // The labels now render from the catalog (profile namespace); the catalog is the
+    // source that must carry the imperial wording, and the editor must reference it.
+    const en = JSON.parse(read('messages/en.json')) as {
+      profile: { statsWeight: string; statsEndowment: string };
+    };
+    assert.equal(en.profile.statsWeight, 'Weight (lb)');
+    assert.equal(en.profile.statsEndowment, 'Endowment (in)');
+    assert.ok(src.includes('statsWeight'));
+    assert.ok(src.includes('statsEndowment'));
     assert.ok(src.includes('endowmentIn'));
   });
   test('the profile sheet formats imperial values instead of printing metric ones', () => {

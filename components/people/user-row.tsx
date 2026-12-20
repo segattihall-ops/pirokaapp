@@ -1,6 +1,7 @@
 'use client';
 
 import { intentMeta, timeLeft } from '@/lib/geo/client';
+import { useTranslations } from 'next-intl';
 
 export type CardUser = {
   id: string;
@@ -35,8 +36,9 @@ export function Avatar({ user, size = 44 }: { user: Pick<CardUser, 'handle' | 'p
 /** The product's verification mark: a filled neon shield with a dark check, the same mark
  *  the map pins and the Discovery card draw, replacing the plain text check the row used. */
 function VerifiedBadge() {
+  const t = useTranslations('discovery.userRow');
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" aria-label="Verified" role="img" className="shrink-0">
+    <svg width="13" height="13" viewBox="0 0 24 24" aria-label={t('verified')} role="img" className="shrink-0">
       <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#01FB9D" />
       <path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#070707" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -55,8 +57,9 @@ export function UserRow({
   onOpen?: () => void;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations('discovery.userRow');
   const meta = intentMeta(user.intent);
-  const name = user.handle ? `@${user.handle}` : 'Anonymous';
+  const name = user.handle ? `@${user.handle}` : t('anonymous');
   const body = (
     <>
       <Avatar user={user} />
@@ -76,7 +79,7 @@ export function UserRow({
               </span>
             </span>
           ) : (
-            (sub ?? 'Not live')
+            (sub ?? t('notLive'))
           )}
         </span>
       </span>

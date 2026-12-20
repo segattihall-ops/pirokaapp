@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 /**
  * The heat alert screen pulse switch (Dec 19, 2026). The pulse itself is a
@@ -9,6 +10,7 @@ import { useEffect, useState } from 'react';
  * preferences so it follows the member, not the device.
  */
 export function HeatPulsePref() {
+  const t = useTranslations('settings');
   const [on, setOn] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -36,16 +38,16 @@ export function HeatPulsePref() {
   return (
     <div className="glass flex items-center justify-between rounded-card px-4 py-3">
       <div className="min-w-0 pr-3">
-        <p className="text-[14px] font-medium">Heat alert pulse</p>
+        <p className="text-[14px] font-medium">{t('heatPulse')}</p>
         <p className="text-[12px] leading-snug text-fg-3">
-          A brief red glow at the edge of the screen when a heat alert starts near you
+          {t('heatPulseHint')}
         </p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={on === true}
-        aria-label="Heat alert pulse"
+        aria-label={t('heatPulse')}
         disabled={on === null || saving}
         onClick={toggle}
         className={`tap-hit relative h-7 w-12 shrink-0 rounded-chip border transition-colors disabled:opacity-40 ${

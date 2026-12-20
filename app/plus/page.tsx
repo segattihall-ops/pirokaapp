@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { Eyebrow, JOIN_URL, PublicShell } from '@/components/public/public-shell';
 import { PAID_PLAN_NAME, PLAN_CATALOG, PLAN_PERIODS, PLAN_TRIAL } from '@/lib/billing/plans';
 
@@ -16,27 +17,25 @@ export const metadata: Metadata = {
  * the four period prices from lib/billing/plans.ts. Founding members keep 2 months free,
  * then pay the same single price as everyone.
  */
-export default function PlusPage() {
+export default async function PlusPage() {
+  const t = await getTranslations('plusPage');
   const paid = PLAN_CATALOG.find((p) => p.key !== 'free');
   const free = PLAN_CATALOG.find((p) => p.key === 'free');
 
   return (
     <PublicShell>
       <section className="flex flex-col gap-4">
-        <Eyebrow>πroka Paid. The founding offer.</Eyebrow>
-        <h1 className="text-h1">One price. 2 months free.</h1>
+        <Eyebrow>{t('eyebrow')}</Eyebrow>
+        <h1 className="text-h1">{t('title')}</h1>
         <p className="max-w-[68ch] text-[15px] leading-[1.65] text-fg-2">
-          {PAID_PLAN_NAME} is the one subscription for people who want more from the map, and it is the same
-          single price for everyone. The founding offer is exactly 2 months free, no card required. After
-          those 2 months, the single price below applies, the same price as everyone. No advertising, cancel
-          anytime.
+          {t('intro', { plan: PAID_PLAN_NAME })}
         </p>
         <div>
           <a
             href={JOIN_URL}
             className="btn-primary-glow tap inline-flex h-[44px] items-center rounded-input px-5 text-[14px] font-semibold"
           >
-            Join the founding waitlist
+            {t('joinCta')}
           </a>
         </div>
       </section>
@@ -44,9 +43,7 @@ export default function PlusPage() {
       <section className="glass-hero flex flex-col gap-4 rounded-card p-6">
         <div className="flex flex-col gap-1.5">
           <h2 className="text-[20px] font-semibold">{PAID_PLAN_NAME}</h2>
-          <p className="text-[14px] text-fg-2">
-            New subscribers start with {PLAN_TRIAL.label}. Paying unlocks everything.
-          </p>
+          <p className="text-[14px] text-fg-2">{t('trialLine', { label: PLAN_TRIAL.label })}</p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2">
           {PLAN_PERIODS.map((period) => (
@@ -83,7 +80,7 @@ export default function PlusPage() {
 
       {free && (
         <section className="glass flex flex-col gap-3 rounded-card p-6">
-          <h2 className="text-[18px] font-semibold">Free, forever</h2>
+          <h2 className="text-[18px] font-semibold">{t('freeForever')}</h2>
           <p className="text-[14px] text-fg-2">{free.tagline}</p>
           <ul className="flex flex-col gap-2">
             {free.features.map((feature) => (
@@ -99,15 +96,15 @@ export default function PlusPage() {
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[20px] font-semibold">Honest pricing.</h2>
+        <h2 className="text-[20px] font-semibold">{t('honestTitle')}</h2>
         <p className="max-w-[68ch] text-[15px] leading-[1.65] text-fg-2">
-          One plan, one price, the same for everyone. No hidden lock-ins, no buried auto-renew, no advertising
-          at any tier, cancel anytime. Founding waitlist members get 2 months free at launch, and after that
-          the same single price as everyone. Read{' '}
-          <Link href="/how-it-works" className="text-green">
-            how it works
-          </Link>
-          .
+          {t.rich('honestBody', {
+            link: (chunks) => (
+              <Link href="/how-it-works" className="text-green">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </section>
     </PublicShell>

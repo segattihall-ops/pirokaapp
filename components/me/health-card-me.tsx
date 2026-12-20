@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type Card = {
   status: 'verified' | 'pending' | string;
@@ -11,8 +12,7 @@ type Card = {
   verified_tests: string[] | null;
 };
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const monthLabel = (m: number | null) => (m === null || m < 0 || m > 11 ? '—' : MONTHS[m]);
+const monthLabel = (m: number | null, months: string[]) => (m === null || m < 0 || m > 11 ? '—' : months[m]);
 const today = () => new Date().toISOString().slice(0, 10);
 
 const fileToBase64 = (file: File) =>
@@ -28,6 +28,8 @@ const fileToBase64 = (file: File) =>
  * with AI (month + test type only — the image is never stored) and either verifies or sends to review.
  */
 export function HealthCardMe() {
+  const t = useTranslations('me');
+  const months = t.raw('healthMonths') as string[];
   const [card, setCard] = useState<Card | null | undefined>(undefined); // undefined = loading
   const [open, setOpen] = useState(false);
   const [testType, setTestType] = useState<'hiv' | 'sti'>('hiv');
@@ -47,7 +49,7 @@ export function HealthCardMe() {
 
   const submit = async () => {
     const file = fileRef.current?.files?.[0];
-    if (!file) return setErr('Choose a photo of your test result first.');
+    if (!file) return setErr(t('healthChoosePhoto'));
     setBusy(true);
     setErr('');
     setMsg('');
@@ -59,12 +61,12 @@ export function HealthCardMe() {
         body: JSON.stringify({ imageBase64, testType, testDate }),
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error ?? 'Could not read that document');
-      setMsg(j.verified ? 'Verified — added to your card.' : 'Sent for a quick human review.');
+      if (!r.ok) throw new Error(j.error ?? t('healthReadFail'));
+      setMsg(j.verified ? t('healthVerifiedMsg') : t('healthReviewMsg'));
       setOpen(false);
       load();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Something went wrong');
+      setErr(e instanceof Error ? e.message : t('somethingWentWrong'));
     } finally {
       setBusy(false);
     }
@@ -73,32 +75,32 @@ export function HealthCardMe() {
   return (
     <div id="health" className="glass flex flex-col gap-2 rounded-card px-4 py-3">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Sexual health</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('healthHeading')}</p>
         {card && (
           <span
             className={`rounded-chip px-2 py-0.5 text-[11px] font-semibold ${
               card.status === 'verified' ? 'bg-sel-fill text-green' : 'text-warning'
             }`}
           >
-            {card.status === 'verified' ? 'Verified' : 'In review'}
+            {card.status === 'verified' ? t('healthVerified') : t('healthInReview')}
           </span>
         )}
       </div>
 
       {card === undefined ? (
-        <p className="py-1 text-[13px] text-fg-4">Loading…</p>
+        <p className="py-1 text-[13px] text-fg-4">{t('loading')}</p>
       ) : card === null ? (
         <p className="text-[13px] leading-[1.5] text-fg-4">
-          Add a test result and πroka keeps only the month and type — never the image. You choose who sees it.
+          {t('healthEmpty')}
         </p>
       ) : (
         <div className="flex flex-col gap-1.5 text-[13px] text-fg-2">
           <div className="flex gap-4">
             <span>
-              <span className="text-fg-4">Last HIV:</span> {monthLabel(card.hiv_month)}
+              <span className="text-fg-4">{t('healthLastHiv')}</span> {monthLabel(card.hiv_month, months)}
             </span>
             <span>
-              <span className="text-fg-4">Last STI:</span> {monthLabel(card.sti_month)}
+              <span className="text-fg-4">{t('healthLastSti')}</span> {monthLabel(card.sti_month, months)}
             </span>
           </div>
           {card.prevention && card.prevention.length > 0 && (
@@ -111,7 +113,7 @@ export function HealthCardMe() {
             </div>
           )}
           <p className="text-[12px] text-fg-4">
-            Shared from a conversation&apos;s ⋯ menu. Visibility: {card.visibility ?? 'private'}.
+            {t('healthShared', { visibility: card.visibility ?? t('healthPrivate') })}
           </p>
         </div>
       )}
@@ -126,7 +128,7 @@ export function HealthCardMe() {
           }}
           className="btn-secondary mt-1 h-10 text-[13px]"
         >
-          {card ? 'Add a newer test' : 'Add a test result'}
+          {card ? t('healthAddNewer') : t('healthAdd')}
         </button>
       ) : (
         <div className="mt-1 flex flex-col gap-2 rounded-input border border-line-1 p-3">
@@ -143,7 +145,7 @@ export function HealthCardMe() {
             ))}
           </div>
           <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-            Test date
+            {t('healthTestDate')}
             <input
               type="date"
               max={today()}
@@ -153,7 +155,7 @@ export function HealthCardMe() {
             />
           </label>
           <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-3">
-            Result document
+            {t('healthDocument')}
             <input
               ref={fileRef}
               type="file"
@@ -172,7 +174,7 @@ export function HealthCardMe() {
               onClick={() => setOpen(false)}
               className="btn-secondary h-10 flex-1 text-[13px]"
             >
-              Cancel
+              {t('cancel')}
             </button>
             <button
               type="button"
@@ -180,7 +182,7 @@ export function HealthCardMe() {
               disabled={busy}
               className="btn-primary-glow tap inline-flex h-10 flex-1 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
             >
-              {busy ? 'Checking…' : 'Submit'}
+              {busy ? t('healthChecking') : t('healthSubmit')}
             </button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { getSession } from '@/lib/auth/server';
 import { isAdmin } from '@/lib/auth/admin';
 import { PushToggle } from '@/components/push/push-toggle';
@@ -32,11 +33,11 @@ import { ChevronRightIcon, ShieldCheckIcon } from '@/components/map/icons';
 export const metadata: Metadata = { title: 'Me' };
 export const dynamic = 'force-dynamic';
 
-const ROWS: { label: string; href: string }[] = [
-  { label: 'Safety Center & SafeMeet', href: '/help/safety' },
-  { label: 'Community Guidelines', href: '/help/guidelines' },
-  { label: 'Privacy & safety', href: '/help/privacy' },
-  { label: 'For partners', href: '/partners' },
+const ROWS: { key: 'safetyCenter' | 'guidelines' | 'privacySafety' | 'partners'; href: string }[] = [
+  { key: 'safetyCenter', href: '/help/safety' },
+  { key: 'guidelines', href: '/help/guidelines' },
+  { key: 'privacySafety', href: '/help/privacy' },
+  { key: 'partners', href: '/partners' },
 ];
 
 function Section({ title, delay = 0, children }: { title: string; delay?: number; children: React.ReactNode }) {
@@ -49,6 +50,7 @@ function Section({ title, delay = 0, children }: { title: string; delay?: number
 }
 
 export default async function MePage() {
+  const t = await getTranslations('mePage');
   const session = await getSession();
   if (!session) return null;
   const admin = isAdmin(session);
@@ -69,15 +71,15 @@ export default async function MePage() {
 
   return (
     <section className="mx-auto flex w-full max-w-[560px] animate-in flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
-      <span className="eyebrow">Me</span>
-      <h1 className="text-h2 sm:text-h1">Your profile</h1>
+      <span className="eyebrow">{t('eyebrow')}</span>
+      <h1 className="text-h2 sm:text-h1">{t('title')}</h1>
 
-      <Section title="Profile">
+      <Section title={t('sections.profile')}>
         <div className="glass-hero flex items-center gap-3 rounded-card px-4 py-3.5">
           <div className="relative shrink-0">
             <Link
               href="/app/me/edit"
-              aria-label="Edit profile"
+              aria-label={t('editProfile')}
               className="block h-[84px] w-[84px] overflow-hidden rounded-full bg-ink-800 shadow-[0_0_18px_rgba(1,251,157,0.45)] ring-2 ring-green"
             >
               {mainPhoto ? (
@@ -99,14 +101,14 @@ export default async function MePage() {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold">{handle ? `@${handle}` : 'Anonymous'}</p>
+            <p className="truncate text-[15px] font-semibold">{handle ? `@${handle}` : t('anonymous')}</p>
             <p className="truncate text-[12px] text-fg-3">{session.email ?? session.provider}</p>
             {(session.ageVerified || isPaid(plan)) && (
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {session.ageVerified && (
                   <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2 py-0.5 text-[11px] font-semibold text-green">
                     <ShieldCheckIcon size={12} />
-                    18+ verified
+                    {t('verified')}
                   </span>
                 )}
                 {isPaid(plan) && (
@@ -117,7 +119,7 @@ export default async function MePage() {
               </div>
             )}
             <Link href="/app/me/edit" className="tap-link gap-0.5 text-[12px] font-semibold text-green">
-              Edit profile
+              {t('editProfile')}
               <ChevronRightIcon size={13} />
             </Link>
           </div>
@@ -137,7 +139,7 @@ export default async function MePage() {
         <TripsList />
       </Section>
 
-      <Section title="Account" delay={70}>
+      <Section title={t('sections.account')} delay={70}>
         <LanguageSelector />
 
         <PasskeySettings />
@@ -147,7 +149,7 @@ export default async function MePage() {
         <AccountData />
       </Section>
 
-      <Section title="Privacy and Safety" delay={140}>
+      <Section title={t('sections.privacy')} delay={140}>
         <SafeMeetMe />
 
         <HealthCardMe />
@@ -157,7 +159,7 @@ export default async function MePage() {
         <PinSettings />
       </Section>
 
-      <Section title="Notifications" delay={210}>
+      <Section title={t('sections.notifications')} delay={210}>
         <PushToggle />
 
         <NotifPrefs />
@@ -165,13 +167,13 @@ export default async function MePage() {
         <HeatPulsePref />
       </Section>
 
-      <Section title="Plan" delay={280}>
+      <Section title={t('sections.plan')} delay={280}>
         <Link
           id="billing"
           href="/app/me/plan"
           className="glass flex scroll-mt-4 items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium transition-all duration-200 hover:shadow-glow"
         >
-          Plan &amp; billing
+          {t('planBilling')}
           <span className="text-fg-4">
             <ChevronRightIcon size={16} />
           </span>
@@ -182,17 +184,17 @@ export default async function MePage() {
         <AmbassadorApply />
       </Section>
 
-      <Section title="Support" delay={350}>
+      <Section title={t('sections.support')} delay={350}>
         <FeedbackButton />
 
         <div className="flex flex-col gap-2">
           {ROWS.map((r) => (
             <Link
-              key={r.label}
+              key={r.key}
               href={r.href}
               className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium transition-all duration-200 hover:shadow-glow"
             >
-              {r.label}
+              {t(`rows.${r.key}`)}
               <span className="text-fg-4">
                 <ChevronRightIcon size={16} />
               </span>
@@ -203,7 +205,7 @@ export default async function MePage() {
               href="/admin"
               className="glass flex items-center justify-between rounded-card px-4 py-3.5 text-[14px] font-medium text-green transition-all duration-200 hover:shadow-glow"
             >
-              Admin dashboard
+              {t('admin')}
               <span className="text-fg-4">
                 <ChevronRightIcon size={16} />
               </span>

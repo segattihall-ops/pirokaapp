@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { INTENTS, timeLeft } from '@/lib/geo/client';
+import { useTranslations } from 'next-intl';
 
 export type MyStatus = {
   intent: string;
@@ -23,6 +24,7 @@ export function StatusSheet({
   onChange: (s: MyStatus) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations('sheet');
   const [intent, setIntent] = useState(status?.intent ?? 'now');
   const [hours, setHours] = useState(2);
   const [travelMi, setTravelMi] = useState(status?.travel_mi ?? 5);
@@ -39,7 +41,7 @@ export function StatusSheet({
     });
     const j = await r.json().catch(() => ({}));
     setBusy(false);
-    if (!r.ok) return setErr(j.error ?? 'Could not set status');
+    if (!r.ok) return setErr(j.error ?? t('status.couldNotSet'));
     onChange(j.status);
     onClose();
   };
@@ -53,10 +55,8 @@ export function StatusSheet({
   };
 
   return (
-    <Sheet onClose={onClose} title="PIROKA Mode">
-      <p className="text-[13px] text-fg-3">
-        Your intent shows on the map for the time you pick, then disappears. Your exact location never does.
-      </p>
+    <Sheet onClose={onClose} title={t('status.title')}>
+      <p className="text-[13px] text-fg-3">{t('status.intro')}</p>
       <div className="grid grid-cols-2 gap-2">
         {INTENTS.map((i) => (
           <button
@@ -69,8 +69,8 @@ export function StatusSheet({
           >
             <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: i.color }} />
             <span>
-              <span className="block text-[14px] font-semibold">{i.label}</span>
-              <span className="block text-[12px] text-fg-3">{i.hint}</span>
+              <span className="block text-[14px] font-semibold">{t(`status.intents.${i.value}.label`)}</span>
+              <span className="block text-[12px] text-fg-3">{t(`status.intents.${i.value}.hint`)}</span>
             </span>
           </button>
         ))}
@@ -78,7 +78,10 @@ export function StatusSheet({
       {intent === 'travel' && (
         <div className="flex flex-col gap-2">
           <span className="text-[12px] font-semibold text-fg-3">
-            Can travel up to <span className="text-green">{travelMi} mi</span>
+            {t.rich('status.travelUpTo', {
+              mi: travelMi,
+              highlight: (chunks) => <span className="text-green">{chunks}</span>,
+            })}
           </span>
           <div className="flex gap-2">
             {TRAVEL_MILES.map((mi) => (
@@ -96,12 +99,11 @@ export function StatusSheet({
       )}
       {intent === 'couchless' && (
         <p className="rounded-input bg-white/[0.04] px-3 py-2.5 text-[12px] leading-relaxed text-fg-2">
-          Couchless: you can&apos;t host and can&apos;t travel far. You&apos;ll figure it out together — a
-          café, a walk, a bar nearby. Meet somewhere public first.
+          {t('status.couchlessNote')}
         </p>
       )}
       <div className="flex items-center gap-2">
-        <span className="text-[12px] font-semibold text-fg-3">For</span>
+        <span className="text-[12px] font-semibold text-fg-3">{t('status.forLabel')}</span>
         {DURATIONS.map((h) => (
           <button
             key={h}
@@ -121,7 +123,7 @@ export function StatusSheet({
       <div className="flex gap-2">
         {status && (
           <button type="button" onClick={clear} disabled={busy} className="btn-secondary h-12 flex-1">
-            End status ({timeLeft(status.ends_at)})
+            {t('status.endStatus', { time: timeLeft(status.ends_at) })}
           </button>
         )}
         <button
@@ -130,7 +132,7 @@ export function StatusSheet({
           disabled={busy}
           className="btn-primary h-12 flex-1 bg-green hover:bg-green-hover"
         >
-          {busy ? '…' : status ? 'Update' : 'Go live'}
+          {busy ? '…' : status ? t('status.update') : t('status.goLive')}
         </button>
       </div>
     </Sheet>
@@ -149,8 +151,10 @@ export function Sheet({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  const t = useTranslations('sheet');
   const [mounted, setMounted] = useState(false);
-  const side = title === 'Your profile' || title === 'Edit profile';
+  const side =
+    title === 'Your profile' || title === 'Edit profile' || title === t('myCard.title');
 
   useEffect(() => {
     setMounted(true);
@@ -170,11 +174,11 @@ export function Sheet({
       className={`fixed inset-0 z-50 flex items-end justify-center ${side ? 'rail:justify-end' : 'rail:justify-center'}`}
       role="dialog"
       aria-modal="true"
-      aria-label={title ?? 'πroka panel'}
+      aria-label={title ?? t('panelFallback')}
     >
       <button
         type="button"
-        aria-label="Close panel"
+        aria-label={t('closePanel')}
         onClick={onClose}
         className="absolute inset-0 bg-black/50"
       />
@@ -186,7 +190,7 @@ export function Sheet({
             <span aria-hidden className="h-1 w-9 rounded-full bg-line-3 rail:hidden" />
             {title && <h2 className="text-[20px] font-semibold tracking-[-0.02em]">{title}</h2>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-2 text-[20px] text-fg-3 hover:text-fg">×</button>
+          <button type="button" onClick={onClose} aria-label={t('close')} className="tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-2 text-[20px] text-fg-3 hover:text-fg">×</button>
         </div>
         <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pb-[calc(22px+var(--safe-bottom))] rail:pb-5">
           {children}

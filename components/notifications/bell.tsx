@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Sheet } from '@/components/map/status-sheet';
 import { Avatar, type CardUser } from '@/components/people/user-row';
+import { useTranslations } from 'next-intl';
 
 type Notice = {
   id: number;
@@ -39,19 +40,21 @@ function NoticeGlyph({ kind }: { kind: string }) {
   );
 }
 
-function ago(iso: string) {
-  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return 'now';
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  return `${Math.floor(s / 86400)}d`;
-}
+
 
 /**
  * Floating bell with the unread count. Opens a sheet with the latest notifications;
  * opening marks them read. Polls the count every 30 s while the tab is visible.
  */
 export function NotificationBell({ className = '' }: { className?: string }) {
+  const t = useTranslations('notifications');
+  const ago = (iso: string) => {
+    const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 60) return t('now');
+    if (s < 3600) return `${Math.floor(s / 60)}m`;
+    if (s < 86400) return `${Math.floor(s / 3600)}h`;
+    return `${Math.floor(s / 86400)}d`;
+  };
   const router = useRouter();
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
@@ -103,7 +106,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={show}
-        aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+        aria-label={unread ? t('ariaLabel', { count: unread }) : t('ariaPlain')}
         className={`glass-liquid tap relative flex h-11 w-11 items-center justify-center rounded-full text-fg-2 hover:text-fg ${className}`}
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -119,11 +122,11 @@ export function NotificationBell({ className = '' }: { className?: string }) {
         )}
       </button>
       {open && (
-        <Sheet title="Notifications" onClose={() => setOpen(false)}>
+        <Sheet title={t('title')} onClose={() => setOpen(false)}>
           {!items ? (
-            <p className="py-6 text-center text-[13px] text-fg-3">Loading…</p>
+            <p className="py-6 text-center text-[13px] text-fg-3">{t('loading')}</p>
           ) : items.length === 0 ? (
-            <p className="py-6 text-center text-[13px] text-fg-3">Nothing yet. Favourites going live, album requests and calls land here.</p>
+            <p className="py-6 text-center text-[13px] text-fg-3">{t('empty')}</p>
           ) : (
             <ul className="-mx-1 flex flex-col">
               {items.map((n) => (
@@ -153,7 +156,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
           )}
           {items && items.length > 0 && (
             <button type="button" onClick={clear} className="btn-ghost h-10 text-[13px]">
-              Clear all
+              {t('clearAll')}
             </button>
           )}
         </Sheet>

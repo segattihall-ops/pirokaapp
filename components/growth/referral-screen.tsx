@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { CheckIcon, CopyIcon, CrownIcon, PinIcon, ShareIcon } from '@/components/map/icons';
 import { SkylineArt } from '@/components/map/skyline';
 import { GIFT_CARD_MILESTONE, referralMessage } from '@/lib/referrals/message';
+import { useTranslations } from 'next-intl';
 
 type Invite = { code: string | null; url: string | null; joined: number; waitlistJoined: number };
 
@@ -11,40 +12,6 @@ type Invite = { code: string | null; url: string | null; joined: number; waitlis
  * The founding ladder, as defined in the product: referral counts unlock access and status
  * rewards. The founding promise is separate, the founding offer in the hero pill.
  */
-const LADDER: { count: number; reward: string; icon: React.ReactNode }[] = [
-  {
-    count: 1,
-    reward: 'Behind the scenes updates',
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="2" />
-        <path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8" />
-      </>
-    ),
-  },
-  {
-    count: 3,
-    reward: 'Early beta window',
-    icon: (
-      <>
-        <path d="M9 3h6M10 3v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.5V3" />
-        <path d="M7.5 14h9" />
-      </>
-    ),
-  },
-  {
-    count: 5,
-    reward: 'Founder onboarding',
-    icon: <path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" />,
-  },
-  {
-    count: 10,
-    reward: 'Founding member status',
-    icon: <path d="M2.5 18h19M3 18l-1-9 5.5 4L12 5l4.5 8L22 9l-1 9H3z" />,
-  },
-];
-
-const FOUNDING_MEMBER_COUNT = LADDER[LADDER.length - 1].count;
 
 /**
  * Dedicated Referrals screen (Mockup 3). Every dynamic value comes from /api/referrals/me,
@@ -54,6 +21,41 @@ const FOUNDING_MEMBER_COUNT = LADDER[LADDER.length - 1].count;
  * real ladder's final stage.
  */
 export function ReferralScreen() {
+  const t = useTranslations('referrals');
+  const LADDER: { count: number; reward: string; icon: React.ReactNode }[] = [
+    {
+      count: 1,
+      reward: t('rewardBehindScenes'),
+      icon: (
+        <>
+          <circle cx="12" cy="12" r="2" />
+          <path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8" />
+        </>
+      ),
+    },
+    {
+      count: 3,
+      reward: t('rewardEarlyBeta'),
+      icon: (
+        <>
+          <path d="M9 3h6M10 3v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.5V3" />
+          <path d="M7.5 14h9" />
+        </>
+      ),
+    },
+    {
+      count: 5,
+      reward: t('rewardFounderOnboarding'),
+      icon: <path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" />,
+    },
+    {
+      count: 10,
+      reward: t('rewardFoundingStatus'),
+      icon: <path d="M2.5 18h19M3 18l-1-9 5.5 4L12 5l4.5 8L22 9l-1 9H3z" />,
+    },
+  ];
+
+  const FOUNDING_MEMBER_COUNT = LADDER[LADDER.length - 1].count;
   const [data, setData] = useState<Invite | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState<'code' | 'url' | 'message' | null>(null);
@@ -93,7 +95,7 @@ export function ReferralScreen() {
     <div className="flex flex-col gap-5">
       {/* Hero */}
       <section
-        aria-label="Referrals"
+        aria-label={t('heroAria')}
         className="glass-hero relative animate-in overflow-hidden rounded-hero p-6 sm:p-7"
         style={{
           background:
@@ -158,40 +160,40 @@ export function ReferralScreen() {
         />
         <div className="relative flex flex-col items-start gap-4">
           <h1 className="text-h1">
-            See who&apos;s ready.
-            <span className="block text-green">Right now, near you.</span>
+            {t('heroLine1')}
+            <span className="block text-green">{t('heroLine2')}</span>
           </h1>
           <span className="pill-glass px-3.5 py-1.5 text-[13px] font-bold text-green">
             <CrownIcon size={16} />
-            2 months free for founding members
+            {t('foundingPill')}
           </span>
           <p className="text-[14px] leading-[1.55] text-fg-2">
-            Invite friends. Unlock early access and more.
+            {t('heroSub')}
           </p>
         </div>
       </section>
 
       {!loaded ? (
-        <p className="text-[13px] text-fg-3">Loading your invite…</p>
+        <p className="text-[13px] text-fg-3">{t('loadingInvite')}</p>
       ) : !url ? (
-        <p className="text-[13px] text-fg-3">Your invite link is not available yet. Try again later.</p>
+        <p className="text-[13px] text-fg-3">{t('inviteUnavailable')}</p>
       ) : (
         <>
           {/* Founding progress, from the member's real joined count */}
           <section
-            aria-label="Your founding progress"
+            aria-label={t('progressAria')}
             className="glass flex animate-in flex-col gap-3 rounded-hero p-5 sm:p-6"
             style={{ animationDelay: '60ms' }}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[16px] font-bold">Your founding progress</p>
+                <p className="text-[16px] font-bold">{t('progressTitle')}</p>
                 <p className="mt-0.5 text-[13px] text-fg-3">
-                  {joined === 1 ? '1 friend has' : `${joined} friends have`} joined through your link
+                  {t('friendsJoined', { count: joined })}
                 </p>
               </div>
               <span className="shrink-0 rounded-chip bg-sel-fill px-2.5 py-1 text-[12px] font-bold text-green">
-                {joined} joined
+                {t('joinedBadge', { count: joined })}
               </span>
             </div>
             <div
@@ -199,7 +201,7 @@ export function ReferralScreen() {
               aria-valuenow={joined}
               aria-valuemin={0}
               aria-valuemax={FOUNDING_MEMBER_COUNT}
-              aria-label={`Referrals toward founding member status: ${joined} of ${FOUNDING_MEMBER_COUNT}`}
+              aria-label={t('progressAriaLabel', { joined, total: FOUNDING_MEMBER_COUNT })}
               className="h-2.5 overflow-hidden rounded-full bg-ink-750"
             >
               <div
@@ -209,26 +211,26 @@ export function ReferralScreen() {
             </div>
             <p className="text-[13px] text-fg-2">
               {nextStage
-                ? `${nextStage.count - joined} more to unlock: ${nextStage.reward.toLowerCase()}`
-                : 'Founding member status unlocked.'}
+                ? t('moreToUnlock', { remaining: nextStage.count - joined, reward: nextStage.reward.toLowerCase() })
+                : t('unlockedStatus')}
             </p>
           </section>
 
           {/* Founding list count toward the gift card milestone */}
           <section
-            aria-label="Your founding list referrals"
+            aria-label={t('giftAria')}
             className="glass flex animate-in flex-col gap-3 rounded-hero p-5 sm:p-6"
             style={{ animationDelay: '90ms' }}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[16px] font-bold">Founding list referrals</p>
+                <p className="text-[16px] font-bold">{t('giftTitle')}</p>
                 <p className="mt-0.5 text-[13px] text-fg-3">
-                  Friends who joined the founding list through your link count toward your gift card
+                  {t('giftSubtitle')}
                 </p>
               </div>
               <span className="shrink-0 rounded-chip bg-sel-fill px-2.5 py-1 text-[12px] font-bold text-green">
-                {waitlistJoined} of {GIFT_CARD_MILESTONE}
+                {t('giftBadge', { joined: waitlistJoined, total: GIFT_CARD_MILESTONE })}
               </span>
             </div>
             <div
@@ -236,7 +238,7 @@ export function ReferralScreen() {
               aria-valuenow={waitlistJoined}
               aria-valuemin={0}
               aria-valuemax={GIFT_CARD_MILESTONE}
-              aria-label={`Confirmed founding list referrals toward the gift card: ${waitlistJoined} of ${GIFT_CARD_MILESTONE}`}
+              aria-label={t('giftAriaLabel', { joined: waitlistJoined, total: GIFT_CARD_MILESTONE })}
               className="h-2.5 overflow-hidden rounded-full bg-ink-750"
             >
               <div
@@ -246,16 +248,16 @@ export function ReferralScreen() {
             </div>
             <p className="text-[13px] text-fg-2">
               {waitlistJoined >= GIFT_CARD_MILESTONE
-                ? 'You reached 10 confirmed referrals. Your US$25 Amazon gift card is earned, released after a fraud review.'
-                : `Reach ${GIFT_CARD_MILESTONE} confirmed referrals and you earn a US$25 Amazon gift card, released after a fraud review.`}
+                ? t('giftReached')
+                : t('giftReach', { total: GIFT_CARD_MILESTONE })}
             </p>
           </section>
 
           {/* Referral Rewards ladder */}
-          <section aria-label="Referral Rewards" className="flex flex-col gap-3">
+          <section aria-label={t('rewardsAria')} className="flex flex-col gap-3">
             <div>
-              <h2 className="text-[20px] font-bold">Referral Rewards</h2>
-              <p className="mt-0.5 text-[13px] text-fg-3">Invite friends. Unlock early access and more.</p>
+              <h2 className="text-[20px] font-bold">{t('rewardsTitle')}</h2>
+              <p className="mt-0.5 text-[13px] text-fg-3">{t('rewardsSub')}</p>
             </div>
             <ol className="relative flex flex-col gap-2.5">
               <span
@@ -297,7 +299,7 @@ export function ReferralScreen() {
                     </span>
                     <span className="w-[104px] shrink-0 text-[14px] font-bold">
                       <span className="text-green">{stage.count}</span>{' '}
-                      {stage.count === 1 ? 'referral' : 'referrals'}
+                      {stage.count === 1 ? t('referralOne') : t('referralsMany')}
                     </span>
                     <span aria-hidden="true" className="hidden h-8 w-px bg-line-2 sm:block" />
                     <svg
@@ -322,7 +324,7 @@ export function ReferralScreen() {
                         reached ? 'text-green' : 'text-fg-4'
                       }`}
                     >
-                      {reached ? 'Unlocked' : 'Locked'}
+                      {reached ? t('unlocked') : t('locked')}
                     </span>
                   </li>
                 );
@@ -333,21 +335,21 @@ export function ReferralScreen() {
           {/* Referral code card */}
           {code && (
             <section
-              aria-label="Your referral code"
+              aria-label={t('codeAria')}
               className="glass-hero flex animate-in flex-col gap-2 rounded-hero p-5 sm:p-6"
               style={{ animationDelay: '180ms' }}
             >
-              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-fg-3">Your referral code</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-fg-3">{t('codeLabel')}</p>
               <div className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate text-[28px] font-bold tracking-[0.08em] text-fg">{code}</span>
                 <button
                   type="button"
                   onClick={() => copyText(code, 'code')}
-                  aria-label="Copy referral code"
+                  aria-label={t('copyCodeAria')}
                   className="tap flex shrink-0 items-center gap-2 rounded-btn border border-[rgba(1,251,157,0.4)] bg-white/5 px-3.5 text-[13px] font-semibold text-green shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_14px_rgba(1,251,157,0.10)] backdrop-blur-md transition-all hover:border-green active:scale-95"
                 >
                   {copied === 'code' ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
-                  {copied === 'code' ? 'Copied' : 'Copy'}
+                  {copied === 'code' ? t('copied') : t('copy')}
                 </button>
               </div>
               <div className="flex items-center gap-2">
@@ -357,7 +359,7 @@ export function ReferralScreen() {
                   onClick={() => copyText(url, 'url')}
                   className="shrink-0 text-[12px] font-semibold text-green"
                 >
-                  {copied === 'url' ? 'Copied' : 'Copy link'}
+                  {copied === 'url' ? t('copied') : t('copyLink')}
                 </button>
               </div>
             </section>
@@ -366,25 +368,25 @@ export function ReferralScreen() {
           {/* Ready made invite message */}
           {message && (
             <section
-              aria-label="Your invite message"
+              aria-label={t('messageAria')}
               className="glass flex animate-in flex-col gap-3 rounded-hero p-5 sm:p-6"
               style={{ animationDelay: '210ms' }}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[16px] font-bold">Your invite message</p>
+                  <p className="text-[16px] font-bold">{t('messageTitle')}</p>
                   <p className="mt-0.5 text-[13px] text-fg-3">
-                    Ready to send anywhere, with your link inside
+                    {t('messageSub')}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => copyText(message, 'message')}
-                  aria-label="Copy invite message"
+                  aria-label={t('copyMessageAria')}
                   className="tap flex shrink-0 items-center gap-2 rounded-btn border border-[rgba(1,251,157,0.4)] bg-white/5 px-3.5 py-2 text-[13px] font-semibold text-green shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_14px_rgba(1,251,157,0.10)] backdrop-blur-md transition-all hover:border-green active:scale-95"
                 >
                   {copied === 'message' ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
-                  {copied === 'message' ? 'Copied' : 'Copy message'}
+                  {copied === 'message' ? t('copied') : t('copyMessage')}
                 </button>
               </div>
               <p className="rounded-card bg-ink-750/60 p-4 text-[14px] leading-[1.6] text-fg-2">{message}</p>
@@ -399,13 +401,13 @@ export function ReferralScreen() {
               className="btn-primary-glow tap inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full px-6 text-[16px] font-bold text-ink-950 transition-all active:scale-[0.99]"
             >
               <ShareIcon size={20} />
-              Share &amp; Invite Friends
+              {t('shareInvite')}
             </button>
             <a
               href="https://pirokaapp.com"
               className="tap-link text-[14px] font-medium text-fg-2 underline underline-offset-4 hover:text-fg"
             >
-              View Waitlist
+              {t('viewWaitlist')}
             </a>
           </div>
         </>

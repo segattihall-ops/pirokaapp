@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type Card = {
   id: string;
@@ -12,18 +13,18 @@ type Card = {
 };
 type Data = { locked: boolean; likes: Card[]; views: Card[] };
 
-const rel = (iso: string) => {
+const rel = (iso: string, justNow: string) => {
   const diff = Date.now() - new Date(iso).getTime();
   if (!Number.isFinite(diff)) return '';
   const h = Math.floor(diff / 3_600_000);
-  if (h < 1) return 'just now';
+  if (h < 1) return justNow;
   if (h < 24) return `${h}h`;
   const d = Math.floor(h / 24);
   return d < 7 ? `${d}d` : `${Math.floor(d / 7)}w`;
 };
 
-function Row({ cards }: { cards: Card[] }) {
-  if (cards.length === 0) return <p className="py-1 text-[13px] text-fg-4">No one yet — keep exploring.</p>;
+function Row({ cards, emptyText, someoneText, justNowText }: { cards: Card[]; emptyText: string; someoneText: string; justNowText: string }) {
+  if (cards.length === 0) return <p className="py-1 text-[13px] text-fg-4">{emptyText}</p>;
   return (
     <div className="flex flex-wrap gap-3">
       {cards.map((c) => (
@@ -39,9 +40,9 @@ function Row({ cards }: { cards: Card[] }) {
             )}
           </div>
           <span className="max-w-full truncate text-[11px] text-fg-3">
-            {c.handle ? `@${c.handle}` : 'Someone'}
+            {c.handle ? `@${c.handle}` : someoneText}
           </span>
-          <span className="text-[10px] text-fg-4">{rel(c.at)}</span>
+          <span className="text-[10px] text-fg-4">{rel(c.at, justNowText)}</span>
         </div>
       ))}
     </div>
@@ -50,6 +51,7 @@ function Row({ cards }: { cards: Card[] }) {
 
 /** ME → premium "Who viewed or liked you". Reads /api/me/admirers; unlocked for all during launch. */
 export function Admirers() {
+  const t = useTranslations('me');
   const [data, setData] = useState<Data | null | undefined>(undefined); // undefined = loading
   const [tab, setTab] = useState<'likes' | 'views'>('likes');
 
@@ -63,8 +65,8 @@ export function Admirers() {
   if (data === undefined)
     return (
       <div className="glass rounded-card px-4 py-3">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Who’s into you</p>
-        <p className="py-1 text-[13px] text-fg-4">Loading…</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('admirersHeading')}</p>
+        <p className="py-1 text-[13px] text-fg-4">{t('loading')}</p>
       </div>
     );
   if (data === null) return null;
@@ -72,12 +74,12 @@ export function Admirers() {
   if (data.locked)
     return (
       <div className="glass flex flex-col gap-2 rounded-card px-4 py-3">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Who’s into you</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('admirersHeading')}</p>
         <p className="text-[13px] leading-[1.5] text-fg-4">
-          See who liked and viewed your profile with πroka Paid.
+          {t('admirersLockedBody')}
         </p>
         <Link href="/app/me/plan" className="btn-primary-glow tap mt-1 inline-flex h-10 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950">
-          Unlock with πroka Paid
+          {t('admirersUnlock')}
         </Link>
       </div>
     );
@@ -87,7 +89,7 @@ export function Admirers() {
   return (
     <div className="glass flex flex-col gap-3 rounded-card px-4 py-3">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">Who’s into you</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('admirersHeading')}</p>
         <div className="flex gap-1 rounded-input bg-ink-800 p-1">
           {(['likes', 'views'] as const).map((k) => (
             <button
@@ -97,12 +99,12 @@ export function Admirers() {
               onClick={() => setTab(k)}
               className={`h-7 rounded-input px-3 text-[12px] font-semibold ${tab === k ? 'bg-ink-750 text-fg' : 'text-fg-3'}`}
             >
-              {k === 'likes' ? `Liked (${data.likes.length})` : `Viewed (${data.views.length})`}
+              {k === 'likes' ? t('admirersLiked', { count: data.likes.length }) : t('admirersViewed', { count: data.views.length })}
             </button>
           ))}
         </div>
       </div>
-      <Row cards={cards} />
+      <Row cards={cards} emptyText={t('admirersEmpty')} someoneText={t('admirersSomeone')} justNowText={t('admirersJustNow')} />
     </div>
   );
 }
