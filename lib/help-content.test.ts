@@ -98,6 +98,17 @@ describe('Ambassador Terms & Rules', () => {
     ]);
     assert.match(text, /receives 2 months of Plus free when the city opens, with no card required/);
   });
+
+  test('carries the one time US$25 gift card at 10 confirmed referrals, and no other amount', () => {
+    assert.match(
+      text,
+      /an ambassador whose confirmed referrals reach 10 earns a one time US\$25 Amazon gift card, released after the fraud review in this section/,
+    );
+    assert.match(text, /It is not pay per signup, and each ambassador can earn it once\./);
+    assert.match(text, /never money, apart from the one time gift card reward described in Section 5/);
+    assert.equal(text.includes('US$50'), false);
+    assert.equal(text.includes('reach 20'), false);
+  });
 });
 
 describe('search_path migration', () => {

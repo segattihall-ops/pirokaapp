@@ -259,7 +259,7 @@ Ambassador status is personal. It belongs to the verified person on the account,
 
 **The founding offer.** Everyone who joins the founding list before their city opens receives 2 months of Plus free when the city opens, with no card required. This includes the people you refer.
 
-Rewards are access benefits only. They have no cash value and cannot be transferred or sold.
+The ladder rewards above are access benefits only. They have no cash value and cannot be transferred or sold. Separately, an ambassador whose confirmed referrals reach 10 earns a one time US$25 Amazon gift card, released after the fraud review in this section. The gift card is a promotional thank you for reaching the milestone. It is not pay per signup, and each ambassador can earn it once.
 
 **Fraud.** Fake, duplicate, or self-referrals do not count. Piroka may, after review, remove fraudulent referrals, correct your counts, and remove you from the Ambassador Program. A count corrected for fraud is final once the moderation team has reviewed it.`,
         table: {
@@ -274,7 +274,7 @@ Rewards are access benefits only. They have no cash value and cannot be transfer
       },
       {
         heading: '6. Benefits',
-        body: `Active ambassadors receive access, never money:
+        body: `Active ambassadors receive access, never money, apart from the one time gift card reward described in Section 5:
 
 - The **ambassador/founding badge** on your profile.
 - The **priority report channel**: your reports go into a separate queue, ahead of ordinary reports, and every ambassador report gets an answer from the moderation team.
