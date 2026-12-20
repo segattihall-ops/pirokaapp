@@ -81,6 +81,7 @@ const API_SFW_READ = [
   '/api/testing-sites',
   '/api/taste',
   '/api/area/messages',
+  '/api/open-chat',
 ];
 /**
  * Own-location writes. Publishing a fuzzed position is part of the consented map experience
@@ -132,16 +133,27 @@ const REGISTER_MESSAGE: Record<string, string> = {
 const apiRegisteredTier = (p: string, consented: boolean, registered: boolean) =>
   consented && registered && matchPrefix(API_REGISTERED_TIER, p);
 /**
+ * The open city chat (owner ruling, Dec 19, 2026) splits by method, so it
+ * cannot join either family wholesale: reads sit with the consented SFW reads
+ * above (anonymous visitors read along), while writes sit at the registered
+ * tier with the same register message as chat. An anonymous write is answered
+ * below with that message, never the age message.
+ */
+const OPEN_CHAT_REGISTER_ERROR = 'Create a free account to chat';
+const apiOpenChatWrite = (p: string, method: string) =>
+  method !== 'GET' && matchPrefix(['/api/open-chat'], p);
+/**
  * True when a signed-in but un-verified member is allowed to call this API route. Pregate
  * routes are open to any signed-in member; the SFW reads and the own-location writes also
- * require consent on record; groups, chat, keys and interest additionally require a
- * registered account.
+ * require consent on record; groups, chat, keys, interest and open chat writes additionally
+ * require a registered account.
  */
 const apiAllowedUnverified = (p: string, method: string, consented: boolean, registered: boolean) =>
   apiPreGate(p) ||
   (consented && (apiSfwRead(p, method) || apiConsentedWrite(p, method))) ||
   apiGroupsRegistered(p, consented, registered) ||
-  apiRegisteredTier(p, consented, registered);
+  apiRegisteredTier(p, consented, registered) ||
+  (consented && registered && apiOpenChatWrite(p, method));
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
@@ -210,6 +222,13 @@ export async function middleware(req: NextRequest) {
     if (prefix) {
       return NextResponse.json({ error: REGISTER_MESSAGE[prefix] }, { status: 403 });
     }
+  }
+
+  // Open city chat writes: an anonymous session may read the room but not post
+  // in it, and the refusal is the register message, exactly as for chat. Reads
+  // fall through to the consented family instead of stopping here.
+  if (pathname.startsWith('/api/') && signedIn && !registered && apiOpenChatWrite(pathname, req.method)) {
+    return NextResponse.json({ error: OPEN_CHAT_REGISTER_ERROR }, { status: 403 });
   }
 
   if (

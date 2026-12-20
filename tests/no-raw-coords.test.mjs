@@ -64,6 +64,9 @@ const REVIEWED = {
   'app/api/me/location/route.ts': 'returns the fuzzed public position only',
   // Reads the viewer's fix as input and writes a ~1 km grid to the board; no coordinates in the response.
   'app/api/me/desperate/route.ts': 'input-only fix; board row is rounded to a 1 km grid',
+  // Reads the viewer's fix as input to pick the open chat room; the response carries the
+  // resolved city name and the messages, never coordinates.
+  'app/api/open-chat/route.ts': 'input-only fix; response carries the resolved city and messages',
 };
 
 test('no API route selects the true (unfuzzed) position column', () => {
