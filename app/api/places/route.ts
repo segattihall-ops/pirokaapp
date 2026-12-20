@@ -7,7 +7,7 @@ import { isMissingSchema, schemaPendingResponse } from '@/lib/db/schema-errors';
 
 export const dynamic = 'force-dynamic';
 
-const PLACE_KINDS =['bar', 'club', 'cafe', 'restaurant', 'gym', 'park', 'beach', 'sauna', 'shop', 'venue', 'other'] as const;
+const PLACE_KINDS =['bar', 'club', 'cafe', 'restaurant', 'gym', 'park', 'beach', 'sauna', 'shop', 'venue', 'cruising', 'adult', 'other'] as const;
 
 export type Place = {
   id: string;

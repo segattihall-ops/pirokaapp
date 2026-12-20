@@ -16,6 +16,8 @@ export const PLACE_GLYPH: Record<string, string> = {
   beach: 'M3 20h18M12 20v-8M12 12 5 9a7 7 0 0 1 14 0zM12 5v7',
   shop: 'M4 8h16l-1 12H5zM4 8l2-4h12l2 4M9 12a3 3 0 0 0 6 0',
   venue: 'M12 3v12M9 7l3-4 3 4M8 15a4 4 0 1 0 8 0M5 21h14',
+  cruising: 'M20 13.5A8.5 8.5 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z',
+  adult: 'M4 4h16v16H4zM8 4v16M16 4v16M4 8h4M4 12h4M4 16h4M16 8h4M16 12h4M16 16h4',
   other: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
 };
 export const FLAME_GLYPH =
@@ -33,6 +35,8 @@ const CAPACITY: Record<string, number> = {
   beach: 30,
   shop: 10,
   venue: 80,
+  cruising: 20,
+  adult: 15,
   other: 20,
 };
 
@@ -47,6 +51,8 @@ export const KIND_LABEL: Record<string, string> = {
   sauna: 'Sauna',
   shop: 'Shop',
   venue: 'Venue',
+  cruising: 'Cruising area',
+  adult: 'Adult venue',
   other: 'Other',
 };
 

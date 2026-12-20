@@ -28,6 +28,10 @@
     "places": "Places",
     "me": "Me"
   },
+  "places": {
+    "kindCruising": "Cruising area",
+    "kindAdult": "Adult venue"
+  },
   "ageGate": {
     "adultsOnly": "Adults only",
     "headline": "Know who’s ready.",

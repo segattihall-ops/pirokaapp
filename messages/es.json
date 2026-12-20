@@ -28,6 +28,10 @@
     "places": "Lugares",
     "me": "Yo"
   },
+  "places": {
+    "kindCruising": "Zona de cruising",
+    "kindAdult": "Local de adultos"
+  },
   "ageGate": {
     "adultsOnly": "Solo adultos",
     "headline": "Mira quién está listo.",

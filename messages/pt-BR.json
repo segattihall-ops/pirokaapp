@@ -28,6 +28,10 @@
     "places": "Lugares",
     "me": "Eu"
   },
+  "places": {
+    "kindCruising": "Área de cruising",
+    "kindAdult": "Local adulto"
+  },
   "ageGate": {
     "adultsOnly": "Apenas adultos",
     "headline": "Saiba quem está a fim.",

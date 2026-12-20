@@ -130,8 +130,8 @@ function normalizeKind(kind: string): DemoPlace['kind'] {
   const k = kind.toLowerCase();
   if (k === 'club') return 'club';
   if (k === 'sauna') return 'sauna';
-  if (k === 'park' || k === 'beach') return 'park';
-  if (k === 'cafe' || k === 'restaurant' || k === 'shop') return 'cafe';
+  if (k === 'park' || k === 'beach' || k === 'cruising') return 'park';
+  if (k === 'cafe' || k === 'restaurant' || k === 'shop' || k === 'adult') return 'cafe';
   if (k === 'gym') return 'gym';
   return 'bar';
 }
