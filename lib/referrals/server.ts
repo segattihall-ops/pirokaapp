@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash } from 'crypto';
 import { supabaseAdmin } from '@/lib/db/client';
+import { countConfirmedWaitlistReferrals, type WaitlistReferralRow } from './message';
 
 /**
  * Referrals (FEATURES §9 "Invite friends"). Each member has one stable invite code. A friend who
@@ -59,6 +60,25 @@ export async function myReferralCount(userId: string): Promise<number> {
     .select('id', { count: 'exact', head: true })
     .eq('referrer_id', userId);
   return count ?? 0;
+}
+
+/**
+ * Confirmed founding list referrals for this member: waitlist signups that arrived
+ * through the member's referral code, deduplicated by email, the member's own signup
+ * excluded. This is the count that runs toward the gift card milestone in the
+ * Ambassador Terms.
+ */
+export async function myWaitlistReferralCount(userId: string, code: string): Promise<number> {
+  if (!supabaseAdmin || !code) return 0;
+  const [{ data: rows }, { data: me }] = await Promise.all([
+    supabaseAdmin.from('waitlist').select('email, referred_by').ilike('referred_by', code),
+    supabaseAdmin.from('users').select('email').eq('id', userId).maybeSingle(),
+  ]);
+  return countConfirmedWaitlistReferrals(
+    (rows ?? []) as WaitlistReferralRow[],
+    code,
+    (me?.email as string | null) ?? null,
+  );
 }
 
 /**

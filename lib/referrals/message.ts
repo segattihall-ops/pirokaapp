@@ -1,0 +1,41 @@
+/**
+ * The ready made invite message a member can copy and send anywhere. It carries the
+ * founding offer exactly as approved (2 months of Plus free, no card) and the member's
+ * own link. Copy rule for this product surface: complete sentences, commas and periods
+ * only, no hyphen or dash punctuation.
+ */
+export function referralMessage(url: string): string {
+  return (
+    'Join me on πroka, a new social discovery app that is private by default, with verified ' +
+    'profiles and a map that shows who is ready near you. Founding members get 2 months of ' +
+    `Plus free, no card needed. Join through my link: ${url}`
+  );
+}
+
+export type WaitlistReferralRow = { email: string | null; referred_by: string | null };
+
+/**
+ * Confirmed founding list referrals for one member: waitlist rows that arrived through
+ * the member's own referral code. Deduplicated by email address, matched without case
+ * sensitivity, and the member's own signup never counts toward their own milestone.
+ */
+export function countConfirmedWaitlistReferrals(
+  rows: WaitlistReferralRow[],
+  code: string,
+  ownEmail: string | null,
+): number {
+  const wanted = (code ?? '').trim().toUpperCase();
+  if (!wanted) return 0;
+  const self = (ownEmail ?? '').trim().toLowerCase();
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if ((row.referred_by ?? '').trim().toUpperCase() !== wanted) continue;
+    const email = (row.email ?? '').trim().toLowerCase();
+    if (!email || email === self) continue;
+    seen.add(email);
+  }
+  return seen.size;
+}
+
+/** The gift card milestone from the Ambassador Terms: confirmed referrals needed. */
+export const GIFT_CARD_MILESTONE = 10;

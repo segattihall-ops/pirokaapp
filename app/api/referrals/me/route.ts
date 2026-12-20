@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/api/guard';
 import { appUrl } from '@/lib/app-url';
-import { getOrCreateMyCode, myReferralCount } from '@/lib/referrals/server';
+import { getOrCreateMyCode, myReferralCount, myWaitlistReferralCount } from '@/lib/referrals/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,8 +11,9 @@ export async function GET() {
   if (g.error) return g.error;
 
   const code = await getOrCreateMyCode(g.session.userId);
-  if (!code) return NextResponse.json({ code: null, url: null, joined: 0 });
+  if (!code) return NextResponse.json({ code: null, url: null, joined: 0, waitlistJoined: 0 });
 
   const joined = await myReferralCount(g.session.userId);
-  return NextResponse.json({ code, url: appUrl(`/?ref=${code}`), joined });
+  const waitlistJoined = await myWaitlistReferralCount(g.session.userId, code);
+  return NextResponse.json({ code, url: appUrl(`/?ref=${code}`), joined, waitlistJoined });
 }

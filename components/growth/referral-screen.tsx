@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { CheckIcon, CopyIcon, CrownIcon, PinIcon, ShareIcon } from '@/components/map/icons';
 import { SkylineArt } from '@/components/map/skyline';
+import { GIFT_CARD_MILESTONE, referralMessage } from '@/lib/referrals/message';
 
-type Invite = { code: string | null; url: string | null; joined: number };
+type Invite = { code: string | null; url: string | null; joined: number; waitlistJoined: number };
 
 /**
  * The founding ladder, as defined in the product: referral counts unlock access and status
@@ -55,7 +56,7 @@ const FOUNDING_MEMBER_COUNT = LADDER[LADDER.length - 1].count;
 export function ReferralScreen() {
   const [data, setData] = useState<Invite | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [copied, setCopied] = useState<'code' | 'url' | null>(null);
+  const [copied, setCopied] = useState<'code' | 'url' | 'message' | null>(null);
 
   useEffect(() => {
     fetch('/api/referrals/me', { cache: 'no-store' })
@@ -68,8 +69,10 @@ export function ReferralScreen() {
   const url = data?.url ?? null;
   const code = data?.code ?? null;
   const joined = data?.joined ?? 0;
+  const waitlistJoined = data?.waitlistJoined ?? 0;
+  const message = url ? referralMessage(url) : null;
 
-  const copyText = async (text: string, which: 'code' | 'url') => {
+  const copyText = async (text: string, which: 'code' | 'url' | 'message') => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(which);
@@ -78,9 +81,9 @@ export function ReferralScreen() {
   };
 
   const share = () => {
-    if (!url) return;
-    if (navigator.share) navigator.share({ title: 'πroka', url }).catch(() => {});
-    else void copyText(url, 'url');
+    if (!url || !message) return;
+    if (navigator.share) navigator.share({ title: 'πroka', text: message, url }).catch(() => {});
+    else void copyText(message, 'message');
   };
 
   const nextStage = LADDER.find((stage) => joined < stage.count);
@@ -211,6 +214,43 @@ export function ReferralScreen() {
             </p>
           </section>
 
+          {/* Founding list count toward the gift card milestone */}
+          <section
+            aria-label="Your founding list referrals"
+            className="glass flex animate-in flex-col gap-3 rounded-hero p-5 sm:p-6"
+            style={{ animationDelay: '90ms' }}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[16px] font-bold">Founding list referrals</p>
+                <p className="mt-0.5 text-[13px] text-fg-3">
+                  Friends who joined the founding list through your link count toward your gift card
+                </p>
+              </div>
+              <span className="shrink-0 rounded-chip bg-sel-fill px-2.5 py-1 text-[12px] font-bold text-green">
+                {waitlistJoined} of {GIFT_CARD_MILESTONE}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={waitlistJoined}
+              aria-valuemin={0}
+              aria-valuemax={GIFT_CARD_MILESTONE}
+              aria-label={`Confirmed founding list referrals toward the gift card: ${waitlistJoined} of ${GIFT_CARD_MILESTONE}`}
+              className="h-2.5 overflow-hidden rounded-full bg-ink-750"
+            >
+              <div
+                className="h-full rounded-full bg-green shadow-glow transition-all duration-700"
+                style={{ width: `${Math.min(100, (waitlistJoined / GIFT_CARD_MILESTONE) * 100)}%` }}
+              />
+            </div>
+            <p className="text-[13px] text-fg-2">
+              {waitlistJoined >= GIFT_CARD_MILESTONE
+                ? 'You reached 10 confirmed referrals. Your US$25 Amazon gift card is earned, released after a fraud review.'
+                : `Reach ${GIFT_CARD_MILESTONE} confirmed referrals and you earn a US$25 Amazon gift card, released after a fraud review.`}
+            </p>
+          </section>
+
           {/* Referral Rewards ladder */}
           <section aria-label="Referral Rewards" className="flex flex-col gap-3">
             <div>
@@ -320,6 +360,34 @@ export function ReferralScreen() {
                   {copied === 'url' ? 'Copied' : 'Copy link'}
                 </button>
               </div>
+            </section>
+          )}
+
+          {/* Ready made invite message */}
+          {message && (
+            <section
+              aria-label="Your invite message"
+              className="glass flex animate-in flex-col gap-3 rounded-hero p-5 sm:p-6"
+              style={{ animationDelay: '210ms' }}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[16px] font-bold">Your invite message</p>
+                  <p className="mt-0.5 text-[13px] text-fg-3">
+                    Ready to send anywhere, with your link inside
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyText(message, 'message')}
+                  aria-label="Copy invite message"
+                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-[rgba(1,251,157,0.4)] bg-white/5 px-3.5 py-2 text-[13px] font-semibold text-green shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_14px_rgba(1,251,157,0.10)] backdrop-blur-md transition-all hover:border-green active:scale-95"
+                >
+                  {copied === 'message' ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
+                  {copied === 'message' ? 'Copied' : 'Copy message'}
+                </button>
+              </div>
+              <p className="rounded-card bg-ink-750/60 p-4 text-[14px] leading-[1.6] text-fg-2">{message}</p>
             </section>
           )}
 

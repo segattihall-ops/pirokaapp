@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import { countConfirmedWaitlistReferrals, referralMessage } from './message';
+
+describe('referral message', () => {
+  test('carries the member link and the founding offer', () => {
+    const url = 'https://pirokaapp-three.vercel.app/?ref=ABCD2345';
+    const text = referralMessage(url);
+    assert.ok(text.includes(url));
+    assert.ok(text.includes('2 months of Plus free, no card needed'));
+  });
+
+  test('uses no hyphen or dash punctuation', () => {
+    const text = referralMessage('https://pirokaapp-three.vercel.app/?ref=ABCD2345');
+    assert.ok(!/[-–—]/.test(text.replace('pirokaapp-three.vercel.app', '')), text);
+  });
+});
+
+describe('confirmed waitlist referral count', () => {
+  const rows = [
+    { email: 'Ana@Example.com', referred_by: 'ABCD2345' },
+    { email: 'ana@example.com', referred_by: 'abcd2345' },
+    { email: 'bob@example.com', referred_by: 'ABCD2345' },
+    { email: 'me@example.com', referred_by: 'ABCD2345' },
+    { email: 'cat@example.com', referred_by: 'OTHER999' },
+    { email: null, referred_by: 'ABCD2345' },
+    { email: 'dan@example.com', referred_by: null },
+  ];
+
+  test('dedupes by email, matches the code without case, excludes self and other codes', () => {
+    assert.equal(countConfirmedWaitlistReferrals(rows, 'ABCD2345', 'me@example.com'), 2);
+  });
+
+  test('counts everyone but self when the member email is unknown', () => {
+    assert.equal(countConfirmedWaitlistReferrals(rows, 'ABCD2345', null), 3);
+  });
+
+  test('an empty code counts nothing', () => {
+    assert.equal(countConfirmedWaitlistReferrals(rows, '', 'me@example.com'), 0);
+  });
+});
