@@ -168,21 +168,22 @@
     -webkit-backdrop-filter: blur(24px) saturate(160%);
   }
 
-  /* Solid glass: the hero treatment on a near opaque base, for a card that floats directly
+  /* Solid glass: the hero treatment on a fully opaque base, for a card that floats directly
      over other live content (the Live Map selected person card over the share card). The
-     translucent bases above let bright text behind them ghost through; this base stops
-     that while keeping the same specular edge, green wash and halo. */
+     translucent bases above let bright text behind them ghost through, and a 0.97 base
+     still transmitted readable text over the WebGL map in the corrective pass proof
+     captures (Dec 19, 2026), so this base is fully opaque and carries no backdrop filter:
+     nothing behind it can show through in any compositor, while the specular edge, green
+     wash and halo keep it in the same family. */
   .glass-solid {
     background:
       linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 50%),
-      linear-gradient(200deg, rgba(1, 251, 157, 0.07), rgba(1, 251, 157, 0) 55%), rgba(9, 11, 10, 0.97);
+      linear-gradient(200deg, rgba(1, 251, 157, 0.07), rgba(1, 251, 157, 0) 55%), rgb(9, 11, 10);
     border: 1px solid rgba(1, 251, 157, 0.44);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.24),
       inset 0 -1px 0 rgba(0, 0, 0, 0.35),
       0 0 56px rgba(1, 251, 157, 0.2);
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
   }
 
   /* Primary action glow: the Tati references' luminous solid pill (the Share & Invite Friends
