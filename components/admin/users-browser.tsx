@@ -321,6 +321,7 @@ export function UsersBrowser() {
                   <option value="limit">Limited (7 days)</option>
                   <option value="suspend">Suspended</option>
                   <option value="remove">Removed</option>
+                  <option value="restore">Restore (reverse last action)</option>
                 </select>
                 <input
                   value={reason}

@@ -11,6 +11,7 @@ import { mainPhotoOf, pinPhotoKey, viewerSeesPhotos, type PhotoFacts } from '@/l
 import { ageFromBirthDate } from '@/lib/profile/options';
 import { heldAmong } from '@/lib/safety/hold-db';
 import { activeAmbassadorSet } from '@/lib/ambassadors/active';
+import { rateLimit, tooMany } from '@/lib/api/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -98,6 +99,10 @@ export async function GET(request: Request) {
   const session = await getSession();
   if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!supabaseAdmin) return NextResponse.json({ configured: false, people: [], hotspots: [], visitors: [] });
+  // The map polls this route, so the limit matches the other high frequency
+  // read (analytics, 120 per minute per member) and still stops grid polling
+  // the endpoint to triangulate fuzzed positions.
+  if (!(await rateLimit(`nearby:${session.userId}`, 120, 60))) return tooMany();
 
   const q = new URL(request.url).searchParams;
   const lat = Number(q.get('lat'));

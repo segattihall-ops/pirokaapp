@@ -9,6 +9,7 @@ import {
   DetailHead,
   Facts,
   FilterChips,
+  LoadError,
   NoSelection,
   NoteBox,
   QueueLayout,
@@ -16,7 +17,7 @@ import {
   type QueueRow,
 } from '@/components/admin/console/ui';
 import { useRole, useToast } from '@/components/admin/console/shell';
-import { RULES, agoLabel, seedReports, type SeedReport } from '@/lib/admin/ts-seed';
+import { RULES, agoLabel } from '@/lib/admin/ts-seed';
 import { compareReportQueue, severityLabel, severityRank } from '@/lib/safety/reasons';
 
 type Report = {
@@ -39,20 +40,12 @@ type Report = {
 
 const sevCol = (v: number) => (v === 3 ? '#f87171' : v === 2 ? '#fbbf24' : '#999');
 
-function fromSeed(r: SeedReport): Report {
-  return {
-    ...r,
-    targetId: null,
-    ageMin: r.age,
-    createdAt: new Date(Date.now() - r.age * 60000).toISOString(),
-  };
-}
-
 export default function ReportsPage() {
   const { role } = useRole();
   const toast = useToast();
   const admin = role === 'Admin';
   const [configured, setConfigured] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [reports, setReports] = useState<Report[]>([]);
   const [filt, setFilt] = useState<'open' | 'all'>('open');
   const [q, setQ] = useState('');
@@ -81,6 +74,7 @@ export default function ReportsPage() {
         }[];
       };
       setConfigured(true);
+      setLoadError(false);
       setReports(
         j.reports.map((x) => ({
           id: x.id,
@@ -101,9 +95,9 @@ export default function ReportsPage() {
         })),
       );
     } else {
-      // No backend → faithful seeded queue (clearly labelled "Demo data"); actions mutate local state only.
-      setConfigured(false);
-      setReports(seedReports().map(fromSeed));
+      // A failed load is an error state, never seeded rows that look real.
+      setLoadError(true);
+      setReports([]);
     }
   }, [filt]);
 
@@ -197,14 +191,17 @@ export default function ReportsPage() {
         search
         q={q}
         onQ={setQ}
-        demo={!configured}
       />
-      <FilterChips
-        filters={filters}
-        active={filt}
-        onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
-      />
-      <QueueLayout
+      {loadError ? (
+        <LoadError onRetry={() => void load()} />
+      ) : (
+        <>
+          <FilterChips
+            filters={filters}
+            active={filt}
+            onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
+          />
+          <QueueLayout
         rows={rows}
         selectedId={sel}
         onSelect={(id) => (setSel(id), setNote(''))}
@@ -319,6 +316,8 @@ export default function ReportsPage() {
           )
         }
       />
+        </>
+      )}
     </>
   );
 }

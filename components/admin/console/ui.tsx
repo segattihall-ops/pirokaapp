@@ -216,6 +216,30 @@ export function Warn({ children }: { children: ReactNode }) {
   return <span className="text-[12px] text-warning">{children}</span>;
 }
 
+/**
+ * The honest failure state for a console queue: the API call failed, so the
+ * page shows this instead of data. Queues never fall back to seeded rows —
+ * a labelled demo row is still a row an admin can mistake for a real case.
+ */
+export function LoadError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="flex flex-col items-start gap-2.5 rounded-card border border-danger/40 bg-ink-850 p-5">
+      <span className="text-[15px] font-semibold text-fg">This queue could not be loaded.</span>
+      <span className="text-[13px] leading-[1.5] text-fg-3">
+        The request to the server failed, so nothing is shown here. Anything you see after a retry is
+        the real queue.
+      </span>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="tap flex h-9 items-center rounded-btn border border-line-2 px-3.5 text-[13px] font-medium text-fg"
+      >
+        Try again
+      </button>
+    </div>
+  );
+}
+
 export function NoteBox({
   value,
   onChange,

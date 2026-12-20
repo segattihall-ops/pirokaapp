@@ -9,13 +9,14 @@ import {
   DetailHead,
   Facts,
   FilterChips,
+  LoadError,
   NoSelection,
   NoteBox,
   QueueLayout,
   type QueueRow,
 } from '@/components/admin/console/ui';
 import { useToast } from '@/components/admin/console/shell';
-import { agoLabel, seedAppeals, type SeedAppeal } from '@/lib/admin/ts-seed';
+import { agoLabel, type SeedAppeal } from '@/lib/admin/ts-seed';
 
 type ApiAppeal = {
   id: string;
@@ -46,6 +47,7 @@ const fromApi = (a: ApiAppeal): SeedAppeal => ({
 export default function AppealsPage() {
   const toast = useToast();
   const [configured, setConfigured] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [appeals, setAppeals] = useState<SeedAppeal[]>([]);
   const [filt, setFilt] = useState<'open' | 'all'>('open');
   const [q, setQ] = useState('');
@@ -59,10 +61,12 @@ export default function AppealsPage() {
     if (r?.ok) {
       const j = (await r.json()) as { appeals: ApiAppeal[] };
       setConfigured(true);
+      setLoadError(false);
       setAppeals(j.appeals.map(fromApi));
     } else {
-      setConfigured(false);
-      setAppeals(seedAppeals());
+      // A failed load is an error state, never seeded rows that look real.
+      setLoadError(true);
+      setAppeals([]);
     }
   }, [filt]);
 
@@ -119,17 +123,20 @@ export default function AppealsPage() {
         search
         q={q}
         onQ={setQ}
-        demo={!configured}
       />
-      <FilterChips
-        filters={[
-          { key: 'open', label: 'Open', n: appeals.filter((a) => a.status === 'open').length },
-          { key: 'all', label: 'All', n: appeals.length },
-        ]}
-        active={filt}
-        onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
-      />
-      <QueueLayout
+      {loadError ? (
+        <LoadError onRetry={() => void load()} />
+      ) : (
+        <>
+          <FilterChips
+            filters={[
+              { key: 'open', label: 'Open', n: appeals.filter((a) => a.status === 'open').length },
+              { key: 'all', label: 'All', n: appeals.length },
+            ]}
+            active={filt}
+            onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
+          />
+          <QueueLayout
         rows={rows}
         selectedId={sel}
         onSelect={(id) => (setSel(id), setNote(''))}
@@ -170,6 +177,8 @@ export default function AppealsPage() {
           )
         }
       />
+      </>
+      )}
     </>
   );
 }

@@ -12,7 +12,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { SEV, seedAppeals, seedVerifs, seedTickets, seedAmbassadors, seedSites } from '@/lib/admin/ts-seed';
+import { SEV } from '@/lib/admin/ts-seed';
 
 /** Which lens the console is viewed through. Admins can preview the Moderator view; moderators are fixed. */
 export type ViewRole = 'Moderator' | 'Admin';
@@ -55,26 +55,24 @@ const OPS: NavItem[] = [
 const ALL_NAV: NavItem[] = [...NAV, ...OPS];
 
 /**
- * Badge counts. Reports comes from the real API. The seeded queues only show their seed counts when there is
- * no backend at all (the reports fetch failed) — in a configured deployment they stay blank rather than
- * presenting fabricated workloads as live.
+ * Badge counts. Reports comes from the real API. When that fetch fails, the
+ * other queues show no badge at all: a count is a claim about live workload,
+ * and a seeded count would be a fabricated one.
  */
 function useBadges() {
   const [reportsOpen, setReportsOpen] = useState<number | null>(null);
   const [reportsHot, setReportsHot] = useState(false);
-  const [configured, setConfigured] = useState<boolean | null>(null);
   useEffect(() => {
     let alive = true;
     fetch('/api/admin/reports?status=open', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { reports?: { reason: string }[] } | null) => {
         if (!alive) return;
-        if (!j?.reports) return setConfigured(false);
-        setConfigured(true);
+        if (!j?.reports) return;
         setReportsOpen(j.reports.length);
         setReportsHot(j.reports.some((r) => SEV[r.reason] === 3));
       })
-      .catch(() => alive && setConfigured(false));
+      .catch(() => undefined);
     return () => {
       alive = false;
     };
@@ -83,21 +81,8 @@ function useBadges() {
     const out: Record<string, { count: number; hot: boolean }> = {
       '/admin/reports': { count: reportsOpen ?? 0, hot: reportsHot },
     };
-    if (configured === false) {
-      out['/admin/appeals'] = { count: seedAppeals().filter((a) => a.status === 'open').length, hot: false };
-      out['/admin/verifications'] = {
-        count: seedVerifs().filter((v) => v.status === 'open').length,
-        hot: false,
-      };
-      out['/admin/support'] = { count: seedTickets().filter((t) => t.status === 'open').length, hot: false };
-      out['/admin/ambassadors'] = {
-        count: seedAmbassadors().filter((b) => b.status === 'open').length,
-        hot: false,
-      };
-      out['/admin/places'] = { count: seedSites().filter((p) => p.status === 'open').length, hot: false };
-    }
     return out;
-  }, [reportsOpen, reportsHot, configured]);
+  }, [reportsOpen, reportsHot]);
 }
 
 export function AdminShell({

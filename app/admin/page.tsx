@@ -4,23 +4,36 @@ import { getAdminStats } from '@/lib/admin/stats';
 import { getGrowthStats } from '@/lib/admin/analytics';
 import { getRevenueStats } from '@/lib/billing/analytics';
 import { ConsoleHeader } from '@/components/admin/console/ui';
-import { SEV, seedAppeals, seedVerifs, seedTickets, seedReports } from '@/lib/admin/ts-seed';
 
 export const dynamic = 'force-dynamic';
 
 type Kpi = { label: string; value: string; delta: string; col: string };
-// Faithful fallback series + KPIs from the prototype, used only when Supabase isn't configured.
-const DEMO_DAU = [2.1, 2.3, 2.2, 2.6, 3.4, 4.1, 3.8, 2.4, 2.5, 2.6, 2.9, 3.6, 4.4, 4.0];
 
 export default async function AdminOverview() {
   const configured = !!supabaseAdmin;
+
+  // Without a backend there are no live numbers to show. The honest state is
+  // an empty console with the reason, never seeded KPIs that look real.
+  if (!configured) {
+    return (
+      <>
+        <ConsoleHeader title="Overview" sub="Live across all cities" />
+        <div className="flex flex-col items-start gap-2 rounded-card border border-danger/40 bg-ink-850 p-5">
+          <span className="text-[15px] font-semibold text-fg">The admin backend is not configured.</span>
+          <span className="text-[13px] leading-[1.5] text-fg-3">
+            This deployment has no database connection, so no live numbers can be shown here.
+          </span>
+        </div>
+      </>
+    );
+  }
 
   let kpis: Kpi[];
   let dau: number[];
   let reportsOpen: number;
   let reportsSafety: number;
 
-  if (configured) {
+  {
     const [stats, growth, revenue] = await Promise.all([
       getAdminStats(),
       getGrowthStats(),
@@ -71,24 +84,6 @@ export default async function AdminOverview() {
     // Real data only here: an all-zero or empty fortnight renders as an honest empty chart, never demo bars.
     const series = growth.active30d.slice(-14).map((d) => d.value);
     dau = series.length ? series : Array<number>(14).fill(0);
-  } else {
-    const safety = seedReports().filter((r) => r.status === 'open' && r.sev === 3).length;
-    reportsOpen = seedReports().filter((r) => r.status === 'open').length;
-    reportsSafety = safety;
-    kpis = [
-      { label: 'Active now', value: '3,412', delta: '+8% vs last Mon', col: '#34d399' },
-      { label: 'New sign-ups today', value: '612', delta: '94% passed age check', col: '#34d399' },
-      {
-        label: 'Open reports',
-        value: String(reportsOpen),
-        delta: `${safety} safety`,
-        col: safety ? '#f87171' : '#999',
-      },
-      { label: 'Median review time', value: '2h 14m', delta: 'Target < 4h safety', col: '#34d399' },
-      { label: 'Verified humans', value: '81%', delta: 'Photo 43% · Phone 58%', col: '#999' },
-      { label: 'MRR', value: '$48.2k', delta: 'Plus 7.1k · Premium 1.3k', col: '#34d399' },
-    ];
-    dau = DEMO_DAU;
   }
 
   const peak = Math.max(...dau, 1);
@@ -101,38 +96,10 @@ export default async function AdminOverview() {
       meta: reportsSafety ? 'SLA 4h' : 'SLA 24h',
     },
   ];
-  // Appeals / verifications / support have no backend yet, so their seeded workloads only appear in the
-  // unconfigured (demo-labelled) overview — never as live numbers in a configured deployment.
-  if (!configured) {
-    const openAppeals = seedAppeals().filter((a) => a.status === 'open').length;
-    const openVerifs = seedVerifs().filter((v) => v.status === 'open').length;
-    const openTickets = seedTickets().filter((t) => t.status === 'open').length;
-    const premTickets = seedTickets().filter((t) => t.status === 'open' && t.prem).length;
-    attention.push(
-      {
-        label: `${openAppeals} appeals waiting`,
-        href: '/admin/appeals',
-        col: '#f5f5f5',
-        meta: 'second review',
-      },
-      {
-        label: `${openVerifs} verifications`,
-        href: '/admin/verifications',
-        col: '#34d399',
-        meta: 'manual check',
-      },
-      {
-        label: `${openTickets} support tickets`,
-        href: '/admin/support',
-        col: '#fbbf24',
-        meta: premTickets ? `${premTickets} Premium` : 'standard',
-      },
-    );
-  }
 
   return (
     <>
-      <ConsoleHeader title="Overview" sub="Live across all cities" demo={!configured} />
+      <ConsoleHeader title="Overview" sub="Live across all cities" />
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2.5">
         {kpis.map((k) => (

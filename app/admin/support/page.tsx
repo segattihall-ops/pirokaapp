@@ -9,13 +9,14 @@ import {
   DetailHead,
   Facts,
   FilterChips,
+  LoadError,
   NoSelection,
   NoteBox,
   QueueLayout,
   type QueueRow,
 } from '@/components/admin/console/ui';
 import { useToast } from '@/components/admin/console/shell';
-import { agoLabel, seedTickets, type SeedTicket } from '@/lib/admin/ts-seed';
+import { agoLabel, type SeedTicket } from '@/lib/admin/ts-seed';
 
 const CANNED: Record<string, string> = {
   PT: 'Obrigado por entrar em contato — já estou cuidando disso. Retorno aqui em até 24 horas, e antes se for uma questão de segurança.',
@@ -27,6 +28,7 @@ const slaLimit = (t: SeedTicket) => (t.topic.toLowerCase().includes('harass') ||
 export default function SupportPage() {
   const toast = useToast();
   const [configured, setConfigured] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [tickets, setTickets] = useState<SeedTicket[]>([]);
   const [filt, setFilt] = useState<'open' | 'all'>('open');
   const [q, setQ] = useState('');
@@ -40,11 +42,12 @@ export default function SupportPage() {
     if (r?.ok) {
       const j = (await r.json()) as { tickets: SeedTicket[] };
       setConfigured(true);
+      setLoadError(false);
       setTickets(j.tickets);
     } else {
-      // No backend → seeded queue (empty in production); actions mutate local state only.
-      setConfigured(false);
-      setTickets(seedTickets());
+      // A failed load is an error state, never seeded rows that look real.
+      setLoadError(true);
+      setTickets([]);
     }
   }, [filt]);
 
@@ -114,17 +117,20 @@ export default function SupportPage() {
         search
         q={q}
         onQ={setQ}
-        demo={!configured}
       />
-      <FilterChips
-        filters={[
-          { key: 'open', label: 'Open', n: tickets.filter((t) => t.status === 'open').length },
-          { key: 'all', label: 'All', n: tickets.length },
-        ]}
-        active={filt}
-        onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
-      />
-      <QueueLayout
+      {loadError ? (
+        <LoadError onRetry={() => void load()} />
+      ) : (
+        <>
+          <FilterChips
+            filters={[
+              { key: 'open', label: 'Open', n: tickets.filter((t) => t.status === 'open').length },
+              { key: 'all', label: 'All', n: tickets.length },
+            ]}
+            active={filt}
+            onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
+          />
+          <QueueLayout
         rows={rows}
         selectedId={sel}
         onSelect={(id) => (setSel(id), setNote(''))}
@@ -172,6 +178,8 @@ export default function SupportPage() {
           )
         }
       />
+        </>
+      )}
     </>
   );
 }

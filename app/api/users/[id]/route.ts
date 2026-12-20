@@ -10,6 +10,7 @@ import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
 import { profilePhotoFor, viewerCanSeeExplicit, viewerSeesPhotos } from '@/lib/profile/photo-access';
 import { ageFromBirthDate } from '@/lib/profile/options';
 import { activeAmbassadorSet } from '@/lib/ambassadors/active';
+import { rateLimit, tooMany } from '@/lib/api/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,10 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   const session = await getSession();
   if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!supabaseAdmin) return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
+  // Profile reads are the scraping surface: same per member budget as the
+  // other high frequency read routes (120 per minute), so walking the member
+  // base id by id stops being free.
+  if (!(await rateLimit(`user-read:${session.userId}`, 120, 60))) return tooMany();
 
   const id = params.id;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 });

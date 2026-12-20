@@ -1,15 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ConsoleHeader } from '@/components/admin/console/ui';
+import { ConsoleHeader, LoadError } from '@/components/admin/console/ui';
 import { useRole, useToast } from '@/components/admin/console/shell';
-import { RISK_COUNTRIES, seedRegions } from '@/lib/admin/ts-seed';
+import { RISK_COUNTRIES } from '@/lib/admin/ts-seed';
 
 export default function RegionsPage() {
   const { role } = useRole();
   const toast = useToast();
   const admin = role === 'Admin';
   const [configured, setConfigured] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [regions, setRegions] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
@@ -17,11 +18,14 @@ export default function RegionsPage() {
     if (r?.ok) {
       const j = (await r.json()) as { regions: Record<string, boolean> };
       setConfigured(true);
+      setLoadError(false);
       // Countries without a row default to off.
       setRegions(Object.fromEntries(RISK_COUNTRIES.map((c) => [c, Boolean(j.regions[c])])));
     } else {
-      setConfigured(false);
-      setRegions(seedRegions());
+      // A failed load is an error state: seeded toggles here could be flipped
+      // and saved as if they were the real protections.
+      setLoadError(true);
+      setRegions({});
     }
   }, []);
 
@@ -50,8 +54,12 @@ export default function RegionsPage() {
 
   return (
     <>
-      <ConsoleHeader title="Risk regions" sub="Automatic protections by country" demo={!configured} />
-      <span className="-mt-1.5 text-[13px] text-fg-3">
+      <ConsoleHeader title="Risk regions" sub="Automatic protections by country" />
+      {loadError ? (
+        <LoadError onRetry={() => void load()} />
+      ) : (
+        <>
+          <span className="-mt-1.5 text-[13px] text-fg-3">
         In these regions location is widened to Area, photos stay blurred until mutual, and fast meetups are
         flagged.
       </span>
@@ -77,6 +85,8 @@ export default function RegionsPage() {
           );
         })}
       </div>
+        </>
+      )}
     </>
   );
 }

@@ -8,6 +8,7 @@ import { fuzzLocation } from '@/lib/geo/fuzz';
 import { stableFuzzSeedHex } from '@/lib/geo/fuzz-session';
 import { ACTIVE_PRESENCE_MS } from '@/lib/geo/presence';
 import { isRiskRegion } from '@/lib/geo/risk';
+import { eitherHeld } from '@/lib/safety/hold-db';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +27,23 @@ export async function POST(request: Request) {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Invalid coordinates' }, { status: 400 });
   const { lat, lng, countryCode } = parsed.data;
+
+  // A held, suspended or removed member publishes nothing: every read surface
+  // already filters them out, so a write that returns success here would be a
+  // lie. Same refusal family as the other hold refusals.
+  const { data: meRow } = await supabaseAdmin
+    .from('users')
+    .select('mod_step, deleted_at')
+    .eq('id', session.userId)
+    .maybeSingle();
+  if (
+    meRow?.deleted_at ||
+    meRow?.mod_step === 'suspended' ||
+    meRow?.mod_step === 'removed' ||
+    (await eitherHeld(session.userId))
+  ) {
+    return NextResponse.json({ error: 'Not available' }, { status: 403 });
+  }
 
   await ensureUserRow(session);
 

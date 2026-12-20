@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/db/client';
 import { requireAdmin } from '@/lib/admin/guard';
+import { governingAction } from '@/lib/safety/moderation';
+import { listModActions, reverseModAction } from '@/lib/safety/moderation-db';
 
 export const dynamic = 'force-dynamic';
 
-type ModStep = 'warn' | 'limit' | 'suspend' | 'remove';
-const STEP_TO_DB: Record<ModStep, 'warning' | 'limited' | 'suspended' | 'removed'> = {
+type ModStep = 'warn' | 'limit' | 'suspend' | 'remove' | 'restore';
+const STEP_TO_DB: Record<Exclude<ModStep, 'restore'>, 'warning' | 'limited' | 'suspended' | 'removed'> = {
   warn: 'warning',
   limit: 'limited',
   suspend: 'suspended',
@@ -30,8 +32,29 @@ export async function POST(request: Request) {
   if (!userId || !step || !reason?.trim()) {
     return NextResponse.json({ error: 'userId, step and reason are required' }, { status: 400 });
   }
-  if (!(step in STEP_TO_DB)) return NextResponse.json({ error: 'Invalid mod step' }, { status: 400 });
+  if (step !== 'restore' && !(step in STEP_TO_DB))
+    return NextResponse.json({ error: 'Invalid mod step' }, { status: 400 });
   if (userId === g.session.userId) return NextResponse.json({ error: 'Cannot moderate yourself' }, { status: 400 });
+
+  // Restore reverses the member's governing action, whichever rung it is: the
+  // deletion is cleared, the profile comes back, the sign in ban lifts. The
+  // reversal itself is recorded on the action and in the audit log.
+  if (step === 'restore') {
+    const actions = await listModActions(supabaseAdmin, userId, 10);
+    const governing = governingAction(actions);
+    if (!governing) {
+      return NextResponse.json({ error: 'Nothing to restore' }, { status: 400 });
+    }
+    const reversed = await reverseModAction(supabaseAdmin, {
+      actionId: governing.id,
+      actorId: g.session.userId,
+      source: 'admin',
+    });
+    if (reversed.outcome !== 'reversed') {
+      return NextResponse.json({ error: 'Could not restore this account' }, { status: 409 });
+    }
+    return NextResponse.json({ ok: true, reversedActionId: governing.id, step: governing.step });
+  }
 
   const dbStep = STEP_TO_DB[step];
   const expiresAt = step === 'limit' ? new Date(Date.now() + LIMIT_DAYS * 86400_000).toISOString() : null;

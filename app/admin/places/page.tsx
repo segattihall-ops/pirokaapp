@@ -12,16 +12,17 @@ import {
   NoSelection,
   NoteBox,
   QueueLayout,
+  LoadError,
   type QueueRow,
 } from '@/components/admin/console/ui';
 import { useToast } from '@/components/admin/console/shell';
-import { seedSites } from '@/lib/admin/ts-seed';
 
 type Place = { id: string; name: string; kind: string; peakHint: string | null; verified: boolean };
 
 export default function PlacesPage() {
   const toast = useToast();
   const [configured, setConfigured] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [places, setPlaces] = useState<Place[]>([]);
   const [filt, setFilt] = useState<'open' | 'all'>('open');
   const [q, setQ] = useState('');
@@ -33,19 +34,12 @@ export default function PlacesPage() {
     if (r?.ok) {
       const j = (await r.json()) as { places: Place[] };
       setConfigured(true);
+      setLoadError(false);
       setPlaces(j.places);
     } else {
-      // No backend → seeded queue (empty in production).
-      setConfigured(false);
-      setPlaces(
-        seedSites().map((s) => ({
-          id: s.id,
-          name: s.name,
-          kind: 'venue',
-          peakHint: null,
-          verified: s.verified,
-        })),
-      );
+      // A failed load is an error state, never seeded rows that look real.
+      setLoadError(true);
+      setPlaces([]);
     }
   }, []);
 
@@ -99,23 +93,20 @@ export default function PlacesPage() {
 
   return (
     <>
-      <ConsoleHeader
-        title="Places"
-        sub="Member-suggested venues"
-        search
-        q={q}
-        onQ={setQ}
-        demo={!configured}
-      />
-      <FilterChips
-        filters={[
-          { key: 'open', label: 'Needs check', n: places.filter(isOpen).length },
-          { key: 'all', label: 'All', n: places.length },
-        ]}
-        active={filt}
-        onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
-      />
-      <QueueLayout
+      <ConsoleHeader title="Places" sub="Member-suggested venues" search q={q} onQ={setQ} />
+      {loadError ? (
+        <LoadError onRetry={() => void load()} />
+      ) : (
+        <>
+          <FilterChips
+            filters={[
+              { key: 'open', label: 'Needs check', n: places.filter(isOpen).length },
+              { key: 'all', label: 'All', n: places.length },
+            ]}
+            active={filt}
+            onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
+          />
+          <QueueLayout
         rows={rows}
         selectedId={sel}
         onSelect={(id) => (setSel(id), setNote(''))}
@@ -152,6 +143,8 @@ export default function PlacesPage() {
           )
         }
       />
+        </>
+      )}
     </>
   );
 }

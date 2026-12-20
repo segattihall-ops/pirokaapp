@@ -126,7 +126,7 @@ export default function PartnersAdminPage() {
 
   return (
     <>
-      <ConsoleHeader title="Partners" sub="Venue & clinic events in review, listing claims" search q={q} onQ={setQ} demo={Boolean(pending)} />
+      <ConsoleHeader title="Partners" sub="Venue & clinic events in review, listing claims" search q={q} onQ={setQ} />
       {pending && (
         <p role="alert" className="text-[12px] text-warning">
           {pending}

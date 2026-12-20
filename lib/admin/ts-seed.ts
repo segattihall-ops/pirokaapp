@@ -1,11 +1,14 @@
 import { SEV } from '@/lib/safety/reasons';
 
 /**
- * Seeded Trust & Safety data for the admin console, ported from the Piroka Admin prototype
- * (design_handoff → Piroka_Admin.dc.html). Used for the queues that do not yet have a backend
- * (Appeals, Verifications, Support, Ambassadors, Places & testing, Risk regions). The Reports and
- * Users tabs read real data from /api/admin/*; everything seeded here is clearly labelled "Demo data"
- * in the UI so no one mistakes it for live moderation state. Nothing here is persisted.
+ * Row types, labels and fixtures ported from the Piroka Admin prototype
+ * (design_handoff → Piroka_Admin.dc.html). Every console queue now reads its
+ * real backend from /api/admin/*, and a failed load renders an error state:
+ * nothing in the console falls back to this seed data, because a labelled
+ * demo row is still a row an admin can mistake for a real case. What remains
+ * here is the shared vocabulary the real rows are shaped with (types, rule
+ * and reason lists, the risk country list, age labels) plus fixtures kept
+ * for local development only.
  */
 
 export { SEV };

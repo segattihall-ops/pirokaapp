@@ -12,10 +12,11 @@ import {
   NoSelection,
   NoteBox,
   QueueLayout,
+  LoadError,
   type QueueRow,
 } from '@/components/admin/console/ui';
 import { useToast } from '@/components/admin/console/shell';
-import { agoLabel, seedVerifs, type SeedVerif } from '@/lib/admin/ts-seed';
+import { agoLabel, type SeedVerif } from '@/lib/admin/ts-seed';
 
 type ApiVerif = {
   id: string;
@@ -39,6 +40,7 @@ const fromApi = (v: ApiVerif): SeedVerif => ({
 export default function VerificationsPage() {
   const toast = useToast();
   const [configured, setConfigured] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [verifs, setVerifs] = useState<SeedVerif[]>([]);
   const [filt, setFilt] = useState<'open' | 'all'>('open');
   const [q, setQ] = useState('');
@@ -52,11 +54,12 @@ export default function VerificationsPage() {
     if (r?.ok) {
       const j = (await r.json()) as { verifications: ApiVerif[] };
       setConfigured(true);
+      setLoadError(false);
       setVerifs(j.verifications.map(fromApi));
     } else {
-      // No backend → seeded queue (empty in production); actions mutate local state only.
-      setConfigured(false);
-      setVerifs(seedVerifs());
+      // A failed load is an error state, never seeded rows that look real.
+      setLoadError(true);
+      setVerifs([]);
     }
   }, [filt]);
 
@@ -112,17 +115,20 @@ export default function VerificationsPage() {
         search
         q={q}
         onQ={setQ}
-        demo={!configured}
       />
-      <FilterChips
-        filters={[
-          { key: 'open', label: 'Open', n: verifs.filter((v) => v.status === 'open').length },
-          { key: 'all', label: 'All', n: verifs.length },
-        ]}
-        active={filt}
-        onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
-      />
-      <QueueLayout
+      {loadError ? (
+        <LoadError onRetry={() => void load()} />
+      ) : (
+        <>
+          <FilterChips
+            filters={[
+              { key: 'open', label: 'Open', n: verifs.filter((v) => v.status === 'open').length },
+              { key: 'all', label: 'All', n: verifs.length },
+            ]}
+            active={filt}
+            onPick={(k) => (setFilt(k as 'open' | 'all'), setSel(null))}
+          />
+          <QueueLayout
         rows={rows}
         selectedId={sel}
         onSelect={(id) => (setSel(id), setNote(''))}
@@ -165,6 +171,8 @@ export default function VerificationsPage() {
           )
         }
       />
+        </>
+      )}
     </>
   );
 }

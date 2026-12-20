@@ -65,6 +65,15 @@ const API_PREGATE = [
   '/api/me/security',
   '/api/me/language',
   '/api/me/marketing',
+  // Standing and appeals are account hygiene, not participation: a member must
+  // be able to read their moderation state and contest it even before the age
+  // check, and a suspended member (banned at auth, so holding no session at
+  // all) reaches the public appeal intake under /api/appeals the same way the
+  // public report form is reached under /api/help. The routes still require
+  // their own session or rate limit.
+  '/api/me/standing',
+  '/api/me/appeals',
+  '/api/appeals',
 ];
 /**
  * SFW browse reads (GET only) that power the consented "look around" surface. They sit behind

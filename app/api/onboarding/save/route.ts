@@ -9,6 +9,7 @@ import { alreadySent, sendEmail } from '@/lib/email';
 import { templates } from '@/lib/email/templates';
 import { track } from '@/lib/analytics/server';
 import { EVENTS } from '@/lib/analytics/events';
+import { isReservedHandle } from '@/lib/profile/options';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,6 +62,9 @@ export async function POST(request: Request) {
       { error: 'Pick a name of 2–24 letters, numbers, dots or dashes' },
       { status: 400 },
     );
+  }
+  if (!b.anonymous && handle && isReservedHandle(handle)) {
+    return NextResponse.json({ error: 'That name is not available' }, { status: 400 });
   }
   // Demo mode (no Supabase keys): nothing to persist, but the flow must complete so every screen
   // can be exercised locally — see lib/auth/mode.ts.

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/db/client';
 import { requireAdmin } from '@/lib/admin/guard';
+import { reverseModAction } from '@/lib/safety/moderation-db';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,5 +65,18 @@ export async function PATCH(request: Request) {
   await supabaseAdmin
     .from('audit_log')
     .insert({ actor_id: g.session.userId, action: `appeal.${status}`, target: id, details: null });
-  return NextResponse.json({ ok: true });
+
+  // Granting an appeal overturns the decision, not just the paperwork: the
+  // action it answers is reversed through the same path as an admin restore,
+  // which puts back the profile, the access and the sign in it took.
+  let reversal: { restoredState: boolean; step: string } | null = null;
+  if (status === 'granted') {
+    const r = await reverseModAction(supabaseAdmin, {
+      actionId: id,
+      actorId: g.session.userId,
+      source: 'appeal',
+    });
+    if (r.outcome === 'reversed') reversal = { restoredState: r.restoredState, step: r.step };
+  }
+  return NextResponse.json({ ok: true, reversal });
 }

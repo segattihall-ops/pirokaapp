@@ -12,16 +12,18 @@ import {
   NoSelection,
   NoteBox,
   QueueLayout,
+  LoadError,
   type QueueRow,
 } from '@/components/admin/console/ui';
 import { useRole, useToast } from '@/components/admin/console/shell';
-import { seedAmbassadors, type SeedAmbassador } from '@/lib/admin/ts-seed';
+import { type SeedAmbassador } from '@/lib/admin/ts-seed';
 
 export default function AmbassadorsPage() {
   const { role } = useRole();
   const toast = useToast();
   const admin = role === 'Admin';
   const [configured, setConfigured] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [ambs, setAmbs] = useState<SeedAmbassador[]>([]);
   const [filt, setFilt] = useState<'open' | 'active' | 'all'>('open');
   const [q, setQ] = useState('');
@@ -35,10 +37,12 @@ export default function AmbassadorsPage() {
     if (r?.ok) {
       const j = (await r.json()) as { ambassadors: SeedAmbassador[] };
       setConfigured(true);
+      setLoadError(false);
       setAmbs(j.ambassadors);
     } else {
-      setConfigured(false);
-      setAmbs(seedAmbassadors());
+      // A failed load is an error state, never seeded rows that look real.
+      setLoadError(true);
+      setAmbs([]);
     }
   }, [filt]);
 
@@ -96,9 +100,12 @@ export default function AmbassadorsPage() {
         search
         q={q}
         onQ={setQ}
-        demo={!configured}
       />
-      <FilterChips
+      {loadError ? (
+        <LoadError onRetry={() => void load()} />
+      ) : (
+        <>
+          <FilterChips
         filters={[
           { key: 'open', label: 'Applications', n: ambs.filter((b) => b.status === 'open').length },
           { key: 'active', label: 'Active', n: ambs.filter((b) => b.status === 'active').length },
@@ -168,6 +175,8 @@ export default function AmbassadorsPage() {
           )
         }
       />
+        </>
+      )}
     </>
   );
 }

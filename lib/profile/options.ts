@@ -154,6 +154,39 @@ export const ICONS: [string, string, string, string][] = [
 
 export const HANDLE_RE = /^[\w.-]{2,24}$/;
 
+/**
+ * Names nobody may take, because they read as the platform or its team:
+ * the brand, staff and function words, plus the close variants the handle
+ * rules make possible. The comparison ignores case and the separators the
+ * format allows (dots, dashes, underscores), so "p.iroka" and "Admin_" are
+ * the same name as "piroka" and "admin" here. A longer handle that merely
+ * contains one of these words ("teamplayer") is not reserved.
+ */
+export const RESERVED_HANDLES: ReadonlySet<string> = new Set([
+  'piroka',
+  'pirokaapp',
+  'pirokateam',
+  'pirokasupport',
+  'admin',
+  'adminteam',
+  'support',
+  'supportteam',
+  'staff',
+  'official',
+  'team',
+  'help',
+  'safety',
+  'moderator',
+  'mod',
+  'trustandsafety',
+]);
+
+export function isReservedHandle(handle: string): boolean {
+  const base = handle.replace(/^@/, '').toLowerCase();
+  if (RESERVED_HANDLES.has(base)) return true;
+  return RESERVED_HANDLES.has(base.replace(/[._-]+/g, ''));
+}
+
 /** Photo slots per plan: main + album. */
 export const PHOTO_LIMIT: Record<string, number> = { anonymous: 6, free: 3, plus: 6, premium: 6 };
 

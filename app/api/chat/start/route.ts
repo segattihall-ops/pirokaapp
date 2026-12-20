@@ -6,6 +6,8 @@ import { track } from '@/lib/analytics/server';
 import { EVENTS } from '@/lib/analytics/events';
 import { rateLimit, tooMany } from '@/lib/api/rate-limit';
 import { eitherHeld } from '@/lib/safety/hold-db';
+import { getLimitState } from '@/lib/safety/moderation-db';
+import { LIMIT_NEW_CHAT_ERROR } from '@/lib/safety/moderation';
 import { SIGNAL_WEIGHT } from '@/lib/taste/learn';
 
 export const dynamic = 'force-dynamic';
@@ -53,8 +55,6 @@ export async function POST(request: Request) {
   if (blocked?.length) return NextResponse.json({ error: 'Not available' }, { status: 403 });
   if (await eitherHeld(me, peerId)) return NextResponse.json({ error: 'Not available' }, { status: 403 });
 
-  await ensureUserRow(session);
-
   const { data: existing } = await supabaseAdmin
     .from('conversations')
     .select('id')
@@ -62,6 +62,14 @@ export async function POST(request: Request) {
     .limit(1)
     .maybeSingle();
   if (existing) return NextResponse.json({ id: existing.id, created: false });
+
+  // The limit rung (Account standing: "Messaging new people paused for 7 days").
+  // Existing conversations stay open; only opening one with someone new is
+  // refused, and only while the limit window is live at read time.
+  const limit = await getLimitState(supabaseAdmin, me);
+  if (limit.limited) return NextResponse.json({ error: LIMIT_NEW_CHAT_ERROR }, { status: 403 });
+
+  await ensureUserRow(session);
 
   const { data: created, error } = await supabaseAdmin
     .from('conversations')

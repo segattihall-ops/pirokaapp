@@ -11,6 +11,7 @@ import {
   KINKS,
   PRACTICES,
   ageFromBirthDate,
+  isReservedHandle,
   photoLimit,
 } from '@/lib/profile/options';
 import {
@@ -181,6 +182,9 @@ export async function PATCH(request: Request) {
         { error: 'Pick a name of 2–24 letters, numbers, dots or dashes' },
         { status: 400 },
       );
+    }
+    if (handle !== null && isReservedHandle(handle)) {
+      return NextResponse.json({ error: 'That name is not available' }, { status: 400 });
     }
     if (handle !== null) {
       const { data: taken } = await db

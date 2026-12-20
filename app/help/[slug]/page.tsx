@@ -8,6 +8,7 @@ import { HELP_CONTENT } from '@/lib/help-content';
 import { HelpCenter } from '@/components/help/help-center';
 import { SupportChat } from '@/components/help/support-chat';
 import { AccountStanding } from '@/components/help/account-standing';
+import { AppealForm } from '@/components/help/appeal-form';
 import { ReportForm } from '@/components/help/report-form';
 import { HelpBody } from '@/components/help/help-body';
 
@@ -25,6 +26,7 @@ const INTERACTIVE: Partial<Record<HelpSlug, () => JSX.Element>> = {
   help: HelpCenter,
   support: SupportChat,
   appeals: AccountStanding,
+  appeal: AppealForm,
   report: ReportForm,
 };
 
@@ -33,6 +35,7 @@ const SECTION_KEY: Record<HelpSlug, string> = {
   help: 'help',
   support: 'support',
   appeals: 'appeals',
+  appeal: 'appeal',
   report: 'report',
   guidelines: 'guidelines',
   safety: 'safety',
