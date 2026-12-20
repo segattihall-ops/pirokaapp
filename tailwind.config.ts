@@ -54,9 +54,14 @@ export default {
         piDash: { to: { strokeDashoffset: '-28' } },
       },
       animation: {
-        in: 'piIn .4s ease-out both',
-        slide: 'slideR .3s ease-out both',
-        pin: 'pinIn .35s ease-out both',
+        // One-shot entrances fill backwards, never both: a retained final keyframe (even
+        // transform: none) makes the animated wrapper a containing block, which traps
+        // position:fixed children (the Pulse Ask πroka FAB landed mid-screen over the
+        // stat cards, visual pass Dec 20, 2026). Backwards keeps the entrance identical
+        // and lets fixed children anchor to the viewport once the motion ends.
+        in: 'piIn .4s ease-out backwards',
+        slide: 'slideR .3s ease-out backwards',
+        pin: 'pinIn .35s ease-out backwards',
         pulse: 'piPulse 2.2s infinite',
         breathe: 'piBreathe 3.2s ease-in-out infinite',
         dash: 'piDash 1s linear infinite',

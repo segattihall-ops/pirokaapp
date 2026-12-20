@@ -65,7 +65,7 @@ export function AccountData() {
           className={`tap-hit relative h-7 w-12 shrink-0 rounded-chip border transition-colors disabled:opacity-40 ${marketing ? 'border-sel-border bg-green' : 'border-line-3 bg-ink-800'}`}
         >
           <span
-            className={`absolute top-0.5 h-[22px] w-[22px] rounded-full bg-white transition-transform ${marketing ? 'translate-x-[22px]' : 'translate-x-0.5'}`}
+            className={`absolute left-0.5 top-0.5 h-[22px] w-[22px] rounded-full bg-white transition-transform ${marketing ? 'translate-x-[22px]' : 'translate-x-0'}`}
           />
         </button>
       </div>

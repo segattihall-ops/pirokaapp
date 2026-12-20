@@ -1051,7 +1051,10 @@ export function EditProfile({
         </p>
       )}
       {saved && <p className="text-[12px] text-green">{t('saved')}</p>}
-      <div className="sticky bottom-[calc(92px+var(--safe-bottom))] flex gap-2 rail:bottom-4">
+      {/* Floating action bar: glass, so form content never bleeds through it while it
+          rides above the tab bar, and a wider offset so its glow clears the nav's edge
+          (visual pass, Dec 20, 2026). */}
+      <div className="glass sticky bottom-[calc(100px+var(--safe-bottom))] z-10 flex gap-2 rounded-[18px] p-2 rail:bottom-4">
         <Link href="/app/me" className="btn-secondary h-12 flex-1">
           {t('back')}
         </Link>

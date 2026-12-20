@@ -228,7 +228,7 @@ export function FilterSheet({
               onChange={(e) =>
                 onChange({ ...filters, ageMin: e.target.value === '' ? null : Number(e.target.value) })
               }
-              className="input h-10 flex-1"
+              className="input flex-1 py-2"
               aria-label={t('minAge')}
             >
               <option value="">{t('any')}</option>
@@ -246,7 +246,7 @@ export function FilterSheet({
               onChange={(e) =>
                 onChange({ ...filters, ageMax: e.target.value === '' ? null : Number(e.target.value) })
               }
-              className="input h-10 flex-1"
+              className="input flex-1 py-2"
               aria-label={t('maxAge')}
             >
               <option value="">{t('any')}</option>
@@ -271,7 +271,7 @@ export function FilterSheet({
               onChange={(e) =>
                 onChange({ ...filters, endowmentMin: e.target.value === '' ? null : Number(e.target.value) })
               }
-              className="input h-10 flex-1"
+              className="input flex-1 py-2"
               aria-label={t('minEndowment')}
             >
               <option value="">{t('any')}</option>

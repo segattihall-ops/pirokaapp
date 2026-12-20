@@ -55,7 +55,7 @@ const DiscoveryHeader = memo(function DiscoveryHeader() {
         <span aria-hidden="true" className="absolute right-0 w-[38px]" />
       </header>
 
-      <nav aria-label={t('viewsAria')} className="glass-liquid grid grid-cols-2 rounded-full p-1">
+      <nav aria-label={t('viewsAria')} className="glass-liquid mr-[52px] grid grid-cols-2 rounded-full p-1 rail:mr-0">
         <span
           aria-current="page"
           className="flex items-center justify-center gap-2 rounded-full bg-green py-2.5 text-[14px] font-bold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]"

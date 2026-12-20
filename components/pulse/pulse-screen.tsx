@@ -56,8 +56,10 @@ export function PulseScreen() {
         </p>
       )}
 
-      {/* Tab Navigation — the app-wide segmented treatment: glass pill, filled glowing active. */}
-      <div className="glass flex gap-1 rounded-full p-1">
+      {/* Tab Navigation — the app-wide segmented treatment: glass pill, filled glowing active.
+          The right margin keeps the pill's Heatmap end clear of the fixed quick-exit shield
+          floating over the top-right corner on phone screens (visual pass, Dec 20, 2026). */}
+      <div className="glass mr-[52px] flex gap-1 rounded-full p-1 rail:mr-0">
         {(['people', 'trends', 'heatmap'] as const).map((tabKey) => (
           <button
             key={tabKey}

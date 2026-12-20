@@ -170,7 +170,9 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
         {t('backPlaces')}
       </Link>
 
-      <div className="glass flex flex-col gap-2 rounded-card px-4 py-4">
+      {/* The top margin keeps the card's top-right corner clear of the fixed
+          quick-exit shield floating over that corner (visual pass, Dec 20, 2026). */}
+      <div className="glass mt-4 flex flex-col gap-2 rounded-card px-4 py-4">
         <h1 className="text-h2">{group.name}</h1>
         <p className="text-[13px] text-fg-3">
           {t('membersLine', { location: group.location_name, count: group.members_count })}
