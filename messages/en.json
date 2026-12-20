@@ -45,6 +45,8 @@
     "birthDay": "Birth day",
     "birthYear": "Birth year",
     "underage": "You must be 18 or older to use πroka.",
+    "declinedTitle": "Your age check did not pass.",
+    "declinedBody": "We could not confirm that you are 18 or older. You can try the check again whenever you are ready.",
     "enter": "Enter πroka",
     "leave": "Leave",
     "agree": "By entering you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
@@ -177,7 +179,9 @@
     "showCount": "Show {count, plural, =1 {# person} other {# people}}",
     "showOnMap": "Show on map",
     "title": "Filter",
-    "travelToCity": "Travel to a city"
+    "travelToCity": "Travel to a city",
+    "verifiedOnly": "Verified only",
+    "verifiedOnlyNote": "Show only members whose identity πroka has verified."
   },
   "liveMap": {
     "activeEarlier": "Active earlier today",

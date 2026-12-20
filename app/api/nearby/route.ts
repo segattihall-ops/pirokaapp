@@ -149,6 +149,15 @@ export async function GET(request: Request) {
     !viewerPrefsResult.error &&
     verifiedOnlyEnabled(viewerPrefsResult.data?.safety_prefs as { verifiedOnly?: unknown } | null);
 
+  // The map filter sheet's own "Verified only" toggle (QA matrix scenario 5,
+  // Dec 20, 2026) arrives as a query parameter and composes with the safety
+  // preference above: either one on means unverified members are hidden, on
+  // the people list and the visitors list alike, and with both off the
+  // results are exactly what they were before the toggle existed. The flag
+  // each people row is filtered on is the verified flag the payload already
+  // carries from the RPC.
+  const verifiedOnlyActive = viewerVerifiedOnly || q.get('verifiedOnly') === '1';
+
   // nearby_users intentionally exposes only public_geo. Everything else about a person is fetched by id
   // from tables that hold no location at all, so widening the pins never widens the location RPC.
   const ids: string[] = (rows ?? []).map((r: any) => r.id).filter(Boolean);
@@ -228,13 +237,14 @@ export async function GET(request: Request) {
   // never signed for a pin, for any viewer class. The RPC and its location privacy
   // boundary are untouched: this is the same by-id batch pattern as profiles above.
   const tripIds: string[] = (tripRows ?? []).map((t: any) => t.user_id).filter(Boolean);
-  // Visitor rows carry no verified flag, so while the viewer's verifiedOnly
-  // preference is on their age_verified is read by id (the same by-id batch
-  // pattern as the profiles below) and unverified visitors are dropped from
-  // the response. A failed lookup is logged and filters nobody, matching the
-  // people list's preference-read posture above.
+  // Visitor rows carry no verified flag, so while the composed verified only
+  // rule is on (the safety preference or the filter sheet toggle) their
+  // age_verified is read by id (the same by-id batch pattern as the profiles
+  // below) and unverified visitors are dropped from the response. A failed
+  // lookup is logged and filters nobody, matching the people list's
+  // preference-read posture above.
   let verifiedTripIds: Set<string> | null = null;
-  if (viewerVerifiedOnly && tripIds.length > 0) {
+  if (verifiedOnlyActive && tripIds.length > 0) {
     const { data: tripVerified, error: tripVerifiedError } = await supabaseAdmin
       .from('users')
       .select('id')
@@ -379,7 +389,7 @@ export async function GET(request: Request) {
   ]);
   const people: NearbyPerson[] = (rows ?? [])
     .filter((r: any) => !intent || r.intent === intent)
-    .filter((r: any) => !viewerVerifiedOnly || r.verified === true)
+    .filter((r: any) => !verifiedOnlyActive || r.verified === true)
     .map((r: any) => {
       const status = statusOf.get(r.id);
       const p = profileOf.get(r.id);

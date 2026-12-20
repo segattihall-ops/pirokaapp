@@ -181,6 +181,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
   const [mode, setMode] = useState<MapMode>('map');
   const [loaded, setLoaded] = useState(false);
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  // The nearby refresh reads the verified only toggle through this ref (its
+  // callback is built once), so the server honours the toggle on every poll,
+  // not only on the refetch the toggle itself triggers below.
+  const filtersRef = useRef(filters);
   const [showPosition, setShowPosition] = useState(true);
   const [layers, setLayers] = useState<MapLayers>(DEFAULT_LAYERS);
   const [demand, setDemand] = useState(false);
@@ -314,7 +318,8 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     if (!c) return;
     fetchCenterRef.current = { lat: c.lat, lon: c.lon };
     void fetchHeat(c);
-    const r = await fetch(`/api/nearby?lat=${c.lat}&lon=${c.lon}&radius=${RADIUS_M}`, {
+    const verifiedParam = filtersRef.current.verifiedOnly ? '&verifiedOnly=1' : '';
+    const r = await fetch(`/api/nearby?lat=${c.lat}&lon=${c.lon}&radius=${RADIUS_M}${verifiedParam}`, {
       cache: 'no-store',
     }).catch(() => null);
     const j = r?.ok
@@ -552,6 +557,17 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
   useEffect(() => {
     refreshRef.current = refresh;
   }, [refresh]);
+
+  // The verified only toggle is honoured server-side too, so flipping it
+  // refetches at once: the people payload and the visitors list arrive
+  // already filtered instead of waiting for the next poll or pan.
+  const verifiedOnlyWas = useRef(filters.verifiedOnly);
+  useEffect(() => {
+    filtersRef.current = filters;
+    if (verifiedOnlyWas.current === filters.verifiedOnly) return;
+    verifiedOnlyWas.current = filters.verifiedOnly;
+    if (pos) void refresh(pos);
+  }, [filters, pos, refresh]);
 
   // Name the city the map is centred on (reverse geocode, city level). Refetched only when the
   // centre has moved more than 5 km from the last named point; in a travel view the view's own
@@ -1311,8 +1327,11 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         </div>
       )}
 
-      {/* Top overlay */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex animate-[piFade_.5s_ease-out_both] flex-col gap-2.5 p-3.5 pt-[calc(14px+var(--safe-top))]">
+      {/* Top overlay. Its z-20 keeps the chrome above the map markers: a selected
+          pin raises its own element to z-index 6 inside the map's stacking, which
+          otherwise painted the pin card over the anonymous register banner at
+          phone widths (sweep defect D5, Dec 20, 2026). */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex animate-[piFade_.5s_ease-out_both] flex-col gap-2.5 p-3.5 pt-[calc(14px+var(--safe-top))]">
         {/* Brand header: round glass bell at the left, the centred chrome wordmark, round glass tune at the right. */}
         <div className="pointer-events-none relative flex items-start justify-between">
           <NotificationBell className="pointer-events-auto" />

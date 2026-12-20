@@ -7,6 +7,9 @@ import { CHAT_PHOTOS_REGISTER_ERROR } from '@/lib/api/guard';
 import { eitherHeld } from '@/lib/safety/hold-db';
 import { verifiedOnlyBlocksMessage } from '@/lib/safety/verified-only-db';
 import { VERIFIED_ONLY_MESSAGE_ERROR } from '@/lib/safety/verified-only';
+import { isUniqueViolation, parseClientMessageId } from '@/lib/chat/idempotency';
+import { findMessageByClientId } from '@/lib/chat/idempotency-db';
+import { isMissingSchema } from '@/lib/db/schema-errors';
 import { sendPushToUser } from '@/lib/push/server';
 import { waitUntil } from '@vercel/functions';
 
@@ -43,10 +46,12 @@ export async function POST(request: Request, { params }: { params: { conversatio
     ciphertext,
     kind = 'text',
     parentMessageId,
+    clientMessageId,
   } = (await request.json().catch(() => ({}))) as {
     ciphertext?: string;
     kind?: string;
     parentMessageId?: number;
+    clientMessageId?: unknown;
   };
   if (!ciphertext || typeof ciphertext !== 'string' || !/^\\x[0-9a-f]+$/i.test(ciphertext)) {
     return NextResponse.json({ error: 'ciphertext must be hex bytea' }, { status: 400 });
@@ -64,6 +69,23 @@ export async function POST(request: Request, { params }: { params: { conversatio
   if (kind === 'photo' && session.provider === 'anonymous')
     return NextResponse.json({ error: CHAT_PHOTOS_REGISTER_ERROR }, { status: 403 });
 
+  // Send idempotency (QA matrix scenario 12, Dec 20, 2026): the client
+  // generates one id per composed message and reuses it when a send is
+  // retried after a dropped response. A retry that finds its original row
+  // answers with that row and stores nothing new; the push and the mutual
+  // flip already ran on the original request. A request with no id behaves
+  // exactly as sends always have, and a malformed id is refused rather than
+  // silently dropped. The check sits ahead of the rate limit so a legitimate
+  // retry never eats a refusal for a message that already landed.
+  const clientId = parseClientMessageId(clientMessageId);
+  if (clientId.state === 'invalid')
+    return NextResponse.json({ error: 'Invalid client message id' }, { status: 400 });
+  if (clientId.state === 'ok') {
+    const existing = await findMessageByClientId(supabaseAdmin, conv.id, session.userId, clientId.id);
+    if (existing)
+      return NextResponse.json({ id: existing.id, created_at: existing.created_at, deduplicated: true });
+  }
+
   const minuteAgo = new Date(Date.now() - 60_000).toISOString();
   const { count } = await supabaseAdmin
     .from('dm_messages')
@@ -72,7 +94,7 @@ export async function POST(request: Request, { params }: { params: { conversatio
     .gte('created_at', minuteAgo);
   if ((count ?? 0) >= MAX_PER_MINUTE) return NextResponse.json({ error: 'Slow down' }, { status: 429 });
 
-  const { data, error } = await supabaseAdmin
+  let { data, error } = await supabaseAdmin
     .from('dm_messages')
     .insert({
       conversation_id: conv.id,
@@ -80,10 +102,35 @@ export async function POST(request: Request, { params }: { params: { conversatio
       ciphertext,
       kind,
       parent_message_id: parentMessageId ?? null,
+      ...(clientId.state === 'ok' ? { client_id: clientId.id } : {}),
     })
     .select('id, created_at')
     .single();
+  if (error && clientId.state === 'ok' && isUniqueViolation(error)) {
+    // Two retries raced past the lookup above and the unique index from
+    // migration 071 stopped the second one: the original row is the answer.
+    const existing = await findMessageByClientId(supabaseAdmin, conv.id, session.userId, clientId.id);
+    if (existing)
+      return NextResponse.json({ id: existing.id, created_at: existing.created_at, deduplicated: true });
+  }
+  if (error && clientId.state === 'ok' && isMissingSchema(error)) {
+    // Migration 071 has not landed yet: store the message without its client
+    // id rather than fail the send. Dedupe starts working when the column
+    // arrives; nothing about the send itself changes.
+    ({ data, error } = await supabaseAdmin
+      .from('dm_messages')
+      .insert({
+        conversation_id: conv.id,
+        sender_id: session.userId,
+        ciphertext,
+        kind,
+        parent_message_id: parentMessageId ?? null,
+      })
+      .select('id, created_at')
+      .single());
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!data) return NextResponse.json({ error: 'Message could not be stored' }, { status: 500 });
 
   if (!conv.mutual) {
     const senderIds = new Set(

@@ -110,7 +110,7 @@ export function FilterSheet({
         body: JSON.stringify({ prompt: query.slice(0, 500) }),
       }).catch(() => null);
     } finally {
-      onChange(local.filters, local.chip ?? 'all');
+      onChange({ ...local.filters, verifiedOnly: filters.verifiedOnly }, local.chip ?? 'all');
       setNote(local.note);
       setBusy(false);
     }
@@ -284,6 +284,22 @@ export function FilterSheet({
           </label>
         </div>
         <p className="text-[11px] text-fg-4">{tProfile('filterEndowmentNote')}</p>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={filters.verifiedOnly}
+          onClick={() => onChange({ ...filters, verifiedOnly: !filters.verifiedOnly })}
+          className="tap flex min-h-[44px] w-full items-center justify-between rounded-[11px] px-2 text-left hover:bg-white/5"
+        >
+          <span className="flex flex-col gap-0.5">
+            <span className="text-[13px] font-semibold">{t('verifiedOnly')}</span>
+            <span className="text-[11px] font-normal text-fg-4">{t('verifiedOnlyNote')}</span>
+          </span>
+          <LayerSwitch on={filters.verifiedOnly} />
+        </button>
       </div>
 
       {groups.map((g) => (

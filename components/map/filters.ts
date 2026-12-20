@@ -19,11 +19,15 @@ export type FilterKey =
 /**
  * Chip groups plus two numeric ranges: the age range (the nearby API derives age from the stored
  * birth date; the date itself is never exposed) and the endowment minimum in inches (Dec 20, 2026).
+ * Plus the verified only toggle (QA matrix scenario 5, Dec 20, 2026): the map filter sheet had no
+ * verified dimension at all, so the toggle rides the same model and is honoured twice over, by
+ * matchesFilters below over the payload's verified flag and by the nearby API server-side.
  */
 export type Filters = Record<FilterKey, string[]> & {
   ageMin: number | null;
   ageMax: number | null;
   endowmentMin: number | null;
+  verifiedOnly: boolean;
 };
 
 export const EMPTY_FILTERS: Filters = {
@@ -38,6 +42,7 @@ export const EMPTY_FILTERS: Filters = {
   ageMin: null,
   ageMax: null,
   endowmentMin: null,
+  verifiedOnly: false,
 };
 
 export const FILTER_OPTIONS: Record<FilterKey, string[]> = {
@@ -128,6 +133,11 @@ function identityBuckets(gender: string[], communities: string[]): Set<string> {
 
 export function matchesFilters(p: NearbyPerson, f: Filters): boolean {
   const a = p.attrs;
+  // Verified only: the payload already carries each member's verified flag,
+  // so the toggle is a plain read of it. The nearby API applies the same rule
+  // server-side; this keeps the sheet's visible count truthful on the list
+  // already on screen.
+  if (f.verifiedOnly && !p.verified) return false;
   if (f.ageMin !== null || f.ageMax !== null) {
     if (p.age == null) return false;
     if (f.ageMin !== null && p.age < f.ageMin) return false;
@@ -156,7 +166,8 @@ export function matchesFilters(p: NearbyPerson, f: Filters): boolean {
 export const activeFilterCount = (f: Filters) =>
   FILTER_GROUPS.reduce((n, g) => n + f[g.key].length, 0) +
   (f.ageMin !== null || f.ageMax !== null ? 1 : 0) +
-  (f.endowmentMin !== null ? 1 : 0);
+  (f.endowmentMin !== null ? 1 : 0) +
+  (f.verifiedOnly ? 1 : 0);
 
 export type SmartResult = { filters: Filters; chip: IntentChip | null; note: string };
 

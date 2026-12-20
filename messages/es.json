@@ -45,6 +45,8 @@
     "birthDay": "Día de nacimiento",
     "birthYear": "Año de nacimiento",
     "underage": "Debes tener 18 años o más para usar πroka.",
+    "declinedTitle": "Tu verificación de edad no fue aprobada.",
+    "declinedBody": "No pudimos confirmar que tienes 18 años o más. Puedes intentar la verificación de nuevo cuando quieras.",
     "enter": "Entrar a πroka",
     "leave": "Salir",
     "agree": "Al entrar, aceptas nuestros <terms>Términos</terms> y nuestra <privacy>Política de Privacidad</privacy>.",
@@ -177,7 +179,9 @@
     "showCount": "Mostrar {count, plural, =1 {# persona} other {# personas}}",
     "showOnMap": "Mostrar en el mapa",
     "title": "Filtro",
-    "travelToCity": "Viajar a una ciudad"
+    "travelToCity": "Viajar a una ciudad",
+    "verifiedOnly": "Solo verificados",
+    "verifiedOnlyNote": "Mostrar solo miembros cuya identidad πroka ha verificado."
   },
   "liveMap": {
     "activeEarlier": "Activo más temprano hoy",

@@ -156,6 +156,14 @@ export function SignalChat({
   const typingTimer = useRef<ReturnType<typeof setTimeout>>();
   const queue = useRef<Promise<void>>(Promise.resolve());
   const pending = useRef(new Map<string, string>());
+  // Send idempotency (QA matrix scenario 12, Dec 20, 2026): one client
+  // generated id per composed message. The draft entry survives a failed or
+  // dropped send, so the restore and resend path (and the queued auto send)
+  // reuses the same id and the server answers with the original message
+  // instead of storing a second copy. A successful send clears the entry,
+  // and a different text never matches it, so a genuinely new message always
+  // gets a fresh id.
+  const draftClientId = useRef<{ text: string; id: string } | null>(null);
   const seen = useRef(new Set<number>());
   const latestAt = useRef<string | null>(null);
   const live = useRef(false);
@@ -301,13 +309,24 @@ export function SignalChat({
     typingTimer.current = setTimeout(() => typing.current?.setTyping(false), 1200);
   };
 
-  const sendPlaintext = async (plaintext: string, kind: 'text' | 'photo') => {
+  const clientIdFor = (text: string) => {
+    if (draftClientId.current?.text === text) return draftClientId.current.id;
+    const id = crypto.randomUUID();
+    draftClientId.current = { text, id };
+    return id;
+  };
+
+  const sendPlaintext = async (plaintext: string, kind: 'text' | 'photo', clientMessageId?: string) => {
     const env = await encryptForConversation(conversationId, peerUserId, plaintext);
     pending.current.set(outgoingKey(env), plaintext);
     const r = await fetch(`/api/chat/${conversationId}/send`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ciphertext: encodeEnvelope(env), kind }),
+      body: JSON.stringify({
+        ciphertext: encodeEnvelope(env),
+        kind,
+        ...(clientMessageId ? { clientMessageId } : {}),
+      }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error ?? 'Send failed');
@@ -328,7 +347,10 @@ export function SignalChat({
     setSending(true);
     setError('');
     try {
-      await sendPlaintext(text, 'text');
+      await sendPlaintext(text, 'text', clientIdFor(text));
+      // The send landed: the next message, even with the same words, is a
+      // new composed message and gets a fresh id.
+      if (draftClientId.current?.text === text) draftClientId.current = null;
       typing.current?.setTyping(false);
     } catch (e) {
       if (isPeerNotReady(e)) {
@@ -408,7 +430,8 @@ export function SignalChat({
       const uj = (await up.json().catch(() => ({}))) as { key?: string; error?: string };
       if (!up.ok || !uj.key) throw new Error(uj.error ?? 'Photo upload failed');
       const descriptor: PhotoDescriptor = { t: 'photo', k: uj.key, key, nonce, w, h };
-      await sendPlaintext(JSON.stringify(descriptor), 'photo');
+      // One client id for this composed photo message, like text sends.
+      await sendPlaintext(JSON.stringify(descriptor), 'photo', crypto.randomUUID());
     } catch (e) {
       if (isPeerNotReady(e)) {
         setPeerReady(false);

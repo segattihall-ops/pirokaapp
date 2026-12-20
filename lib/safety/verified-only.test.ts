@@ -135,7 +135,11 @@ describe('enforcement points (source)', () => {
   test('nearby discovery applies the viewer preference to people and visitors', () => {
     const nearby = read('app/api/nearby/route.ts');
     assert.ok(nearby.includes('verifiedOnlyEnabled'), 'nearby does not read the viewer preference');
-    assert.ok(nearby.includes('!viewerVerifiedOnly || r.verified === true'), 'people are not filtered on the RPC verified flag');
+    assert.ok(
+      nearby.includes("const verifiedOnlyActive = viewerVerifiedOnly || q.get('verifiedOnly') === '1'"),
+      'the filter sheet toggle does not compose with the viewer preference',
+    );
+    assert.ok(nearby.includes('!verifiedOnlyActive || r.verified === true'), 'people are not filtered on the RPC verified flag');
     assert.ok(nearby.includes('verifiedTripIds'), 'visitors are not filtered on their age_verified');
   });
 });
