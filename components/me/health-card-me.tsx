@@ -2,14 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { decodeCardPayload } from '@/lib/health/card-payload';
 
+/**
+ * A health_cards row on the encrypted schema, exactly as GET /api/health
+ * returns it: the card facts live inside enc_payload and are decoded with
+ * lib/health/card-payload.ts; the rest are the plaintext markers.
+ */
 type Card = {
-  status: 'verified' | 'pending' | string;
-  hiv_month: number | null;
-  sti_month: number | null;
-  prevention: string[] | null;
+  enc_payload: string | null;
   visibility: string | null;
+  verified_month: string | null;
   verified_tests: string[] | null;
+  consent_at: string | null;
+  updated_at: string | null;
 };
 
 const monthLabel = (m: number | null, months: string[]) => (m === null || m < 0 || m > 11 ? '—' : months[m]);
@@ -25,7 +31,9 @@ const fileToBase64 = (file: File) =>
 
 /**
  * ME → Sexual health card. Reads /api/health; lets you submit a test document, which the API checks
- * with AI (month + test type only — the image is never stored) and either verifies or sends to review.
+ * with AI (month, test type and prevention methods only — the image is never stored) and either
+ * verifies or sends to review. The first save asks for explicit consent to store the card; the
+ * server records it as consent_at and never asks again.
  */
 export function HealthCardMe() {
   const t = useTranslations('me');
@@ -37,7 +45,9 @@ export function HealthCardMe() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const [consent, setConsent] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const facts = card ? decodeCardPayload(card.enc_payload) : null;
 
   const load = useCallback(() => {
     fetch('/api/health', { cache: 'no-store' })
@@ -58,7 +68,7 @@ export function HealthCardMe() {
       const r = await fetch('/api/health', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64, testType, testDate }),
+        body: JSON.stringify({ imageBase64, testType, testDate, consent }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error ?? t('healthReadFail'));
@@ -79,10 +89,10 @@ export function HealthCardMe() {
         {card && (
           <span
             className={`rounded-chip px-2 py-0.5 text-[11px] font-semibold ${
-              card.status === 'verified' ? 'bg-sel-fill text-green' : 'text-warning'
+              facts?.status === 'verified' ? 'bg-sel-fill text-green' : 'text-warning'
             }`}
           >
-            {card.status === 'verified' ? t('healthVerified') : t('healthInReview')}
+            {facts?.status === 'verified' ? t('healthVerified') : t('healthInReview')}
           </span>
         )}
       </div>
@@ -97,15 +107,15 @@ export function HealthCardMe() {
         <div className="flex flex-col gap-1.5 text-[13px] text-fg-2">
           <div className="flex gap-4">
             <span>
-              <span className="text-fg-4">{t('healthLastHiv')}</span> {monthLabel(card.hiv_month, months)}
+              <span className="text-fg-4">{t('healthLastHiv')}</span> {monthLabel(facts?.hivMonth ?? null, months)}
             </span>
             <span>
-              <span className="text-fg-4">{t('healthLastSti')}</span> {monthLabel(card.sti_month, months)}
+              <span className="text-fg-4">{t('healthLastSti')}</span> {monthLabel(facts?.stiMonth ?? null, months)}
             </span>
           </div>
-          {card.prevention && card.prevention.length > 0 && (
+          {facts?.prevention && facts.prevention.length > 0 && (
             <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {card.prevention.map((p) => (
+              {facts.prevention.map((p) => (
                 <span key={p} className="chip">
                   {p}
                 </span>
@@ -113,7 +123,7 @@ export function HealthCardMe() {
             </div>
           )}
           <p className="text-[12px] text-fg-4">
-            {t('healthShared', { visibility: card.visibility ?? t('healthPrivate') })}
+            {t('healthShared', { visibility: !card.visibility || card.visibility === 'me' ? t('healthPrivate') : card.visibility })}
           </p>
         </div>
       )}
@@ -163,6 +173,17 @@ export function HealthCardMe() {
               className="text-[13px] font-normal text-fg-3 file:mr-3 file:rounded-chip file:border-0 file:bg-ink-800 file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-fg"
             />
           </label>
+          {!card && (
+            <label className="flex items-start gap-2 text-[12px] leading-[1.5] text-fg-3">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#01FB9D]"
+              />
+              <span>{t('healthConsent')}</span>
+            </label>
+          )}
           {err && (
             <p role="alert" className="text-[12px] text-danger">
               {err}
@@ -179,7 +200,7 @@ export function HealthCardMe() {
             <button
               type="button"
               onClick={submit}
-              disabled={busy}
+              disabled={busy || (!card && !consent)}
               className="btn-primary-glow tap inline-flex h-10 flex-1 items-center justify-center rounded-btn px-4.5 text-[13px] font-semibold text-ink-950"
             >
               {busy ? t('healthChecking') : t('healthSubmit')}

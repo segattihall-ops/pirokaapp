@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/db/client';
 import { requireUser } from '@/lib/api/guard';
 import { verifyTestResult } from '@/lib/ai/health-verify';
+import { saveHealthCardUpload } from '@/lib/health/card-write';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,9 @@ const UploadSchema = z.object({
   imageBase64: z.string().min(100),
   testType: z.enum(['hiv', 'sti']),
   testDate: z.string(),
+  // The member's explicit consent to storing the card, collected by the card
+  // editor before the first save. Required until consent_at is on record.
+  consent: z.boolean().optional(),
 });
 
 export async function POST(request: Request) {
@@ -49,50 +53,33 @@ export async function POST(request: Request) {
     const parsed = UploadSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues }, { status: 400 });
 
-    const { imageBase64, testType, testDate } = parsed.data;
+    const { imageBase64, testType, testDate, consent } = parsed.data;
     if (!supabaseAdmin) return NextResponse.json({ error: 'Not configured' }, { status: 503 });
 
-    // Verify test result with Claude vision
+    // Verify test result with Claude vision. The image is analyzed here and
+    // never stored; only the check's outcome reaches the card.
     const verification = await verifyTestResult(imageBase64, testType, testDate);
 
-    // Create health card with verification status
-    const testMonth = new Date(testDate).getMonth();
-    const cardData: Record<string, any> = {
-      user_id: userId,
-      status: verification.confidence >= 0.8 ? 'verified' : 'pending',
-      prevention: verification.prevention || [],
-      visibility: 'private',
-      verified_tests: [testType],
-      ciphertext: null,
-    };
+    // Store the card on the encrypted schema (enc_payload + plaintext
+    // markers) through lib/health/card-write.ts.
+    const saved = await saveHealthCardUpload(supabaseAdmin, userId, {
+      testType,
+      testDate,
+      verification,
+      consent: consent === true,
+    });
 
-    if (testType === 'hiv') {
-      cardData.hiv_month = testMonth;
-    } else if (testType === 'sti') {
-      cardData.sti_month = testMonth;
+    if (!saved.ok) {
+      if (saved.error === 'consent_required') {
+        return NextResponse.json({ error: 'Consent is required to save your health card' }, { status: 403 });
+      }
+      if (saved.error === 'invalid_date') {
+        return NextResponse.json({ error: 'Invalid test date' }, { status: 400 });
+      }
+      return NextResponse.json({ error: saved.message || 'Failed to save health card' }, { status: 500 });
     }
 
-    const { data, error } = await supabaseAdmin
-      .from('health_cards')
-      .upsert([cardData], { onConflict: 'user_id' })
-      .select()
-      .single();
-
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-    // Low-confidence results → verification queue
-    if (verification.confidence < 0.8) {
-      await supabaseAdmin.from('verifications').insert([
-        {
-          type: 'health_card',
-          user_id: userId,
-          data: { testType, testDate, confidence: verification.confidence, reason: verification.reason },
-          status: 'pending',
-        },
-      ]);
-    }
-
-    return NextResponse.json({ card: data, verified: verification.confidence >= 0.8 });
+    return NextResponse.json({ card: saved.card, verified: saved.verified });
   } catch (err) {
     console.error('health upload error:', err);
     return NextResponse.json({ error: 'Failed to upload health card' }, { status: 500 });

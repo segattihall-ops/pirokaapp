@@ -2,12 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { decodeCardPayload, type HealthCardFacts } from '@/lib/health/card-payload';
 
+/**
+ * A health_cards row on the encrypted schema, as GET /api/health/share?owner=
+ * returns it. The card facts live inside enc_payload and are decoded with
+ * lib/health/card-payload.ts.
+ */
 type Card = {
-  status: string;
-  hiv_month: number | null;
-  sti_month: number | null;
-  prevention: string[] | null;
+  enc_payload: string | null;
+  visibility: string | null;
+  verified_month: string | null;
+  verified_tests: string[] | null;
 };
 
 
@@ -26,13 +32,17 @@ export function HealthSharedBanner({
   const MONTHS = t.raw('healthBanner.months') as string[];
   const monthLabel = (m: number | null) => (m === null || m < 0 || m > 11 ? '—' : MONTHS[m]);
   const [card, setCard] = useState<Card | null>(null);
+  const [facts, setFacts] = useState<HealthCardFacts | null>(null);
 
   useEffect(() => {
     let stop = false;
     fetch(`/api/health/share?owner=${encodeURIComponent(peerUserId)}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { card: null }))
       .then((j) => {
-        if (!stop) setCard(j.card ?? null);
+        if (stop) return;
+        const row = (j.card ?? null) as Card | null;
+        setCard(row);
+        setFacts(row ? decodeCardPayload(row.enc_payload) : null);
       })
       .catch(() => {});
     return () => {
@@ -40,7 +50,7 @@ export function HealthSharedBanner({
     };
   }, [peerUserId]);
 
-  if (!card) return null;
+  if (!card || !facts) return null;
   const name = peerHandle ? `@${peerHandle}` : t('healthBanner.thisPerson');
 
   return (
@@ -48,15 +58,15 @@ export function HealthSharedBanner({
       <p className="text-[12px] font-semibold text-green">{t('healthBanner.shared', { name })}</p>
       <div className="flex gap-4 text-[13px] text-fg-2">
         <span>
-          <span className="text-fg-4">{t('healthBanner.lastHiv')}:</span> {monthLabel(card.hiv_month)}
+          <span className="text-fg-4">{t('healthBanner.lastHiv')}:</span> {monthLabel(facts.hivMonth)}
         </span>
         <span>
-          <span className="text-fg-4">{t('healthBanner.lastSti')}:</span> {monthLabel(card.sti_month)}
+          <span className="text-fg-4">{t('healthBanner.lastSti')}:</span> {monthLabel(facts.stiMonth)}
         </span>
       </div>
-      {card.prevention && card.prevention.length > 0 && (
+      {facts.prevention.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {card.prevention.map((p) => (
+          {facts.prevention.map((p) => (
             <span key={p} className="chip">
               {p}
             </span>

@@ -15,8 +15,7 @@ interface HealthCardProps {
 }
 
 /**
- * Sexual health status card
- * E2E encrypted with envelope key
+ * Sexual health status card (display only: status in through props, no storage)
  * Visible only to trusted contacts or explicit sharers
  * Testing site directory integration
  */
