@@ -25,7 +25,7 @@ export const dynamic = 'force-dynamic';
  * it without that layer still gets the register message, never the age
  * message.
  */
-export const OPEN_CHAT_REGISTER_ERROR = 'Create a free account to chat';
+const OPEN_CHAT_REGISTER_ERROR = 'Create a free account to chat';
 
 export type OpenChatMessage = {
   id: string;
