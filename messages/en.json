@@ -12,7 +12,14 @@
     "versatile": "Versatile",
     "bottom": "Bottom",
     "selectEthnicity": "Select your ethnicity",
-    "selectPositions": "Select your position(s)"
+    "selectPositions": "Select your position(s)",
+    "statsHeight": "Height",
+    "statsFeet": "Feet",
+    "statsInches": "Inches",
+    "statsWeight": "Weight (lb)",
+    "statsEndowment": "Endowment (in)",
+    "filterEndowmentMinimum": "Endowment minimum",
+    "filterEndowmentNote": "Only members who shared their size appear when a minimum is set."
   },
   "nav": {
     "map": "Map",

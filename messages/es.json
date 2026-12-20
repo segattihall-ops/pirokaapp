@@ -12,7 +12,14 @@
     "versatile": "Versátil",
     "bottom": "Pasivo",
     "selectEthnicity": "Selecciona tu etnia",
-    "selectPositions": "Selecciona tu(s) posición(es)"
+    "selectPositions": "Selecciona tu(s) posición(es)",
+    "statsHeight": "Estatura",
+    "statsFeet": "Pies",
+    "statsInches": "Pulgadas",
+    "statsWeight": "Peso (lb)",
+    "statsEndowment": "Tamaño (pulg)",
+    "filterEndowmentMinimum": "Tamaño mínimo",
+    "filterEndowmentNote": "Solo aparecen los miembros que compartieron su tamaño cuando se define un mínimo."
   },
   "nav": {
     "map": "Mapa",

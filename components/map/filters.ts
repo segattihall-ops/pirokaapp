@@ -1,7 +1,7 @@
 import type { NearbyPerson } from '@/app/api/nearby/route';
 import { INTENTS, type IntentChip } from '@/lib/intent';
 import { POSITION_MARKS, canonicalPositionMark } from '@/lib/design/icon-paths';
-import { ENDOWMENT, INTO } from '@/lib/profile/options';
+import { INTO } from '@/lib/profile/options';
 
 /**
  * The Filter sheet model (prototype: "Describe who you're looking for" + chip groups). Every option maps onto
@@ -15,10 +15,16 @@ export type FilterKey =
   | 'ethnicity'
   | 'orientation'
   | 'looking'
-  | 'endowment'
   | 'into';
-/** Chip groups plus the age range (the nearby API derives age from the stored birth date; the date itself is never exposed). */
-export type Filters = Record<FilterKey, string[]> & { ageMin: number | null; ageMax: number | null };
+/**
+ * Chip groups plus two numeric ranges: the age range (the nearby API derives age from the stored
+ * birth date; the date itself is never exposed) and the endowment minimum in inches (Dec 20, 2026).
+ */
+export type Filters = Record<FilterKey, string[]> & {
+  ageMin: number | null;
+  ageMax: number | null;
+  endowmentMin: number | null;
+};
 
 export const EMPTY_FILTERS: Filters = {
   show: [],
@@ -28,10 +34,10 @@ export const EMPTY_FILTERS: Filters = {
   ethnicity: [],
   orientation: [],
   looking: [],
-  endowment: [],
   into: [],
   ageMin: null,
   ageMax: null,
+  endowmentMin: null,
 };
 
 export const FILTER_OPTIONS: Record<FilterKey, string[]> = {
@@ -53,7 +59,6 @@ export const FILTER_OPTIONS: Record<FilterKey, string[]> = {
   ],
   orientation: ['Gay', 'Lesbian', 'Bisexual', 'Pansexual', 'Queer'],
   looking: ['Discreet', 'Newcomer', 'Sober', 'Kink-friendly', 'Polyamorous'],
-  endowment: ENDOWMENT,
   into: INTO,
 };
 
@@ -65,7 +70,6 @@ export const FILTER_GROUPS: { key: FilterKey; title: string }[] = [
   { key: 'ethnicity', title: 'Ethnicity' },
   { key: 'orientation', title: 'Orientation' },
   { key: 'looking', title: 'Looking for' },
-  { key: 'endowment', title: 'Endowment' },
   { key: 'into', title: 'Into' },
 ];
 
@@ -140,13 +144,19 @@ export function matchesFilters(p: NearbyPerson, f: Filters): boolean {
     return false;
   if (f.looking.length && !f.looking.some((o) => lower(a.communities).includes(o.toLowerCase())))
     return false;
-  if (f.endowment.length && (!a.endowment || !f.endowment.includes(a.endowment))) return false;
+  // Endowment minimum in inches, same rule as the age range: a profile that never shared
+  // its size does not appear while a minimum is set.
+  if (f.endowmentMin !== null) {
+    if (a.endowmentIn === null || a.endowmentIn < f.endowmentMin) return false;
+  }
   if (f.into.length && !f.into.some((o) => lower(a.into).includes(o.toLowerCase()))) return false;
   return true;
 }
 
 export const activeFilterCount = (f: Filters) =>
-  FILTER_GROUPS.reduce((n, g) => n + f[g.key].length, 0) + (f.ageMin !== null || f.ageMax !== null ? 1 : 0);
+  FILTER_GROUPS.reduce((n, g) => n + f[g.key].length, 0) +
+  (f.ageMin !== null || f.ageMax !== null ? 1 : 0) +
+  (f.endowmentMin !== null ? 1 : 0);
 
 export type SmartResult = { filters: Filters; chip: IntentChip | null; note: string };
 

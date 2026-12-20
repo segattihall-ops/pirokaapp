@@ -83,7 +83,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     supabaseAdmin
       .from('users')
       .select(
-        'height_cm, weight_kg, endowment, cut_status, practices, comfort_levels, kinks, into_interests, visiting_from, birth_date',
+        'height_in, weight_lb, endowment_in, cut_status, practices, comfort_levels, kinks, into_interests, visiting_from, birth_date',
       )
       .eq('id', id)
       .maybeSingle(),
@@ -190,9 +190,13 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     bio: anonViewer ? null : (u.bio ?? null),
     age: anonViewer ? null : st ? ageFromBirthDate(st.birth_date ?? null) : null,
     stats: {
-      heightCm: anonViewer ? null : (st?.height_cm ?? null),
-      weightKg: anonViewer ? null : (st?.weight_kg ?? null),
-      endowment: anonViewer ? null : (st?.endowment ?? null),
+      heightIn: anonViewer ? null : (st?.height_in ?? null),
+      weightLb: anonViewer ? null : (st?.weight_lb ?? null),
+      endowmentIn: anonViewer
+        ? null
+        : st?.endowment_in === null || st?.endowment_in === undefined
+          ? null
+          : Number(st.endowment_in),
       cutStatus: anonViewer ? null : (st?.cut_status ?? null),
       practices: anonViewer ? [] : (st?.practices ?? []),
       comfortLevels: anonViewer ? [] : (st?.comfort_levels ?? []),

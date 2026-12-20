@@ -258,6 +258,31 @@ export function FilterSheet({
         <p className="text-[11px] text-fg-4">Only members who shared their age appear when a range is set.</p>
       </div>
 
+      <div className="flex flex-col gap-2">
+        <span className="text-[13px] font-semibold">Endowment minimum</span>
+        <div className="flex items-center gap-2">
+          <label className="flex flex-1 items-center gap-2 text-[12px] text-fg-3">
+            At least
+            <select
+              value={filters.endowmentMin ?? ''}
+              onChange={(e) =>
+                onChange({ ...filters, endowmentMin: e.target.value === '' ? null : Number(e.target.value) })
+              }
+              className="input h-10 flex-1"
+              aria-label="Minimum endowment in inches"
+            >
+              <option value="">Any</option>
+              {[4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((n) => (
+                <option key={n} value={n}>
+                  {n}&quot;
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p className="text-[11px] text-fg-4">Only members who shared their size appear when a minimum is set.</p>
+      </div>
+
       {groups.map((g) => (
         <div key={g.key} className="flex flex-col gap-2">
           <span className="text-[13px] font-semibold">{g.title}</span>

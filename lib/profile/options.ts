@@ -74,8 +74,8 @@ export const COMM = [
   'Kink-friendly',
   'Newcomer',
 ];
-/** Profile stats pick lists (058). Optional, self-described, never free text. */
-export const ENDOWMENT = ['Average', 'Thick', 'Large', 'XL'];
+/** Profile stats pick lists (058). Optional, self-described, never free text. Endowment is a
+ * numeric inch value since Dec 20, 2026 (lib/profile/units.ts), no longer a pick list. */
 export const CUT_STATUS = ['Cut', 'Uncut', 'Partial'];
 export const PRACTICES = [
   'Oral',

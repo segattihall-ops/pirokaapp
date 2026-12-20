@@ -8,7 +8,6 @@ import {
   COMM,
   COMFORT_LEVELS,
   CUT_STATUS,
-  ENDOWMENT,
   GENDER,
   HANDLE_RE,
   ICONS,
@@ -20,6 +19,14 @@ import {
   SHOW_ME,
   VIS_OPTS,
 } from '@/lib/profile/options';
+import {
+  ENDOWMENT_IN_MAX,
+  ENDOWMENT_IN_MIN,
+  WEIGHT_LB_MAX,
+  WEIGHT_LB_MIN,
+  joinHeight,
+  splitHeight,
+} from '@/lib/profile/units';
 import { PositionSelector } from '@/components/profile/position-selector';
 import { EthnicityFilter } from '@/components/profile/ethnicity-filter';
 import { OriginSelector } from '@/components/profile/origin-selector';
@@ -48,9 +55,9 @@ type Profile = {
   verified: boolean;
   /** Profile stats (058). Optional; the birth date is stored server-side only and shown here to its owner alone. */
   stats: {
-    heightCm: number | null;
-    weightKg: number | null;
-    endowment: string | null;
+    heightIn: number | null;
+    weightLb: number | null;
+    endowmentIn: number | null;
     cutStatus: string | null;
     practices: string[];
     comfortLevels: string[];
@@ -162,9 +169,9 @@ export function EditProfile({
         visibility: p.visibility,
         disguiseIcon: p.disguiseIcon,
         safetyPrefs: p.safetyPrefs,
-        heightCm: p.stats.heightCm,
-        weightKg: p.stats.weightKg,
-        endowment: p.stats.endowment,
+        heightIn: p.stats.heightIn,
+        weightLb: p.stats.weightLb,
+        endowmentIn: p.stats.endowmentIn,
         cutStatus: p.stats.cutStatus,
         practices: p.stats.practices,
         comfortLevels: p.stats.comfortLevels,
@@ -369,7 +376,7 @@ export function EditProfile({
     </div>
   );
 
-  const statSingle = (label: string, options: string[], key: 'endowment' | 'cutStatus') => (
+  const statSingle = (label: string, options: string[], key: 'cutStatus') => (
     <div className="flex flex-col gap-2">
       <p className={HEADING}>{label}</p>
       <div className="flex flex-wrap gap-1.5">
@@ -709,42 +716,94 @@ export function EditProfile({
             All optional. Only your age is ever shown to anyone, never your birth date.
           </p>
         </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-[12px] text-fg-3">Height</span>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex flex-col gap-1 text-[12px] text-fg-3">
+              Feet
+              <input
+                type="number"
+                min={3}
+                max={7}
+                inputMode="numeric"
+                value={splitHeight(p.stats.heightIn).feet ?? ''}
+                onChange={(e) => {
+                  const feet = e.target.value === '' ? null : Number(e.target.value);
+                  setP({
+                    ...p,
+                    stats: {
+                      ...p.stats,
+                      heightIn: joinHeight(feet, splitHeight(p.stats.heightIn).inches),
+                    },
+                  });
+                }}
+                placeholder="e.g. 5"
+                aria-label="Height in feet"
+                className="input h-11"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-[12px] text-fg-3">
+              Inches
+              <input
+                type="number"
+                min={0}
+                max={11}
+                inputMode="numeric"
+                value={splitHeight(p.stats.heightIn).inches ?? ''}
+                onChange={(e) => {
+                  const inches = e.target.value === '' ? null : Number(e.target.value);
+                  setP({
+                    ...p,
+                    stats: {
+                      ...p.stats,
+                      heightIn: joinHeight(splitHeight(p.stats.heightIn).feet, inches),
+                    },
+                  });
+                }}
+                placeholder="e.g. 11"
+                aria-label="Height in inches"
+                className="input h-11"
+              />
+            </label>
+          </div>
+        </div>
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1 text-[12px] text-fg-3">
-            Height (cm)
+            Weight (lb)
             <input
               type="number"
-              min={120}
-              max={230}
+              min={WEIGHT_LB_MIN}
+              max={WEIGHT_LB_MAX}
               inputMode="numeric"
-              value={p.stats.heightCm ?? ''}
+              value={p.stats.weightLb ?? ''}
               onChange={(e) =>
                 setP({
                   ...p,
-                  stats: { ...p.stats, heightCm: e.target.value === '' ? null : Number(e.target.value) },
+                  stats: { ...p.stats, weightLb: e.target.value === '' ? null : Number(e.target.value) },
                 })
               }
-              placeholder="e.g. 178"
-              aria-label="Height in centimetres"
+              placeholder="e.g. 181"
+              aria-label="Weight in pounds"
               className="input h-11"
             />
           </label>
           <label className="flex flex-col gap-1 text-[12px] text-fg-3">
-            Weight (kg)
+            Endowment (in)
             <input
               type="number"
-              min={35}
-              max={300}
-              inputMode="numeric"
-              value={p.stats.weightKg ?? ''}
+              min={ENDOWMENT_IN_MIN}
+              max={ENDOWMENT_IN_MAX}
+              step={0.5}
+              inputMode="decimal"
+              value={p.stats.endowmentIn ?? ''}
               onChange={(e) =>
                 setP({
                   ...p,
-                  stats: { ...p.stats, weightKg: e.target.value === '' ? null : Number(e.target.value) },
+                  stats: { ...p.stats, endowmentIn: e.target.value === '' ? null : Number(e.target.value) },
                 })
               }
-              placeholder="e.g. 82"
-              aria-label="Weight in kilograms"
+              placeholder="e.g. 6.5"
+              aria-label="Endowment in inches"
               className="input h-11"
             />
           </label>
@@ -769,7 +828,6 @@ export function EditProfile({
             className="input h-11"
           />
         </label>
-        {statSingle('Endowment', ENDOWMENT, 'endowment')}
         {statSingle('Cut status', CUT_STATUS, 'cutStatus')}
         {statChips('Practices', PRACTICES, 'practices', 12)}
         {statChips('Comfort levels', COMFORT_LEVELS, 'comfortLevels', 10)}

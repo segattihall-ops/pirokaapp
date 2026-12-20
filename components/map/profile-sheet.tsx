@@ -11,6 +11,7 @@ import {
   positionEmoji,
 } from '@/lib/design/icon-paths';
 import { flagUrl } from './place-pins';
+import { formatEndowmentIn, formatHeightIn, formatWeightLb } from '@/lib/profile/units';
 import { SafetyMenu } from '@/components/chat/safety-menu';
 import { Sheet } from './status-sheet';
 import { MutualReveal } from './mutual-reveal';
@@ -24,9 +25,9 @@ type Profile = {
   bio: string | null;
   age?: number | null;
   stats?: {
-    heightCm: number | null;
-    weightKg: number | null;
-    endowment: string | null;
+    heightIn: number | null;
+    weightLb: number | null;
+    endowmentIn: number | null;
     cutStatus: string | null;
     practices: string[];
     comfortLevels: string[];
@@ -309,21 +310,21 @@ export function ProfileSheet({
           )}
 
           {p.stats &&
-            (p.stats.heightCm !== null ||
-              p.stats.weightKg !== null ||
-              p.stats.endowment ||
+            (p.stats.heightIn !== null ||
+              p.stats.weightLb !== null ||
+              p.stats.endowmentIn !== null ||
               p.stats.cutStatus ||
               p.stats.practices.length > 0 ||
               p.stats.comfortLevels.length > 0 ||
               p.stats.kinks.length > 0 ||
               p.stats.into.length > 0) && (
               <div className="flex flex-col gap-2">
-                {(p.stats.heightCm !== null || p.stats.weightKg !== null || p.stats.endowment || p.stats.cutStatus) && (
+                {(p.stats.heightIn !== null || p.stats.weightLb !== null || p.stats.endowmentIn !== null || p.stats.cutStatus) && (
                   <p className="text-[13px] text-fg-2">
                     {[
-                      p.stats.heightCm !== null ? `${p.stats.heightCm} cm` : null,
-                      p.stats.weightKg !== null ? `${p.stats.weightKg} kg` : null,
-                      p.stats.endowment,
+                      p.stats.heightIn !== null ? formatHeightIn(p.stats.heightIn) : null,
+                      p.stats.weightLb !== null ? formatWeightLb(p.stats.weightLb) : null,
+                      p.stats.endowmentIn !== null ? formatEndowmentIn(p.stats.endowmentIn) : null,
                       p.stats.cutStatus,
                     ]
                       .filter(Boolean)

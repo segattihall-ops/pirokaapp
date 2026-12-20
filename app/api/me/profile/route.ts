@@ -6,7 +6,6 @@ import { ensureUserRow } from '@/lib/db/users';
 import {
   COMFORT_LEVELS,
   CUT_STATUS,
-  ENDOWMENT,
   HANDLE_RE,
   INTO,
   KINKS,
@@ -14,6 +13,17 @@ import {
   ageFromBirthDate,
   photoLimit,
 } from '@/lib/profile/options';
+import {
+  ENDOWMENT_IN_MAX,
+  ENDOWMENT_IN_MIN,
+  HEIGHT_IN_MAX,
+  HEIGHT_IN_MIN,
+  WEIGHT_LB_MAX,
+  WEIGHT_LB_MIN,
+  normalizeEndowmentIn,
+  statsRowToApi,
+  type ImperialStatsRow,
+} from '@/lib/profile/units';
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import { eitherHeld } from '@/lib/safety/hold-db';
 import { photoUrl } from '@/lib/upload/storage';
@@ -35,10 +45,11 @@ const Patch = z
     safetyPrefs: z
       .object({ blurPhotos: z.boolean(), verifiedOnly: z.boolean(), strangerFilter: z.boolean() })
       .partial(),
-    // Profile stats (058). Values are validated against the pick lists in the handler.
-    heightCm: z.number().int().min(120).max(230).nullable(),
-    weightKg: z.number().int().min(35).max(300).nullable(),
-    endowment: z.string().trim().max(40).nullable(),
+    // Profile stats (058, imperial since 067). Values are validated against the pick lists
+    // and the imperial ranges in the handler.
+    heightIn: z.number().int().min(HEIGHT_IN_MIN).max(HEIGHT_IN_MAX).nullable(),
+    weightLb: z.number().int().min(WEIGHT_LB_MIN).max(WEIGHT_LB_MAX).nullable(),
+    endowmentIn: z.number().min(ENDOWMENT_IN_MIN).max(ENDOWMENT_IN_MAX).nullable(),
     cutStatus: z.string().trim().max(40).nullable(),
     practices: z.array(tag).max(12),
     comfortLevels: z.array(tag).max(10),
@@ -52,11 +63,8 @@ const Patch = z
   })
   .partial();
 
-/** Stats columns (058) as stored; every field optional. */
-type StatsRow = {
-  height_cm: number | null;
-  weight_kg: number | null;
-  endowment: string | null;
+/** Stats columns as stored; every field optional. Imperial fields come from lib/profile/units. */
+type StatsRow = ImperialStatsRow & {
   cut_status: string | null;
   practices: string[] | null;
   comfort_levels: string[] | null;
@@ -67,9 +75,9 @@ type StatsRow = {
 };
 
 const EMPTY_STATS: StatsRow = {
-  height_cm: null,
-  weight_kg: null,
-  endowment: null,
+  height_in: null,
+  weight_lb: null,
+  endowment_in: null,
   cut_status: null,
   practices: [],
   comfort_levels: [],
@@ -98,7 +106,7 @@ export async function GET() {
     supabaseAdmin!
       .from('users')
       .select(
-        'height_cm, weight_kg, endowment, cut_status, practices, comfort_levels, kinks, into_interests, visiting_from, birth_date',
+        'height_in, weight_lb, endowment_in, cut_status, practices, comfort_levels, kinks, into_interests, visiting_from, birth_date',
       )
       .eq('id', me)
       .maybeSingle(),
@@ -131,9 +139,7 @@ export async function GET() {
       // My own stats, for my own editor (the birth date is only ever returned to its owner;
       // everyone else ever sees the derived age, via the nearby and profile APIs).
       stats: {
-        heightCm: stats.height_cm,
-        weightKg: stats.weight_kg,
-        endowment: stats.endowment,
+        ...statsRowToApi(stats),
         cutStatus: stats.cut_status,
         practices: stats.practices ?? [],
         comfortLevels: stats.comfort_levels ?? [],
@@ -206,20 +212,21 @@ export async function PATCH(request: Request) {
       ...b.safetyPrefs,
     };
   }
-  // Stats (058): pick-list values only, free text is never accepted for these fields.
+  // Stats: pick-list values only for the chip fields; the imperial stats are validated
+  // numbers (ranges in the schema above), never free text.
   const pickOne = (v: string | null | undefined, list: string[]) =>
     v === undefined ? undefined : v === null || list.includes(v) ? v : 'invalid';
   const pickMany = (v: string[] | undefined, list: string[]) =>
     v === undefined ? undefined : v.filter((x) => list.includes(x));
-  const endowment = pickOne(b.endowment, ENDOWMENT);
   const cutStatus = pickOne(b.cutStatus, CUT_STATUS);
-  if (endowment === 'invalid' || cutStatus === 'invalid') {
+  if (cutStatus === 'invalid') {
     return NextResponse.json({ error: 'Invalid profile' }, { status: 400 });
   }
-  if (endowment !== undefined) patch.endowment = endowment;
   if (cutStatus !== undefined) patch.cut_status = cutStatus;
-  if (b.heightCm !== undefined) patch.height_cm = b.heightCm;
-  if (b.weightKg !== undefined) patch.weight_kg = b.weightKg;
+  if (b.heightIn !== undefined) patch.height_in = b.heightIn;
+  if (b.weightLb !== undefined) patch.weight_lb = b.weightLb;
+  if (b.endowmentIn !== undefined)
+    patch.endowment_in = b.endowmentIn === null ? null : normalizeEndowmentIn(b.endowmentIn);
   const practices = pickMany(b.practices, PRACTICES);
   if (practices !== undefined) patch.practices = practices;
   const comfortLevels = pickMany(b.comfortLevels, COMFORT_LEVELS);
@@ -246,7 +253,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'That name is taken' }, { status: 409 });
     if (isMissingSchema(error))
       return NextResponse.json(
-        { error: 'This feature needs a database update that has not been applied yet. Please try again later.', code: 'schema_pending', migration: '058_profile_stats' },
+        { error: 'This feature needs a database update that has not been applied yet. Please try again later.', code: 'schema_pending', migration: '067_imperial_stats' },
         { status: 503 },
       );
     return NextResponse.json({ error: error.message }, { status: 500 });

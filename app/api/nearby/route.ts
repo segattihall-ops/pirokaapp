@@ -23,10 +23,10 @@ export type NearbyAttrs = {
   position: string[];
   /** ISO 3166-1 alpha-2 or `us-xx`, when the member shared where they are from. */
   origin: string | null;
-  /** Profile stats (058), all optional and self-described. */
-  heightCm: number | null;
-  weightKg: number | null;
-  endowment: string | null;
+  /** Profile stats, all optional and self-described. Imperial since 067: total inches, pounds, inches. */
+  heightIn: number | null;
+  weightLb: number | null;
+  endowmentIn: number | null;
   cutStatus: string | null;
   practices: string[];
   comfortLevels: string[];
@@ -75,9 +75,9 @@ const EMPTY_ATTRS: NearbyAttrs = {
   ethnicity: [],
   position: [],
   origin: null,
-  heightCm: null,
-  weightKg: null,
-  endowment: null,
+  heightIn: null,
+  weightLb: null,
+  endowmentIn: null,
   cutStatus: null,
   practices: [],
   comfortLevels: [],
@@ -141,7 +141,7 @@ export async function GET(request: Request) {
       supabaseAdmin
         .from('users')
         .select(
-          'id, gender, orientation, communities, ethnicity, position_marks, origin, height_cm, weight_kg, endowment, cut_status, practices, comfort_levels, kinks, into_interests, visiting_from, birth_date',
+          'id, gender, orientation, communities, ethnicity, position_marks, origin, height_in, weight_lb, endowment_in, cut_status, practices, comfort_levels, kinks, into_interests, visiting_from, birth_date',
         )
         .in('id', ids),
       supabaseAdmin.from('desperate_alerts').select('user_id, until').in('user_id', ids).gt('until', nowIso),
@@ -368,9 +368,9 @@ export async function GET(request: Request) {
               ethnicity: p.ethnicity ?? [],
               position: p.position_marks ?? [],
               origin: p.origin ?? null,
-              heightCm: p.height_cm ?? null,
-              weightKg: p.weight_kg ?? null,
-              endowment: p.endowment ?? null,
+              heightIn: p.height_in ?? null,
+              weightLb: p.weight_lb ?? null,
+              endowmentIn: p.endowment_in === null || p.endowment_in === undefined ? null : Number(p.endowment_in),
               cutStatus: p.cut_status ?? null,
               practices: p.practices ?? [],
               comfortLevels: p.comfort_levels ?? [],
