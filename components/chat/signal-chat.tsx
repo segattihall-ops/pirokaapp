@@ -10,6 +10,8 @@ import { fromB64 } from '@/lib/encryption/primitives';
 import {
   decryptFromConversation,
   encryptForConversation,
+  isPeerNotReady,
+  peerEncryptionReady,
   peerIdentityKey,
   type Envelope,
 } from '@/lib/encryption/signal-session';
@@ -48,10 +50,12 @@ function PhotoBubble({
   conversationId,
   descriptor,
   blurred,
+  size = 'bubble',
 }: {
   conversationId: string;
   descriptor: PhotoDescriptor;
   blurred: boolean;
+  size?: 'bubble' | 'thumb' | 'full';
 }) {
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -85,8 +89,14 @@ function PhotoBubble({
   if (failed) return <p className="text-[13px]">Could not load this photo</p>;
   return (
     <div
-      className="relative w-[220px] max-w-full overflow-hidden rounded-[10px] bg-ink-900"
-      style={{ aspectRatio: `${descriptor.w} / ${descriptor.h}` }}
+      className={`relative max-w-full overflow-hidden bg-ink-900 ${
+        size === 'thumb'
+          ? 'h-16 w-16 rounded-[10px]'
+          : size === 'full'
+            ? 'w-[min(88vw,520px)] rounded-[14px]'
+            : 'w-[220px] rounded-[10px]'
+      }`}
+      style={size === 'thumb' ? undefined : { aspectRatio: `${descriptor.w} / ${descriptor.h}` }}
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -126,6 +136,12 @@ export function SignalChat({
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  // Peer encryption readiness: null = not checked yet (send normally), false = the peer
+  // has not published keys yet (their app publishes automatically when they open it).
+  // While false, sends queue behind a clear waiting state instead of failing raw.
+  const [peerReady, setPeerReady] = useState<boolean | null>(null);
+  const [queuedText, setQueuedText] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<Msg | null>(null);
   const [error, setError] = useState('');
   const [peerTyping, setPeerTyping] = useState(false);
   const [safety, setSafety] = useState<string | null>(null);
@@ -242,6 +258,37 @@ export function SignalChat({
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, peerTyping]);
 
+  // Readiness: check once on open, then poll while the peer has no keys yet. The check
+  // never consumes a pre-key, so polling is safe. A peer session that already has a
+  // session with us counts as ready without any check.
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const check = async () => {
+      const ready = await peerEncryptionReady(peerUserId);
+      if (cancelled) return;
+      setPeerReady(ready);
+      if (ready && timer) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    void check();
+    timer = setInterval(() => {
+      if (peerReadyRef.current === false) void check();
+    }, 5000);
+    return () => {
+      cancelled = true;
+      if (timer) clearInterval(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peerUserId]);
+
+  const peerReadyRef = useRef<boolean | null>(null);
+  useEffect(() => {
+    peerReadyRef.current = peerReady;
+  }, [peerReady]);
+
   const onType = (v: string) => {
     setInput(v);
     typing.current?.setTyping(true);
@@ -272,21 +319,52 @@ export function SignalChat({
     if (!safety) peerIdentityKey(conversationId).then((k) => k && setSafety(fingerprint(fromB64(k))));
   };
 
-  const send = async () => {
-    const text = input.trim();
-    if (!text || sending) return;
+  const deliver = async (text: string) => {
     setSending(true);
     setError('');
     try {
       await sendPlaintext(text, 'text');
-      setInput('');
       typing.current?.setTyping(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Send failed');
+      if (isPeerNotReady(e)) {
+        // Never surface the raw setup error: hold the message and let the waiting
+        // state below the composer explain, then auto-send when the peer is ready.
+        setPeerReady(false);
+        setQueuedText(text);
+        return;
+      }
+      throw e;
     } finally {
       setSending(false);
     }
   };
+
+  const send = async () => {
+    const text = input.trim();
+    if (!text || sending) return;
+    setInput('');
+    if (peerReady === false) {
+      setQueuedText(text);
+      return;
+    }
+    try {
+      await deliver(text);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Send failed');
+      setInput(text);
+    }
+  };
+
+  // A queued message goes out on its own the moment the peer's keys appear.
+  useEffect(() => {
+    if (peerReady !== true || !queuedText || sending) return;
+    const text = queuedText;
+    setQueuedText(null);
+    void deliver(text).catch((e) => {
+      setError(e instanceof Error ? e.message : 'Send failed');
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peerReady, queuedText]);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -294,6 +372,11 @@ export function SignalChat({
   /** Encrypt the photo on-device, upload only the ciphertext blob, then send its descriptor. */
   const sendPhoto = async (file: File) => {
     if (photoBusy || sending) return;
+    if (peerReady === false) {
+      // The waiting state above the composer explains; a picked file is not queued.
+      setError('');
+      return;
+    }
     setPhotoBusy(true);
     setError('');
     try {
@@ -322,7 +405,12 @@ export function SignalChat({
       const descriptor: PhotoDescriptor = { t: 'photo', k: uj.key, key, nonce, w, h };
       await sendPlaintext(JSON.stringify(descriptor), 'photo');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not send that photo');
+      if (isPeerNotReady(e)) {
+        setPeerReady(false);
+        setError('');
+      } else {
+        setError(e instanceof Error ? e.message : 'Could not send that photo');
+      }
     } finally {
       setPhotoBusy(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -332,6 +420,9 @@ export function SignalChat({
   // The server flips `mutual` once both sides have posted; profile photos follow the same rule,
   // so a peer's chat photo stays blurred until then. Own photos are always clear to their sender.
   const bothPosted = messages.some((m) => m.mine) && messages.some((m) => !m.mine);
+
+  // The conversation keeps its last 10 photos one tap away, in the order they were sent.
+  const chatPhotos = messages.filter((m) => m.photo).slice(-10);
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-66px-var(--safe-bottom))] w-full max-w-[720px] flex-col overflow-hidden rail:h-dvh">
@@ -369,6 +460,32 @@ export function SignalChat({
       <HealthSharedBanner peerUserId={peerUserId} peerHandle={peerHandle} />
 
       <MeetPropose conversationId={conversationId} meId={userId} peerHandle={peerHandle} />
+
+      {chatPhotos.length > 0 && (
+        <section aria-label="Photos in this chat" className="border-b border-line-1 px-3 py-2 sm:px-4">
+          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">
+            Photos in this chat
+          </p>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {chatPhotos.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                aria-label="Open photo"
+                onClick={() => setLightbox(m)}
+                className="shrink-0 overflow-hidden rounded-[10px]"
+              >
+                <PhotoBubble
+                  conversationId={conversationId}
+                  descriptor={m.photo!}
+                  blurred={!m.mine && !bothPosted}
+                  size="thumb"
+                />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {showSafety && (
         <div className="border-b border-line-1 bg-ink-900 px-4 py-3 text-[12px] text-fg-3">
@@ -413,6 +530,16 @@ export function SignalChat({
         ))}
         <div ref={endRef} />
       </div>
+
+      {peerReady === false && (
+        <p role="status" className="mx-3 mb-1 rounded-[10px] bg-ink-850 px-3 py-2 text-[12px] leading-[1.5] text-fg-2 sm:mx-4">
+          Secure chat is still setting up. {peerHandle ? `@${peerHandle}` : 'This person'} has not opened
+          πroka on a device yet, and their app sets up encryption on its own when they do.
+          {queuedText
+            ? ' Your message is held here and sends by itself as soon as they are ready.'
+            : ' Anything you send now is held here and goes out by itself as soon as they are ready.'}
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="px-4 pb-1 text-[12px] text-danger">
@@ -464,6 +591,30 @@ export function SignalChat({
           <span className="btn-primary-glow flex h-10 w-10 items-center justify-center rounded-full text-ink-950">{sending ? <span aria-hidden="true">…</span> : <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d={MAP_ICON_PATHS.sendArrow} /></svg>}</span>
         </button>
       </form>
+
+      {lightbox?.photo && (
+        <div
+          role="dialog"
+          aria-label="Photo"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/90 p-4"
+          onClick={() => setLightbox(null)}
+        >
+          <PhotoBubble
+            conversationId={conversationId}
+            descriptor={lightbox.photo}
+            blurred={!lightbox.mine && !bothPosted}
+            size="full"
+          />
+          <button
+            type="button"
+            aria-label="Close photo"
+            onClick={() => setLightbox(null)}
+            className="tap absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-ink-850 text-fg"
+          >
+            ✕
+          </button>
+        </div>
+      )}
     </div>
   );
 }

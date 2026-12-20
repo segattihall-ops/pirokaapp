@@ -32,6 +32,7 @@ type Report = {
   evidence: boolean;
   reporterIp?: string | null;
   publicForm?: { link: string | null; contactEmail: string | null; label: string | null } | null;
+  ambassadorPriority?: boolean;
   priors: string[];
   status: string;
 };
@@ -76,6 +77,7 @@ export default function ReportsPage() {
           createdAt: string;
           reporterIp?: string | null;
           publicForm?: { link: string | null; contactEmail: string | null; label: string | null } | null;
+          ambassadorPriority?: boolean;
         }[];
       };
       setConfigured(true);
@@ -93,6 +95,7 @@ export default function ReportsPage() {
           evidence: false,
           reporterIp: x.reporterIp ?? null,
           publicForm: x.publicForm ?? null,
+          ambassadorPriority: x.ambassadorPriority === true,
           priors: [],
           status: x.status === 'open' || x.status === 'under_review' ? 'open' : x.status,
         })),
@@ -229,6 +232,13 @@ export default function ReportsPage() {
                   </span>
                 )}
               </DetailBlock>
+              {x.ambassadorPriority && (
+                <DetailBlock label="Ambassador priority">
+                  <span className="text-[13px] leading-[1.5] text-fg-2">
+                    Filed by an active ambassador. Priority channel under the Ambassador Terms.
+                  </span>
+                </DetailBlock>
+              )}
               {x.publicForm && (
                 <DetailBlock label="Filed from the public form (no account)">
                   <span className="text-[13px] leading-[1.5] text-fg-2">

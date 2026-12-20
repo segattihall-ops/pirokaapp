@@ -128,12 +128,19 @@ export function isCriticalReason(reason: string): boolean {
   return severityRank(reason) === SEVERITY_RANK.critical;
 }
 
-export type QueueItem = { reason: string; createdAt: string };
+export type QueueItem = { reason: string; createdAt: string; ambassadorPriority?: boolean };
 
-/** Critical first, then medium, then low. Newer reports first inside the same rank. */
+/**
+ * Critical first, then medium, then low. Inside the same severity, a report filed by an
+ * active ambassador (the member's priority channel in the Ambassador Terms) sorts ahead;
+ * severity always wins over priority, so a critical report is never demoted by it.
+ * Newer reports first inside the same rank.
+ */
 export function compareReportQueue(a: QueueItem, b: QueueItem): number {
   const bySeverity = severityRank(b.reason) - severityRank(a.reason);
   if (bySeverity !== 0) return bySeverity;
+  const byPriority = Number(b.ambassadorPriority === true) - Number(a.ambassadorPriority === true);
+  if (byPriority !== 0) return byPriority;
   const aMs = Date.parse(a.createdAt);
   const bMs = Date.parse(b.createdAt);
   return (Number.isFinite(bMs) ? bMs : 0) - (Number.isFinite(aMs) ? aMs : 0);

@@ -18,10 +18,34 @@ import { x3dhInitiate, x3dhRespond, type InitHeader, type PreKeyBundle } from '.
 
 export type Envelope = { v: 1; init?: InitHeader; msg: RatchetMessage };
 
+/** Thrown when the peer has not published encryption keys yet. The chat screen maps
+ *  this to its waiting state; the raw server wording never reaches the member. */
+export class PeerNotReadyError extends Error {
+  constructor() {
+    super('peer-not-ready');
+    this.name = 'PeerNotReadyError';
+  }
+}
+
+export function isPeerNotReady(e: unknown): boolean {
+  return e instanceof PeerNotReadyError;
+}
+
 async function fetchBundle(userId: string): Promise<PreKeyBundle> {
   const r = await fetch(`/api/keys/bundle?userId=${encodeURIComponent(userId)}`, { cache: 'no-store' });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? 'Peer has not set up encryption yet');
+  if (r.status === 404) throw new PeerNotReadyError();
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? 'Could not start secure chat');
   return r.json();
+}
+
+/** Whether the peer has published encryption keys, without consuming a pre-key. */
+export async function peerEncryptionReady(peerUserId: string): Promise<boolean> {
+  const r = await fetch(`/api/keys/bundle?userId=${encodeURIComponent(peerUserId)}&check=1`, {
+    cache: 'no-store',
+  }).catch(() => null);
+  if (!r?.ok) return false;
+  const j = (await r.json().catch(() => ({}))) as { ready?: boolean };
+  return j.ready === true;
 }
 
 async function startAsInitiator(conversationId: string, peerUserId: string): Promise<Session> {

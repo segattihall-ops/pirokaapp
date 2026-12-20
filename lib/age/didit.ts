@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { supabaseAdmin } from '@/lib/db/client';
 import { appUrl } from '@/lib/app-url';
 import { captureError } from '@/lib/errors/server';
 import type { AgeMethod, AgeResult } from './index';
@@ -193,8 +194,23 @@ export async function markAgeVerified(userId: string, method: AgeMethod): Promis
   const { error } = await admin.auth.admin.updateUserById(userId, {
     app_metadata: { age_verified: true, age_method: method, age_recheck: false },
   });
-  if (error) console.error('markAgeVerified', error.message);
-  return !error;
+  if (error) {
+    console.error('markAgeVerified', error.message);
+    return false;
+  }
+  // The ambassador activation gate reads public.users.age_verified as the canonical fact,
+  // so the completion must land there too, or a member who finished the check could never
+  // be activated. verified_at records when the fact was granted.
+  if (!supabaseAdmin) return false;
+  const { error: rowError } = await supabaseAdmin
+    .from('users')
+    .update({ age_verified: true, verified_at: new Date().toISOString() })
+    .eq('id', userId);
+  if (rowError) {
+    console.error('markAgeVerified users row', rowError.message);
+    return false;
+  }
+  return true;
 }
 
 /** Whether an admin has demanded an ID-only re-check for this user. */

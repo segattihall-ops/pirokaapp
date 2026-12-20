@@ -53,6 +53,9 @@ export async function GET(request: Request) {
       reporterIp: r.reporter_ip ?? null,
       // Public-form reports carry what moderators need to find the content and reply.
       publicForm: publicForm(r.evidence),
+      // Reports from active ambassadors carry the priority mark stamped at filing time.
+      ambassadorPriority:
+        (r.evidence as Record<string, unknown> | null)?.ambassadorPriority === true,
     })),
   );
   return NextResponse.json({ reports });

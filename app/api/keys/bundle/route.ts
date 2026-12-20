@@ -26,6 +26,17 @@ export async function GET(request: Request) {
   if (!(await haveConversation(session.userId, userId))) {
     return NextResponse.json({ error: 'Start a conversation first' }, { status: 403 });
   }
+  // Readiness check (?check=1): reports whether the peer has published keys WITHOUT
+  // consuming a one-time pre-key or touching the claim rate limit, so the chat screen
+  // can poll it while it waits for the peer to open the app.
+  if (new URL(request.url).searchParams.get('check') === '1') {
+    const { data: identity } = await supabaseAdmin
+      .from('signal_identities')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+    return NextResponse.json({ ready: Boolean(identity) });
+  }
   // Each fetch consumes one of the peer's one-time pre-keys; a session needs one, not hundreds.
   if (!(await rateLimit(`keys-bundle:${session.userId}:${userId}`, 3, 600))) return tooMany();
 

@@ -70,6 +70,15 @@ const API_PREGATE = [
  * with photos already blurred for strangers, so reading one reveals nothing explicit.
  */
 const API_SFW_READ = [
+  // Encryption key reads: every consented session, anonymous included, must be able to
+  // check its own key status and fetch a conversation peer's bundle, or an anonymous
+  // peer can never be encrypted to and the sender hard-fails.
+  '/api/keys',
+  // Own ambassador status: a founding member must be able to SEE their founding state
+  // (pending ID verification) before the age check, or the Me card falls back to the
+  // application form the owner's email-match rule says they never see. The route only
+  // ever returns the caller's own row. Writes stay behind the age gate.
+  '/api/ambassadors',
   '/api/nearby',
   '/api/places',
   '/api/events',
@@ -95,6 +104,9 @@ const API_SFW_READ = [
  * held back behind the age check.
  */
 const API_CONSENTED_WRITE = [
+  // Key publishing is part of entering the app, not a registered tier perk: the chat
+  // bootstrap publishes for every consented session so any peer can be encrypted to.
+  { prefix: '/api/keys/publish', methods: ['POST'] },
   { prefix: '/api/me/location', methods: ['POST', 'PATCH', 'DELETE'] },
   { prefix: '/api/safety/block', methods: ['POST', 'DELETE'] },
   { prefix: '/api/safety/report', methods: ['POST'] },

@@ -41,6 +41,19 @@ export async function POST(request: Request) {
   if ((count ?? 0) >= 10) return NextResponse.json({ error: 'Too many reports, try later' }, { status: 429 });
 
   await ensureUserRow(session);
+  // Ambassador priority channel (Ambassador Terms): a report filed by an ACTIVE ambassador
+  // carries a priority mark in its evidence, which the admin queue reads and sorts by.
+  const { data: ambassadorRow } = await supabaseAdmin
+    .from('ambassadors')
+    .select('id')
+    .eq('user_id', session.userId)
+    .eq('status', 'active')
+    .limit(1)
+    .maybeSingle();
+  const evidence: Record<string, unknown> = {
+    ...(conversationId ? { conversationId } : {}),
+    ...(ambassadorRow ? { ambassadorPriority: true } : {}),
+  };
   const { data, error } = await supabaseAdmin
     .from('reports')
     .insert({
@@ -48,7 +61,7 @@ export async function POST(request: Request) {
       target_id: targetId,
       reason,
       details: details || null,
-      evidence: conversationId ? { conversationId } : null,
+      evidence: Object.keys(evidence).length > 0 ? evidence : null,
       // Moderator-only: helps link repeat/abusive reporters. 'unknown' → null when no header is present.
       reporter_ip: clientIp(request) === 'unknown' ? null : clientIp(request),
       status: 'open',

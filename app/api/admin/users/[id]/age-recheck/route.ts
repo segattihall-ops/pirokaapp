@@ -27,6 +27,14 @@ export const POST = withApi('/api/admin/users/[id]/age-recheck', async (request:
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+  // Keep the canonical gate fact (public.users.age_verified, read by the ambassador
+  // activation gate) in step with the revocation above.
+  const { error: rowError } = await supabaseAdmin!
+    .from('users')
+    .update({ age_verified: false })
+    .eq('id', params.id);
+  if (rowError) return NextResponse.json({ error: rowError.message }, { status: 500 });
+
   await supabaseAdmin?.from('audit_log').insert({
     actor_id: g.session.userId,
     action: 'age.recheck_required',
