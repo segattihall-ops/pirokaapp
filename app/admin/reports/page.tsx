@@ -20,6 +20,20 @@ import { useRole, useToast } from '@/components/admin/console/shell';
 import { RULES, agoLabel } from '@/lib/admin/ts-seed';
 import { compareReportQueue, severityLabel, severityRank } from '@/lib/safety/reasons';
 
+type TidaSummary = {
+  signature: string | null;
+  capacity: 'self' | 'authorized' | null;
+  receivedAt: string | null;
+  deadlineAt: string | null;
+} | null;
+
+type PublicFormSummary = {
+  link: string | null;
+  contactEmail: string | null;
+  label: string | null;
+  tida?: TidaSummary;
+} | null;
+
 type Report = {
   id: string;
   reason: string;
@@ -32,7 +46,7 @@ type Report = {
   details: string;
   evidence: boolean;
   reporterIp?: string | null;
-  publicForm?: { link: string | null; contactEmail: string | null; label: string | null } | null;
+  publicForm?: PublicFormSummary;
   ambassadorPriority?: boolean;
   priors: string[];
   status: string;
@@ -69,7 +83,7 @@ export default function ReportsPage() {
           status: string;
           createdAt: string;
           reporterIp?: string | null;
-          publicForm?: { link: string | null; contactEmail: string | null; label: string | null } | null;
+          publicForm?: PublicFormSummary;
           ambassadorPriority?: boolean;
         }[];
       };
@@ -246,6 +260,29 @@ export default function ReportsPage() {
                       ? `Reply to: ${x.publicForm.contactEmail}`
                       : 'No contact email left.'}
                   </span>
+                  {x.publicForm.tida && (
+                    <>
+                      <span className="text-[13px] font-semibold leading-[1.5] text-fg">
+                        TAKE IT DOWN Act removal request
+                        {x.publicForm.tida.deadlineAt
+                          ? `. Removal action due no later than ${new Date(
+                              x.publicForm.tida.deadlineAt,
+                            ).toLocaleString()}`
+                          : ''}
+                      </span>
+                      <span className="text-[13px] leading-[1.5] text-fg-3">
+                        Signed by {x.publicForm.tida.signature || 'an unnamed requester'}
+                        {x.publicForm.tida.capacity === 'self'
+                          ? ', the person shown in the image'
+                          : x.publicForm.tida.capacity === 'authorized'
+                            ? ', an authorized representative of the person shown'
+                            : ''}
+                        {x.publicForm.tida.receivedAt
+                          ? `. Received ${new Date(x.publicForm.tida.receivedAt).toLocaleString()}`
+                          : ''}
+                      </span>
+                    </>
+                  )}
                 </DetailBlock>
               )}
               {x.reporterIp && (
