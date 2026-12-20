@@ -167,6 +167,7 @@ export function demoWorld(center: { lat: number; lon: number }): DemoWorld {
       intentEndsAt: k === 'looking' ? null : new Date(endsAt).toISOString(),
       travelMi: k === 'travel' ? pick([1, 3, 5, 10, 15]) : null,
       desperateUntil: Math.random() < 0.08 ? new Date(now + 20 * 60_000).toISOString() : null,
+      heatUntil: null,
       activity: Math.random() < 0.6 ? 'active' : Math.random() < 0.6 ? 'recent' : 'today',
       photo: null,
       verified: Math.random() < 0.5,

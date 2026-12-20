@@ -49,6 +49,8 @@ export type NearbyPerson = {
   travelMi: number | null;
   /** Premium "Desperate" alert — a red blinking ring until this time. */
   desperateUntil: string | null;
+  /** Heat alert (065) — the pin circle turns red and pulses until this time. */
+  heatUntil: string | null;
   activity: 'active' | 'recent' | 'today';
   photo: string | null;
   verified: boolean;
@@ -128,8 +130,9 @@ export async function GET(request: Request) {
   let activeStatuses: any[] = [];
   let profiles: any[] = [];
   let desperate: any[] = [];
+  let heat: any[] = [];
   if (ids.length > 0) {
-    const [stFirst, prFirst, dp] = await Promise.all([
+    const [stFirst, prFirst, dp, ht] = await Promise.all([
       supabaseAdmin
         .from('statuses')
         .select('user_id, starts_at, ends_at, travel_mi')
@@ -142,6 +145,13 @@ export async function GET(request: Request) {
         )
         .in('id', ids),
       supabaseAdmin.from('desperate_alerts').select('user_id, until').in('user_id', ids).gt('until', nowIso),
+      supabaseAdmin
+        .from('heat_alerts')
+        .select('user_id, expires_at')
+        .in('user_id', ids)
+        .gt('expires_at', nowIso)
+        .is('cancelled_at', null)
+        .is('hidden_at', null),
     ]);
     // Before migration 058 the stats columns do not exist; fall back to the pre-058 shape so
     // the map never loses every profile because of the optional stats. `birth_date` is read
@@ -169,13 +179,18 @@ export async function GET(request: Request) {
     // `desperate_alerts` also arrives with 035; without it there are simply no alerts to show.
     if (dp.error && !isMissingSchema(dp.error))
       console.error('nearby: desperate lookup failed', dp.error.code, dp.error.message);
+    // `heat_alerts` arrives with 065; without it there are simply no heat alerts to show.
+    if (ht.error && !isMissingSchema(ht.error))
+      console.error('nearby: heat lookup failed', ht.error.code, ht.error.message);
     activeStatuses = st.data ?? [];
     profiles = pr.data ?? [];
     desperate = dp.data ?? [];
+    heat = ht.error ? [] : (ht.data ?? []);
   }
   const statusOf = new Map(activeStatuses.map((s) => [s.user_id, s]));
   const profileOf = new Map(profiles.map((p) => [p.id, p]));
   const desperateOf = new Map(desperate.map((d) => [d.user_id, d.until as string]));
+  const heatOf = new Map(heat.map((h) => [h.user_id, h.expires_at as string]));
 
   // Photo visibility rule (062): pins resolve from the photos table through the shared
   // resolver, not from the RPC's blur key. The designated public photo's original is the
@@ -336,6 +351,7 @@ export async function GET(request: Request) {
         intentEndsAt: status?.ends_at ?? r.intent_ends_at ?? null,
         travelMi: live === 'travel' ? (status?.travel_mi ?? null) : null,
         desperateUntil: desperateOf.get(r.id) ?? null,
+        heatUntil: heatOf.get(r.id) ?? null,
         activity: presenceActivity(r.presence_at),
         photo: clearPhoto ?? (pinKey ? (photoOf.get(pinKey) ?? null) : null),
         photoRevealed: Boolean(clearPhoto),

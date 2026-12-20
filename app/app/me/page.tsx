@@ -4,6 +4,7 @@ import { getSession } from '@/lib/auth/server';
 import { isAdmin } from '@/lib/auth/admin';
 import { PushToggle } from '@/components/push/push-toggle';
 import { NotifPrefs } from '@/components/me/notif-prefs';
+import { HeatPulsePref } from '@/components/me/heat-pulse-pref';
 import { LanguageSelector } from '@/components/i18n/language-selector';
 import { SignOutButton } from '@/components/account/sign-out-button';
 import { AlbumInbox } from '@/components/me/album-inbox';
@@ -160,6 +161,8 @@ export default async function MePage() {
         <PushToggle />
 
         <NotifPrefs />
+
+        <HeatPulsePref />
       </Section>
 
       <Section title="Plan" delay={280}>

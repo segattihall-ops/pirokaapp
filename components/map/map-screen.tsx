@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getPosition, intentMeta, type Position } from '@/lib/geo/client';
+import { HEAT_REGISTER_ERROR, type HeatAlertCard, type HeatState } from '@/lib/heat-alert';
 import { LOCATION_REFRESH_MS, PRESENCE_HEARTBEAT_MS } from '@/lib/geo/presence';
 import { INTENT_CHIPS, fmtDur, matchesIntentChip, type IntentChip } from '@/lib/intent';
 import { useFlag } from '@/lib/flags/client';
@@ -39,6 +40,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   CloseIcon,
+  FlameIcon,
   MinusIcon,
   PeopleIcon,
   PinIcon,
@@ -197,6 +199,17 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
   const [status, setStatus] = useState<MyStatus>(null);
   const [plan, setPlan] = useState('free');
   const [desperate, setDesperate] = useState<DesperateState | null>(null);
+  const [heatAlerts, setHeatAlerts] = useState<HeatAlertCard[]>([]);
+  const [heatMine, setHeatMine] = useState<HeatState | null>(null);
+  const [heatPulse, setHeatPulse] = useState(false);
+  // Heat pulse bookkeeping: the ids this visit has already seen (the first
+  // read primes the set, so alerts already live when the map opens never
+  // pulse), the last glow time (one glow every few minutes at most, however
+  // many alerts fire together) and the member's switch from Settings.
+  const heatSeenRef = useRef<Set<string> | null>(null);
+  const heatLastPulseRef = useRef(0);
+  const heatPulsePrefRef = useRef(true);
+  const heatPulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [despFlash, setDespFlash] = useState(false);
   const [alertSent, setAlertSent] = useState<{ reached: number } | null>(null);
   const [selected, setSelected] = useState<{ id: string; distanceM: number | null } | null>(null);
@@ -264,10 +277,43 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     if (r?.status === 503) setConfigured(false);
   }, []);
 
+  // Heat alerts ride the same refresh cycle as the nearby read: the area's
+  // live alerts for the banner and the red pins, plus my own heat state for
+  // the fire button. A genuinely new alert (one this visit has not seen)
+  // pulses the edge of the screen once, subject to the member's switch, the
+  // few minute rate limit and the system's reduced motion setting.
+  const fetchHeat = useCallback(async (c: { lat: number; lon: number }) => {
+    const r = await fetch(`/api/heat-alerts?lat=${c.lat}&lon=${c.lon}&radius=${RADIUS_M}`, {
+      cache: 'no-store',
+    }).catch(() => null);
+    if (!r?.ok) return;
+    const j = (await r.json().catch(() => null)) as { alerts: HeatAlertCard[]; mine: HeatState } | null;
+    if (!j) return;
+    setHeatAlerts(j.alerts);
+    setHeatMine(j.mine);
+    const ids = new Set(j.alerts.filter((a) => !a.mine).map((a) => a.id));
+    if (heatSeenRef.current === null) {
+      heatSeenRef.current = ids;
+      return;
+    }
+    const fresh = [...ids].filter((id) => !heatSeenRef.current!.has(id));
+    heatSeenRef.current = ids;
+    if (!fresh.length) return;
+    const nowMs = Date.now();
+    if (nowMs - heatLastPulseRef.current < 3 * 60_000) return;
+    if (!heatPulsePrefRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    heatLastPulseRef.current = nowMs;
+    setHeatPulse(true);
+    if (heatPulseTimerRef.current) clearTimeout(heatPulseTimerRef.current);
+    heatPulseTimerRef.current = setTimeout(() => setHeatPulse(false), 1600);
+  }, []);
+
   const refresh = useCallback(async (p: { lat: number; lon: number } | null) => {
     const c = viewRef.current ?? p;
     if (!c) return;
     fetchCenterRef.current = { lat: c.lat, lon: c.lon };
+    void fetchHeat(c);
     const r = await fetch(`/api/nearby?lat=${c.lat}&lon=${c.lon}&radius=${RADIUS_M}`, {
       cache: 'no-store',
     }).catch(() => null);
@@ -470,6 +516,12 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     fetch('/api/me/desperate', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => alive && j && setDesperate(j))
+      .catch(() => {});
+    fetch('/api/me/prefs', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j) heatPulsePrefRef.current = j.notif_prefs?.heat_pulse !== false;
+      })
       .catch(() => {});
     // Your own handle and main photo, for the self-pin "Your profile" card. A fresh anonymous session's
     // users row is created lazily (ensureUserRow, via the parallel status call), so a first 404 is
@@ -683,10 +735,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
       color: '#01FB9D',
       degrees,
       photo: selfCard.photo,
-      desperate: Boolean(desperate?.active),
+      desperate: Boolean(desperate?.active) || Boolean(heatMine?.active),
       label,
     });
-  }, [status, now, desperate, selfCard.photo, selfCard.visibility]);
+  }, [status, now, desperate, heatMine, selfCard.photo, selfCard.visibility]);
 
   const searchFiltered = useMemo(() => people.filter((p) => matchesFilters(p, filters)), [people, filters]);
   const shown = useMemo(
@@ -1130,6 +1182,50 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     if (r?.ok) setDesperate(await r.json());
   };
 
+  const sendHeat = async () => {
+    if (anonymous) {
+      setNotice(HEAT_REGISTER_ERROR);
+      return;
+    }
+    const r = await fetch('/api/heat-alerts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pos ? { lat: pos.lat, lon: pos.lon } : {}),
+    }).catch(() => null);
+    const j = r ? await r.json().catch(() => null) : null;
+    if (r?.ok && j?.mine) {
+      setHeatMine(j.mine);
+      setShowMyCard(false);
+    } else if (j?.error) {
+      if (j.mine) setHeatMine(j.mine);
+      setNotice(j.error);
+      setShowMyCard(false);
+    }
+    if (pos) void fetchHeat(pos);
+  };
+
+  const stopHeat = async () => {
+    const r = await fetch('/api/heat-alerts', { method: 'DELETE' }).catch(() => null);
+    const j = r?.ok ? await r.json().catch(() => null) : null;
+    if (j?.mine) setHeatMine(j.mine);
+    if (pos) void fetchHeat(pos);
+  };
+
+  const reportHeat = async (alertId: string) => {
+    const r = await fetch('/api/heat-alerts/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ alertId }),
+    }).catch(() => null);
+    const j = r ? await r.json().catch(() => null) : null;
+    if (r?.ok) {
+      setNotice('Report sent. Our team will take a look.');
+      if (j?.hidden) setHeatAlerts((list) => list.filter((a) => a.id !== alertId));
+    } else if (j?.error) {
+      setNotice(j.error);
+    }
+  };
+
   const applySmart = (f: Filters, c: IntentChip) => {
     setFilters(f);
     setChip(c);
@@ -1145,6 +1241,19 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
   const despActive = Boolean(desperate?.active);
   const despLeftMin = desperate?.active
     ? Math.max(0, Math.ceil((new Date(desperate.active.until).getTime() - now) / 60_000))
+    : 0;
+  const heatActive = Boolean(heatMine?.active);
+  const heatLeftMin = heatMine?.active
+    ? Math.max(0, Math.ceil((new Date(heatMine.active.expiresAt).getTime() - now) / 60_000))
+    : 0;
+  const heatNextLabel = heatMine?.nextAt
+    ? new Date(heatMine.nextAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : null;
+  // The banner names the nearest live alert that is not my own; my own alert
+  // gets its own strip with the stop control, below.
+  const heatBanner = heatAlerts.find((a) => !a.mine) ?? null;
+  const heatBannerLeftMin = heatBanner
+    ? Math.max(0, Math.ceil((new Date(heatBanner.expiresAt).getTime() - now) / 60_000))
     : 0;
 
   return (
@@ -1169,6 +1278,24 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           style={{
             boxShadow: 'inset 0 0 0 4px rgba(255,255,255,0.95), inset 0 0 180px rgba(255,255,255,0.45)',
             animation: 'piFade .4s ease-out both',
+          }}
+        />
+      )}
+
+      {/* Heat pulse: a soft red glow at the edges of the screen for about a
+          second and a half when a new heat alert fires in the area, so
+          everyone nearby knows. Once per new alert, rate limited in
+          fetchHeat, off when the member switched it off in Settings, and
+          never under reduced motion. The banner below stays either way. */}
+      {heatPulse && (
+        <div
+          aria-hidden
+          data-heat-pulse="true"
+          className="pointer-events-none absolute inset-0 z-[60]"
+          style={{
+            boxShadow:
+              'inset 0 0 0 3px rgba(239,68,68,0.55), inset 0 0 130px rgba(239,68,68,0.5)',
+            animation: 'piHeatPulse 1.5s ease-out both',
           }}
         />
       )}
@@ -1360,6 +1487,62 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             </span>
             <button type="button" onClick={stopDesperate} className="tap-link font-semibold text-green">
               Stop
+            </button>
+          </div>
+        )}
+
+        {heatActive && (
+          <div className="pointer-events-auto flex items-center gap-2.5 self-start rounded-input border border-danger bg-[rgba(239,68,68,0.16)] px-3 py-2 text-[12px] backdrop-blur-md">
+            <span className="text-[#ef4444]">
+              <FlameIcon size={14} />
+            </span>
+            <span className="font-bold">Your heat alert is live</span>
+            <span className="text-fg-2">{heatLeftMin}m left</span>
+            <button type="button" onClick={stopHeat} className="tap-link font-semibold text-green">
+              Stop
+            </button>
+          </div>
+        )}
+
+        {/* Heat banner: the nearest live alert in the area, naming the person.
+            Tapping it opens their profile. It carries only what the profile
+            already shows, and for an anonymous viewer the photo is absent
+            because the API never sent one. */}
+        {heatBanner && (
+          <div className="pointer-events-auto flex items-center gap-2.5 self-start rounded-input border border-danger bg-[rgba(239,68,68,0.16)] py-2 pl-3 pr-2 text-[12px] backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => setSelected({ id: heatBanner.userId, distanceM: heatBanner.distanceM })}
+              className="tap flex min-w-0 items-center gap-2.5 text-left"
+            >
+              <span className="text-[#ef4444]">
+                <FlameIcon size={14} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-bold">
+                  {heatBanner.name} is ready right now
+                  {heatBanner.positionEmoji ? ` ${heatBanner.positionEmoji}` : ''}
+                </span>
+                <span className="block text-fg-2">
+                  {[
+                    intentMeta(heatBanner.intent)?.label,
+                    heatBanner.distanceM != null && Number.isFinite(heatBanner.distanceM)
+                      ? distanceLabel(heatBanner.distanceM)
+                      : null,
+                    `${heatBannerLeftMin}m left`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => reportHeat(heatBanner.id)}
+              aria-label={`Report the heat alert from ${heatBanner.name}`}
+              className="tap-link shrink-0 px-1 font-semibold text-fg-3 hover:text-fg"
+            >
+              Report
             </button>
           </div>
         )}
@@ -1725,6 +1908,17 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           onClose={() => setShowMyCard(false)}
           desperate={{ active: despActive, leftMin: despLeftMin, premium }}
           onDesperate={despActive ? stopDesperate : sendDesperate}
+          heat={{
+            active: heatActive,
+            leftMin: heatLeftMin,
+            nextLabel: heatNextLabel,
+            blockedBy:
+              heatMine?.blockedBy === 'cooldown' || heatMine?.blockedBy === 'cap'
+                ? heatMine.blockedBy
+                : null,
+            registered: !anonymous,
+          }}
+          onHeat={heatActive ? stopHeat : sendHeat}
         />
       )}
       {showTravel && <TravelSheet view={view} onView={travelTo} onClose={() => setShowTravel(false)} />}

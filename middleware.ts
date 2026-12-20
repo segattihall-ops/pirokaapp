@@ -82,6 +82,7 @@ const API_SFW_READ = [
   '/api/taste',
   '/api/area/messages',
   '/api/open-chat',
+  '/api/heat-alerts',
 ];
 /**
  * Own-location writes. Publishing a fuzzed position is part of the consented map experience
@@ -97,6 +98,9 @@ const API_CONSENTED_WRITE = [
   { prefix: '/api/me/location', methods: ['POST', 'PATCH', 'DELETE'] },
   { prefix: '/api/safety/block', methods: ['POST', 'DELETE'] },
   { prefix: '/api/safety/report', methods: ['POST'] },
+  // Reporting a heat alert is a safety primitive like the report route above:
+  // anyone past the consent card may file one, anonymous visitors included.
+  { prefix: '/api/heat-alerts/report', methods: ['POST'] },
 ];
 const matchPrefix = (list: string[], p: string) => list.some((x) => p === x || p.startsWith(`${x}/`));
 const apiPreGate = (p: string) => matchPrefix(API_PREGATE, p);
@@ -143,6 +147,16 @@ const OPEN_CHAT_REGISTER_ERROR = 'Create a free account to chat';
 const apiOpenChatWrite = (p: string, method: string) =>
   method !== 'GET' && matchPrefix(['/api/open-chat'], p);
 /**
+ * Heat alerts (owner order, Dec 19, 2026) split by method the same way: reads
+ * sit with the consented SFW reads above, firing and stopping sit at the
+ * registered tier with their own register message, and the report subpath is
+ * carved out of the write matcher because reporting is a consented safety
+ * primitive (see API_CONSENTED_WRITE), open to anonymous visitors too.
+ */
+const HEAT_REGISTER_ERROR = 'Create a free account to send a heat alert';
+const apiHeatWrite = (p: string, method: string) =>
+  method !== 'GET' && matchPrefix(['/api/heat-alerts'], p) && !matchPrefix(['/api/heat-alerts/report'], p);
+/**
  * True when a signed-in but un-verified member is allowed to call this API route. Pregate
  * routes are open to any signed-in member; the SFW reads and the own-location writes also
  * require consent on record; groups, chat, keys, interest and open chat writes additionally
@@ -153,7 +167,8 @@ const apiAllowedUnverified = (p: string, method: string, consented: boolean, reg
   (consented && (apiSfwRead(p, method) || apiConsentedWrite(p, method))) ||
   apiGroupsRegistered(p, consented, registered) ||
   apiRegisteredTier(p, consented, registered) ||
-  (consented && registered && apiOpenChatWrite(p, method));
+  (consented && registered && apiOpenChatWrite(p, method)) ||
+  (consented && registered && apiHeatWrite(p, method));
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
@@ -229,6 +244,13 @@ export async function middleware(req: NextRequest) {
   // fall through to the consented family instead of stopping here.
   if (pathname.startsWith('/api/') && signedIn && !registered && apiOpenChatWrite(pathname, req.method)) {
     return NextResponse.json({ error: OPEN_CHAT_REGISTER_ERROR }, { status: 403 });
+  }
+
+  // Heat alert writes: an anonymous session may read the area's alerts and
+  // report one, but firing takes a registered account, and the refusal is
+  // the register message, exactly as for chat.
+  if (pathname.startsWith('/api/') && signedIn && !registered && apiHeatWrite(pathname, req.method)) {
+    return NextResponse.json({ error: HEAT_REGISTER_ERROR }, { status: 403 });
   }
 
   if (

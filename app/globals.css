@@ -294,6 +294,19 @@
     opacity: 0.15;
   }
 }
+/* Heat alert screen pulse: a soft red edge glow that rises and fades once,
+   about a second and a half, when a new heat alert fires in the area. */
+@keyframes piHeatPulse {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 @keyframes piBreathe {
   0%,
   100% {

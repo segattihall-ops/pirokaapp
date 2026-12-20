@@ -67,6 +67,10 @@ const REVIEWED = {
   // Reads the viewer's fix as input to pick the open chat room; the response carries the
   // resolved city name and the messages, never coordinates.
   'app/api/open-chat/route.ts': 'input-only fix; response carries the resolved city and messages',
+  // Reads the viewer's fix as input to resolve the same nearby set the map uses and to stamp
+  // the launch city on a fired alert; the response carries alert cards (distance only) and
+  // the member's own heat state, never coordinates.
+  'app/api/heat-alerts/route.ts': 'input-only fix; response carries alert cards and heat state',
 };
 
 test('no API route selects the true (unfuzzed) position column', () => {

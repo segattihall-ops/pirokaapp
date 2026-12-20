@@ -6,9 +6,9 @@ import { ensureUserRow } from '@/lib/db/users';
 
 export const dynamic = 'force-dynamic';
 
-const NOTIF_KEYS =['messages', 'match', 'album', 'arrival', 'status', 'safety'] as const;
+const NOTIF_KEYS =['messages', 'match', 'album', 'arrival', 'status', 'safety', 'heat_pulse'] as const;
 type NotifKey = (typeof NOTIF_KEYS)[number];
-const DEFAULTS: Record<NotifKey, boolean> = { messages: true, match: true, album: true, arrival: true, status: true, safety: true };
+const DEFAULTS: Record<NotifKey, boolean> = { messages: true, match: true, album: true, arrival: true, status: true, safety: true, heat_pulse: true };
 
 const Patch = z.object(Object.fromEntries(NOTIF_KEYS.map((k) => [k, z.boolean().optional()])) as Record<NotifKey, z.ZodOptional<z.ZodBoolean>>);
 

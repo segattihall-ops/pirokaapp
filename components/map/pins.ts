@@ -47,6 +47,8 @@ export function activityLabel(activity: NearbyPerson['activity']): string {
 export const isRecent = (p: NearbyPerson) => p.activity === 'active' || p.activity === 'recent';
 const isDesperate = (p: NearbyPerson, now: number) =>
   Boolean(p.desperateUntil && new Date(p.desperateUntil).getTime() > now);
+const isHeat = (p: NearbyPerson, now: number) =>
+  Boolean(p.heatUntil && new Date(p.heatUntil).getTime() > now);
 
 /** The privacy blur the design applies to a pin photo (px): clear once revealed, otherwise fuzzed. */
 export function pinPhotoBlur(p: NearbyPerson): number {
@@ -256,6 +258,9 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
   const color = meta?.color ?? 'rgba(255,255,255,0.38)';
   const degrees = pinRingDegrees(p, now);
   const desperate = isDesperate(p, now);
+  // A live heat alert paints the pin the same red as Desperate, with the same
+  // pulsing ring: red is the one alert colour on the map, whatever fired it.
+  const alerting = desperate || isHeat(p, now);
 
   el.setAttribute('aria-label', p.handle ? `@${p.handle}` : 'Member');
   el.dataset.userId = p.id;
@@ -269,9 +274,9 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
   const { drop, photo, fallback, intentBadge, positionBadge, onlineDot, verifiedBadge, desp, ground, label, distance } =
     parts;
 
-  const ringColor = desperate ? '#ef4444' : color;
+  const ringColor = alerting ? '#ef4444' : color;
   drop.style.background = `conic-gradient(${ringColor} ${degrees}deg,rgba(255,255,255,.12) 0deg)`;
-  drop.style.boxShadow = desperate
+  drop.style.boxShadow = alerting
     ? '0 0 18px rgba(239,68,68,.8), 0 6px 16px rgba(0,0,0,.55)'
     : ringColor === '#01FB9D'
       ? '0 0 18px rgba(1,251,157,.45), 0 6px 16px rgba(0,0,0,.55)'
@@ -314,13 +319,13 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
     }
   }
 
-  desp.hidden = !desperate;
+  desp.hidden = !alerting;
 
   if (ground) {
-    const groundKey = desperate ? 'red' : 'green';
+    const groundKey = alerting ? 'red' : 'green';
     if (groundKey !== parts.groundKey) {
       parts.groundKey = groundKey;
-      ground.style.background = desperate
+      ground.style.background = alerting
         ? 'radial-gradient(ellipse at center, rgba(239,68,68,.5), rgba(239,68,68,0) 70%)'
         : 'radial-gradient(ellipse at center, rgba(1,251,157,.45), rgba(1,251,157,0) 70%)';
     }
