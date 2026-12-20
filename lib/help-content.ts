@@ -193,7 +193,7 @@ export const HELP_CONTENT: Record<string, Content> = {
   },
   'ambassador-terms': {
     title: 'Ambassador Terms & Rules',
-    meta: 'Version 1.0 — December 19, 2026',
+    meta: 'Version 1.1 — December 19, 2026',
     draft: false,
     sections: [
       {
@@ -310,8 +310,8 @@ This program creates no employment, no contractor relationship, no salary, no wa
       },
       {
         heading: '10. Acceptance and changes',
-        body: `- **How you accept.** Until the in-app acceptance is built, you accept these terms by replying to your ambassador invitation email confirming that you have read and agree to them. When the acceptance checkbox ships in the app (the ambassador flow lives in Me), accepting there replaces the email reply, and your status activates once your ID verification under Section 2 is complete.
-- **Version.** This is Version 1.0, dated December 19, 2026.
+        body: `- **How you accept.** You accepted these terms when you signed up on the founding waitlist. The signup form carried the agreement text and the ambassador option, and signing up with that option marked is the acceptance. No reply, click, or separate yes is needed or asked for. Your ambassador status activates under Section 2 once your ID verification is complete.
+- **Version.** This is Version 1.1, dated December 19, 2026. Version 1.1 corrects this section: acceptance is the waitlist signup itself.
 - **Changes.** If we change these terms in a way that matters, we will email the new version to active ambassadors before it takes effect. Continuing in the program after a change takes effect means you accept the new terms. If you do not accept, you may leave under Section 9, with no penalty.
 - **Contact.** Anything about these terms or the program: support@pirokaapp.com.`,
       },
