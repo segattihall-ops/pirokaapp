@@ -115,7 +115,7 @@ export function TravelSheet({
 
   return (
     <Sheet title="Travel" onClose={onClose}>
-      <p className="-mt-2 text-[13px] text-fg-3">Browse another city. Your own pin stays where you are.</p>
+      <p className="text-[13px] text-fg-3">Browse another city. Your own pin stays where you are.</p>
       <div className="relative">
         <input
           value={q}

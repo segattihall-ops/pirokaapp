@@ -53,7 +53,7 @@ export default function EventSheet({ lat, lon, locationName, onClose, onCreated 
 
   return (
     <Sheet title="Create an event" onClose={onClose}>
-      <p className="-mt-2 text-[13px] text-fg-3">
+      <p className="text-[13px] text-fg-3">
         It&apos;s pinned at your current position and shows up for people nearby. Names of who&apos;s going
         stay private.
       </p>

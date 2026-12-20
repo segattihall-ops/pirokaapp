@@ -54,7 +54,7 @@ export function SafeMeetSheet({
 
   return (
     <Sheet title="SafeMeet" onClose={onClose}>
-      <p className="-mt-2 text-[13px] text-fg-3">
+      <p className="text-[13px] text-fg-3">
         Meeting {name}? Set check-ins and a person who can see you are OK. Only your boundaries are shared with {name}.
       </p>
 
