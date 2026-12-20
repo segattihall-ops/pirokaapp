@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { getSession } from '@/lib/auth/server';
+import { isPhotoRemoved } from '@/lib/photos/moderation';
 import { isAdmin } from '@/lib/auth/admin';
 import { PushToggle } from '@/components/push/push-toggle';
 import { NotifPrefs } from '@/components/me/notif-prefs';
@@ -59,7 +60,7 @@ export default async function MePage() {
         supabaseAdmin.from('users').select('handle, plan').eq('id', session.userId).maybeSingle(),
         supabaseAdmin
           .from('photos')
-          .select('storage_key')
+          .select('storage_key, mod_status')
           .eq('user_id', session.userId)
           .eq('slot', 0)
           .maybeSingle(),
@@ -67,7 +68,8 @@ export default async function MePage() {
     : [{ data: null }, { data: null }];
   const handle = me?.handle ?? null;
   const plan = me?.plan ?? null;
-  const mainPhoto = await photoUrl(photo?.storage_key);
+  // A main photo removed by moderation (070) was deleted from storage; never sign it.
+  const mainPhoto = photo && !isPhotoRemoved(photo) ? await photoUrl(photo.storage_key) : null;
 
   return (
     <section className="mx-auto flex w-full max-w-[560px] animate-in flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">

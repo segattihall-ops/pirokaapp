@@ -34,6 +34,7 @@ const NAV: NavItem[] = [
   { href: '/admin/reports', label: 'Reports' },
   { href: '/admin/appeals', label: 'Appeals' },
   { href: '/admin/verifications', label: 'Verifications' },
+  { href: '/admin/photos', label: 'Photos' },
   { href: '/admin/support', label: 'Support' },
   { href: '/admin/ambassadors', label: 'Ambassadors' },
   { href: '/admin/users', label: 'Users' },

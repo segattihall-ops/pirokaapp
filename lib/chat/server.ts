@@ -44,7 +44,7 @@ export async function getPeerCard(
     supabaseAdmin.from('users').select('handle').eq('id', userId).maybeSingle(),
     supabaseAdmin
       .from('photos')
-      .select('slot, storage_key, blur_key, is_explicit, is_public')
+      .select('slot, storage_key, blur_key, is_explicit, is_public, mod_status')
       .eq('user_id', userId),
   ]);
   const list = (photos ?? []) as PhotoFacts[];

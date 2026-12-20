@@ -8,6 +8,7 @@ import { addTripDays } from '@/lib/map/pin-anatomy';
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import { canRevealMainPhoto } from '@/lib/profile/photo-visibility';
 import { profilePhotoFor, viewerCanSeeExplicit, viewerSeesPhotos } from '@/lib/profile/photo-access';
+import { livePhotos } from '@/lib/photos/moderation';
 import { ageFromBirthDate } from '@/lib/profile/options';
 import { activeAmbassadorSet } from '@/lib/ambassadors/active';
 import { rateLimit, tooMany } from '@/lib/api/rate-limit';
@@ -50,7 +51,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
       .maybeSingle(),
     supabaseAdmin
       .from('photos')
-      .select('slot, storage_key, blur_key, is_explicit, is_public')
+      .select('slot, storage_key, blur_key, is_explicit, is_public, mod_status')
       .eq('user_id', id)
       .order('slot'),
     supabaseAdmin
@@ -229,7 +230,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     photos: anonViewer
       ? []
       : await Promise.all(
-          (photos ?? []).map(async (p) => {
+          // Photos removed by moderation (070) are never served, to any viewer.
+          livePhotos(photos ?? []).map(async (p) => {
             const resolved = profilePhotoFor(p, {
               self,
               canSeeExplicit: viewerCanSeeExplicit(session, id),

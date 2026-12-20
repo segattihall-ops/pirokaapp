@@ -1,4 +1,5 @@
 import type { Session } from '@/lib/auth/types';
+import { isPhotoRemoved } from '@/lib/photos/moderation';
 
 /**
  * The single choke point for the photo visibility rule (migration 062).
@@ -27,6 +28,8 @@ export type PhotoFacts = {
   blur_key: string;
   is_explicit?: boolean | null;
   is_public?: boolean | null;
+  /** Moderation status (070). A removed photo is never served to anyone. */
+  mod_status?: string | null;
 };
 
 export type ResolvedPhoto = {
@@ -54,14 +57,14 @@ export function viewerSeesPhotos(session: Session | null): boolean {
   return Boolean(session) && session!.provider !== 'anonymous';
 }
 
-/** The member's designated public photo, if any. Public photos are never explicit (DB check + API validation). */
+/** The member's designated public photo, if any. Public photos are never explicit (DB check + API validation). A photo removed by moderation (070) never resolves, here or anywhere. */
 export function publicPhotoOf<T extends PhotoFacts>(photos: T[]): T | null {
-  return photos.find((p) => p.is_public) ?? null;
+  return photos.find((p) => p.is_public && !isPhotoRemoved(p)) ?? null;
 }
 
-/** The member's main photo (slot 0), if any. */
+/** The member's main photo (slot 0), if any and not removed by moderation. */
 export function mainPhotoOf<T extends PhotoFacts>(photos: T[]): T | null {
-  return photos.find((p) => p.slot === 0) ?? null;
+  return photos.find((p) => p.slot === 0 && !isPhotoRemoved(p)) ?? null;
 }
 
 /**
@@ -77,8 +80,8 @@ export function pinPhotoKey(photos: PhotoFacts[], session: Session | null): stri
   if (pub) return pub.storage_key;
   const main = mainPhotoOf(photos);
   if (main) return main.blur_key;
-  // No main photo but album photos exist: still never an original.
-  const any = [...photos].sort((a, b) => a.slot - b.slot)[0];
+  // No main photo but album photos exist: still never an original, and never a removed photo.
+  const any = [...photos].filter((p) => !isPhotoRemoved(p)).sort((a, b) => a.slot - b.slot)[0];
   return any ? any.blur_key : null;
 }
 

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/db/client';
 import { requireUser } from '@/lib/api/guard';
 import { generateStorageKey } from '@/lib/upload/storage';
+import { isPhotoRemoved } from '@/lib/photos/moderation';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,11 +34,19 @@ export async function PATCH(request: Request) {
 
   const { data: photo } = await db
     .from('photos')
-    .select('slot, is_explicit, is_public')
+    .select('slot, is_explicit, is_public, mod_status')
     .eq('user_id', me)
     .eq('slot', slot)
     .maybeSingle();
   if (!photo) return NextResponse.json({ error: 'Photo not found' }, { status: 404 });
+  // A photo removed by moderation (070) has no file left to flag; the member
+  // replaces it with a new upload or clears the slot instead.
+  if (isPhotoRemoved(photo)) {
+    return NextResponse.json(
+      { error: 'This photo was removed by moderation. Upload a new photo in its place.' },
+      { status: 409 },
+    );
+  }
 
   const nextExplicit = wantExplicit ?? photo.is_explicit;
   const nextPublic = wantPublic ?? photo.is_public;

@@ -69,7 +69,14 @@ type Profile = {
     age: number | null;
   };
 };
-type Photo = { slot: number; url: string; isExplicit: boolean; isPublic: boolean };
+type Photo = {
+  slot: number;
+  url: string | null;
+  isExplicit: boolean;
+  isPublic: boolean;
+  /** Set when moderation removed this photo (070): the file is gone, the slot shows the removal state. */
+  moderationRemoved?: boolean;
+};
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -417,16 +424,31 @@ export function EditProfile({
       >
         {ph ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={ph.url}
-              alt={slot === 0 ? t('photoMainAlt') : t('photoAlbumAlt', { slot })}
-              className="h-full w-full object-cover"
-            />
-            {hero && (
-              <span className="pointer-events-none absolute left-2 top-2 rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
-                {t('photoMain')}
-              </span>
+            {ph.moderationRemoved ? (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-3 text-center">
+                <span className="text-[12px] font-semibold text-fg">{t('photoRemovedTitle')}</span>
+                <span className="text-[11px] leading-snug text-fg-3">{t('photoRemovedBody')}</span>
+                <Link
+                  href="/help/appeals"
+                  className="tap text-[11px] font-semibold text-green underline-offset-2 hover:underline"
+                >
+                  {t('photoRemovedAppeal')}
+                </Link>
+              </div>
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={ph.url ?? ''}
+                  alt={slot === 0 ? t('photoMainAlt') : t('photoAlbumAlt', { slot })}
+                  className="h-full w-full object-cover"
+                />
+                {hero && (
+                  <span className="pointer-events-none absolute left-2 top-2 rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+                    {t('photoMain')}
+                  </span>
+                )}
+              </>
             )}
             <button
               type="button"
@@ -466,7 +488,7 @@ export function EditProfile({
           </span>
         )}
       </div>
-      {ph && (
+      {ph && !ph.moderationRemoved && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-0.5">
           {ph.isPublic && (
             <span className="rounded-chip border border-green/50 px-2 py-0.5 text-[11px] font-semibold text-green">

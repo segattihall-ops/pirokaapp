@@ -133,6 +133,12 @@ export async function POST(req: NextRequest) {
           // Default path: a member with no public photo yet gets this non-explicit
           // upload designated as it, so their pin never has to fall back to a blur.
           is_public: isExplicit ? false : replacingPublic || !hasPublic,
+          // A fresh upload into a slot is a new photo (070): if moderation had
+          // removed the slot's previous photo, the removal does not carry over.
+          mod_status: 'live',
+          mod_removed_at: null,
+          mod_removed_by: null,
+          mod_reason: null,
         },
         { onConflict: 'user_id,slot' },
       )

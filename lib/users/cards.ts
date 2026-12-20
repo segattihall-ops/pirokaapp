@@ -35,7 +35,7 @@ export async function userCards(ids: string[], viewer?: Session | null): Promise
     supabaseAdmin.from('users').select('id, handle, age_verified, deleted_at').in('id', unique),
     supabaseAdmin
       .from('photos')
-      .select('user_id, slot, storage_key, blur_key, is_explicit, is_public')
+      .select('user_id, slot, storage_key, blur_key, is_explicit, is_public, mod_status')
       .in('user_id', unique),
     supabaseAdmin
       .from('statuses')

@@ -250,7 +250,7 @@ export async function GET(request: Request) {
   if (pinIds.length > 0) {
     let ph = await supabaseAdmin
       .from('photos')
-      .select('user_id, slot, storage_key, blur_key, is_explicit, is_public')
+      .select('user_id, slot, storage_key, blur_key, is_explicit, is_public, mod_status')
       .in('user_id', pinIds);
     if (ph.error && isMissingSchema(ph.error)) {
       ph = (await supabaseAdmin

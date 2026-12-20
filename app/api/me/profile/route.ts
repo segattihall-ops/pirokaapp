@@ -28,6 +28,7 @@ import {
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import { eitherHeld } from '@/lib/safety/hold-db';
 import { photoUrl } from '@/lib/upload/storage';
+import { isPhotoRemoved } from '@/lib/photos/moderation';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,7 +104,7 @@ export async function GET() {
       )
       .eq('id', me)
       .maybeSingle(),
-    supabaseAdmin!.from('photos').select('slot, storage_key, is_explicit, is_public').eq('user_id', me).order('slot'),
+    supabaseAdmin!.from('photos').select('slot, storage_key, is_explicit, is_public, mod_status').eq('user_id', me).order('slot'),
     supabaseAdmin!
       .from('users')
       .select(
@@ -152,12 +153,18 @@ export async function GET() {
       },
     },
     photos: await Promise.all(
-      (photos ?? []).map(async (p) => ({
-        slot: p.slot,
-        url: await photoUrl(p.storage_key),
-        isExplicit: Boolean(p.is_explicit),
-        isPublic: Boolean(p.is_public),
-      })),
+      (photos ?? []).map(async (p) => {
+        // A photo removed by moderation (070) stays visible to its owner as a
+        // removed state, never as an image: the file was deleted at removal.
+        const removed = isPhotoRemoved(p);
+        return {
+          slot: p.slot,
+          url: removed ? null : await photoUrl(p.storage_key),
+          isExplicit: Boolean(p.is_explicit),
+          isPublic: Boolean(p.is_public),
+          moderationRemoved: removed,
+        };
+      }),
     ),
     photoLimit: photoLimit(u.plan, u.auth_provider),
   });

@@ -42,7 +42,7 @@ export async function GET() {
   if (peerIds.length) {
     const { data: photos } = await supabaseAdmin
       .from('photos')
-      .select('user_id, slot, storage_key, blur_key, is_explicit, is_public')
+      .select('user_id, slot, storage_key, blur_key, is_explicit, is_public, mod_status')
       .in('user_id', peerIds);
     for (const p of photos ?? []) {
       const list = photosOf.get(p.user_id) ?? [];

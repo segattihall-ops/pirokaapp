@@ -10,6 +10,7 @@ import {
   markPhotoVerified,
 } from '@/lib/age/didit';
 import { photoUrl } from '@/lib/upload/storage';
+import { isPhotoRemoved } from '@/lib/photos/moderation';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,14 +29,15 @@ export async function GET() {
     supabaseAdmin.from('users').select('photo_verified').eq('id', g.session.userId).maybeSingle(),
     supabaseAdmin
       .from('photos')
-      .select('storage_key')
+      .select('storage_key, mod_status')
       .eq('user_id', g.session.userId)
       .eq('slot', 0)
       .maybeSingle(),
   ]);
   return NextResponse.json({
     photoVerified: Boolean(me?.photo_verified),
-    hasPhoto: Boolean(photo?.storage_key),
+    // A main photo removed by moderation (070) no longer exists as a file.
+    hasPhoto: Boolean(photo?.storage_key) && !isPhotoRemoved(photo),
     configured: diditPhotoConfigured(),
   });
 }
@@ -58,11 +60,11 @@ export async function POST(request: Request) {
   if (parsed.data.action === 'start') {
     const { data: photo } = await supabaseAdmin
       .from('photos')
-      .select('storage_key')
+      .select('storage_key, mod_status')
       .eq('user_id', g.session.userId)
       .eq('slot', 0)
       .maybeSingle();
-    const portrait = await photoUrl(photo?.storage_key);
+    const portrait = photo && !isPhotoRemoved(photo) ? await photoUrl(photo.storage_key) : null;
     if (!portrait)
       return NextResponse.json({ error: 'Add a profile photo first, then verify it.' }, { status: 409 });
 
