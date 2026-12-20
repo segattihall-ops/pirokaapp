@@ -2,22 +2,35 @@ import 'server-only';
 import { supabaseAdmin } from './client';
 import type { Session } from '@/lib/auth/types';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type AdminClient = typeof supabaseAdmin;
+
+/** The public.users row an ensure creates for a session. Pure, so tests can pin it. */
+export function userRowForSession(session: Session): {
+  id: string;
+  auth_provider: Session['provider'];
+  email: string | null;
+} {
+  return {
+    id: session.userId,
+    auth_provider: session.provider,
+    // Never write an empty-string email. users.email is UNIQUE: one '' row blocks
+    // every later no-email account (anonymous, some OAuth) with a unique violation
+    // on the email index, which ON CONFLICT (id) does not absorb. NULLs never collide.
+    email: session.email?.trim() ? session.email : null,
+  };
+}
+
 /** The auth trigger normally creates the row; this covers users created before it existed. */
-export async function ensureUserRow(session: Session): Promise<void> {
-  if (!supabaseAdmin) return;
-  const { error } = await supabaseAdmin
+export async function ensureUserRow(session: Session, db: AdminClient = supabaseAdmin): Promise<void> {
+  if (!db) return;
+  // Demo sessions carry a synthetic `demo_…` id that is not a uuid: no row can ever
+  // exist for one, and the upsert would fail on the id type every time. Skip quietly.
+  if (!UUID_RE.test(session.userId)) return;
+  const { error } = await db
     .from('users')
-    .upsert(
-      {
-        id: session.userId,
-        auth_provider: session.provider,
-        // Never write an empty-string email. users.email is UNIQUE: one '' row blocks
-        // every later no-email account (anonymous, some OAuth) with a unique violation
-        // on the email index, which ON CONFLICT (id) does not absorb. NULLs never collide.
-        email: session.email?.trim() ? session.email : null,
-      },
-      { onConflict: 'id', ignoreDuplicates: true },
-    );
+    .upsert(userRowForSession(session), { onConflict: 'id', ignoreDuplicates: true });
   // A failed ensure must not stay silent: without this row, every FK-bearing write for
   // the user (locations, photos, …) fails downstream with a misleading FK error.
   if (error) {

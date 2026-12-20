@@ -47,8 +47,11 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: data.icon || '/icons/icon-192.png',
-      badge: data.badge || '/icons/icon-192.png',
+      // /icon-192 is the generated glossy mark (app/icon-192 route, same source as
+      // the manifest icons). The old default pointed at a static file under
+      // public/icons that still carries the pre-glossy flat mark.
+      icon: data.icon || '/icon-192',
+      badge: data.badge || '/icon-192',
       tag: data.tag || 'default',
       data: data.data || {},
     }),

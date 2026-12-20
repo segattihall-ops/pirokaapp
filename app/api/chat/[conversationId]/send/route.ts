@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/server';
 import { supabaseAdmin } from '@/lib/db/client';
+import { ensureUserRow } from '@/lib/db/users';
 import { getConversationForUser, getHandle, isBlocked, peerOf } from '@/lib/chat/server';
 import { eitherHeld } from '@/lib/safety/hold-db';
 import { sendPushToUser } from '@/lib/push/server';
@@ -18,6 +19,9 @@ export async function POST(request: Request, { params }: { params: { conversatio
 
   const conv = await getConversationForUser(params.conversationId, session.userId);
   if (!conv) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  // dm_messages.sender_id references public.users: a bare account with no row yet
+  // (chat/start ensured it, but a row can predate that path) would 500 on the insert.
+  await ensureUserRow(session);
   const peerId = peerOf(conv, session.userId);
   if (await isBlocked(session.userId, peerId))
     return NextResponse.json({ error: 'Not available' }, { status: 403 });

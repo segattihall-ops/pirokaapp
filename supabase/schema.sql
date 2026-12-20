@@ -12,7 +12,7 @@ create type mod_step_t    as enum ('warning','limited','suspended','removed');
 create table users (
   id            uuid primary key default gen_random_uuid(),
   created_at    timestamptz not null default now(),
-  auth_provider text not null check (auth_provider in ('google','apple','email','anonymous')),
+  auth_provider text not null check (auth_provider in ('google','apple','facebook','email','anonymous')),
   email         citext unique,
   handle        text check (char_length(handle) between 2 and 24),   -- null = anonymous
   pronouns      text[] not null default '{}',

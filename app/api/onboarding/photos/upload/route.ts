@@ -3,6 +3,7 @@ import { getSession } from '@/lib/auth/server';
 import { stripExif, createBlurVariant, validateImageFile } from '@/lib/upload/exif';
 import { generateStorageKey } from '@/lib/upload/storage';
 import { supabaseAdmin } from '@/lib/db/client';
+import { ensureUserRow } from '@/lib/db/users';
 import { photoLimit } from '@/lib/profile/options';
 import { PHOTO_CERTIFICATION_VERSION } from '@/lib/upload/certification';
 
@@ -49,6 +50,10 @@ export async function POST(req: NextRequest) {
     let replacingPublic = false;
     let hasPublic = false;
     if (supabaseAdmin) {
+      // photos.user_id references public.users, and the plan read below needs the row:
+      // a registered account that reaches upload before any ensure path (onboarding
+      // starts here, ahead of save) would read a null plan and then 500 on the upsert.
+      await ensureUserRow(session);
       const [{ data: u }, { data: existing }] = await Promise.all([
         supabaseAdmin.from('users').select('plan, auth_provider').eq('id', session.userId).maybeSingle(),
         supabaseAdmin.from('photos').select('slot, is_public').eq('user_id', session.userId),
