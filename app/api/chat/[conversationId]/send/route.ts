@@ -6,6 +6,7 @@ import { getConversationForUser, getHandle, isBlocked, peerOf } from '@/lib/chat
 import { CHAT_PHOTOS_REGISTER_ERROR } from '@/lib/api/guard';
 import { eitherHeld } from '@/lib/safety/hold-db';
 import { sendPushToUser } from '@/lib/push/server';
+import { waitUntil } from '@vercel/functions';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,16 +91,26 @@ export async function POST(request: Request, { params }: { params: { conversatio
     }
   }
 
-  getHandle(session.userId)
-    .then((handle) =>
-      sendPushToUser(peerId, {
-        title: handle ? `@${handle}` : 'New message',
-        body: 'Sent you an encrypted message',
-        url: `/app/chats/${conv.id}`,
-        tag: `chat-${conv.id}`,
-      }),
-    )
-    .catch((e) => console.error('push failed', e));
+  // The push attempt runs off the response path: the message is durable once
+  // the insert (and the mutual flip above) has landed, so the response goes
+  // back now and waitUntil keeps the invocation alive while the handle lookup
+  // and the web-push round trip finish in the background. A floating promise
+  // without waitUntil could be frozen before it delivered; an awaited one made
+  // the sender wait on the peer's push service (the ~1 s send median measured
+  // Dec 20, 2026). Delivery semantics are unchanged: same payload, same
+  // recipient, failures only logged.
+  waitUntil(
+    getHandle(session.userId)
+      .then((handle) =>
+        sendPushToUser(peerId, {
+          title: handle ? `@${handle}` : 'New message',
+          body: 'Sent you an encrypted message',
+          url: `/app/chats/${conv.id}`,
+          tag: `chat-${conv.id}`,
+        }),
+      )
+      .catch((e) => console.error('push failed', e)),
+  );
 
   return NextResponse.json({ id: data.id, created_at: data.created_at });
 }

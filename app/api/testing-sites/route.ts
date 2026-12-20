@@ -1,8 +1,16 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/db/client';
+import { computeRowsETag, etagMatches } from '@/lib/http/etag';
 
 export const dynamic = 'force-dynamic';
+
+// Public directory data that changes rarely (bulk imports, admin edits), so
+// responses are cacheable: the browser reuses its copy for a minute, the CDN
+// for five, and stale content may be served for an hour while revalidating.
+// The ETag makes every revalidation after that a body-less 304. The payload
+// shape is unchanged; the client still consumes the full list in one call.
+const CACHE_CONTROL = 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600';
 
 const QuerySchema = z.object({
   zip: z.string().optional(),
@@ -63,7 +71,15 @@ export async function GET(request: Request) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-    return NextResponse.json({ sites: data || [] });
+    const sites = data || [];
+    const etag = computeRowsETag(sites as Record<string, unknown>[]);
+    const cacheHeaders = { 'Cache-Control': CACHE_CONTROL, ETag: etag };
+
+    if (etagMatches(request.headers.get('if-none-match'), etag)) {
+      return new NextResponse(null, { status: 304, headers: cacheHeaders });
+    }
+
+    return NextResponse.json({ sites }, { headers: cacheHeaders });
   } catch (err) {
     console.error('testing-sites error:', err);
     return NextResponse.json({ error: 'Failed to fetch testing sites' }, { status: 500 });
