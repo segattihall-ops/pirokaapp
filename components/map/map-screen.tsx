@@ -736,6 +736,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
       degrees,
       photo: selfCard.photo,
       desperate: Boolean(desperate?.active) || Boolean(heatMine?.active),
+      alertLabel: desperate?.active ? 'Desperate' : heatMine?.active ? 'Heat alert' : undefined,
       label,
     });
   }, [status, now, desperate, heatMine, selfCard.photo, selfCard.visibility]);

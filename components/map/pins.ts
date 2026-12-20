@@ -400,7 +400,15 @@ export function youElement(): HTMLElement {
 
 export function updateYouElement(
   el: HTMLElement,
-  opts: { color: string; degrees: number; photo: string | null; desperate: boolean; label?: string },
+  opts: {
+    color: string;
+    degrees: number;
+    photo: string | null;
+    desperate: boolean;
+    label?: string;
+    /** Wording for the red alert label, when the red state is a heat alert rather than Desperate. */
+    alertLabel?: string;
+  },
 ) {
   const ring = el.querySelector<HTMLElement>('[data-you-ring]');
   const photo = el.querySelector<HTMLElement>('[data-you-photo]');
@@ -416,7 +424,7 @@ export function updateYouElement(
   if (pi) pi.style.display = opts.photo ? 'none' : 'block';
   desp.hidden = !opts.desperate;
   if (label) {
-    label.textContent = opts.desperate ? 'Desperate' : (opts.label ?? 'You');
+    label.textContent = opts.desperate ? (opts.alertLabel ?? 'Desperate') : (opts.label ?? 'You');
     label.style.background = opts.desperate ? '#ef4444' : '#01FB9D';
     label.style.color = opts.desperate ? '#fff' : '#070707';
   }
