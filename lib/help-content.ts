@@ -174,7 +174,7 @@ export const HELP_CONTENT: Record<string, Content> = {
       },
       {
         heading: 'Location',
-        body: 'We keep one current location for your account, not a history of where you have been. Your position is stored on our servers, and the point other members see is displaced by a safety margin, so others see an approximate area. A location point stops appearing on the map 24 hours after it was captured. Your stored location stays until you publish a new one, remove your location, or delete your account. Others only see an approximate area unless you both turn on Meet Mode.',
+        body: 'We keep one current location for your account, not a history of where you have been. Your position is stored on our servers, and the point other members see is displaced by a safety margin, so others see an approximate area. A location point stops appearing on the map 24 hours after it was captured. Your stored location is deleted automatically 24 hours after you publish it. You can also remove it anytime, and publishing a new one replaces it. Others only see an approximate area unless you both turn on Meet Mode.',
       },
       {
         heading: 'Age verification',
