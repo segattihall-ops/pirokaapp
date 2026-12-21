@@ -500,7 +500,7 @@ export function EditProfile({
             }
             if (reorderMode) photoTap(publicPhoto.slot);
           }}
-          className={`h-full w-full select-none rounded-full border-2 object-cover ${reorderMode && reorderPick === publicPhoto.slot ? 'border-green ring-2 ring-green' : 'border-line-2'}`}
+          className={`h-full w-full select-none rounded-full border-2 object-cover shadow-[0_0_26px_rgba(1,251,157,0.38),0_14px_30px_rgba(0,0,0,0.5)] ${reorderMode && reorderPick === publicPhoto.slot ? 'border-green ring-2 ring-green' : 'border-[rgba(1,251,157,0.65)]'}`}
         />
         {!reorderMode && publicPhoto.slot !== 0 && (
           <button
@@ -509,7 +509,7 @@ export function EditProfile({
             disabled={reorderBusy}
             aria-label={t('swapMainProfile')}
             title={t('swapMainProfile')}
-            className="tap absolute -left-1.5 top-0 flex h-7 w-7 items-center justify-center rounded-full border border-line-2 bg-ink-800 text-fg transition-colors hover:text-green disabled:opacity-50"
+            className="badge-glass tap absolute -left-1.5 top-0 h-8 w-8 disabled:opacity-50"
           >
             <SwapIcon size={14} />
           </button>
@@ -520,14 +520,14 @@ export function EditProfile({
             onClick={() => remove(publicPhoto.slot)}
             disabled={uploading === publicPhoto.slot}
             aria-label={t('photoRemove', { slot: publicPhoto.slot })}
-            className="tap absolute -right-1.5 bottom-0 flex h-7 w-7 items-center justify-center rounded-full border border-line-2 bg-ink-800 text-fg transition-colors hover:text-green disabled:opacity-50"
+            className="badge-glass tap absolute -right-1.5 bottom-0 h-8 w-8 disabled:opacity-50"
           >
             <TrashIcon size={14} />
           </button>
         )}
       </div>
     ) : (
-      <div className="flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-full border border-dashed border-line-3 text-fg-4">
+      <div className="badge-glass h-[92px] w-[92px] shrink-0 text-green/70">
         <PersonIcon size={30} />
       </div>
     );
@@ -541,7 +541,7 @@ export function EditProfile({
         type="button"
         onClick={() => pick(slot)}
         aria-label={t('addPhoto')}
-        className="tap relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink-800 text-fg-3 transition-colors hover:text-fg"
+        className="badge-glass tap relative flex h-16 w-16 shrink-0 text-fg-3"
       >
         <ImageIcon size={24} />
         <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_12px_rgba(1,251,157,0.45)]">
@@ -574,8 +574,8 @@ export function EditProfile({
       <div
         className={
           hero
-            ? 'relative aspect-[4/5] w-full select-none overflow-hidden rounded-[14px] border-2 border-green bg-ink-850 shadow-[0_0_22px_rgba(1,251,157,0.35)]'
-            : `relative aspect-[3/4] select-none overflow-hidden rounded-[14px] border bg-ink-850 ${slot === 0 ? 'border-sel-border' : 'border-line-2'} ${reorderMode && ph ? (reorderPick === slot ? 'ring-2 ring-green' : 'ring-1 ring-line-3') : ''}`
+            ? 'relative aspect-[4/5] w-full select-none overflow-hidden rounded-[18px] border-2 border-green bg-[rgba(255,255,255,0.03)] shadow-[0_24px_48px_rgba(0,0,0,0.55),0_0_34px_rgba(1,251,157,0.4)]'
+            : `relative aspect-[3/4] select-none overflow-hidden rounded-[16px] border bg-[rgba(255,255,255,0.03)] shadow-[0_12px_26px_rgba(0,0,0,0.45)] ${slot === 0 ? 'border-sel-border' : 'border-[rgba(255,255,255,0.16)]'} ${reorderMode && ph ? (reorderPick === slot ? 'ring-2 ring-green' : 'ring-1 ring-line-3') : ''}`
         }
         onPointerDown={() => ph && startHold(slot)}
         onPointerUp={cancelHold}
@@ -623,6 +623,13 @@ export function EditProfile({
                   alt={slot === 0 ? t('photoMainAlt') : t('photoAlbumAlt', { slot })}
                   className="h-full w-full object-cover"
                 />
+                {/* Specular sheen (visual glass pass): a still light band over the top of
+                    the photo, the mockups' rim light, so the frame reads as glass over the
+                    image instead of a flat border around it. */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(165deg,rgba(255,255,255,0.16),rgba(255,255,255,0)_42%)]"
+                />
                 {hero && (
                   <span className="pointer-events-none absolute left-2 top-2 rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
                     {t('photoMain')}
@@ -635,7 +642,7 @@ export function EditProfile({
                 type="button"
                 onClick={() => pick(slot)}
                 disabled={busy}
-                className="tap absolute bottom-1.5 left-1.5 rounded-chip bg-black/70 px-2.5 text-[11px] font-semibold text-fg"
+                className="badge-glass tap absolute bottom-2 left-2 h-9 px-3.5 text-[11px] font-semibold"
               >
                 {t('photoReplace')}
               </button>
@@ -646,7 +653,7 @@ export function EditProfile({
                 onClick={() => remove(slot)}
                 disabled={busy}
                 aria-label={t('photoRemove', { slot })}
-                className="tap absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-fg transition-colors hover:text-green"
+                className="badge-glass tap absolute bottom-2 right-2 h-9 w-9"
               >
                 <TrashIcon size={15} />
               </button>
@@ -667,7 +674,7 @@ export function EditProfile({
           </button>
         )}
         {slot > 0 && (
-          <span className="pointer-events-none absolute left-1.5 top-1.5 flex items-center rounded-chip bg-black/60 px-1.5 py-0.5 text-fg-2">
+          <span className="badge-glass pointer-events-none absolute left-2 top-2 h-6 w-6 text-fg-2">
             <LockIcon size={10} />
           </span>
         )}
@@ -675,12 +682,12 @@ export function EditProfile({
       {ph && !ph.moderationRemoved && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-0.5">
           {ph.isPublic && (
-            <span className="rounded-chip border border-green/50 px-2 py-0.5 text-[11px] font-semibold text-green">
+            <span className="pill-glass font-semibold text-green">
               {t('photoPublic')}
             </span>
           )}
           {ph.isExplicit && (
-            <span className="rounded-chip border border-line-2 px-2 py-0.5 text-[11px] font-semibold text-fg-2">
+            <span className="pill-glass font-semibold text-fg-2">
               {t('photoExplicit')}
             </span>
           )}
@@ -714,13 +721,13 @@ export function EditProfile({
       {(p.verified || ageVerified || isPaid(p.plan)) && (
         <div className="flex flex-wrap items-center gap-1.5">
           {p.verified && (
-            <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2.5 py-1 text-[11px] font-semibold text-green">
+            <span className="pill-glass font-semibold text-green">
               <ShieldCheckIcon size={12} />
               {t('verified')}
             </span>
           )}
           {ageVerified && (
-            <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2.5 py-1 text-[11px] font-semibold text-green">
+            <span className="pill-glass font-semibold text-green">
               <ShieldCheckIcon size={12} />
               {t('ageVerified')}
             </span>
@@ -743,7 +750,7 @@ export function EditProfile({
           </span>
         </p>
         {photos.length > 0 && !photos.some((x) => x.isPublic) && (
-          <div className="flex flex-col gap-2 rounded-[14px] border border-green/40 bg-green/5 px-3 py-2.5">
+          <div className="flex flex-col gap-2 rounded-[14px] border border-[rgba(1,251,157,0.4)] bg-[rgba(1,251,157,0.07)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_0_18px_rgba(1,251,157,0.1)] backdrop-blur-md">
             <p className="text-[13px] font-semibold text-fg">{t('photoChoosePublic')}</p>
             <p className="text-[12px] leading-snug text-fg-3">
               {t('photoChoosePublicBody')}
@@ -826,7 +833,7 @@ export function EditProfile({
 
       {/* Info card (parity pass): home location row, the stats summary line with
           its Edit link, and the bio under a quote mark, tap to edit. */}
-      <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
+      <section className="glass-hero flex flex-col gap-3 rounded-card px-4 py-4">
         <div>
           <button
             type="button"
@@ -834,8 +841,8 @@ export function EditProfile({
             aria-expanded={locOpen}
             className="tap flex w-full items-center gap-2.5 text-left"
           >
-            <span className="shrink-0 text-fg-2">
-              <GlobeIcon size={20} />
+            <span className="badge-glass h-9 w-9 shrink-0 text-green">
+              <GlobeIcon size={18} />
             </span>
             <span className="text-[14px] text-fg-2">
               {t('homeLocationIs')}{' '}
@@ -847,7 +854,7 @@ export function EditProfile({
             </span>
           </button>
           {myLocation && (
-            <p className="mt-1 pl-[30px] text-[12px] text-fg-3">
+            <p className="mt-1 pl-[46px] text-[12px] text-fg-3">
               {t('locationPublished', { lat: myLocation.lat.toFixed(3), lng: myLocation.lng.toFixed(3) })}
               {' · ' + t('locationUpdated') + ' '}
               {new Date(myLocation.updatedAt).toLocaleString([], {
@@ -859,7 +866,7 @@ export function EditProfile({
             </p>
           )}
           {locOpen && (
-            <div className="mt-2 flex gap-2 pl-[30px]">
+            <div className="mt-2 flex gap-2 pl-[46px]">
               <button
                 type="button"
                 onClick={updateLocation}
@@ -881,25 +888,25 @@ export function EditProfile({
             </div>
           )}
           {locOpen && placeErr && (
-            <p role="alert" className="mt-1 pl-[30px] text-[12px] text-danger">
+            <p role="alert" className="mt-1 pl-[46px] text-[12px] text-danger">
               {placeErr}
             </p>
           )}
         </div>
         <div className="border-t border-line-1 pt-3">
-          <p className="text-[15px] font-bold leading-snug text-fg">{statsSummary || t('statsEmpty')}</p>
+          <p className="text-[17px] font-bold leading-snug tracking-[-0.01em] text-fg">{statsSummary || t('statsEmpty')}</p>
           <button
             type="button"
             onClick={() =>
               document.getElementById('stats-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }
-            className="tap mt-0.5 text-[13px] font-semibold text-green"
+            className="tap mt-0.5 text-[13px] font-semibold text-green drop-shadow-[0_0_10px_rgba(1,251,157,0.45)]"
           >
             {t('editLink')}
           </button>
         </div>
         <div className="flex gap-2.5 border-t border-line-1 pt-3">
-          <span aria-hidden="true" className="select-none text-[24px] font-bold leading-[0.8] text-fg-3">
+          <span aria-hidden="true" className="select-none text-[26px] font-bold leading-[0.8] text-green/60">
             &ldquo;
           </span>
           {bioEditing ? (
@@ -930,9 +937,9 @@ export function EditProfile({
 
       {/* Hosting status (parity pass): the one intent that reads as a status,
           written through the same statuses storage as the intent chips below. */}
-      <section className="flex items-center justify-between px-1 py-0.5">
+      <section className="glass flex items-center justify-between rounded-card px-4 py-3">
         <p className="text-[15px] font-medium text-fg">{t('hostingStatus')}</p>
-        <label className="relative flex items-center">
+        <label className="pill-glass relative flex items-center">
           <select
             value={myStatus?.intent === 'hosting' ? 'hosting' : 'not'}
             disabled={intentBusy}
@@ -941,7 +948,7 @@ export function EditProfile({
               else if (myStatus?.intent === 'hosting') void saveIntent(null);
             }}
             aria-label={t('hostingStatus')}
-            className="tap appearance-none rounded-chip bg-transparent py-1 pl-2 pr-7 text-[14px] font-semibold text-fg disabled:opacity-50 [&>option]:bg-ink-900"
+            className="tap appearance-none rounded-chip bg-transparent py-0.5 pl-2 pr-7 text-[14px] font-semibold text-fg disabled:opacity-50 [&>option]:bg-ink-900"
           >
             <option value="hosting">{t('hostingYes')}</option>
             <option value="not">{t('hostingNo')}</option>
@@ -1366,10 +1373,10 @@ export function EditProfile({
                 aria-checked={on}
                 aria-label={l}
                 onClick={() => setP({ ...p, safetyPrefs: { ...p.safetyPrefs, [k]: !on } })}
-                className={`tap-hit h-7 w-12 shrink-0 rounded-chip border transition-all duration-200 ${on ? 'border-sel-border bg-green' : 'border-line-3 bg-ink-800'}`}
+                className={`tap-hit h-7 w-12 shrink-0 rounded-chip border transition-all duration-200 ${on ? 'border-sel-border bg-green shadow-[0_0_16px_rgba(1,251,157,0.45)]' : 'border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.08)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'}`}
               >
                 <span
-                  className={`block h-5 w-5 rounded-full bg-white transition-transform duration-200 ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`}
+                  className={`block h-5 w-5 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-transform duration-200 ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`}
                 />
               </button>
             </div>

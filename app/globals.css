@@ -22,6 +22,26 @@
     overscroll-behavior-y: none;
   }
 
+  /* Ambient stage (visual glass pass, Dec 21, 2026): the mockups read luminous because a
+     green light field sits behind the glass — top corners lit, a soft wash rising from the
+     bottom — where a flat black page gives backdrop blur nothing to refract and every panel
+     reads matte. One fixed layer on the body feeds every screen at once; shells that painted
+     their own opaque ink-950 over it dropped that paint so the field shows through. Pure
+     paint: fixed, pointer-events none, behind all content (negative z in the root stacking
+     context, above the canvas colour). Screens with their own full-bleed art (the maps)
+     cover it as before. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(560px 380px at 10% -70px, rgba(1, 251, 157, 0.14), rgba(1, 251, 157, 0) 62%),
+      radial-gradient(500px 340px at 97% -50px, rgba(1, 251, 157, 0.08), rgba(1, 251, 157, 0) 60%),
+      radial-gradient(780px 540px at 50% calc(100% + 140px), rgba(1, 251, 157, 0.07), rgba(1, 251, 157, 0) 62%);
+  }
+
   /* Global focus ring: green outline on keyboard focus only (README → Added since v1). */
   :focus-visible {
     outline: 2px solid #01fb9d;
@@ -63,12 +83,13 @@
      a wider halo. The base fill keeps its dark value and its alpha, so body text contrast is unchanged. */
   .glass {
     background:
-      linear-gradient(155deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05) 50%),
-      linear-gradient(200deg, rgba(1, 251, 157, 0.06), rgba(1, 251, 157, 0) 55%), rgba(13, 16, 14, 0.9);
-    border: 1px solid rgba(1, 251, 157, 0.36);
+      linear-gradient(155deg, rgba(255, 255, 255, 0.19), rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0.015) 78%),
+      linear-gradient(200deg, rgba(1, 251, 157, 0.07), rgba(1, 251, 157, 0) 55%), rgba(13, 16, 14, 0.88);
+    border: 1px solid rgba(1, 251, 157, 0.42);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
       inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      0 18px 42px rgba(0, 0, 0, 0.48),
       0 0 42px rgba(1, 251, 157, 0.18);
     backdrop-filter: blur(24px) saturate(150%);
     -webkit-backdrop-filter: blur(24px) saturate(150%);
@@ -84,13 +105,41 @@
     @apply tap inline-flex items-center justify-center rounded-btn bg-white px-4.5 text-[14px] font-semibold text-ink-950 transition-colors hover:bg-fg disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-secondary {
-    @apply tap inline-flex items-center justify-center rounded-btn border border-line-2 bg-ink-850 px-4.5 text-[14px] font-medium text-fg transition-colors hover:border-line-3;
+    @apply tap inline-flex items-center justify-center rounded-btn px-4.5 text-[14px] font-medium text-fg transition-all;
+    /* Glass body (visual glass pass, Dec 21, 2026): the flat ink-850 fill was the single most
+       repeated matte surface in the app — forms, sheets and settings rows all lean on this
+       button. Same specular family as .glass, button weight: translucent fill, top light,
+       drop shadow, blur. */
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 58%), rgba(11, 13, 12, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 8px 22px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+  }
+  .btn-secondary:hover {
+    border-color: rgba(1, 251, 157, 0.42);
+  }
+  .btn-secondary:active {
+    scale: 0.98;
   }
   .btn-ghost {
     @apply tap inline-flex items-center justify-center rounded-btn px-4.5 text-[14px] font-medium text-fg-3 transition-colors hover:text-fg;
   }
   .chip {
-    @apply inline-flex min-h-[40px] items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850 px-3.5 text-[13px] font-medium text-fg-2;
+    @apply inline-flex min-h-[40px] items-center gap-1.5 rounded-chip px-3.5 text-[13px] font-medium text-fg-2;
+    /* Glass body (visual glass pass, Dec 21, 2026): chips were flat ink-850 pills; they now
+       carry the same translucent specular fill as the panels they sit on, one step quieter. */
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025) 55%), rgba(14, 17, 15, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 4px 14px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
     /* All properties transition so the filled selected state eases in instead of snapping. */
     transition: all 0.22s ease;
   }
@@ -124,8 +173,55 @@
     -webkit-backdrop-filter: blur(16px) saturate(160%);
   }
 
+  /* Circular glass badge (visual glass pass, Dec 21, 2026): the small round controls that
+     float over photos and cards — swap, trash, close, add — were flat ink-800 discs with a
+     hairline, the flattest objects on the finished screens. One shared glass disc: bright
+     specular top, translucent dark body over the photo, hairline light edge, deep little
+     shadow, press feedback. Size and glyph come from the call site. */
+  .badge-glass {
+    @apply flex items-center justify-center rounded-full text-fg;
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06) 55%), rgba(8, 10, 9, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 8px 20px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    transition: all 0.2s ease;
+  }
+  .badge-glass:hover {
+    border-color: rgba(1, 251, 157, 0.55);
+  }
+  .badge-glass:active {
+    scale: 0.92;
+  }
+
   .input {
-    @apply w-full rounded-input border border-line-2 bg-ink-850 px-3.5 py-3 text-[15px] text-fg placeholder:text-fg-4 focus:border-sel-border;
+    @apply w-full rounded-input px-3.5 py-3 text-[15px] text-fg placeholder:text-fg-4;
+    /* Inset glass (visual glass pass, Dec 21, 2026): fields read as cut into the panel —
+       a dark translucent well with an inner shadow and a faint floor light — instead of a
+       flat ink-850 slab sitting on it. Focus trades the hairline for the brand edge plus a
+       soft halo; the global :focus-visible outline still applies on keyboard focus. */
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.32), rgba(255, 255, 255, 0.02) 55%), rgba(9, 11, 10, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 2px 7px rgba(0, 0, 0, 0.5),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .input:focus {
+    border-color: rgba(1, 251, 157, 0.75);
+    box-shadow:
+      inset 0 2px 7px rgba(0, 0, 0, 0.5),
+      0 0 0 3px rgba(1, 251, 157, 0.14),
+      0 0 18px rgba(1, 251, 157, 0.16);
+    outline: none;
   }
   .eyebrow {
     @apply text-eyebrow uppercase text-green;
@@ -163,6 +259,7 @@
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.3),
       inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      0 24px 54px rgba(0, 0, 0, 0.5),
       0 0 68px rgba(1, 251, 157, 0.27);
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);

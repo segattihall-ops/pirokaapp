@@ -64,7 +64,7 @@ export default async function HelpPage({ params }: Props) {
   ] as const;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-ink-950 text-fg">
+    <div className="flex min-h-dvh flex-col text-fg">
       <header className="flex items-center justify-between gap-3 border-b border-line-1 px-[clamp(18px,4vw,40px)] py-[18px]">
         <Link href="/" className="flex items-center gap-2.5 rounded-logo">
           <LogoTile size={36} />

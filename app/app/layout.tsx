@@ -11,7 +11,7 @@ import { PinLock } from '@/components/safety/pin-lock';
  */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-ink-950">
+    <div className="min-h-dvh">
       <SignalBootstrap />
       <Rail />
       <TabBar />

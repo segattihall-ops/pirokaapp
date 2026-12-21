@@ -79,13 +79,13 @@ export function OriginSelector({ initialOrigin, onUpdate }: OriginSelectorProps)
         <button
           onClick={() => setOpen(!open)}
           disabled={loading}
-          className="w-full rounded-lg border border-line-2 bg-white/5 px-3 py-2 text-left text-[13px] text-fg hover:border-line-1 disabled:opacity-50"
+          className="input h-11 w-full px-3 py-2 text-left text-[13px] text-fg disabled:opacity-50"
         >
           {selectedCountry ? `${selectedCountry.flag} ${selectedCountry.name}` : t('originSelect')}
         </button>
 
         {open && (
-          <div className="absolute top-full left-0 z-50 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border border-line-2 bg-ink-900 shadow-lg">
+          <div className="glass-solid absolute left-0 top-full z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-[14px] shadow-float">
             {COUNTRIES.map((country) => (
               <button
                 key={country.code}
