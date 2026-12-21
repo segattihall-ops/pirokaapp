@@ -107,7 +107,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
                   type="button"
                   onClick={() => unrsvp.mutate()}
                   disabled={busy}
-                  className="tap h-10 flex-1 rounded-btn border border-line-3 text-[13px] font-medium text-fg disabled:opacity-40"
+                  className="btn-secondary tap h-10 flex-1 text-[13px] font-medium disabled:opacity-40"
                 >
                   {t('notGoing')}
                 </button>
@@ -129,7 +129,7 @@ export default function EventCard({ event, onRsvp }: EventCardProps) {
                   type="button"
                   onClick={() => rsvp.mutate('interested')}
                   disabled={busy}
-                  className="tap h-10 flex-1 rounded-btn border border-line-3 text-[13px] font-medium text-fg disabled:opacity-40"
+                  className="btn-secondary tap h-10 flex-1 text-[13px] font-medium disabled:opacity-40"
                 >
                   {t('interested')}
                 </button>

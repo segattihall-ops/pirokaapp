@@ -108,7 +108,7 @@ export default async function MePage() {
             {(session.ageVerified || isPaid(plan)) && (
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {session.ageVerified && (
-                  <span className="inline-flex items-center gap-1 rounded-chip border border-sel-border bg-green/15 px-2 py-0.5 text-[11px] font-semibold text-green">
+                  <span className="pill-glass font-semibold text-green">
                     <ShieldCheckIcon size={12} />
                     {t('verified')}
                   </span>

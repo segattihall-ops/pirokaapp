@@ -33,7 +33,7 @@ export function AppealForm() {
   };
 
   const field =
-    'rounded-btn border border-line-2 bg-ink-850 px-3.5 text-[14px] text-fg outline-none placeholder:text-fg-4 focus:border-sel-border';
+    'input rounded-btn px-3.5 text-[14px]';
 
   return (
     <>

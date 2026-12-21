@@ -64,7 +64,7 @@ export function StatusSheet({
             type="button"
             onClick={() => setIntent(i.value)}
             className={`flex min-h-[56px] items-center gap-3 rounded-card border px-3.5 text-left transition-colors ${
-              intent === i.value ? 'border-sel-border bg-sel-fill' : 'border-line-2 bg-ink-850'
+              intent === i.value ? 'border-sel-border bg-sel-fill' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
             }`}
           >
             <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: i.color }} />

@@ -49,7 +49,7 @@ export default async function PlusPage() {
           {PLAN_PERIODS.map((period) => (
             <li
               key={period.key}
-              className="flex flex-col gap-1 rounded-input border border-line-1 px-4 py-3.5"
+              className="flex flex-col gap-1 rounded-input border border-[rgba(255,255,255,0.12)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_24px_rgba(0,0,0,0.35)] backdrop-blur-md"
             >
               <span className="text-[13px] font-medium text-fg-2">{period.label}</span>
               <span className="text-[20px] font-bold">

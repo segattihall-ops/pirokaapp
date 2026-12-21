@@ -124,7 +124,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
           <Wordmark />
         </Link>
 
-        <section className="relative flex flex-col gap-3.5 overflow-hidden rounded-hero border border-line-2 bg-ink-850 bg-glass px-[22px] py-[26px] shadow-float">
+        <section className="glass relative flex flex-col gap-3.5 overflow-hidden rounded-hero px-[22px] py-[26px] shadow-float">
           <div className="flex items-center gap-3">
             <span className="flex w-16 shrink-0 flex-col items-center gap-0.5 rounded-btn border border-sel-border bg-sel-fill py-2">
               <span className="text-[10px] font-bold tracking-[0.1em] text-green">{ev.day}</span>
@@ -140,12 +140,12 @@ export default async function EventPage({ params }: { params: { id: string } }) 
           {ev.about && <p className="text-[15px] leading-[1.55] text-fg-2 [text-wrap:pretty]">{ev.about}</p>}
 
           <div className="grid grid-cols-2 gap-2">
-            <div className="flex flex-col gap-[3px] rounded-btn bg-ink-800 px-3.5 py-3">
+            <div className="flex flex-col gap-[3px] rounded-btn border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.04)] px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
               <span className="text-[11px] text-fg-3">Where</span>
               <span className="text-[14px] font-semibold">{ev.venue}</span>
               {ev.area && <span className="text-[12px] text-fg-3">{ev.area}</span>}
             </div>
-            <div className="flex flex-col gap-[3px] rounded-btn bg-ink-800 px-3.5 py-3">
+            <div className="flex flex-col gap-[3px] rounded-btn border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.04)] px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
               <span className="text-[11px] text-fg-3">Going</span>
               <span className="text-[22px] font-semibold text-green">{ev.going}</span>
               <span className="text-[12px] text-fg-3">Names stay private</span>

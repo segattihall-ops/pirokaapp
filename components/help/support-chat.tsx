@@ -169,7 +169,7 @@ export function SupportChat() {
             onKeyDown={(e) => e.key === 'Enter' && say(draft)}
             placeholder={t('placeholder')}
             aria-label={t('placeholder')}
-            className="h-[46px] min-w-0 flex-1 rounded-btn border border-line-2 bg-ink-800 px-3.5 text-[14px] text-fg outline-none placeholder:text-fg-4 focus:border-sel-border"
+            className="input h-[46px] min-w-0 flex-1 rounded-btn px-3.5 text-[14px]"
           />
           <button
             type="button"

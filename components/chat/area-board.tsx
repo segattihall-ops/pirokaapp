@@ -235,7 +235,7 @@ export function AreaBoard({ userId: _userId }: { userId: string }) {
             const open = openThread === msg.id;
             const thread = replies[msg.id];
             return (
-              <li key={msg.id} className="glass rounded-card border border-line-2 px-4 py-3">
+              <li key={msg.id} className="glass rounded-card px-4 py-3">
                 <p className="text-[13px] leading-relaxed text-fg">{msg.content}</p>
                 <div className="mt-2 flex items-center gap-3">
                   <p className="text-[11px] text-fg-4">

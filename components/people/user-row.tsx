@@ -72,7 +72,7 @@ export function UserRow({
           {meta ? (
             /* The live intent rides in a small glass pill (reference 05), with its colour
                dot, its label and the time left, instead of loose text under the name. */
-            <span className="inline-flex max-w-full items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850 px-2 py-0.5 align-middle text-[11px] font-medium text-fg-2">
+            <span className="pill-glass align-middle">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: meta.color }} />
               <span className="truncate">
                 {meta.label} · {timeLeft(user.intentEndsAt)}

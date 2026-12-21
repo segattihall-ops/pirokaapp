@@ -89,7 +89,7 @@ function PhotoBubble({
   if (failed) return <p className="text-[13px]">Could not load this photo</p>;
   return (
     <div
-      className={`relative max-w-full overflow-hidden bg-ink-900 ${
+      className={`relative max-w-full overflow-hidden border border-[rgba(255,255,255,0.14)] shadow-[0_10px_24px_rgba(0,0,0,0.45)] bg-ink-900 ${
         size === 'thumb'
           ? 'h-16 w-16 rounded-[10px]'
           : size === 'full'
@@ -540,7 +540,9 @@ export function SignalChat({
           <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
             <div
               className={`max-w-[78%] rounded-card px-3.5 py-2 text-[14px] ${
-                m.mine ? 'bg-green text-ink-950' : 'glass text-fg'
+                m.mine
+                  ? 'bg-[linear-gradient(180deg,#63ffc0,#01fb9d_55%,#00e68e)] font-medium text-ink-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_22px_rgba(0,0,0,0.4),0_0_18px_rgba(1,251,157,0.32)]'
+                  : 'glass text-fg'
               } ${m.failed ? 'opacity-60' : ''}`}
             >
               {m.photo ? (
@@ -569,7 +571,7 @@ export function SignalChat({
       </div>
 
       {peerReady === false && (
-        <p role="status" className="mx-3 mb-1 rounded-[10px] bg-ink-850 px-3 py-2 text-[12px] leading-[1.5] text-fg-2 sm:mx-4">
+        <p role="status" className="glass mx-3 mb-1 rounded-[14px] px-3 py-2 text-[12px] leading-[1.5] text-fg-2 sm:mx-4">
           Secure chat is still setting up. {peerHandle ? `@${peerHandle}` : 'This person'} has not opened
           πroka on a device yet, and their app sets up encryption on its own when they do.
           {queuedText
@@ -650,7 +652,7 @@ export function SignalChat({
             type="button"
             aria-label="Close photo"
             onClick={() => setLightbox(null)}
-            className="tap absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-ink-850 text-fg"
+            className="badge-glass tap absolute right-4 top-4 h-10 w-10"
           >
             ✕
           </button>

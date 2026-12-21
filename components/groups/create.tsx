@@ -66,7 +66,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
           placeholder={t('namePlaceholder')}
           maxLength={100}
           required
-          className="w-full mt-2 p-3 rounded-lg border border-line-2 bg-white/5 text-white text-[14px] placeholder-fg-4 focus:border-green focus:outline-none"
+          className="input mt-2 text-[14px]"
         />
       </div>
 
@@ -77,7 +77,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
           onChange={e => setDescription(e.target.value)}
           placeholder={t('descriptionPlaceholder')}
           maxLength={500}
-          className="w-full mt-2 p-3 rounded-lg border border-line-2 bg-white/5 text-white text-[14px] placeholder-fg-4 focus:border-green focus:outline-none resize-none"
+          className="input mt-2 resize-none text-[14px]"
           rows={2}
         />
         <p className="text-[10px] text-fg-4 mt-1">{description.length}/500</p>
@@ -90,7 +90,7 @@ export function CreateGroupForm({ initialLat, initialLng, initialLocationName, o
           value={photo}
           onChange={e => setPhoto(e.target.value)}
           placeholder="https://example.com/photo.jpg"
-          className="w-full mt-2 p-3 rounded-lg border border-line-2 bg-white/5 text-white text-[14px] placeholder-fg-4 focus:border-green focus:outline-none"
+          className="input mt-2 text-[14px]"
         />
       </div>
 

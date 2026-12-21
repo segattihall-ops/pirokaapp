@@ -90,7 +90,7 @@ export function Admirers() {
     <div className="glass flex flex-col gap-3 rounded-card px-4 py-3">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('admirersHeading')}</p>
-        <div className="flex gap-1 rounded-input bg-ink-800 p-1">
+        <div className="glass flex gap-1 rounded-input p-1">
           {(['likes', 'views'] as const).map((k) => (
             <button
               key={k}

@@ -67,7 +67,7 @@ export function MyCardSheet({
           className={`tap flex h-11 w-full items-center justify-center gap-2 rounded-btn border text-[13px] font-bold ${
             desperate?.active
               ? 'border-danger bg-[rgba(239,68,68,0.16)] text-fg'
-              : 'border-line-2 bg-ink-850 text-fg-2 hover:border-line-3'
+              : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)] text-fg-2'
           }`}
         >
           <span className="text-[#ef4444]">
@@ -97,7 +97,7 @@ export function MyCardSheet({
             {t('myCard.heatActive', { min: heat.leftMin })}
           </button>
         ) : heat.blockedBy ? (
-          <div className="flex h-11 w-full items-center justify-center gap-2 rounded-btn border border-line-2 bg-ink-850 text-[13px] font-semibold text-fg-3">
+          <div className="btn-secondary h-11 w-full text-[13px] font-semibold">
             <span className="text-[#ef4444]">
               <FlameIcon size={16} />
             </span>
@@ -109,7 +109,7 @@ export function MyCardSheet({
           <button
             type="button"
             onClick={onHeat}
-            className="tap flex h-11 w-full items-center justify-center gap-2 rounded-btn border border-line-2 bg-ink-850 text-[13px] font-bold text-fg-2 hover:border-line-3"
+            className="btn-secondary tap h-11 w-full text-[13px] font-bold"
           >
             <span className="text-[#ef4444]">
               <FlameIcon size={16} />

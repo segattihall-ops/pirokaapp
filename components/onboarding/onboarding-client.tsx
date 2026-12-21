@@ -268,7 +268,7 @@ export function OnboardingClient() {
                   className={`relative space-y-1 rounded-[16px] border p-3.5 text-left text-sm transition-all ${
                     mode === opt.k
                       ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent'
-                      : 'hover:border-line border-line-2 bg-transparent'
+                      : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
                   }`}
                 >
                   <div className="font-semibold">{opt.l}</div>
@@ -301,7 +301,7 @@ export function OnboardingClient() {
                     className={`rounded-full border px-3 py-2 text-xs font-medium transition-all ${
                       pronouns.includes(p)
                         ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent'
-                        : 'hover:border-line border-line-2 text-fg'
+                        : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)] text-fg'
                     }`}
                   >
                     {p}
@@ -354,7 +354,7 @@ export function OnboardingClient() {
                     onClick={() => toggleShowMe(l)}
                     aria-pressed={showMe.includes(l)}
                     className={`space-y-1 rounded-[16px] border p-3 text-left text-xs transition-all ${
-                      showMe.includes(l) ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-line-2'
+                      showMe.includes(l) ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
                     }`}
                   >
                     <div className="font-semibold">{l}</div>
@@ -374,7 +374,7 @@ export function OnboardingClient() {
                     onClick={() => setIntent(intent === i.value ? '' : i.value)}
                     aria-pressed={intent === i.value}
                     className={`space-y-1 rounded-[16px] border p-3 text-left text-xs transition-all ${
-                      intent === i.value ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-line-2'
+                      intent === i.value ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
                     }`}
                   >
                     <span className="flex items-center gap-1.5 font-semibold">
@@ -505,7 +505,7 @@ export function OnboardingClient() {
                     key={l}
                     onClick={() => setVisibility(l)}
                     className={`space-y-0.5 rounded-[14px] border p-3 text-left text-xs transition-all ${
-                      visibility === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-line-2'
+                      visibility === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
                     }`}
                   >
                     <div className="font-semibold">{l}</div>
@@ -523,7 +523,7 @@ export function OnboardingClient() {
                     key={l}
                     onClick={() => setIcon(l)}
                     className={`space-y-1.5 rounded-[14px] border p-3 text-center text-xs transition-all ${
-                      icon === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-line-2'
+                      icon === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
                     }`}
                   >
                     <div

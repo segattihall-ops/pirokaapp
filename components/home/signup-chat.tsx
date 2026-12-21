@@ -828,7 +828,7 @@ export function SignupChat({
               </button>
             )}
             {cSent ? (
-              <div className="flex flex-col gap-1 rounded-card border border-line-2 bg-white/[0.04] p-3.5">
+              <div className="glass flex flex-col gap-1 rounded-card p-3.5">
                 <span className="text-[14px] font-semibold">{t('checkInbox')}</span>
                 <span className="text-[12px] text-fg-3">
                   {t.rich('sentLinkTo', {

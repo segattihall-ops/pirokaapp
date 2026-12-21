@@ -1490,7 +1490,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         </div>
 
         {view && (
-          <div className="pointer-events-auto flex items-center justify-between rounded-input border border-sel-border bg-ink-850/90 px-3 py-2 text-[12px] backdrop-blur-md">
+          <div className="glass pointer-events-auto flex items-center justify-between rounded-input px-3 py-2 text-[12px]">
             <span className="truncate">{t('browsing', { label: view.label })}</span>
             <button
               type="button"
@@ -1591,7 +1591,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         )}
 
         {(notice || !configured) && (
-          <p className="pointer-events-auto w-fit max-w-full self-start rounded-chip border border-line-2 bg-ink-850/90 px-3 py-2 text-[12px] text-fg-3 backdrop-blur-md">
+          <p className="glass pointer-events-auto w-fit max-w-full self-start rounded-chip px-3 py-2 text-[12px] text-fg-3">
             {!configured ? t('discoveryNeeds') : notice}
           </p>
         )}
@@ -1783,7 +1783,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             type="button"
             onClick={() => setScrubOpen(true)}
             aria-label={t('readyNowAria')}
-            className="tap pointer-events-auto flex items-center gap-3 rounded-chip border border-[rgba(1,251,157,0.5)] bg-ink-850/90 py-2.5 pl-4 pr-5 shadow-[0_0_28px_rgba(1,251,157,0.28)] backdrop-blur-md"
+            className="glass-liquid tap pointer-events-auto flex items-center gap-3 rounded-chip py-2.5 pl-4 pr-5"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(1,251,157,0.65)]">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="#070707" aria-hidden="true">
@@ -1857,7 +1857,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             <button
               type="button"
               onClick={() => setShowVisitors(true)}
-              className="tap flex shrink-0 items-center gap-1.5 rounded-chip border border-line-2 bg-ink-850/90 px-3 text-[12px] font-medium"
+              className="glass tap flex shrink-0 items-center gap-1.5 rounded-chip px-3 text-[12px] font-medium"
             >
               <PlaneIcon /> {t('visiting')}
             </button>
@@ -2026,7 +2026,7 @@ function HoverPreview({
       data-testid="person-hover-card"
       data-flipped={pos.flipped ? 'true' : 'false'}
       aria-hidden="true"
-      className="piroka-hover-card pointer-events-none absolute z-30 hidden w-[224px] overflow-hidden rounded-card border border-line-3 bg-ink-850 shadow-float motion-reduce:animate-none rail:block"
+      className="glass-solid piroka-hover-card pointer-events-none absolute z-30 hidden w-[224px] overflow-hidden rounded-card shadow-float motion-reduce:animate-none rail:block"
       style={{ left: pos.left, top: pos.top }}
     >
       <div className="relative flex h-[210px] items-center justify-center overflow-hidden bg-ink-800">

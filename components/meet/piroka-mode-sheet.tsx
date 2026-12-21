@@ -84,7 +84,7 @@ export function PirokaModeSheet({ onClose }: { onClose: () => void }) {
                   placeholder={t('travel.destinationPlaceholder')}
                   value={mode.destinationCity}
                   onChange={(e) => setMode({ ...mode, destinationCity: e.target.value })}
-                  className="mt-1.5 w-full rounded-input border border-line-1 bg-ink-850 px-3 py-2 text-[14px]"
+                  className="input mt-1.5 text-[14px]"
                 />
               </div>
 
@@ -106,7 +106,7 @@ export function PirokaModeSheet({ onClose }: { onClose: () => void }) {
                   type="date"
                   value={mode.revealDate || ''}
                   onChange={(e) => setMode({ ...mode, revealDate: e.target.value || null })}
-                  className="mt-1.5 w-full rounded-input border border-line-1 bg-ink-850 px-3 py-2 text-[14px]"
+                  className="input mt-1.5 text-[14px]"
                 />
                 <p className="mt-1 text-[12px] text-fg-3">{t('travel.revealHint')}</p>
               </div>

@@ -129,7 +129,7 @@ export function TravelSheet({
           autoFocus
         />
         {(hits.length > 0 || searching || (q.trim().length >= 2 && !err)) && (
-          <ul className="absolute inset-x-0 top-full z-10 mt-1.5 max-h-[280px] divide-y divide-line-1 overflow-y-auto overflow-x-hidden rounded-input border border-line-2 bg-ink-900 shadow-sheet">
+          <ul className="glass-solid absolute inset-x-0 top-full z-10 mt-1.5 max-h-[280px] divide-y divide-line-1 overflow-y-auto overflow-x-hidden rounded-input shadow-sheet">
             {searching && hits.length === 0 && (
               <li className="flex items-center gap-2 px-3.5 py-3 text-[13px] text-fg-4">
                 <Spinner />
@@ -182,7 +182,7 @@ export function TravelSheet({
             </button>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-card border border-line-1 p-3.5">
+          <div className="glass flex flex-col gap-2 rounded-card p-3.5">
             <p className="text-[13px] font-semibold">{t('announceTitle')}</p>
             <p className="text-[12px] text-fg-3">{t('announceBody')}</p>
             <div className="flex gap-2">

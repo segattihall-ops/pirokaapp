@@ -137,7 +137,7 @@ export function FilterSheet({
           rows={3}
           placeholder={t('placeholder')}
           aria-label={t('describe')}
-          className="min-h-[84px] w-full resize-y rounded-input border border-line-2 bg-black/40 px-3.5 py-3 text-[15px] text-fg outline-none placeholder:text-fg-4"
+          className="input min-h-[84px] resize-y px-3.5 py-3 text-[15px]"
         />
         <div className="flex items-center justify-between gap-3">
           <span className="text-[12px] text-fg-3">{t('setsFilters')}</span>

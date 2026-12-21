@@ -52,7 +52,7 @@ export function ThreadSheet({
         ) : (
           <ul className="flex flex-col gap-2 p-4">
             {replies.map((r) => (
-              <li key={r.id} className="rounded-card bg-ink-850 px-3 py-2">
+              <li key={r.id} className="glass rounded-card px-3 py-2">
                 <p className="text-[12px] text-fg-3">
                   {new Date(r.created_at).toLocaleTimeString()}
                 </p>

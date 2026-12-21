@@ -59,7 +59,7 @@ export function DemoProfileSheet({ person, onClose }: { person: NearbyPerson; on
           ))}
         </div>
       )}
-      <p className="rounded-input border border-line-2 bg-white/[0.03] px-3 py-2.5 text-[12px] leading-relaxed text-fg-3">
+      <p className="rounded-input border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.04)] px-3 py-2.5 text-[12px] leading-relaxed text-fg-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
         {t('demo.note')}
       </p>
       <p className="text-center text-[11px] text-fg-4">{t('profile.encryptedNote')}</p>

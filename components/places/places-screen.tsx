@@ -286,7 +286,7 @@ export function PlacesScreen() {
                   <p className="text-[12px] text-fg-3">{t('poppingVotes', { heat: heatLabel(heatOf({ here: p.here, arriving: p.going })), votes: p.popVotes })}</p>
                   {mine === 'here' && (
                     <button type="button" disabled={busy === p.id} onClick={() => votePopping(p)}
-                      className="tap flex min-h-11 items-center justify-center gap-2 rounded-btn border border-line-2 text-[12px] font-semibold text-fg-2 hover:text-fg">
+                      className="btn-secondary tap min-h-11 text-[12px] font-semibold">
                       <FlameIcon size={16} />
                       {t('itsPoppingButton', { votes: p.popVotes })}
                     </button>

@@ -59,7 +59,7 @@ export function PushToggle() {
         disabled={!supported || denied || busy}
         onClick={toggle}
         className={`tap-hit h-7 w-12 shrink-0 rounded-chip border transition-colors disabled:opacity-40 ${
-          enabled ? 'border-sel-border bg-green' : 'border-line-3 bg-ink-800'
+          enabled ? 'border-sel-border bg-green shadow-[0_0_16px_rgba(1,251,157,0.45)]' : 'border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.08)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
         }`}
       >
         <span

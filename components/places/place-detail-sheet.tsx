@@ -297,7 +297,7 @@ export function PlaceDetailSheet({
                   <div key={m.id} className={`flex flex-col ${m.mine ? 'items-end' : 'items-start'}`}>
                     <span
                       className={`max-w-[85%] rounded-[14px] px-3 py-1.5 text-[13px] leading-snug ${
-                        m.mine ? 'bg-green text-ink-950' : 'bg-ink-800 text-fg'
+                        m.mine ? 'bg-[linear-gradient(180deg,#63ffc0,#01fb9d_55%,#00e68e)] font-medium text-ink-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_22px_rgba(0,0,0,0.4),0_0_18px_rgba(1,251,157,0.32)]' : 'glass text-fg'
                       }`}
                     >
                       {m.body}

@@ -108,7 +108,7 @@ export function AccountStanding() {
       {state === 'loading' && <p className="text-[14px] text-fg-3">{t('standing.loading')}</p>}
 
       {state === 'signed-out' && (
-        <div className="flex flex-col gap-1.5 rounded-card border border-line-1 bg-ink-850 p-5">
+        <div className="glass flex flex-col gap-1.5 rounded-card p-5">
           <span className="text-[14px] leading-[1.5] text-fg-2">{t('standing.signInPrompt')}</span>
           <Link href="/help/appeal" className="text-[14px] font-medium text-green">
             {t('standing.noSignInAppeal')}
@@ -127,7 +127,7 @@ export function AccountStanding() {
       )}
 
       {state === 'ready' && data && restricted && (
-        <div className="flex flex-col gap-3 rounded-card border border-line-2 bg-ink-850 p-5">
+        <div className="glass flex flex-col gap-3 rounded-card p-5">
           <span className="text-[13px] font-semibold text-fg-3">{t('standing.yourStanding')}</span>
           {stateText && <span className="text-[15px] font-semibold leading-[1.45]">{stateText}</span>}
           {data.holdActive && (
@@ -167,7 +167,7 @@ export function AccountStanding() {
                 rows={4}
                 placeholder={t('standing.appealBodyPlaceholder')}
                 aria-label={t('standing.appealBodyPlaceholder')}
-                className="resize-y rounded-btn border border-line-2 bg-ink-850 px-3.5 py-3 text-[14px] leading-[1.5] text-fg outline-none placeholder:text-fg-4 focus:border-sel-border"
+                className="input resize-y rounded-btn px-3.5 py-3 text-[14px] leading-[1.5]"
               />
               <button
                 type="button"
@@ -196,7 +196,7 @@ export function AccountStanding() {
           {data.appeals.map((a) => (
             <div
               key={a.actionId}
-              className="flex items-center justify-between gap-3 rounded-btn border border-line-1 bg-ink-850 px-3.5 py-2.5 text-[13px]"
+              className="glass flex items-center justify-between gap-3 rounded-btn px-3.5 py-2.5 text-[13px]"
             >
               <span className="text-fg-3">{fmtDate(a.createdAt)}</span>
               <span className="font-medium text-fg-2">
@@ -213,7 +213,7 @@ export function AccountStanding() {
         <span className="text-[13px] font-semibold text-fg-3">{t('standing.howModeration')}</span>
         <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
           {LADDER.map((l) => (
-            <div key={l.n} className="flex flex-col gap-1 rounded-btn border border-line-1 bg-ink-850 p-3.5">
+            <div key={l.n} className="glass flex flex-col gap-1 rounded-btn p-3.5">
               <span className="text-[11px] font-bold text-green">{l.n}</span>
               <span className="text-[14px] font-semibold">{l.t}</span>
               <span className="text-[12px] leading-[1.45] text-fg-3">{l.d}</span>

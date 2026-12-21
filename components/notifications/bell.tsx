@@ -139,7 +139,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
                     {n.user ? (
                       <Avatar user={n.user} size={40} />
                     ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[rgba(1,251,157,0.3)] bg-ink-800 text-[18px]"><NoticeGlyph kind={n.kind} /></span>
+                      <span className="badge-glass h-10 w-10 shrink-0 border-[rgba(1,251,157,0.3)] text-[18px]"><NoticeGlyph kind={n.kind} /></span>
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium">

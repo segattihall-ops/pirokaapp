@@ -21,7 +21,7 @@ export function ShareButton({ title }: { title: string }) {
     <button
       type="button"
       onClick={share}
-      className="tap h-11 flex-1 rounded-btn border border-line-3 bg-transparent text-[13px] font-semibold text-fg"
+      className="btn-secondary tap h-11 flex-1 text-[13px] font-semibold"
     >
       {copied ? t('linkCopied') : t('share')}
     </button>

@@ -232,8 +232,8 @@ export function GroupDetail({ groupId, meId }: { groupId: string; meId: string }
                     <span
                       className={`rounded-card px-3.5 py-2.5 text-[14px] leading-[1.5] ${
                         mine
-                          ? 'rounded-br-input bg-green font-medium text-ink-950'
-                          : 'rounded-bl-input bg-ink-800 text-fg'
+                          ? 'rounded-br-input bg-[linear-gradient(180deg,#63ffc0,#01fb9d_55%,#00e68e)] font-medium text-ink-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_22px_rgba(0,0,0,0.4),0_0_18px_rgba(1,251,157,0.32)]'
+                          : 'glass rounded-bl-input text-fg'
                       }`}
                     >
                       {m.body}

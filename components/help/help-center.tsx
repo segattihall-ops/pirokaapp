@@ -23,7 +23,7 @@ export function HelpCenter() {
         onChange={(e) => setQ(e.target.value)}
         placeholder={t('center.searchPlaceholder')}
         aria-label={t('center.searchLabel')}
-        className="h-[50px] rounded-btn border border-line-2 bg-ink-850 px-4 text-[15px] text-fg outline-none placeholder:text-fg-4 focus:border-sel-border"
+        className="input h-[50px] rounded-btn px-4"
       />
       <div className="flex flex-col gap-2">
         {faqs.map((f) => {
@@ -34,7 +34,7 @@ export function HelpCenter() {
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpen(open === f.i ? -1 : f.i)}
-              className="flex flex-col gap-2 rounded-btn border border-line-1 bg-ink-850 px-[18px] py-4 text-left"
+              className="glass flex flex-col gap-2 rounded-btn px-[18px] py-4 text-left transition-all duration-200 hover:shadow-glow"
             >
               <span className="flex justify-between gap-3 text-[15px] font-semibold">
                 {f.q}
@@ -58,7 +58,7 @@ export function HelpCenter() {
       </div>
       <Link
         href="/help/support"
-        className="tap flex h-[46px] items-center self-start rounded-btn bg-green px-[18px] text-[14px] font-semibold text-ink-950"
+        className="btn-primary-glow tap flex h-[46px] items-center self-start rounded-btn px-[18px] text-[14px] font-semibold text-ink-950"
       >
         {t('center.talkToPerson')}
       </Link>

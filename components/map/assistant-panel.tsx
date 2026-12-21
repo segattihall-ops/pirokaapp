@@ -135,7 +135,7 @@ export function AssistantPanel({
                   key={c.id}
                   type="button"
                   onClick={() => onOpenPerson(c.id)}
-                  className="tap flex w-full items-center justify-between gap-2.5 rounded-input border border-line-1 bg-black/30 px-3 py-2 text-left text-[13px] hover:border-sel-border"
+                  className="tap flex w-full items-center justify-between gap-2.5 rounded-input border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.04)] px-3 py-2 text-left text-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md transition-colors hover:border-sel-border"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <span

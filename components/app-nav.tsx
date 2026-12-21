@@ -106,7 +106,7 @@ export function Rail({ unread = 0 }: { unread?: number }) {
           type="button"
           aria-label="Quick exit"
           onClick={quickExit}
-          className="tap flex h-11 w-11 items-center justify-center rounded-btn border border-line-2 bg-ink-850 text-fg-3 transition-colors hover:text-fg"
+          className="glass tap flex h-11 w-11 items-center justify-center rounded-btn text-fg-3 transition-colors hover:text-fg"
         >
           <ShieldIcon size={20} />
         </button>

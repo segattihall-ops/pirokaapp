@@ -269,7 +269,7 @@ export function ProfileSheet({
           </div>
 
           {match && !match.locked && match.score != null && (
-            <div className="flex items-center gap-3 rounded-card border border-line-2 px-3.5 py-3">
+            <div className="glass flex items-center gap-3 rounded-card px-3.5 py-3">
               <span
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink-900 text-[13px] font-bold text-green"
                 style={{
@@ -296,7 +296,7 @@ export function ProfileSheet({
           {p.bio && <p className="text-[14px] leading-relaxed text-fg-2">{p.bio}</p>}
 
           {p.trips.length > 0 && (
-            <p className="rounded-input border border-line-2 px-3 py-2 text-[12px] text-fg-2">
+            <p className="glass rounded-input px-3 py-2 text-[12px] text-fg-2">
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline-block align-[-3px]"><path d={MAP_ICON_PATHS.plane} /></svg>{' '}
               {p.trips
                 .map(

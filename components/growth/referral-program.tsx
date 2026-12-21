@@ -53,7 +53,7 @@ export function ReferralProgram() {
         {t('referralBody')}
       </p>
 
-      <div className="flex items-center gap-2 rounded-input border border-line-2 bg-ink-900 px-3 py-2">
+      <div className="glass flex items-center gap-2 rounded-input px-3 py-2">
         <span className="min-w-0 flex-1 truncate text-[13px] text-fg-2">{shown}</span>
         <button type="button" onClick={copy} className="shrink-0 text-[12px] font-semibold text-green">
           {copied ? t('referralCopied') : t('referralCopy')}
