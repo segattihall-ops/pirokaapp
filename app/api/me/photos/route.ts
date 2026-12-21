@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/db/client';
 import { requireUser } from '@/lib/api/guard';
 import { generateStorageKey } from '@/lib/upload/storage';
 import { isPhotoRemoved } from '@/lib/photos/moderation';
+import { planReorder } from '@/lib/photos/reorder';
 
 export const dynamic = 'force-dynamic';
 
@@ -105,4 +106,87 @@ export async function DELETE(request: Request) {
     await db.from('photos').update({ slot: to, storage_key: newKey, blur_key: newBlur }).eq('user_id', me).eq('slot', p.slot);
   }
   return NextResponse.json({ ok: true });
+}
+
+/**
+ * Reorder my photos (Edit Profile parity pass, Dec 21, 2026): the editor sends the
+ * full new order (order[i] is the current slot that belongs at position i) after a
+ * tap-and-hold rearrange or a main/profile swap. Slots carry a unique (user, slot)
+ * constraint and a 0-5 check, so there is no spare slot to park in: every moved row
+ * is first parked on temporary storage keys and deleted, then reinserted at its new
+ * slot with its flags, certification and moderation state intact, following the
+ * same storage move pattern DELETE uses. A moderation removed photo has no file;
+ * its row still moves, only the storage moves are skipped.
+ */
+export async function POST(request: Request) {
+  const g = await requireUser();
+  if (g.error) return g.error;
+  const me = g.session.userId;
+  const db = supabaseAdmin!;
+
+  const { order } = (await request.json().catch(() => ({}))) as { order?: unknown };
+  const { data: rows } = await db
+    .from('photos')
+    .select(
+      'id, slot, storage_key, blur_key, is_explicit, is_public, certified_at, certification_version, mod_status, mod_removed_at, mod_removed_by, mod_reason, created_at',
+    )
+    .eq('user_id', me)
+    .order('slot');
+  const current = (rows ?? []).map((r) => r.slot as number);
+  const plan = planReorder(current, order);
+  if (!plan.ok) return NextResponse.json({ error: plan.error }, { status: 400 });
+  if (plan.moved.length === 0) return NextResponse.json({ ok: true, moved: 0 });
+
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const tempKey = (id: string, variant: 'original' | 'blur') =>
+    `users/${me}/photos/reorder-${stamp}-${id}.${variant}.jpg`;
+
+  const movedRows = (rows ?? []).filter((r) => plan.moved.includes(r.slot as number));
+  // Park: files to temp keys (live photos only), then delete the rows so every
+  // target slot is free before anything is reinserted.
+  for (const r of movedRows) {
+    if (!isPhotoRemoved(r)) {
+      await Promise.all([
+        db.storage.from('photos').move(r.storage_key, tempKey(r.id, 'original')),
+        db.storage.from('photos').move(r.blur_key, tempKey(r.id, 'blur')),
+      ]).catch(() => {});
+    }
+  }
+  const { error: delErr } = await db
+    .from('photos')
+    .delete()
+    .eq('user_id', me)
+    .in('slot', plan.moved);
+  if (delErr) return NextResponse.json({ error: delErr.message }, { status: 500 });
+
+  // Reinsert at the new slots, files landing on the slot based keys again.
+  for (const r of movedRows) {
+    const to = plan.targets.get(r.slot as number)!;
+    const newKey = generateStorageKey({ userId: me, slot: to, variant: 'original' });
+    const newBlur = generateStorageKey({ userId: me, slot: to, variant: 'blur' });
+    if (!isPhotoRemoved(r)) {
+      await Promise.all([
+        db.storage.from('photos').move(tempKey(r.id, 'original'), newKey),
+        db.storage.from('photos').move(tempKey(r.id, 'blur'), newBlur),
+      ]).catch(() => {});
+    }
+    const { error } = await db.from('photos').insert({
+      id: r.id,
+      user_id: me,
+      slot: to,
+      storage_key: newKey,
+      blur_key: newBlur,
+      is_explicit: r.is_explicit,
+      is_public: r.is_public,
+      certified_at: r.certified_at,
+      certification_version: r.certification_version,
+      mod_status: r.mod_status,
+      mod_removed_at: r.mod_removed_at,
+      mod_removed_by: r.mod_removed_by,
+      mod_reason: r.mod_reason,
+      created_at: r.created_at,
+    });
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true, moved: plan.moved.length });
 }

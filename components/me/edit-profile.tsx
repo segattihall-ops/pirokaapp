@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PhotoUploadFlow } from '@/components/me/photo-upload-flow';
 import {
   COMM,
@@ -24,6 +24,8 @@ import {
   ENDOWMENT_IN_MIN,
   WEIGHT_LB_MAX,
   WEIGHT_LB_MIN,
+  formatEndowmentIn,
+  formatHeightIn,
   joinHeight,
   splitHeight,
 } from '@/lib/profile/units';
@@ -32,7 +34,8 @@ import { EthnicityFilter } from '@/components/profile/ethnicity-filter';
 import { OriginSelector } from '@/components/profile/origin-selector';
 import { isPaid, planLabel } from '@/lib/billing/plans';
 import { INTENTS, timeLeft } from '@/lib/geo/client';
-import { CloseIcon, LockIcon, PlusIcon, ShieldCheckIcon } from '@/components/map/icons';
+import { ChevronDownIcon, GlobeIcon, ImageIcon, LockIcon, PersonIcon, PlusIcon, ShieldCheckIcon, SwapIcon, TrashIcon } from '@/components/map/icons';
+import { POSITION_MARKS, canonicalPositionMark } from '@/lib/design/icon-paths';
 import { useTranslations } from 'next-intl';
 
 type MyStatus = { intent: string; starts_at: string; ends_at: string; travel_mi: number | null } | null;
@@ -114,6 +117,15 @@ export function EditProfile({
   const [locBusy, setLocBusy] = useState(false);
   const [placeErr, setPlaceErr] = useState('');
   const [customPronoun, setCustomPronoun] = useState('');
+  // Parity pass (Dec 21, 2026): tap-and-hold rearrange state, inline bio editing
+  // and the home location row expansion on the info card.
+  const [reorderMode, setReorderMode] = useState(false);
+  const [reorderPick, setReorderPick] = useState<number | null>(null);
+  const [reorderBusy, setReorderBusy] = useState(false);
+  const [bioEditing, setBioEditing] = useState(false);
+  const [locOpen, setLocOpen] = useState(false);
+  const holdTimer = useRef<number | null>(null);
+  const dragSlot = useRef<number | null>(null);
 
   const load = useCallback(async () => {
     const r = await fetch('/api/me/profile', { cache: 'no-store' }).catch(() => null);
@@ -314,6 +326,55 @@ export function EditProfile({
     load();
   };
 
+  // Rearrange (parity pass): POST /api/me/photos applies the full new order; a
+  // swap is the two slot case of the same call. Tap and hold enters reorder mode;
+  // in it, tapping two photos swaps them, and desktop drag does the same.
+  const applyOrder = async (order: number[]) => {
+    setReorderBusy(true);
+    setPhotoErr('');
+    const r = await fetch('/api/me/photos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order }),
+    }).catch(() => null);
+    setReorderBusy(false);
+    if (!r?.ok) {
+      const j = (await r?.json().catch(() => ({}))) as { error?: string };
+      return setPhotoErr(j.error ?? t('photoUpdateFail'));
+    }
+    setReorderPick(null);
+    load();
+  };
+
+  const swapSlots = (a: number, b: number) => {
+    if (a === b || reorderBusy) return;
+    const order = photos.map((x) => x.slot).sort((x, y) => x - y);
+    const ia = order.indexOf(a);
+    const ib = order.indexOf(b);
+    if (ia < 0 || ib < 0) return;
+    [order[ia], order[ib]] = [order[ib], order[ia]];
+    void applyOrder(order);
+  };
+
+  const startHold = (slot: number) => {
+    if (accountAnonymous || reorderMode) return;
+    cancelHold();
+    holdTimer.current = window.setTimeout(() => {
+      setReorderMode(true);
+      setReorderPick(slot);
+    }, 500);
+  };
+  const cancelHold = () => {
+    if (holdTimer.current) window.clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+  };
+
+  const photoTap = (slot: number) => {
+    if (reorderPick === null) setReorderPick(slot);
+    else if (reorderPick === slot) setReorderPick(null);
+    else swapSlots(reorderPick, slot);
+  };
+
   const makePublic = (slot: number) => patchPhoto(slot, { isPublic: true });
 
   const toggleExplicit = (ph: Photo) =>
@@ -410,6 +471,93 @@ export function EditProfile({
 
   const slots = Array.from({ length: limit }, (_, i) => i);
 
+  // Parity pass: the profile photo is the designated public photo (what the map
+  // and the lists show), falling back to the main photo. Round add slots target
+  // the next empty album slots.
+  const publicPhoto = photos.find((x) => x.isPublic) ?? photos.find((x) => x.slot === 0);
+  const emptyAlbumSlots = slots.filter((sl) => sl > 0 && !photos.some((x) => x.slot === sl));
+
+  const profileCircle =
+    publicPhoto && !publicPhoto.moderationRemoved ? (
+      <div className="relative h-[92px] w-[92px] shrink-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          draggable={false}
+          src={publicPhoto.url ?? ''}
+          alt={t('profilePhoto')}
+          onPointerDown={() => startHold(publicPhoto.slot)}
+          onPointerUp={cancelHold}
+          onPointerLeave={cancelHold}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={() => {
+            if (reorderMode) photoTap(publicPhoto.slot);
+          }}
+          className={`h-full w-full select-none rounded-full border-2 object-cover ${reorderMode && reorderPick === publicPhoto.slot ? 'border-green ring-2 ring-green' : 'border-line-2'}`}
+        />
+        {!reorderMode && publicPhoto.slot !== 0 && (
+          <button
+            type="button"
+            onClick={() => swapSlots(publicPhoto.slot, 0)}
+            disabled={reorderBusy}
+            aria-label={t('swapMainProfile')}
+            title={t('swapMainProfile')}
+            className="tap absolute -left-1.5 top-0 flex h-7 w-7 items-center justify-center rounded-full border border-line-2 bg-ink-800 text-fg transition-colors hover:text-green disabled:opacity-50"
+          >
+            <SwapIcon size={14} />
+          </button>
+        )}
+        {!reorderMode && (
+          <button
+            type="button"
+            onClick={() => remove(publicPhoto.slot)}
+            disabled={uploading === publicPhoto.slot}
+            aria-label={t('photoRemove', { slot: publicPhoto.slot })}
+            className="tap absolute -right-1.5 bottom-0 flex h-7 w-7 items-center justify-center rounded-full border border-line-2 bg-ink-800 text-fg transition-colors hover:text-green disabled:opacity-50"
+          >
+            <TrashIcon size={14} />
+          </button>
+        )}
+      </div>
+    ) : (
+      <div className="flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-full border border-dashed border-line-3 text-fg-4">
+        <PersonIcon size={30} />
+      </div>
+    );
+
+  const roundAdd = (i: number) => {
+    const slot = emptyAlbumSlots[i];
+    if (slot === undefined) return null;
+    return (
+      <button
+        key={slot}
+        type="button"
+        onClick={() => pick(slot)}
+        aria-label={t('addPhoto')}
+        className="tap relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink-800 text-fg-3 transition-colors hover:text-fg"
+      >
+        <ImageIcon size={24} />
+        <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_12px_rgba(1,251,157,0.45)]">
+          <PlusIcon size={13} />
+        </span>
+      </button>
+    );
+  };
+
+  // The one line summary on the info card: age, height, weight, endowment with
+  // cut status, first orientation, position. Piroka has no body type field, so
+  // the line carries only fields that exist (parity pass audit).
+  const posCanonical = positionMark ? canonicalPositionMark(positionMark) : null;
+  const posLabel = posCanonical ? (POSITION_MARKS.find((m) => m.id === posCanonical)?.label ?? null) : null;
+  const statsParts: string[] = [];
+  if (p.stats.age !== null) statsParts.push(String(p.stats.age));
+  if (p.stats.heightIn !== null) statsParts.push(formatHeightIn(p.stats.heightIn));
+  if (p.stats.weightLb !== null) statsParts.push(`${p.stats.weightLb}lb`);
+  if (p.stats.endowmentIn !== null)
+    statsParts.push(`${formatEndowmentIn(p.stats.endowmentIn)}${p.stats.cutStatus ? ` ${p.stats.cutStatus.toLowerCase()}` : ''}`);
+  if (p.orientation[0]) statsParts.push(p.orientation[0].toLowerCase());
+  if (posLabel) statsParts.push(posLabel.toLowerCase());
+  const statsSummary = statsParts.join(', ');
+
   const slotCard = (slot: number, hero = false) => {
     const ph = photos.find((x) => x.slot === slot);
     const busy = uploading === slot;
@@ -418,9 +566,28 @@ export function EditProfile({
       <div
         className={
           hero
-            ? 'relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border-2 border-green bg-ink-850 shadow-[0_0_22px_rgba(1,251,157,0.35)]'
-            : `relative aspect-[3/4] overflow-hidden rounded-[14px] border bg-ink-850 ${slot === 0 ? 'border-sel-border' : 'border-line-2'}`
+            ? 'relative aspect-[4/5] w-full select-none overflow-hidden rounded-[14px] border-2 border-green bg-ink-850 shadow-[0_0_22px_rgba(1,251,157,0.35)]'
+            : `relative aspect-[3/4] select-none overflow-hidden rounded-[14px] border bg-ink-850 ${slot === 0 ? 'border-sel-border' : 'border-line-2'} ${reorderMode && ph ? (reorderPick === slot ? 'ring-2 ring-green' : 'ring-1 ring-line-3') : ''}`
         }
+        onPointerDown={() => ph && startHold(slot)}
+        onPointerUp={cancelHold}
+        onPointerLeave={cancelHold}
+        onContextMenu={(e) => e.preventDefault()}
+        draggable={reorderMode && !!ph}
+        onDragStart={() => {
+          dragSlot.current = slot;
+        }}
+        onDragOver={(e) => {
+          if (reorderMode) e.preventDefault();
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          if (dragSlot.current !== null) swapSlots(dragSlot.current, slot);
+          dragSlot.current = null;
+        }}
+        onClick={() => {
+          if (reorderMode && ph) photoTap(slot);
+        }}
       >
         {ph ? (
           <>
@@ -439,6 +606,7 @@ export function EditProfile({
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                  draggable={false}
                   src={ph.url ?? ''}
                   alt={slot === 0 ? t('photoMainAlt') : t('photoAlbumAlt', { slot })}
                   className="h-full w-full object-cover"
@@ -450,23 +618,27 @@ export function EditProfile({
                 )}
               </>
             )}
-            <button
-              type="button"
-              onClick={() => pick(slot)}
-              disabled={busy}
-              className="tap absolute bottom-1.5 left-1.5 rounded-chip bg-black/70 px-2.5 text-[11px] font-semibold text-fg"
-            >
-              {t('photoReplace')}
-            </button>
-            <button
-              type="button"
-              onClick={() => remove(slot)}
-              disabled={busy}
-              aria-label={t('photoRemove', { slot })}
-              className="tap absolute right-1 top-1 flex items-center justify-center rounded-full bg-black/70 text-fg transition-colors hover:text-green"
-            >
-              <CloseIcon size={15} />
-            </button>
+            {!reorderMode && (
+              <button
+                type="button"
+                onClick={() => pick(slot)}
+                disabled={busy}
+                className="tap absolute bottom-1.5 left-1.5 rounded-chip bg-black/70 px-2.5 text-[11px] font-semibold text-fg"
+              >
+                {t('photoReplace')}
+              </button>
+            )}
+            {!reorderMode && (
+              <button
+                type="button"
+                onClick={() => remove(slot)}
+                disabled={busy}
+                aria-label={t('photoRemove', { slot })}
+                className="tap absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-fg transition-colors hover:text-green"
+              >
+                <TrashIcon size={15} />
+              </button>
+            )}
           </>
         ) : (
           <button
@@ -549,7 +721,8 @@ export function EditProfile({
         </div>
       )}
 
-      {/* Photos */}
+      {/* Photos: main photo left; profile (public) photo circle with swap and
+          trash badges and round add slots right; tap and hold to rearrange. */}
       <section className="glass flex flex-col gap-2 rounded-card px-4 py-3.5">
         <p className={HEADING}>
           {t('photosHeading')}{' '}
@@ -585,16 +758,43 @@ export function EditProfile({
             </div>
           </div>
         )}
-        {slotCard(0, true)}
-        <div className="grid grid-cols-3 gap-2">{slots.slice(1).map((slot) => slotCard(slot))}</div>
-        <p className="text-[12px] text-fg-4">
-          {t('photosNote')}
-        </p>
-        {accountAnonymous && (
+        {accountAnonymous ? (
           <p className="text-[12px] text-fg-4">
             {t('photosLocked')}
           </p>
+        ) : (
+          <>
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">{slotCard(0, true)}</div>
+              <div className="flex w-[92px] shrink-0 flex-col items-center gap-3">
+                {profileCircle}
+                {roundAdd(0)}
+                {roundAdd(1)}
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12px] italic text-fg-3">
+                {reorderMode ? t('reorderHint') : t('rearrangeCaption')}
+              </p>
+              {reorderMode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReorderMode(false);
+                    setReorderPick(null);
+                  }}
+                  className="chip chip-selected shrink-0"
+                >
+                  {t('reorderDone')}
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-2">{slots.slice(1).map((slot) => slotCard(slot))}</div>
+          </>
         )}
+        <p className="text-[12px] text-fg-4">
+          {t('photosNote')}
+        </p>
         {flowSlot !== null && (
           <PhotoUploadFlow
             slot={flowSlot}
@@ -610,6 +810,134 @@ export function EditProfile({
             {photoErr}
           </p>
         )}
+      </section>
+
+      {/* Info card (parity pass): home location row, the stats summary line with
+          its Edit link, and the bio under a quote mark, tap to edit. */}
+      <section className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
+        <div>
+          <button
+            type="button"
+            onClick={() => setLocOpen((v) => !v)}
+            aria-expanded={locOpen}
+            className="tap flex w-full items-center gap-2.5 text-left"
+          >
+            <span className="shrink-0 text-fg-2">
+              <GlobeIcon size={20} />
+            </span>
+            <span className="text-[14px] text-fg-2">
+              {t('homeLocationIs')}{' '}
+              {myLocation ? (
+                <span className="font-semibold text-fg">{t('homePublished')}</span>
+              ) : (
+                <span className="font-medium text-green">({t('notSet')})</span>
+              )}
+            </span>
+          </button>
+          {myLocation && (
+            <p className="mt-1 pl-[30px] text-[12px] text-fg-3">
+              {t('locationPublished', { lat: myLocation.lat.toFixed(3), lng: myLocation.lng.toFixed(3) })}
+              {' · ' + t('locationUpdated') + ' '}
+              {new Date(myLocation.updatedAt).toLocaleString([], {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </p>
+          )}
+          {locOpen && (
+            <div className="mt-2 flex gap-2 pl-[30px]">
+              <button
+                type="button"
+                onClick={updateLocation}
+                disabled={locBusy}
+                className="btn-secondary h-10 flex-1 text-[12px] font-semibold disabled:opacity-50"
+              >
+                {locBusy ? '…' : t('locationUpdate')}
+              </button>
+              {myLocation && (
+                <button
+                  type="button"
+                  onClick={removeLocation}
+                  disabled={locBusy}
+                  className="btn-secondary h-10 flex-1 text-[12px] font-semibold disabled:opacity-50"
+                >
+                  {t('locationRemove')}
+                </button>
+              )}
+            </div>
+          )}
+          {locOpen && placeErr && (
+            <p role="alert" className="mt-1 pl-[30px] text-[12px] text-danger">
+              {placeErr}
+            </p>
+          )}
+        </div>
+        <div className="border-t border-line-1 pt-3">
+          <p className="text-[15px] font-bold leading-snug text-fg">{statsSummary || t('statsEmpty')}</p>
+          <button
+            type="button"
+            onClick={() =>
+              document.getElementById('stats-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="tap mt-0.5 text-[13px] font-semibold text-green"
+          >
+            {t('editLink')}
+          </button>
+        </div>
+        <div className="flex gap-2.5 border-t border-line-1 pt-3">
+          <span aria-hidden="true" className="select-none text-[24px] font-bold leading-[0.8] text-fg-3">
+            &ldquo;
+          </span>
+          {bioEditing ? (
+            <div className="min-w-0 flex-1">
+              <textarea
+                autoFocus
+                value={p.bio}
+                onChange={(e) => setP({ ...p, bio: e.target.value.slice(0, 160) })}
+                onBlur={() => setBioEditing(false)}
+                placeholder={t('bioPlaceholder')}
+                aria-label={t('bioLabel')}
+                rows={3}
+                className="input"
+              />
+              <p className="text-right text-[11px] text-fg-4">{p.bio.length}/160</p>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setBioEditing(true)}
+              className="tap min-w-0 flex-1 text-left text-[14px] leading-snug text-fg-2"
+            >
+              {p.bio || <span className="text-fg-4">{t('bioPlaceholder')}</span>}
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Hosting status (parity pass): the one intent that reads as a status,
+          written through the same statuses storage as the intent chips below. */}
+      <section className="flex items-center justify-between px-1 py-0.5">
+        <p className="text-[15px] font-medium text-fg">{t('hostingStatus')}</p>
+        <label className="relative flex items-center">
+          <select
+            value={myStatus?.intent === 'hosting' ? 'hosting' : 'not'}
+            disabled={intentBusy}
+            onChange={(e) => {
+              if (e.target.value === 'hosting') void saveIntent('hosting');
+              else if (myStatus?.intent === 'hosting') void saveIntent(null);
+            }}
+            aria-label={t('hostingStatus')}
+            className="tap appearance-none rounded-chip bg-transparent py-1 pl-2 pr-7 text-[14px] font-semibold text-fg disabled:opacity-50 [&>option]:bg-ink-900"
+          >
+            <option value="hosting">{t('hostingYes')}</option>
+            <option value="not">{t('hostingNo')}</option>
+          </select>
+          <span className="pointer-events-none absolute right-1 text-fg-3">
+            <ChevronDownIcon size={15} />
+          </span>
+        </label>
       </section>
 
       {/* Name */}
@@ -643,15 +971,6 @@ export function EditProfile({
             className="input h-12"
           />
         )}
-        <textarea
-          value={p.bio}
-          onChange={(e) => setP({ ...p, bio: e.target.value.slice(0, 160) })}
-          placeholder={t('bioPlaceholder')}
-          aria-label={t('bioLabel')}
-          rows={3}
-          className="input"
-        />
-        <p className="text-right text-[11px] text-fg-4">{p.bio.length}/160</p>
       </section>
 
       {/* Pronouns: the fixed list plus any custom pronoun written at entry, shown as a
@@ -730,7 +1049,7 @@ export function EditProfile({
       {chips(t('communities'), COMM, 'communities', 8)}
 
       {/* Stats & details (058) — all optional; saves with the main Save button */}
-      <section className="glass flex flex-col gap-4 rounded-card px-4 py-3.5">
+      <section id="stats-section" className="glass flex scroll-mt-24 flex-col gap-4 rounded-card px-4 py-3.5">
         <div>
           <p className={HEADING}>{t('statsHeading')}</p>
           <p className="mt-1 text-[12px] text-fg-3">
