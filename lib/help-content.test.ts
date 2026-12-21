@@ -106,7 +106,7 @@ describe('Ambassador Terms & Rules', () => {
     assert.equal(HELP_SECTIONS['ambassador-terms'].title, 'Ambassador Terms & Rules');
     assert.ok(HELP_SLUGS.includes('ambassador-terms'));
     assert.equal(doc.title, 'Ambassador Terms & Rules');
-    assert.equal(doc.meta, 'Version 1.1 — December 19, 2026');
+    assert.equal(doc.meta, 'Version 1.2 — December 20, 2026');
     assert.equal(doc.draft, false);
     assert.equal(text.toLowerCase().includes('piroka.app'), false);
   });
