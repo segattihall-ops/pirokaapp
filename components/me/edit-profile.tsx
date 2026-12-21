@@ -126,6 +126,9 @@ export function EditProfile({
   const [locOpen, setLocOpen] = useState(false);
   const holdTimer = useRef<number | null>(null);
   const dragSlot = useRef<number | null>(null);
+  // The click that lands right after a hold must not cancel the pick the hold
+  // just made; the hold sets this and the next click consumes it.
+  const holdFired = useRef(false);
 
   const load = useCallback(async () => {
     const r = await fetch('/api/me/profile', { cache: 'no-store' }).catch(() => null);
@@ -360,6 +363,7 @@ export function EditProfile({
     if (accountAnonymous || reorderMode) return;
     cancelHold();
     holdTimer.current = window.setTimeout(() => {
+      holdFired.current = true;
       setReorderMode(true);
       setReorderPick(slot);
     }, 500);
@@ -490,6 +494,10 @@ export function EditProfile({
           onPointerLeave={cancelHold}
           onContextMenu={(e) => e.preventDefault()}
           onClick={() => {
+            if (holdFired.current) {
+              holdFired.current = false;
+              return;
+            }
             if (reorderMode) photoTap(publicPhoto.slot);
           }}
           className={`h-full w-full select-none rounded-full border-2 object-cover ${reorderMode && reorderPick === publicPhoto.slot ? 'border-green ring-2 ring-green' : 'border-line-2'}`}
@@ -586,6 +594,10 @@ export function EditProfile({
           dragSlot.current = null;
         }}
         onClick={() => {
+          if (holdFired.current) {
+            holdFired.current = false;
+            return;
+          }
           if (reorderMode && ph) photoTap(slot);
         }}
       >
