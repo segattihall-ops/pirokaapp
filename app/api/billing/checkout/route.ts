@@ -2,10 +2,15 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/server';
 import { newCheckoutClosedResponse } from '@/lib/billing/guard';
 import { PAID_PAYPAL_PLAN_ID, paypalConfigured } from '@/lib/billing/paypal';
+import { resolveCheckoutPeriod } from '@/lib/billing/checkout-request';
 
 export const dynamic = 'force-dynamic';
 
-/** Returns what the PayPal Buttons need to start a subscription for the signed-in user. */
+/**
+ * Returns what the checkout needs to start a subscription for the signed-in user, for the
+ * period the member picked. The period is part of the response so the client, the subscribe
+ * confirmation and the sale webhook all carry the same period identity (and price) end to end.
+ */
 export async function POST(request: Request) {
   const closed = newCheckoutClosedResponse();
   if (closed) return closed;
@@ -13,11 +18,16 @@ export async function POST(request: Request) {
   if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!paypalConfigured()) return NextResponse.json({ error: 'Billing not configured' }, { status: 503 });
 
-  const { plan } = (await request.json().catch(() => ({}))) as { plan?: string };
-  // One single paid plan (Dec 20, 2026): either stored paid value names the same plan,
-  // and every new checkout subscribes to the single PayPal plan id.
-  const planId = plan === 'plus' || plan === 'premium' ? PAID_PAYPAL_PLAN_ID : '';
-  if (!planId) return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
+  const resolved = resolveCheckoutPeriod(await request.json().catch(() => ({})));
+  if (!resolved) return NextResponse.json({ error: 'Invalid period' }, { status: 400 });
 
-  return NextResponse.json({ planId, customId: session.userId, email: session.email });
+  return NextResponse.json({
+    planId: PAID_PAYPAL_PLAN_ID,
+    customId: session.userId,
+    email: session.email,
+    period: resolved.period,
+    periodLabel: resolved.periodLabel,
+    price: resolved.price,
+    priceLabel: resolved.priceLabel,
+  });
 }

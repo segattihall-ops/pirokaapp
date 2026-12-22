@@ -10,7 +10,9 @@ import {
   PLAN_PRICE_USD,
   fmtDay,
   isPaid,
+  periodLabel,
   planLabel,
+  type PlanPeriodKey,
 } from '@/lib/billing/plans';
 import { CheckIcon, CrownIcon } from '@/components/map/icons';
 import { useTranslations } from 'next-intl';
@@ -18,6 +20,7 @@ import { useTranslations } from 'next-intl';
 type Status = {
   configured: boolean;
   billingEnabled?: boolean;
+  founding?: boolean;
   schemaPending: boolean;
   plan: 'free' | 'plus' | 'premium' | 'anonymous';
   status: string | null;
@@ -36,6 +39,7 @@ type Receipt = {
   receiptNo: string;
   date: string;
   plan: string;
+  period: string | null;
   amount: number;
   currency: string;
   status: string;
@@ -149,7 +153,7 @@ export function PlanBilling({ userId }: { userId: string }) {
   const [retain, setRetain] = useState(false);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [picking, setPicking] = useState<string | null>(null);
+  const [picking, setPicking] = useState<PlanPeriodKey | null>(null);
 
   const refresh = useCallback(async () => {
     const [a, b] = await Promise.all([
@@ -310,7 +314,7 @@ export function PlanBilling({ userId }: { userId: string }) {
               );
             })}
           </div>
-          {picking && <PayPalCheckout userId={userId} mode="checkout" />}
+          {picking && <PayPalCheckout userId={userId} mode="checkout" period={picking} />}
         </Panel>
       )}
 
@@ -322,6 +326,11 @@ export function PlanBilling({ userId }: { userId: string }) {
               {isPaid(s.plan) ? ` · ${price}` : ''}
             </p>
             <p className="mt-1 text-[13px] text-fg-3">{statusLine}</p>
+            {s.founding && s.comp && (
+              <p className="mt-1.5 text-[13px] text-fg-3">
+                {t('foundingCompNote', { date: fmtDay(s.comp.until) })}
+              </p>
+            )}
           </div>
           {s.comp && (
             <span className="shrink-0 rounded-chip border border-sel-border bg-sel-fill px-2.5 py-1 text-[11px] font-semibold text-green">
@@ -445,6 +454,7 @@ export function PlanBilling({ userId }: { userId: string }) {
                       year: 'numeric',
                     })}{' '}
                     · {r.plan}
+                    {r.period ? ` · ${periodLabel(r.period)}` : ''}
                   </p>
                   <p className="text-[12px] text-fg-3">
                     {r.receiptNo} · {r.status}

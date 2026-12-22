@@ -21,12 +21,14 @@ export const PLAN_PRICE_USD: Record<PaidPlan, number> = { plus: 12.99, premium: 
 /** New subscribers get 1 week free before the first charge. */
 export const PLAN_TRIAL = { days: 7, label: '1 week free' } as const;
 
+export type PlanPeriodKey = 'week' | 'month' | 'quarter' | 'half';
+
 /**
  * The single price ladder, by period. One plan, four periods, the same for everyone.
  * perMonth is the effective monthly cost of the period, for display next to longer periods.
  */
 export const PLAN_PERIODS: {
-  key: 'week' | 'month' | 'quarter' | 'half';
+  key: PlanPeriodKey;
   label: string;
   price: number;
   priceLabel: string;
@@ -89,6 +91,17 @@ export const PLAN_CATALOG: {
     ],
   },
 ];
+
+export type PlanPeriod = (typeof PLAN_PERIODS)[number];
+
+export const isPlanPeriodKey = (v: unknown): v is PlanPeriodKey =>
+  v === 'week' || v === 'month' || v === 'quarter' || v === 'half';
+
+export const periodByKey = (key: PlanPeriodKey): PlanPeriod =>
+  PLAN_PERIODS.find((p) => p.key === key) ?? PLAN_PERIODS[1];
+
+export const periodLabel = (key: string | null | undefined): string =>
+  isPlanPeriodKey(key) ? periodByKey(key).label : '';
 
 export const planLabel = (p: string | null | undefined) =>
   p === 'plus' || p === 'premium' ? PAID_PLAN_LABEL : p === 'anonymous' ? 'Anonymous' : 'Free';

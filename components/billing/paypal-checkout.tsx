@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { BILLING_UNAVAILABLE_COPY, billingOff, paypalButtonsAllowed } from '@/lib/billing/checkout-ui';
-import { planLabel } from '@/lib/billing/plans';
+import { periodByKey, planLabel, type PlanPeriodKey } from '@/lib/billing/plans';
 import { useTranslations } from 'next-intl';
 
 type Status = {
@@ -42,13 +43,33 @@ function loadPayPalSdk() {
   return sdkPromise;
 }
 
-export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode?: 'full' | 'checkout' }) {
+type CheckoutState = {
+  planId: string;
+  customId: string;
+  period: PlanPeriodKey;
+  periodLabel: string;
+  price: number;
+  priceLabel: string;
+};
+
+export function PayPalCheckout({
+  userId,
+  mode = 'full',
+  period = 'month',
+}: {
+  userId: string;
+  mode?: 'full' | 'checkout';
+  period?: PlanPeriodKey;
+}) {
   const t = useTranslations('plan');
+  const router = useRouter();
   const [status, setStatus] = useState<Status | null>(null);
+  const [checkout, setCheckout] = useState<CheckoutState | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string>('');
   const buttonsRef = useRef<HTMLDivElement>(null);
   const rendered = useRef<any>(null);
+  const periodInfo = periodByKey(period);
 
   const refresh = async () => {
     const r = await fetch('/api/billing/status', { cache: 'no-store' });
@@ -65,8 +86,29 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
   const showButtons = paypalButtonsAllowed(status, publicReady);
   const paymentsClosed = billingOff(status);
 
+  // The chosen period flows into the checkout state: the server resolves it to the price and
+  // period identity the buttons, the subscribe confirmation and the receipt all carry.
   useEffect(() => {
-    if (!showButtons || subscribed || !buttonsRef.current) return;
+    if (!showButtons || subscribed) return;
+    let cancelled = false;
+    setCheckout(null);
+    fetch('/api/billing/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ period }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled && j?.planId) setCheckout(j as CheckoutState);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [showButtons, subscribed, period]);
+
+  useEffect(() => {
+    if (!showButtons || subscribed || !checkout || checkout.period !== period || !buttonsRef.current) return;
     let cancelled = false;
     loadPayPalSdk()
       .then(() => {
@@ -76,18 +118,23 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
         rendered.current = window.paypal.Buttons({
           style: { shape: 'rect', color: 'gold', layout: 'vertical', label: 'subscribe' },
           createSubscription: (_data: unknown, actions: any) =>
-            actions.subscription.create({ plan_id: PAID_PLAN_ID, custom_id: userId }),
+            actions.subscription.create({ plan_id: checkout.planId, custom_id: checkout.customId }),
           onApprove: async (data: { subscriptionID: string }) => {
             setBusy(true);
             setMsg('');
             const r = await fetch('/api/billing/subscribe', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ subscriptionId: data.subscriptionID }),
+              body: JSON.stringify({ subscriptionId: data.subscriptionID, period: checkout.period }),
             });
             const j = await r.json().catch(() => ({}));
-            setMsg(r.ok ? t('paypalSubscribed') : (j.error ?? t('paypalConfirmFail')));
             setBusy(false);
+            if (r.ok) {
+              // Dedicated confirmation screen after an approved payment.
+              router.push('/app/me/plan/success');
+              return;
+            }
+            setMsg(j.error ?? t('paypalConfirmFail'));
             refresh();
           },
           onError: (e: unknown) => {
@@ -101,7 +148,7 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
     return () => {
       cancelled = true;
     };
-  }, [showButtons, subscribed, userId]);
+  }, [showButtons, subscribed, userId, checkout, period]);
 
   const cancel = async () => {
     if (!confirm(t('paypalCancelConfirm'))) return;
@@ -127,12 +174,19 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
             <>
               <div className="rounded-card border-2 border-sel-border bg-sel-fill p-4 text-left">
                 <div className="text-[15px] font-bold text-white">πroka Paid</div>
-                <div className="mt-1 text-[20px] font-bold text-green">{t('pricePerMonth', { price: '$12.99' })}</div>
+                <div className="mt-1 text-[20px] font-bold text-green">
+                  {periodInfo.priceLabel}
+                  <span className="ml-2 text-[14px] font-semibold text-fg-2">
+                    {t('perPeriodLabel', { period: periodInfo.label })}
+                  </span>
+                </div>
                 <p className="mt-1 text-[12px] text-fg-3">
                   {t('singlePriceNote')}
                 </p>
               </div>
-              {showButtons ? (
+              {showButtons && !checkout ? (
+                <p className="text-[13px] text-fg-3">{t('loading')}</p>
+              ) : showButtons ? (
                 <div ref={buttonsRef} className="min-h-[48px]" />
               ) : (
                 <p className="text-[13px] text-fg-3">{t('billingNotConfigured')}</p>
@@ -199,7 +253,12 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
           <>
             <div className="rounded-card border-2 border-green bg-white/[0.08] p-4 text-left">
               <div className="text-[15px] font-bold text-white">πroka Paid</div>
-              <div className="mt-1 text-[20px] font-bold text-green">{t('pricePerMonth', { price: '$12.99' })}</div>
+              <div className="mt-1 text-[20px] font-bold text-green">
+                {periodInfo.priceLabel}
+                <span className="ml-2 text-[14px] font-semibold text-fg-2">
+                  {t('perPeriodLabel', { period: periodInfo.label })}
+                </span>
+              </div>
               <p className="mt-1 text-[12px] text-fg-3">
                 {t('singlePriceNote')}
               </p>
@@ -210,7 +269,9 @@ export function PayPalCheckout({ userId, mode = 'full' }: { userId: string; mode
               </ul>
             </div>
 
-            {showButtons ? (
+            {showButtons && !checkout ? (
+              <p className="text-[13px] text-fg-3">{t('loading')}</p>
+            ) : showButtons ? (
               <div ref={buttonsRef} className="min-h-[48px]" />
             ) : (
               <p className="rounded-input border border-dashed border-line-2 px-3.5 py-3 text-[13px] text-fg-3">

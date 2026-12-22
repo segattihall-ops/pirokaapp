@@ -1,5 +1,7 @@
 import { getRevenueStats, PLAN_MONTHLY_USD } from '@/lib/billing/analytics';
 import { PAID_PLAN_NAME } from '@/lib/billing/plans';
+import { listPaymentDisputes } from '@/lib/billing/disputes-server';
+import { disputeKindLabel } from '@/lib/billing/disputes';
 import { Bars, CHART_COLORS, Legend, StatCard } from '@/components/admin/charts';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +11,7 @@ const money = (n: number) =>
 
 export default async function RevenuePage() {
   const r = await getRevenueStats();
+  const disputes = await listPaymentDisputes().catch(() => []);
   const active = r.activeByPlan.plus + r.activeByPlan.premium;
   // One single paid plan since Dec 20, 2026: the two stored values both mean the
   // same plan, so the mix shows the one plan under its one name (sweep defect D11).
@@ -126,6 +129,41 @@ export default async function RevenuePage() {
             Dunning emails go out automatically on day 0, 3 and 7 (lifecycle cron).
           </p>
         </div>
+      </div>
+
+      <div className="glass rounded-card px-4 py-3.5">
+        <p className="text-[13px] font-semibold">Refunds &amp; chargebacks</p>
+        {disputes.length === 0 ? (
+          <p className="py-6 text-center text-[12px] text-fg-4">
+            None recorded. Refund and chargeback events reported by the payment processor will
+            land here once its webhooks are connected.
+          </p>
+        ) : (
+          <table className="mt-2 w-full text-[12px]">
+            <thead className="text-left text-fg-3">
+              <tr>
+                <th className="py-1 font-medium">When</th>
+                <th className="py-1 font-medium">Type</th>
+                <th className="py-1 font-medium">User</th>
+                <th className="py-1 text-right font-medium">Amount</th>
+                <th className="py-1 text-right font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {disputes.map((d) => (
+                <tr key={d.id} className="border-t border-line-1">
+                  <td className="py-1.5 text-fg-3">{new Date(d.createdAt).toLocaleDateString()}</td>
+                  <td className="py-1.5">{disputeKindLabel(d.kind)}</td>
+                  <td className="py-1.5 font-mono text-fg-2">{d.userId?.slice(0, 8) ?? '—'}</td>
+                  <td className="py-1.5 text-right">
+                    {d.amount == null ? '—' : `${d.currency} ${d.amount.toFixed(2)}`}
+                  </td>
+                  <td className="py-1.5 text-right text-fg-2">{d.status.replace('_', ' ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );

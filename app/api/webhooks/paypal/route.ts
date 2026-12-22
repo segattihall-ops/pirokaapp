@@ -8,6 +8,7 @@ import {
 } from '@/lib/billing/paypal';
 import { emailOfUser, sendEmail } from '@/lib/email';
 import { templates } from '@/lib/email/templates';
+import { nextReceiptNo } from '@/lib/billing/server';
 import { track } from '@/lib/analytics/server';
 import { EVENTS } from '@/lib/analytics/events';
 import { opsAlert } from '@/lib/alerts/server';
@@ -183,11 +184,15 @@ export const POST = withApi('/api/webhooks/paypal', async (request: Request) => 
         if (!subscriptionId) break;
         const { data: user } = await db
           .from('users')
-          .select('id, plan')
+          .select('id, plan, billing_period')
           .eq('paypal_subscription_id', subscriptionId)
           .maybeSingle();
         const amount = Number(res.amount?.total ?? 0);
         const currency = (res.amount?.currency as string | undefined) ?? 'USD';
+        // The sale is recorded with the plan and the period it paid for, stamped now, at
+        // sale time, so the receipt (email and download) shows the real period and amount.
+        const salePlan = (user?.plan as string | null) ?? null;
+        const salePeriod = (user?.billing_period as string | null) ?? null;
         const { data: inserted } = await db
           .from('payments')
           .upsert(
@@ -199,6 +204,8 @@ export const POST = withApi('/api/webhooks/paypal', async (request: Request) => 
               status: 'COMPLETED',
               provider: 'paypal',
               description: 'Subscription payment',
+              plan: salePlan,
+              period: salePeriod,
             },
             { onConflict: 'payment_id', ignoreDuplicates: true },
           )
@@ -211,10 +218,21 @@ export const POST = withApi('/api/webhooks/paypal', async (request: Request) => 
           await track({ userId: user.id, event: EVENTS.payment_completed, props: { amount, currency } });
           // Only the first time we see this sale: PayPal retries webhooks.
           if (inserted && inserted.length > 0) {
+            // The official receipt number is assigned to the recorded sale, once.
+            const receiptNo = await nextReceiptNo();
+            await db.from('payments').update({ receipt_no: receiptNo }).eq('id', inserted[0].id);
             await mail(
               user.id,
               'receipt',
-              templates.receipt(amount, currency, String(user.plan ?? 'plan'), res.id),
+              templates.receipt(amount, currency, String(user.plan ?? 'plan'), res.id, {
+                receiptNo,
+                period: salePeriod,
+                date: new Date().toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                }),
+              }),
             );
           }
         }

@@ -2,6 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from '@/lib/db/client';
 import { isMissingSchema } from '@/lib/db/schema-errors';
 import type { PaidPlan } from './plans';
+import { foundingCompDecision, type FoundingSignals } from './founding';
 
 /**
  * Billing state as the Plans & billing screen shows it (FEATURES §10). Everything here is derived
@@ -90,6 +91,8 @@ export type Receipt = {
   receiptNo: string;
   date: string;
   plan: string;
+  /** Billing period the sale paid for (week/month/quarter/half), null for rows that predate it. */
+  period: string | null;
   amount: number;
   currency: string;
   status: string;
@@ -102,7 +105,7 @@ export async function listReceipts(userId: string): Promise<{ receipts: Receipt[
   const [{ data: pays, error: e1 }, { data: promos, error: e2 }] = await Promise.all([
     supabaseAdmin
       .from('payments')
-      .select('id, payment_id, receipt_no, amount, currency, status, plan, description, created_at')
+      .select('id, payment_id, receipt_no, amount, currency, status, plan, period, description, created_at')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(36),
@@ -120,6 +123,7 @@ export async function listReceipts(userId: string): Promise<{ receipts: Receipt[
       receiptNo: p.receipt_no ?? `PP-${String(p.payment_id).slice(-8).toUpperCase()}`,
       date: p.created_at,
       plan: p.plan ?? (p.description === 'Subscription payment failed' ? 'Payment attempt' : 'Subscription'),
+      period: (p.period as string | null) ?? null,
       amount: Number(p.amount ?? 0),
       currency: p.currency ?? 'USD',
       status: p.status === 'COMPLETED' ? 'Paid' : p.status === 'FAILED' ? 'Declined' : String(p.status),
@@ -130,6 +134,7 @@ export async function listReceipts(userId: string): Promise<{ receipts: Receipt[
       receiptNo: `PROMO-${String(r.id).padStart(5, '0')}`,
       date: r.redeemed_at,
       plan: `Paid · ${r.kind === 'invite' ? 'invite' : 'promo'} ${r.code}`,
+      period: null,
       amount: 0,
       currency: 'USD',
       status: 'Redeemed',
@@ -159,6 +164,78 @@ export async function grantComp(userId: string, plan: PaidPlan, months: number) 
   }
   await supabaseAdmin.from('users').update(patch).eq('id', userId);
   return until;
+}
+
+export type FoundingCompResult = { founding: boolean; granted: boolean; until: string | null };
+
+/**
+ * The automatic founding courtesy. A member on the founding list (their account email matches
+ * the founding waitlist, or their founding ambassador row came from it) receives the 2 free
+ * months with no code, exactly once; the founding_benefits row is the grant record. When the
+ * courtesy ends, the normal lifecycle ends the comp and the member moves to the paid plan at
+ * the single price (or stays Free until they subscribe) — the plan screen states both dates.
+ * Idempotent and safe to call on every billing status read.
+ */
+export async function ensureFoundingComp(userId: string): Promise<FoundingCompResult> {
+  const none: FoundingCompResult = { founding: false, granted: false, until: null };
+  if (!supabaseAdmin) return none;
+  const db = supabaseAdmin;
+
+  const { data: benefit, error: bErr } = await db
+    .from('founding_benefits')
+    .select('comp_until')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (bErr) {
+    // Migration 074 not applied yet: no courtesy machinery, report not-a-founder quietly.
+    if (isMissingSchema(bErr)) return none;
+    throw bErr;
+  }
+
+  const { data: u } = await db.from('users').select('email').eq('id', userId).maybeSingle();
+  const email = (u?.email as string | null)?.trim().toLowerCase() ?? null;
+
+  let emailMatchesWaitlist = false;
+  if (email) {
+    const { data: wl } = await db
+      .from('waitlist')
+      .select('id')
+      .ilike('email', email.replace(/[%_\\]/g, '\\$&'))
+      .limit(1);
+    emailMatchesWaitlist = Boolean(wl && wl.length > 0);
+  }
+  const { data: amb } = await db
+    .from('ambassadors')
+    .select('source')
+    .eq('user_id', userId)
+    .in('status', ['open', 'active'])
+    .limit(1)
+    .maybeSingle();
+  const signals: FoundingSignals = {
+    emailMatchesWaitlist,
+    ambassadorSource: (amb?.source as string | null) ?? null,
+  };
+
+  const decision = foundingCompDecision({ signals, alreadyGranted: Boolean(benefit) });
+  if (!decision.grant) {
+    return {
+      founding: emailMatchesWaitlist || signals.ambassadorSource === 'waitlist',
+      granted: false,
+      until: (benefit?.comp_until as string | null) ?? null,
+    };
+  }
+
+  const until = await grantComp(userId, 'plus', decision.months);
+  if (until) {
+    await db.from('founding_benefits').insert({ user_id: userId, comp_until: until });
+    await db.from('audit_log').insert({
+      actor_id: null,
+      action: 'billing.founding_comp',
+      target: userId,
+      details: { months: decision.months, until, automatic: true },
+    });
+  }
+  return { founding: true, granted: Boolean(until), until: until ?? null };
 }
 
 /**

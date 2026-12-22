@@ -3,6 +3,7 @@ import { getSession } from '@/lib/auth/server';
 import { supabaseAdmin } from '@/lib/db/client';
 import { newCheckoutClosedResponse } from '@/lib/billing/guard';
 import { getPayPalSubscription, paypalConfigured, planFromPayPalPlanId } from '@/lib/billing/paypal';
+import { parseSubscribePeriod } from '@/lib/billing/checkout-request';
 import { sendEmail } from '@/lib/email';
 import { templates } from '@/lib/email/templates';
 import { track } from '@/lib/analytics/server';
@@ -21,7 +22,11 @@ export const POST = withApi('/api/billing/subscribe', async (request: Request) =
     return NextResponse.json({ error: 'Billing not configured' }, { status: 503 });
   }
 
-  const { subscriptionId } = (await request.json().catch(() => ({}))) as { subscriptionId?: string };
+  const body = (await request.json().catch(() => ({}))) as { subscriptionId?: string; period?: unknown };
+  const { subscriptionId } = body;
+  // The period the member picked at checkout, confirmed back here so the sale webhook can
+  // stamp it (and the plan) onto the payment and the receipt.
+  const period = parseSubscribePeriod(body);
   if (!subscriptionId || typeof subscriptionId !== 'string') {
     return NextResponse.json({ error: 'subscriptionId required' }, { status: 400 });
   }
@@ -55,6 +60,7 @@ export const POST = withApi('/api/billing/subscribe', async (request: Request) =
     .update({
       paypal_subscription_id: sub.id,
       subscription_status: sub.status,
+      ...(period ? { billing_period: period } : {}),
       ...(active ? { plan, cancelled_at: null, payment_failed_at: null } : {}),
     })
     .eq('id', session.userId);
@@ -64,12 +70,12 @@ export const POST = withApi('/api/billing/subscribe', async (request: Request) =
     actor_id: session.userId,
     action: 'billing.subscribe',
     target: sub.id,
-    details: { plan, status: sub.status },
+    details: { plan, status: sub.status, period },
   });
   await track({
     userId: session.userId,
     event: EVENTS.subscribed,
-    props: { plan, status: sub.status, source: 'checkout' },
+    props: { plan, status: sub.status, source: 'checkout', period },
   });
   if (active) {
     const to = session.email ?? sub.subscriber?.email_address;
