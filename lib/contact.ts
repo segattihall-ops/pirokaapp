@@ -17,6 +17,7 @@ export function mailbox(localPart: string): string {
 }
 
 export const CONTACT_EMAIL = {
+  ambassadors: mailbox('ambassadors'),
   compliance: mailbox('compliance'),
   privacy: mailbox('privacy'),
   support: mailbox('support'),

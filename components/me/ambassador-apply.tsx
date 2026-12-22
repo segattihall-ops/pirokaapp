@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { CONTACT_EMAIL } from '@/lib/contact';
+import { AmbassadorKit } from '@/components/me/ambassador-kit';
 
 type Ambassador = {
   id: string;
@@ -203,6 +205,16 @@ export function AmbassadorApply() {
         ))}
 
       {msg && <p className="text-[12px] text-green">{msg}</p>}
+
+      {live && <AmbassadorKit founding={founding} />}
+
+      <p className="text-[12px] leading-[1.5] text-fg-4">
+        {t('ambassadorContact')}{' '}
+        <a href={`mailto:${CONTACT_EMAIL.ambassadors}`} className="underline hover:text-fg-2">
+          {CONTACT_EMAIL.ambassadors}
+        </a>
+        .
+      </p>
     </div>
   );
 }

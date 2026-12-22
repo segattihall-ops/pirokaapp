@@ -346,6 +346,14 @@ This program creates no employment, no contractor relationship, no salary, no wa
 - **Changes.** If we change these terms in a way that matters, we will email the new version to active ambassadors before it takes effect. Continuing in the program after a change takes effect means you accept the new terms. If you do not accept, you may leave under Section 9, with no penalty.
 - **Contact.** Anything about these terms or the program: support@pirokaapp.com.`,
       },
+      {
+        heading: '11. Contact and the ambassador kit',
+        body: `**One address for everything ambassador related.** From December 22, 2026, anything about the Ambassador Program (questions, changes, problems, requests) goes to ambassadors@pirokaapp.com. That inbox is where the team tracks the program.
+
+**The ambassador tee.** While your ambassador application or role is live, you can request the official Piroka tee, free, from the ambassador form in the app (Me, then the Ambassador card). The form asks for your full name, your t-shirt size, and your mailing address, with an optional phone for the carrier. Your request stays editable in the app until it ships, and every request is also notified to ambassadors@pirokaapp.com for tracking. Nothing is ordered or shipped automatically: the team prepares each shipment by hand.
+
+**Your Ambassador picture.** The same form carries an optional photo. If you add one, the app turns it into your branded Piroka Ambassador picture, which you can download for your socials or set as your profile photo in the app through the normal photo certification. Adding the photo is always optional, and nothing is published anywhere automatically.`,
+      },
     ],
   },
   safety: {
