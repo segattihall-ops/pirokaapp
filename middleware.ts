@@ -350,7 +350,7 @@ export async function middleware(req: NextRequest) {
     const url = req.nextUrl.clone();
     const [path, query] = GATE_PATH.split('?');
     url.pathname = path;
-    url.search = query ? `?${query}&next=${encodeURIComponent(pathname)}` : '';
+    url.search = query ? `?${query}&next=${encodeURIComponent(pathname + req.nextUrl.search)}` : '';
     return NextResponse.redirect(url);
   }
   return res;

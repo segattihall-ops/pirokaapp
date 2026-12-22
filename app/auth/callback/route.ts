@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
+import { safeNextPath } from '@/lib/auth/next-path';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,17 +16,9 @@ export async function GET(req: Request) {
   const code = url.searchParams.get('code');
   const tokenHash = url.searchParams.get('token_hash');
   const type = url.searchParams.get('type') as EmailOtpType | null;
-  const nextRaw = url.searchParams.get('next') ?? '/';
-  // Same-origin paths only. `/\\evil.com` parses as a different host, so resolve and compare origins.
-  const next = (() => {
-    if (!nextRaw.startsWith('/') || nextRaw.startsWith('//') || /[\\]/.test(nextRaw)) return '/';
-    try {
-      const u = new URL(nextRaw, url.origin);
-      return u.origin === url.origin ? `${u.pathname}${u.search}` : '/';
-    } catch {
-      return '/';
-    }
-  })();
+  // Same-origin paths only, shared with the entry gate so a deep link that
+  // survives sign-in is judged by exactly one rule.
+  const next = safeNextPath(url.searchParams.get('next')) ?? '/';
   const fail = (message: string) =>
     NextResponse.redirect(new URL(`/?auth_error=${encodeURIComponent(message)}`, url.origin));
 

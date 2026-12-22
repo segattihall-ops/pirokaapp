@@ -44,14 +44,15 @@ describe('done-state Enter navigates itself, with a hard fallback', () => {
     assert.ok(!chat.includes('enterHref'), 'the old Link target variable is back');
   });
 
-  test('enterApp pushes with the router to APP_PATH', () => {
-    assert.match(chat, /const enterApp = useCallback\(\(\) => \{\s+router\.push\(APP_PATH\);/);
+  test('enterApp pushes with the router to the destination (deep link or APP_PATH)', () => {
+    assert.match(chat, /const destination = safeNextPath\(nextPath\) \?\? APP_PATH;/);
+    assert.match(chat, /const enterApp = useCallback\(\(\) => \{\s+router\.push\(destination\);/);
   });
 
   test('enterApp falls back to a plain navigation when the push has not committed', () => {
     assert.match(
       chat,
-      /enterTimer\.current = setTimeout\(\(\) => \{\s+if \(window\.location\.pathname !== APP_PATH\) window\.location\.assign\(APP_PATH\);\s+\}, 1200\);/,
+      /enterTimer\.current = setTimeout\(\(\) => \{\s+if \(window\.location\.pathname !== destination\.split\('\?'\)\[0\]\)\s+window\.location\.assign\(destination\);\s+\}, 1200\);/,
     );
   });
 
@@ -59,7 +60,7 @@ describe('done-state Enter navigates itself, with a hard fallback', () => {
     assert.match(chat, /if \(enterTimer\.current\) clearTimeout\(enterTimer\.current\);/);
   });
 
-  test('Enter still targets /app/map for every through-the-gate session', () => {
+  test('Enter still defaults to /app/map when no deep link was interrupted', () => {
     const types = read('lib/auth/types.ts');
     assert.match(types, /export const APP_PATH = '\/app\/map';/);
     assert.match(

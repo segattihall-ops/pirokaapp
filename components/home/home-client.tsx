@@ -15,11 +15,13 @@ export function HomeClient({
   signup = false,
   demo,
   authError = null,
+  nextPath = null,
 }: {
   gated: boolean;
   signup?: boolean;
   demo: boolean;
   authError?: string | null;
+  nextPath?: string | null;
 }) {
   const t = useTranslations('entry');
   const tAge = useTranslations('ageGate');
@@ -191,7 +193,7 @@ export function HomeClient({
                 {city ? t('taglineCity', { city }) : t('taglineYourCity')}
               </p>
             </div>
-            <SignupChat gated={gated} signup={signup} authError={authError} />
+            <SignupChat gated={gated} signup={signup} authError={authError} nextPath={nextPath} />
           </div>
         </main>
 

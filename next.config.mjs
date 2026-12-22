@@ -11,6 +11,16 @@ const nextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '**.supabase.co' }],
   },
+  // Short legal paths people type and share; the documents live under /help.
+  async redirects() {
+    return [
+      { source: '/terms', destination: '/help/terms', permanent: true },
+      { source: '/privacy', destination: '/help/privacy', permanent: true },
+      { source: '/ambassador-terms', destination: '/help/ambassador-terms', permanent: true },
+      { source: '/guidelines', destination: '/help/guidelines', permanent: true },
+      { source: '/2257', destination: '/help/2257', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

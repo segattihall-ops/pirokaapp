@@ -17,6 +17,7 @@ import {
 } from '@/lib/auth/client';
 import { biometricLabel, passkeysSupported, signInWithPasskey } from '@/lib/auth/passkey-client';
 import { APP_PATH, type AuthProvider, type Session } from '@/lib/auth/types';
+import { safeNextPath } from '@/lib/auth/next-path';
 import { Wordmark } from '@/components/logo';
 import { ChevronLeftIcon } from '@/components/map/icons';
 import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
@@ -32,12 +33,17 @@ export function SignupChat({
   gated,
   signup = false,
   authError = null,
+  nextPath = null,
 }: {
   gated: boolean;
   signup?: boolean;
   authError?: string | null;
+  nextPath?: string | null;
 }) {
   const router = useRouter();
+  // Where Enter and every other entry exit land: the deep link the gate
+  // interrupted (validated again here, never trusted raw), else the map.
+  const destination = safeNextPath(nextPath) ?? APP_PATH;
   const t = useTranslations('entry');
   const ta = useTranslations('account');
   const welcome = (): Msg => ({ id: 0, isBot: true, text: t('welcome') });
@@ -233,7 +239,7 @@ export function SignupChat({
     try {
       if (p === 'google' || p === 'facebook') {
         setStep('wait');
-        await signInWithOAuth(p, '/');
+        await signInWithOAuth(p, destination);
         if (isDemoClient()) {
           setSession(await fetchSession());
           toConsent(p);
@@ -256,7 +262,7 @@ export function SignupChat({
         if (!s || s.ageVerified || (s.provider === 'anonymous' && s.consentAt)) {
           // Already through the gate: a returning anonymous visitor whose 18+ consent is
           // on record (or a verified session) goes straight into the app.
-          router.push(APP_PATH);
+          router.push(destination);
         } else {
           // First time here: the 18+ consent card comes first, with the human check on
           // the anonymous path. consent() records consent, then done and Enter lead in.
@@ -278,7 +284,7 @@ export function SignupChat({
       try {
         setStep('wait');
         setMessages((m) => [...m, { id: Date.now(), isUser: true, text, time: now() }]);
-        await signInWithMagicLink(text, '/');
+        await signInWithMagicLink(text, destination);
         if (isDemoClient()) {
           setSession(await fetchSession());
           setMode('auth');
@@ -396,7 +402,7 @@ export function SignupChat({
 
   const afterSignIn = async () => {
     const s = await fetchSession();
-    if (s?.ageVerified || (s?.provider === 'anonymous' && s?.consentAt)) return router.push(APP_PATH);
+    if (s?.ageVerified || (s?.provider === 'anonymous' && s?.consentAt)) return router.push(destination);
     // Not through the gate yet: hand over to the chat, which continues at consent or the age check.
     setCBusy('');
     setView('chat');
@@ -408,7 +414,7 @@ export function SignupChat({
     setCBusy('sending');
     setCErr('');
     try {
-      await signInWithMagicLink(cEmail.trim(), '/');
+      await signInWithMagicLink(cEmail.trim(), destination);
       if (isDemoClient()) return afterSignIn();
       setCBusy('');
       setCSent(true);
@@ -434,7 +440,7 @@ export function SignupChat({
     setCBusy(p);
     setCErr('');
     try {
-      await signInWithOAuth(p, '/');
+      await signInWithOAuth(p, destination);
       if (isDemoClient()) {
         setView('chat');
         setCBusy('');
@@ -479,12 +485,13 @@ export function SignupChat({
   // fallback is a no-op whenever the router did its job, because the pathname has
   // already changed by the time it checks.
   const enterApp = useCallback(() => {
-    router.push(APP_PATH);
+    router.push(destination);
     if (enterTimer.current) clearTimeout(enterTimer.current);
     enterTimer.current = setTimeout(() => {
-      if (window.location.pathname !== APP_PATH) window.location.assign(APP_PATH);
+      if (window.location.pathname !== destination.split('?')[0])
+        window.location.assign(destination);
     }, 1200);
-  }, [router]);
+  }, [router, destination]);
 
   return (
     <div className="flex w-full max-w-[440px] flex-1 animate-[piIn_.9s_.15s_cubic-bezier(.2,.7,.2,1)_both] flex-col gap-3 lg:flex-none">

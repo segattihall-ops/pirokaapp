@@ -37,7 +37,7 @@ describe('register banners carry the create-account intent', () => {
     const page = read('app/page.tsx');
     assert.match(page, /signup=\{searchParams\.signup === '1'\}/);
     const home = read('components/home/home-client.tsx');
-    assert.match(home, /<SignupChat gated=\{gated\} signup=\{signup\} authError=\{authError\} \/>/);
+    assert.match(home, /<SignupChat gated=\{gated\} signup=\{signup\} authError=\{authError\} nextPath=\{nextPath\} \/>/);
   });
 
   test('an anonymous session with signup intent gets account creation, not the resume', () => {
