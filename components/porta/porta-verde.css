@@ -1,0 +1,580 @@
+/* A Porta Verde — entry screen styles, ported from the owner's Porta Verde design
+   file (Dec 22, 2026) into the app's Official Color System v1.0 tokens: Signature
+   Green #00D68F on Signature Black #07110D, glow green #00E5A0 reserved for light
+   effects. All classes carry the pv- prefix; nothing here reaches other pages. */
+
+.pv-stage {
+  --pv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px calc(20px + var(--safe-bottom, 0px));
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0, 214, 143, 0.06), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(0, 214, 143, 0.04), transparent 70%),
+    linear-gradient(180deg, #040907 0%, #07110d 52%, #030705 100%);
+}
+
+.pv-frame {
+  --pv-cx: 50%;
+  --pv-cy: 50%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  max-width: 452px;
+  border-radius: 22px;
+  border: 1px solid rgba(232, 236, 234, 0.11);
+  background:
+    radial-gradient(ellipse 60% 42% at 50% 46%, rgba(0, 214, 143, 0.1), transparent 70%),
+    linear-gradient(180deg, #07110d 0%, #060e0b 66%, #030806 100%);
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 22px 34px;
+  gap: 8px;
+  transition:
+    border-color 0.7s var(--pv-ease),
+    box-shadow 0.7s var(--pv-ease);
+}
+
+.pv-frame[data-state='open'] {
+  border-color: rgba(0, 214, 143, 0.24);
+  box-shadow:
+    0 40px 110px rgba(0, 0, 0, 0.84),
+    0 0 60px rgba(0, 214, 143, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Cursor-following ambient emerald sheen */
+.pv-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.6s var(--pv-ease);
+  background: radial-gradient(
+    circle 280px at var(--pv-cx) var(--pv-cy),
+    rgba(0, 214, 143, 0.12),
+    rgba(0, 214, 143, 0.03) 42%,
+    transparent 72%
+  );
+}
+.pv-frame:hover .pv-aura,
+.pv-frame[data-state='open'] .pv-aura {
+  opacity: 1;
+}
+
+.pv-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Bottom controlled emerald hairline beam */
+.pv-floor-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 214, 143, 0.18) 18%,
+    rgba(0, 214, 143, 0.82) 50%,
+    rgba(0, 214, 143, 0.18) 82%,
+    transparent 100%
+  );
+  box-shadow: 0 -2px 18px rgba(0, 214, 143, 0.32);
+  opacity: 0.72;
+  transition:
+    opacity 0.7s var(--pv-ease),
+    box-shadow 0.7s var(--pv-ease);
+}
+.pv-frame[data-state='open'] .pv-floor-line {
+  opacity: 1;
+  box-shadow: 0 -2px 28px rgba(0, 214, 143, 0.56);
+}
+
+/* Official lockup column */
+.pv-logo-col {
+  position: relative;
+  z-index: 4;
+  /* The wrapper carries the blend, as in the design file: the lockup artwork's
+     black field lightens into the stage instead of sitting on it as a box. */
+  mix-blend-mode: lighten;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.pv-logo {
+  display: block;
+  width: clamp(190px, 52vw, 240px);
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  filter: contrast(1.04) brightness(1.02);
+  user-select: none;
+  pointer-events: none;
+}
+.pv-micro-tag {
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(232, 236, 234, 0.36);
+}
+
+/* ===== The door ===== */
+.pv-door-scene {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 0 30px;
+}
+
+.pv-door-trigger {
+  position: relative;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  width: clamp(136px, 40vw, 160px);
+  height: clamp(252px, 74vw, 296px);
+  perspective: 920px;
+  perspective-origin: 42% 50%;
+  transform-style: preserve-3d;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pv-door-casing {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  background: linear-gradient(145deg, #4b5551 0%, #1c2320 26%, #0d1411 58%, #36403c 100%);
+  border-radius: 3px;
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(232, 236, 234, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 38px rgba(0, 214, 143, 0.12);
+  transition: box-shadow 0.8s var(--pv-ease);
+}
+.pv-frame[data-state='ajar'] .pv-door-casing {
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(232, 236, 234, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 38px rgba(0, 214, 143, 0.26);
+}
+.pv-frame[data-state='open'] .pv-door-casing {
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(232, 236, 234, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 38px rgba(0, 214, 143, 0.4);
+}
+
+.pv-door-chamber {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 95% 88% at 78% 48%,
+    rgba(168, 255, 224, 0.95) 0%,
+    #00d68f 26%,
+    #008a5d 62%,
+    #022c1f 100%
+  );
+  box-shadow:
+    inset 0 0 28px rgba(0, 214, 143, 0.65),
+    inset 8px 0 22px rgba(0, 0, 0, 0.45);
+  perspective: 820px;
+  perspective-origin: 20% 50%;
+}
+
+.pv-chamber-depth {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.24) 100%),
+    radial-gradient(circle at 86% 52%, rgba(255, 255, 255, 0.48), transparent 46%);
+  pointer-events: none;
+}
+
+/* Breathing seam of light along the door's right edge while closed */
+.pv-seam-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 4px;
+  background: linear-gradient(180deg, transparent 4%, rgba(0, 214, 143, 0.85) 50%, transparent 96%);
+  box-shadow: 0 0 14px rgba(0, 214, 143, 0.85);
+  opacity: 0.48;
+  pointer-events: none;
+  animation: pv-seam-breath 4.2s ease-in-out infinite;
+  transition: opacity 0.5s var(--pv-ease);
+}
+.pv-frame:hover .pv-seam-glow,
+.pv-frame[data-state='open'] .pv-seam-glow {
+  opacity: 0.95;
+}
+@keyframes pv-seam-breath {
+  0%,
+  100% {
+    opacity: 0.32;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+.pv-frame[data-state='ajar'] .pv-door-leaf {
+  transform: rotateY(-19deg);
+}
+.pv-frame[data-state='open'] .pv-door-leaf {
+  transform: rotateY(-46deg);
+}
+
+/* The matte-black obsidian door leaf, hinged left */
+.pv-door-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0% 50%;
+  transform: rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform 1.05s var(--pv-ease);
+  background: linear-gradient(108deg, #0d1311 0%, #17201c 36%, #0e1512 68%, #1c2622 92%, #070c0a 100%);
+  box-shadow:
+    inset -2px 0 0 rgba(0, 214, 143, 0.24),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    12px 0 28px rgba(0, 0, 0, 0.72);
+  border-right: 1px solid rgba(0, 214, 143, 0.38);
+}
+.pv-door-leaf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    98deg,
+    transparent 18%,
+    rgba(0, 214, 143, 0.04) 44%,
+    rgba(232, 236, 234, 0.09) 60%,
+    transparent 78%
+  );
+  opacity: 0.85;
+  pointer-events: none;
+}
+.pv-door-leaf::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 24%;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 214, 143, 0.18) 100%);
+  opacity: 0.28;
+  transition: opacity 0.8s var(--pv-ease);
+  pointer-events: none;
+}
+.pv-frame[data-state='ajar'] .pv-door-leaf::after {
+  opacity: 0.62;
+}
+.pv-frame[data-state='open'] .pv-door-leaf::after {
+  opacity: 0.96;
+}
+
+.pv-hinge {
+  position: absolute;
+  left: -1px;
+  width: 4px;
+  height: 11%;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #525b57 0%, #1d2421 50%, #434c48 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.pv-hinge-top {
+  top: 14%;
+}
+.pv-hinge-bottom {
+  bottom: 14%;
+}
+
+.pv-door-knob {
+  position: absolute;
+  right: 12%;
+  top: 52%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #ffffff 0%, #c2ccc8 28%, #54605b 66%, #1b2320 100%);
+  box-shadow:
+    -3px 2px 7px rgba(0, 0, 0, 0.82),
+    1px 0 6px rgba(0, 214, 143, 0.22);
+  transition: box-shadow 0.7s var(--pv-ease);
+}
+.pv-frame[data-state='ajar'] .pv-door-knob {
+  box-shadow:
+    -3px 2px 7px rgba(0, 0, 0, 0.82),
+    1px 0 6px rgba(0, 214, 143, 0.48);
+}
+.pv-frame[data-state='open'] .pv-door-knob {
+  box-shadow:
+    -3px 2px 7px rgba(0, 0, 0, 0.82),
+    1px 0 6px rgba(0, 214, 143, 0.75);
+}
+.pv-door-knob::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 75% 50%, rgba(0, 214, 143, 0.35), transparent 65%);
+  opacity: 0.28;
+  transition: opacity 0.8s var(--pv-ease);
+}
+.pv-frame[data-state='ajar'] .pv-door-knob::after {
+  opacity: 0.62;
+}
+.pv-frame[data-state='open'] .pv-door-knob::after {
+  opacity: 0.96;
+}
+
+/* Emerald spill on the floor beneath the doorway */
+.pv-floor-spill {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 240%;
+  height: 118px;
+  transform: translateX(-50%) perspective(320px) rotateX(48deg);
+  transform-origin: 50% 0%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 42% 90% at 58% 0%,
+    rgba(0, 214, 143, 0.54) 0%,
+    rgba(0, 214, 143, 0.18) 44%,
+    transparent 78%
+  );
+  opacity: 0.28;
+  filter: blur(8px);
+  transition: opacity 0.9s var(--pv-ease);
+  z-index: 2;
+}
+
+.pv-frame[data-state='ajar'] .pv-floor-spill {
+  opacity: 0.62;
+}
+.pv-frame[data-state='open'] .pv-floor-spill {
+  opacity: 0.96;
+}
+
+/* Volumetric side ray from the ajar slit */
+.pv-door-ray {
+  position: absolute;
+  top: -6%;
+  bottom: -8%;
+  right: -68%;
+  width: 90%;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 214, 143, 0.24) 0%, rgba(0, 214, 143, 0.06) 45%, transparent 100%);
+  opacity: 0.24;
+  filter: blur(18px);
+  transition: opacity 0.9s var(--pv-ease);
+  z-index: 1;
+}
+
+.pv-frame[data-state='ajar'] .pv-door-ray {
+  opacity: 0.53;
+}
+.pv-frame[data-state='open'] .pv-door-ray {
+  opacity: 0.82;
+}
+
+/* ===== Copy ===== */
+.pv-copy {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.pv-headline-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 1.35em;
+}
+.pv-headline {
+  grid-area: 1 / 1;
+  font-size: clamp(22px, 5.6vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #ffffff 0%, #e8ecea 46%, #9ba5a1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.82)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.08));
+  transition:
+    opacity 0.65s var(--pv-ease),
+    transform 0.75s var(--pv-ease),
+    filter 0.65s var(--pv-ease);
+}
+.pv-headline-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(4px);
+  pointer-events: none;
+}
+.pv-frame[data-state='open'] .pv-headline-initial {
+  opacity: 0;
+  transform: translateY(-10px);
+  filter: blur(4px);
+  pointer-events: none;
+}
+.pv-frame[data-state='open'] .pv-headline-reveal {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  pointer-events: auto;
+}
+
+.pv-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.pv-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  border: 1px solid rgba(0, 214, 143, 0.42);
+  background: rgba(0, 214, 143, 0.09);
+  color: #e8fbf4;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  border-radius: 999px;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.45s var(--pv-ease);
+}
+.pv-cta:hover {
+  border-color: rgba(0, 214, 143, 0.52);
+  background: rgba(0, 214, 143, 0.12);
+  color: #ffffff;
+  box-shadow: 0 0 24px rgba(0, 214, 143, 0.18);
+}
+.pv-cta-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #00d68f;
+  box-shadow: 0 0 10px #00d68f;
+}
+
+.pv-url {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  background: linear-gradient(180deg, #d5dcd9 0%, #a7b1ad 62%, #7d8783 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.78));
+}
+
+/* ===== Wide stage: the design's horizontal composition ===== */
+@media (min-width: 820px) {
+  .pv-frame {
+    max-width: 1020px;
+    min-height: 340px;
+    border-radius: 20px;
+    display: grid;
+    grid-template-columns: 1.05fr auto 1.1fr;
+    align-items: center;
+    padding: 30px 44px;
+    gap: 30px;
+  }
+  .pv-logo-col {
+    align-items: flex-start;
+  }
+  .pv-logo {
+    width: clamp(200px, 24vw, 272px);
+  }
+  .pv-micro-tag {
+    padding-left: 30px;
+  }
+  .pv-door-scene {
+    padding: 0;
+  }
+  .pv-door-trigger {
+    width: 104px;
+    height: 208px;
+  }
+  .pv-floor-spill {
+    height: 64px;
+    width: 280%;
+  }
+  .pv-copy {
+    align-items: flex-end;
+    text-align: right;
+    gap: 14px;
+  }
+  .pv-headline-slot {
+    place-items: center end;
+  }
+  .pv-headline {
+    font-size: clamp(21px, 2.2vw, 27px);
+    white-space: normal;
+    text-align: right;
+  }
+  .pv-url {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-seam-glow {
+    animation: none;
+  }
+  .pv-frame {
+    transition: none;
+  }
+  .pv-headline {
+    transition: none;
+  }
+}
