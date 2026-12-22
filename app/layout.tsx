@@ -17,6 +17,22 @@ export const metadata: Metadata = {
     siteName: 'πroka',
     title: 'πroka — Know who’s ready.',
     description: 'An intent-first live map for queer adults. Know who’s ready.',
+    images: [
+      {
+        url: 'https://vgnqwdpsoosgatvrqvuo.supabase.co/storage/v1/object/public/teaser-assets/piroka-official-logo.jpg',
+        width: 1536,
+        height: 512,
+        alt: 'πroka — Know who’s ready.',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'πroka — Know who’s ready.',
+    description: 'An intent-first live map for queer adults. Know who’s ready.',
+    images: [
+      'https://vgnqwdpsoosgatvrqvuo.supabase.co/storage/v1/object/public/teaser-assets/piroka-official-logo.jpg',
+    ],
   },
   manifest: '/manifest.webmanifest',
   icons: {
