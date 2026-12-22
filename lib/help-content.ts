@@ -165,6 +165,10 @@ export const HELP_CONTENT: Record<string, Content> = {
     draft: false,
     sections: [
       {
+        heading: 'Who operates πroka',
+        body: 'πroka is operated by X RankFlow Media Group LLC, 3839 McKinney Ave Ste 155, Dallas TX 75204, United States. In this policy, "we" means X RankFlow Media Group LLC. We are the operator responsible for the personal data described here.',
+      },
+      {
         heading: 'What we collect',
         body: 'Your profile details, photos, approximate location while you use the app, messages (end-to-end encrypted — we can’t read them), and basic device and payment data.',
       },
@@ -188,17 +192,20 @@ export const HELP_CONTENT: Record<string, Content> = {
         heading: 'Your rights',
         body: 'Download everything we hold, correct it, or delete it from ME → Privacy. We follow GDPR, LGPD and US state privacy laws.',
       },
-      { heading: 'Contact', body: CONTACT_EMAIL.privacy },
+      {
+        heading: 'Contact',
+        body: `Privacy questions and requests: ${CONTACT_EMAIL.privacy}. The operator is X RankFlow Media Group LLC, 3839 McKinney Ave Ste 155, Dallas TX 75204.`,
+      },
     ],
   },
   'age-verification': {
     title: 'Age Verification Policy',
-    meta: 'Last updated December 20, 2026',
+    meta: 'Last updated December 22, 2026',
     draft: false,
     sections: [
       {
         heading: 'Adults only',
-        body: 'πroka is a service for adults. You must be 18 or older to enter πroka, to create an account, and to use any part of the service. If we believe an account belongs to a minor, or that content involves a minor, we remove the content, close the account, and report child sexual abuse material to the authorities as the law requires.',
+        body: 'πroka is a service for adults, operated by X RankFlow Media Group LLC. You must be 18 or older to enter πroka, to create an account, and to use any part of the service. If we believe an account belongs to a minor, or that content involves a minor, we remove the content, close the account, and report child sexual abuse material to the authorities as the law requires.',
       },
       {
         heading: 'The entry gate',
@@ -218,7 +225,7 @@ export const HELP_CONTENT: Record<string, Content> = {
       },
       {
         heading: 'Contact',
-        body: `Questions about age verification: ${CONTACT_EMAIL.support}. Legal questions: ${CONTACT_EMAIL.legal}.`,
+        body: `πroka is operated by X RankFlow Media Group LLC, 3839 McKinney Ave Ste 155, Dallas TX 75204. Questions about age verification: ${CONTACT_EMAIL.support}. Legal questions: ${CONTACT_EMAIL.legal}.`,
       },
     ],
   },
