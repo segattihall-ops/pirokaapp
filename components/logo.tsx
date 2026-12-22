@@ -1,21 +1,18 @@
 import Link from 'next/link';
 
 /**
- * Logo tile: gradient square, hairline border, white π, 7px green dot top-right with glow.
- * Spec: design_handoff/README.md → Design tokens → Logo.
+ * Logo tile: the official logo artwork itself, the glossy pi tile cropped
+ * from the owner's official logo master (Dec 22, 2026), served by the app's
+ * own generated icon route. Never a typeset π or a redrawn mark.
  */
 export function LogoTile({ size = 40, className = '' }: { size?: number; className?: string }) {
   return (
     <span
       aria-hidden
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-logo border border-[rgba(255,255,255,0.16)] bg-logo font-semibold text-white ${className}`}
-      style={{ width: size, height: size, fontSize: size * 0.5 }}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-logo ${className}`}
+      style={{ width: size, height: size }}
     >
-      π
-      <span
-        className="absolute rounded-full bg-green"
-        style={{ width: 7, height: 7, top: 6, right: 6, boxShadow: '0 0 8px #00E5A0' }}
-      />
+      <img src="/icon-192" alt="" draggable={false} className="block h-full w-full object-cover" />
     </span>
   );
 }

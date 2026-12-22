@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
-import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
+import { PIROKA_ICON_SRC } from '@/components/brand/piroka-icon';
 
-// Generated Apple touch icon: the owner's glossy pi mark, same source as
+// Generated Apple touch icon: the official logo tile, same source as
 // app/icon.tsx. Code-generated because binary icon files cannot be pushed
 // through the GitHub connector.
 export const size = { width: 180, height: 180 };
@@ -19,7 +19,7 @@ export default function AppleIcon() {
           justifyContent: 'center',
         }}
       >
-        <img src={PI_GLOSSY_SRC} width={180} height={150} alt="" />
+        <img src={PIROKA_ICON_SRC} width={180} height={180} alt="" />
       </div>
     ),
     { ...size },

@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
-import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
+import { PIROKA_ICON_SRC } from '@/components/brand/piroka-icon';
 
-// Generated 192px PNG used by the PWA manifest: the owner's glossy pi mark,
+// Generated 192px PNG used by the PWA manifest: the official logo tile,
 // same source as app/icon.tsx. A route because binary icon files cannot be
 // pushed through the GitHub connector.
 export function GET() {
@@ -16,7 +16,7 @@ export function GET() {
           justifyContent: 'center',
         }}
       >
-        <img src={PI_GLOSSY_SRC} width={192} height={160} alt="" />
+        <img src={PIROKA_ICON_SRC} width={192} height={192} alt="" />
       </div>
     ),
     { width: 192, height: 192 },

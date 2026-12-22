@@ -1,9 +1,9 @@
 import { ImageResponse } from 'next/og';
-import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
+import { PIROKA_ICON_SRC } from '@/components/brand/piroka-icon';
 
-// Generated PNG favicon: the owner's glossy pi mark (padded master in
-// components/map/pi-glossy). A code-generated icon because the GitHub
-// connector cannot push binary icon files.
+// Generated PNG favicon: the official logo tile (components/brand/piroka-icon,
+// cropped from the owner's official logo master). A code-generated icon
+// because the GitHub connector cannot push binary icon files.
 export const size = { width: 512, height: 512 };
 export const contentType = 'image/png';
 
@@ -19,7 +19,7 @@ export default function Icon() {
           justifyContent: 'center',
         }}
       >
-        <img src={PI_GLOSSY_SRC} width={512} height={426} alt="" />
+        <img src={PIROKA_ICON_SRC} width={512} height={512} alt="" />
       </div>
     ),
     { ...size },
