@@ -54,21 +54,21 @@ function NavLink({ item, variant, badge }: { item: Item; variant: 'rail' | 'tab'
       aria-current={active ? 'page' : undefined}
       className={`${base} tap transition-all duration-200 ${active ? 'text-green' : 'text-fg-3 hover:text-fg'} ${
         active && variant === 'rail'
-          ? 'bg-green/[0.14] shadow-[inset_0_0_0_1px_rgba(1,251,157,0.45)]'
+          ? 'bg-green/[0.14] shadow-[inset_0_0_0_1px_rgba(0,214,143,0.45)]'
           : ''
       }`}
     >
       {active && variant === 'tab' && (
         <span
           aria-hidden
-          className="absolute bottom-[6px] left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-full bg-green shadow-[0_0_10px_rgba(1,251,157,0.8)]"
+          className="absolute bottom-[6px] left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-full bg-green shadow-[0_0_10px_rgba(0,229,160,0.8)]"
         />
       )}
       {active && variant === 'rail' && (
         <span aria-hidden className="absolute -left-[10px] top-3 h-[34px] w-[3px] rounded-full bg-green" />
       )}
       <span
-        className={`relative transition-transform duration-200 ${active ? 'scale-110 [filter:drop-shadow(0_0_6px_rgba(1,251,157,0.65))]' : ''}`}
+        className={`relative transition-transform duration-200 ${active ? 'scale-110 [filter:drop-shadow(0_0_6px_rgba(0,229,160,0.65))]' : ''}`}
       >
         {item.icon}
         {badge ? (

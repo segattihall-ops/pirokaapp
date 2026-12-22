@@ -93,7 +93,7 @@ export function OriginSelector({ initialOrigin, onUpdate }: OriginSelectorProps)
                 aria-pressed={selected === country.code}
                 className={`flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] ${
                   selected === country.code
-                    ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]'
+                    ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)]'
                     : 'hover:bg-line-2'
                 }`}
               >

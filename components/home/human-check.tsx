@@ -32,11 +32,11 @@ function ShapeGlyph({ id, variant }: { id: ShapeId; variant: 'tray' | 'outline' 
   const paint = {
     fill:
       variant === 'placed'
-        ? '#01FB9D'
+        ? '#00D68F'
         : variant === 'tray'
           ? 'rgba(255,255,255,0.07)'
-          : 'rgba(1,251,157,0.05)',
-    stroke: variant === 'outline' ? 'rgba(1,251,157,0.75)' : '#01FB9D',
+          : 'rgba(0,214,143,0.05)',
+    stroke: variant === 'outline' ? 'rgba(0,214,143,0.75)' : '#00D68F',
     strokeWidth: 2,
     strokeLinejoin: 'round' as const,
     strokeLinecap: 'round' as const,
@@ -211,7 +211,7 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
           }}
           className={`relative flex h-[104px] w-[104px] items-center justify-center rounded-[18px] border bg-white/[0.04] transition-colors ${
             passed
-              ? 'border-sel-border shadow-[0_0_26px_rgba(1,251,157,0.28)]'
+              ? 'border-sel-border shadow-[0_0_26px_rgba(0,229,160,0.28)]'
               : miss
                 ? 'border-danger'
                 : 'border-line-2'
@@ -221,13 +221,13 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
             <ShapeGlyph id={target} variant={passed ? 'placed' : 'outline'} />
           </span>
           {passed && (
-            <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-green shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+            <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-green shadow-[0_0_14px_rgba(0,229,160,0.45)]">
               <svg
                 width="13"
                 height="13"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#070707"
+                stroke="#07110D"
                 strokeWidth="3.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -268,7 +268,7 @@ export function HumanCheck({ onPassed }: { onPassed: () => void }) {
               } ${
                 isSel
                   ? 'border-sel-border bg-sel-fill'
-                  : 'border-line-2 bg-white/[0.05] hover:border-[rgba(1,251,157,0.45)]'
+                  : 'border-line-2 bg-white/[0.05] hover:border-[rgba(0,214,143,0.45)]'
               }`}
               style={{
                 touchAction: 'none',

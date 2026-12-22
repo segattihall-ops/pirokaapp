@@ -235,7 +235,7 @@ export function OnboardingClient() {
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-green shadow-[0_0_8px_rgba(1,251,157,0.6)] transition-all duration-300"
+            className="h-full rounded-full bg-green shadow-[0_0_8px_rgba(0,229,160,0.6)] transition-all duration-300"
             style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }}
           />
         </div>
@@ -267,8 +267,8 @@ export function OnboardingClient() {
                   }}
                   className={`relative space-y-1 rounded-[16px] border p-3.5 text-left text-sm transition-all ${
                     mode === opt.k
-                      ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent'
-                      : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
+                      ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)] border-transparent'
+                      : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(0,214,143,0.42)]'
                   }`}
                 >
                   <div className="font-semibold">{opt.l}</div>
@@ -300,8 +300,8 @@ export function OnboardingClient() {
                     onClick={() => setPronouns(toggleArray(pronouns, p))}
                     className={`rounded-full border px-3 py-2 text-xs font-medium transition-all ${
                       pronouns.includes(p)
-                        ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent'
-                        : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)] text-fg'
+                        ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)] border-transparent'
+                        : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(0,214,143,0.42)] text-fg'
                     }`}
                   >
                     {p}
@@ -318,8 +318,8 @@ export function OnboardingClient() {
             </div>
 
             <div className="glass flex items-center gap-3 rounded-[16px] px-4 py-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_18px_rgba(1,251,157,0.45)]">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#070707" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_18px_rgba(0,229,160,0.45)]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#07110D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M12 3l7 2.8V11c0 4.6-3 7.9-7 9.5C8 18.9 5 15.6 5 11V5.8L12 3z" />
                   <path d="m9 11.5 2 2 4-4" />
                 </svg>
@@ -354,7 +354,7 @@ export function OnboardingClient() {
                     onClick={() => toggleShowMe(l)}
                     aria-pressed={showMe.includes(l)}
                     className={`space-y-1 rounded-[16px] border p-3 text-left text-xs transition-all ${
-                      showMe.includes(l) ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
+                      showMe.includes(l) ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(0,214,143,0.42)]'
                     }`}
                   >
                     <div className="font-semibold">{l}</div>
@@ -374,13 +374,13 @@ export function OnboardingClient() {
                     onClick={() => setIntent(intent === i.value ? '' : i.value)}
                     aria-pressed={intent === i.value}
                     className={`space-y-1 rounded-[16px] border p-3 text-left text-xs transition-all ${
-                      intent === i.value ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
+                      intent === i.value ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(0,214,143,0.42)]'
                     }`}
                   >
                     <span className="flex items-center gap-1.5 font-semibold">
                       <span
                         className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ background: intent === i.value ? '#070707' : i.color }}
+                        style={{ background: intent === i.value ? '#07110D' : i.color }}
                       />
                       {i.label}
                     </span>
@@ -448,7 +448,7 @@ export function OnboardingClient() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={photos[i]} alt={t('uploadedAlt')} className="h-full w-full object-cover" />
                       {i === 0 && (
-                        <span className="absolute left-1.5 top-1.5 rounded-full bg-green px-2 py-0.5 text-[10px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+                        <span className="absolute left-1.5 top-1.5 rounded-full bg-green px-2 py-0.5 text-[10px] font-bold text-ink-950 shadow-[0_0_14px_rgba(0,229,160,0.45)]">
                           {t('mainBadge')}
                         </span>
                       )}
@@ -505,7 +505,7 @@ export function OnboardingClient() {
                     key={l}
                     onClick={() => setVisibility(l)}
                     className={`space-y-0.5 rounded-[14px] border p-3 text-left text-xs transition-all ${
-                      visibility === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
+                      visibility === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(0,214,143,0.42)]'
                     }`}
                   >
                     <div className="font-semibold">{l}</div>
@@ -523,7 +523,7 @@ export function OnboardingClient() {
                     key={l}
                     onClick={() => setIcon(l)}
                     className={`space-y-1.5 rounded-[14px] border p-3 text-center text-xs transition-all ${
-                      icon === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]'
+                      icon === l ? 'bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)] border-transparent' : 'border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(0,214,143,0.42)]'
                     }`}
                   >
                     <div
@@ -600,7 +600,7 @@ function ListPick({
               type="button"
               onClick={() => onChange(value.filter((x) => x !== v))}
               aria-label={t('listPick.remove', { value: v })}
-              className="bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] border-transparent flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs"
+              className="bg-green font-semibold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)] border-transparent flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs"
             >
               {v}
               <span aria-hidden className="text-ink-950/60">

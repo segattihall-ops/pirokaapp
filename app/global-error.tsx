@@ -20,7 +20,7 @@ export default function GlobalError({
   return (
     <html lang="en">
       <body
-        style={{ margin: 0, background: '#070707', color: '#eaeaea', fontFamily: 'system-ui, sans-serif' }}
+        style={{ margin: 0, background: '#07110D', color: '#F2F7F4', fontFamily: 'system-ui, sans-serif' }}
       >
         <div
           style={{
@@ -35,13 +35,13 @@ export default function GlobalError({
           }}
         >
           <h1 style={{ fontSize: 22, margin: 0 }}>πroka hit a wall.</h1>
-          <p style={{ color: '#999', maxWidth: 360, margin: 0 }}>The error is logged. Reload to continue.</p>
+          <p style={{ color: '#A7B3AE', maxWidth: 360, margin: 0 }}>The error is logged. Reload to continue.</p>
           <button
             type="button"
             onClick={reset}
             style={{
-              background: '#01FB9D',
-              color: '#070707',
+              background: '#00D68F',
+              color: '#07110D',
               border: 0,
               borderRadius: 12,
               padding: '10px 18px',

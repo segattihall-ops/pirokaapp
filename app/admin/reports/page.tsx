@@ -52,7 +52,7 @@ type Report = {
   status: string;
 };
 
-const sevCol = (v: number) => (v === 3 ? '#f87171' : v === 2 ? '#fbbf24' : '#999');
+const sevCol = (v: number) => (v === 3 ? '#f87171' : v === 2 ? '#fbbf24' : '#A7B3AE');
 
 export default function ReportsPage() {
   const { role } = useRole();
@@ -134,7 +134,7 @@ export default function ReportsPage() {
         title: `${r.reason} · ${r.target}`,
         meta: `by ${r.reporter} · ${agoLabel(r.ageMin)}`,
         tag: r.status === 'open' ? (r.sev === 3 ? 'SAFETY' : 'open') : r.status,
-        tagCol: r.status === 'open' ? sevCol(r.sev) : '#666',
+        tagCol: r.status === 'open' ? sevCol(r.sev) : '#78847F',
       }));
   }, [reports, filt, q]);
 

@@ -113,18 +113,18 @@ export function PlaceBadge({
   return (
     <span className="relative shrink-0" style={{ width: size, height: size }} aria-hidden>
       {popping && (
-        <span className="absolute -left-1.5 -top-1.5 z-[2] flex h-5 w-5 items-center justify-center rounded-chip bg-fg text-danger shadow-[0_0_0_2px_#070707]">
+        <span className="absolute -left-1.5 -top-1.5 z-[2] flex h-5 w-5 items-center justify-center rounded-chip bg-fg text-danger shadow-[0_0_0_2px_#07110D]">
           <Flame />
         </span>
       )}
       <span
         className="absolute inset-0 rounded-chip"
-        style={{ background: `conic-gradient(#f5f5f5 ${deg}deg, rgba(255,255,255,0.12) 0)` }}
+        style={{ background: `conic-gradient(#F2F7F4 ${deg}deg, rgba(255,255,255,0.12) 0)` }}
       />
       <span className="absolute inset-[3px] flex items-center justify-center rounded-chip bg-ink-800 text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
         <Glyph kind={kind} size={Math.round(size * 0.45)} />
       </span>
-      <span className="absolute -right-2 -top-1.5 min-w-5 rounded-chip bg-fg px-1.5 text-center text-[10px] font-bold leading-[18px] text-ink-950 shadow-[0_0_0_2px_#070707]">
+      <span className="absolute -right-2 -top-1.5 min-w-5 rounded-chip bg-fg px-1.5 text-center text-[10px] font-bold leading-[18px] text-ink-950 shadow-[0_0_0_2px_#07110D]">
         {here}
       </span>
     </span>

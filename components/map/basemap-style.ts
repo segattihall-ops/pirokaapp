@@ -1078,7 +1078,7 @@ const CARTO_LABEL_LAYERS =   [
       },
       "paint": {
         "text-color": "rgba(182, 180, 180, 1)",
-        "icon-color": "#666",
+        "icon-color": "#78847F",
         "icon-translate-anchor": "map",
         "text-halo-color": "rgba(53, 52, 52, 1)",
         "text-halo-width": 1
@@ -1325,8 +1325,8 @@ const CARTO_LABEL_LAYERS =   [
         ]
       },
       "paint": {
-        "text-color": "#666",
-        "icon-color": "#666",
+        "text-color": "#78847F",
+        "icon-color": "#78847F",
         "icon-translate-anchor": "map",
         "text-halo-color": "#222",
         "text-halo-width": 1
@@ -1531,7 +1531,7 @@ const CARTO_LABEL_LAYERS =   [
       },
       "paint": {
         "text-color": "rgba(154, 153, 153, 1)",
-        "icon-color": "#666",
+        "icon-color": "#78847F",
         "icon-translate-anchor": "map",
         "text-halo-color": "#222",
         "text-halo-width": 1
@@ -1736,7 +1736,7 @@ const CARTO_LABEL_LAYERS =   [
       },
       "paint": {
         "text-color": "rgba(204, 208, 228, 1)",
-        "icon-color": "#666",
+        "icon-color": "#78847F",
         "icon-translate-anchor": "map",
         "text-halo-color": "#222",
         "text-halo-width": 1
@@ -2499,7 +2499,7 @@ const CARTO_LABEL_LAYERS =   [
       },
       "paint": {
         "text-color": "rgba(168, 176, 180, 1)",
-        "icon-color": "#666",
+        "icon-color": "#78847F",
         "icon-translate-anchor": "map",
         "text-halo-color": "#222",
         "text-halo-width": 1
@@ -2715,7 +2715,7 @@ const CARTO_LABEL_LAYERS =   [
       },
       "paint": {
         "text-color": "rgba(211, 228, 236, 1)",
-        "icon-color": "#666",
+        "icon-color": "#78847F",
         "icon-translate-anchor": "map",
         "text-halo-color": "#222",
         "text-halo-width": 1

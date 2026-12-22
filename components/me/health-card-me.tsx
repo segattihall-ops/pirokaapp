@@ -179,7 +179,7 @@ export function HealthCardMe() {
                 type="checkbox"
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#01FB9D]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#00D68F]"
               />
               <span>{t('healthConsent')}</span>
             </label>

@@ -115,7 +115,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
     <div
       className="flex min-h-dvh flex-col items-center px-4 pb-10 pt-[calc(20px+var(--safe-top))] text-fg"
       style={{
-        background: 'radial-gradient(70% 45% at 50% 0%, rgba(1,251,157,0.14), rgba(7,7,7,0) 70%), #070707',
+        background: 'radial-gradient(70% 45% at 50% 0%, rgba(0,229,160,0.14), rgba(7,17,13,0) 70%), #07110D',
       }}
     >
       <div className="flex w-full max-w-[520px] flex-col gap-[18px]">

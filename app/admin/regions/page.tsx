@@ -78,7 +78,7 @@ export default function RegionsPage() {
               }}
             >
               {c}
-              <span className="text-[11px] font-bold" style={{ color: on ? '#fbbf24' : '#666' }}>
+              <span className="text-[11px] font-bold" style={{ color: on ? '#fbbf24' : '#78847F' }}>
                 {on ? 'PROTECTED' : 'OFF'}
               </span>
             </button>

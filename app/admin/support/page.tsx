@@ -82,7 +82,7 @@ export default function SupportPage() {
                 ? `SLA ${Math.round(left / 60)}h left`
                 : 'SLA breached'
               : t.status,
-          tagCol: left < 60 ? '#f87171' : '#999',
+          tagCol: left < 60 ? '#f87171' : '#A7B3AE',
         };
       });
   }, [tickets, filt, q]);

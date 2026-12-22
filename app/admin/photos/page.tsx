@@ -84,11 +84,11 @@ export default function PhotosPage() {
       .filter((p) => inFilter(p) && (!ql || JSON.stringify(p).toLowerCase().includes(ql)))
       .map((p) => ({
         id: p.id,
-        dot: p.status === 'removed' ? '#666' : p.ownerHeld ? '#f87171' : p.reportCount > 0 ? '#fbbf24' : '#34d399',
+        dot: p.status === 'removed' ? '#78847F' : p.ownerHeld ? '#f87171' : p.reportCount > 0 ? '#fbbf24' : '#34d399',
         title: `${p.ownerHandle ? `@${p.ownerHandle}` : p.userId.slice(0, 8)} · slot ${p.slot}`,
         meta: `${when(p.createdAt)}${p.isExplicit ? ' · explicit' : ''}${p.isPublic ? ' · public' : ''}`,
         tag: p.status === 'removed' ? 'removed' : p.reportCount > 0 ? `${p.reportCount} reports` : p.ownerHeld ? 'held member' : 'live',
-        tagCol: p.status === 'removed' ? '#666' : p.reportCount > 0 || p.ownerHeld ? '#fbbf24' : '#34d399',
+        tagCol: p.status === 'removed' ? '#78847F' : p.reportCount > 0 || p.ownerHeld ? '#fbbf24' : '#34d399',
       }));
   }, [photos, inFilter, q]);
 

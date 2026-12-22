@@ -36,10 +36,10 @@ export function placePinElement(p: DemoPlace): HTMLButtonElement {
   const deg = Math.max(24, Math.round(activity * 360));
   const el = baseButton(`${p.name} · ${heatLabel(activity)} · ${p.here} here${p.arriving ? ` · ${p.arriving} on the way` : ''}`);
   el.innerHTML = `
-    ${isPopping(p.popCount ?? 0) ? `<span aria-hidden style="position:absolute;left:-7px;top:-7px;z-index:2;width:20px;height:20px;border-radius:999px;background:#f5f5f5;box-shadow:0 0 0 2px #070707;display:flex;align-items:center;justify-content:center">${svg(FLAME_GLYPH, '#ef4444', '#ef4444', 12, 1.5)}</span>` : ''}
-    <span style="position:absolute;inset:0;border-radius:999px;background:conic-gradient(#f5f5f5 ${deg}deg,rgba(255,255,255,.12) 0deg);box-shadow:0 6px 16px rgba(0,0,0,.55)"></span>
-    <span style="position:absolute;inset:3px;border-radius:999px;background:radial-gradient(120% 100% at 30% 18%,#1a1a1a,#0a0a0a 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#f5f5f5">${svg(KIND_GLYPH[p.kind], 'currentColor')}</span>
-    <span style="position:absolute;top:-6px;right:-9px;min-width:20px;height:18px;padding:0 5px;border-radius:999px;background:#f5f5f5;color:#070707;font:700 10px/18px Geist,sans-serif;text-align:center;box-shadow:0 0 0 2px #070707">${p.here}</span>`;
+    ${isPopping(p.popCount ?? 0) ? `<span aria-hidden style="position:absolute;left:-7px;top:-7px;z-index:2;width:20px;height:20px;border-radius:999px;background:#F2F7F4;box-shadow:0 0 0 2px #07110D;display:flex;align-items:center;justify-content:center">${svg(FLAME_GLYPH, '#ef4444', '#ef4444', 12, 1.5)}</span>` : ''}
+    <span style="position:absolute;inset:0;border-radius:999px;background:conic-gradient(#F2F7F4 ${deg}deg,rgba(255,255,255,.12) 0deg);box-shadow:0 6px 16px rgba(0,0,0,.55)"></span>
+    <span style="position:absolute;inset:3px;border-radius:999px;background:radial-gradient(120% 100% at 30% 18%,#27302C,#0F1A16 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#F2F7F4">${svg(KIND_GLYPH[p.kind], 'currentColor')}</span>
+    <span style="position:absolute;top:-6px;right:-9px;min-width:20px;height:18px;padding:0 5px;border-radius:999px;background:#F2F7F4;color:#07110D;font:700 10px/18px Geist,sans-serif;text-align:center;box-shadow:0 0 0 2px #07110D">${p.here}</span>`;
   return el;
 }
 
@@ -49,8 +49,8 @@ const GROUP_GLYPH = MAP_ICON_PATHS.group;
 export function groupPinElement(g: { name: string; members: number }): HTMLButtonElement {
   const el = baseButton(`${g.name} · group · ${g.members} member${g.members === 1 ? '' : 's'}`);
   el.innerHTML = `
-    <span style="position:absolute;inset:0;border-radius:999px;background:radial-gradient(120% 100% at 30% 18%,#0d2b1e,#04150d 72%);border:1.5px solid rgba(1,251,157,.8);display:flex;align-items:center;justify-content:center;color:#01FB9D;box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 14px rgba(1,251,157,.25)">${svg(GROUP_GLYPH, 'currentColor', 'none', 20)}</span>
-    <span style="position:absolute;top:-6px;right:-9px;min-width:20px;height:18px;padding:0 5px;border-radius:999px;background:#01FB9D;color:#04150d;font:700 10px/18px Geist,sans-serif;text-align:center;box-shadow:0 0 0 2px #070707">${g.members}</span>`;
+    <span style="position:absolute;inset:0;border-radius:999px;background:radial-gradient(120% 100% at 30% 18%,#18221E,#07110D 72%);border:1.5px solid rgba(0,214,143,.8);display:flex;align-items:center;justify-content:center;color:#00D68F;box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 14px rgba(0,229,160,.25)">${svg(GROUP_GLYPH, 'currentColor', 'none', 20)}</span>
+    <span style="position:absolute;top:-6px;right:-9px;min-width:20px;height:18px;padding:0 5px;border-radius:999px;background:#00D68F;color:#07110D;font:700 10px/18px Geist,sans-serif;text-align:center;box-shadow:0 0 0 2px #07110D">${g.members}</span>`;
   return el;
 }
 
@@ -58,8 +58,8 @@ export function groupPinElement(g: { name: string; members: number }): HTMLButto
 export function eventPinElement(e: DemoEvent): HTMLButtonElement {
   const el = baseButton(`${e.name} · ${e.time} · ${e.going} going`);
   el.innerHTML = `
-    <span style="position:absolute;inset:0;border-radius:999px;background:radial-gradient(120% 100% at 30% 18%,#1a1a1a,#0a0a0a 72%);border:1.5px solid rgba(245,245,245,.75);display:flex;align-items:center;justify-content:center;color:#f5f5f5;box-shadow:0 6px 16px rgba(0,0,0,.55)">${svg(EVENT_GLYPH, 'currentColor', 'none', 18)}</span>
-    <span style="position:absolute;top:-6px;right:-10px;height:17px;padding:0 5px;border-radius:999px;background:#f5f5f5;color:#070707;font:700 9px/17px Geist,sans-serif;box-shadow:0 0 0 2px #070707;white-space:nowrap">${e.time}</span>`;
+    <span style="position:absolute;inset:0;border-radius:999px;background:radial-gradient(120% 100% at 30% 18%,#27302C,#0F1A16 72%);border:1.5px solid rgba(242,247,244,.75);display:flex;align-items:center;justify-content:center;color:#F2F7F4;box-shadow:0 6px 16px rgba(0,0,0,.55)">${svg(EVENT_GLYPH, 'currentColor', 'none', 18)}</span>
+    <span style="position:absolute;top:-6px;right:-10px;height:17px;padding:0 5px;border-radius:999px;background:#F2F7F4;color:#07110D;font:700 9px/17px Geist,sans-serif;box-shadow:0 0 0 2px #07110D;white-space:nowrap">${e.time}</span>`;
   return el;
 }
 
@@ -67,8 +67,8 @@ export function eventPinElement(e: DemoEvent): HTMLButtonElement {
 export function testingPinElement(t: { name: string; cost: string }): HTMLButtonElement {
   const el = baseButton(`${t.name} · HIV & STI testing`);
   el.innerHTML = `
-    <span style="position:absolute;inset:0;border-radius:999px;background:rgba(245,245,245,.06);border:1.5px solid rgba(245,245,245,.75);display:flex;align-items:center;justify-content:center;color:#f5f5f5;box-shadow:0 6px 16px rgba(0,0,0,.55)">${svg(TEST_GLYPH, 'currentColor', 'none', 18)}</span>
-    <span style="position:absolute;top:-6px;right:-8px;height:17px;padding:0 6px;border-radius:999px;background:#f5f5f5;color:#070707;font:700 9px/17px Geist,sans-serif;box-shadow:0 0 0 2px #070707;white-space:nowrap">${t.cost}</span>`;
+    <span style="position:absolute;inset:0;border-radius:999px;background:rgba(242,247,244,.06);border:1.5px solid rgba(242,247,244,.75);display:flex;align-items:center;justify-content:center;color:#F2F7F4;box-shadow:0 6px 16px rgba(0,0,0,.55)">${svg(TEST_GLYPH, 'currentColor', 'none', 18)}</span>
+    <span style="position:absolute;top:-6px;right:-8px;height:17px;padding:0 6px;border-radius:999px;background:#F2F7F4;color:#07110D;font:700 9px/17px Geist,sans-serif;box-shadow:0 0 0 2px #07110D;white-space:nowrap">${t.cost}</span>`;
   return el;
 }
 
@@ -78,10 +78,10 @@ export function arrivalPinElement(
 ): HTMLButtonElement {
   const el = baseButton(`${a.handle ?? 'Traveler'} · ${a.when}`);
   const flag = a.originCode && /^(?:[a-z]{2}|us-[a-z]{2})$/i.test(a.originCode)
-    ? `<span aria-hidden style="position:absolute;right:-7px;bottom:-3px;width:20px;height:14px;border-radius:3px;box-shadow:0 0 0 1.5px #070707;background:#222 center/cover no-repeat;background-image:url('${escapeUrl(flagUrl(a.originCode))}')"></span>`
+    ? `<span aria-hidden style="position:absolute;right:-7px;bottom:-3px;width:20px;height:14px;border-radius:3px;box-shadow:0 0 0 1.5px #07110D;background:#222 center/cover no-repeat;background-image:url('${escapeUrl(flagUrl(a.originCode))}')"></span>`
     : '';
   el.innerHTML = `
-    <span style="position:absolute;inset:0;border-radius:999px;border:1.5px dashed rgba(245,245,245,.8);background:rgba(7,7,7,.82);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.55)"><span style="transform:rotate(-45deg)">${svg(PLANE_GLYPH, 'none', '#f5f5f5', 19)}</span></span>
+    <span style="position:absolute;inset:0;border-radius:999px;border:1.5px dashed rgba(242,247,244,.8);background:rgba(7,17,13,.82);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.55)"><span style="transform:rotate(-45deg)">${svg(PLANE_GLYPH, 'none', '#F2F7F4', 19)}</span></span>
     ${flag}`;
   return el;
 }
@@ -91,7 +91,7 @@ export function hotspotLabelElement(count: number, up: boolean): HTMLElement {
   const el = document.createElement('div');
   el.setAttribute('aria-hidden', 'true');
   el.style.cssText =
-    'transform:translate(-50%,-50%);white-space:nowrap;padding:4px 9px;border-radius:999px;background:rgba(7,7,7,.82);border:1px solid rgba(1,251,157,.75);color:#f5f5f5;font:600 11px/1 Geist,sans-serif;pointer-events:none';
+    'transform:translate(-50%,-50%);white-space:nowrap;padding:4px 9px;border-radius:999px;background:rgba(7,17,13,.82);border:1px solid rgba(0,214,143,.75);color:#F2F7F4;font:600 11px/1 Geist,sans-serif;pointer-events:none';
   el.textContent = `${count} now ${up ? '↑' : '↓'}`;
   return el;
 }

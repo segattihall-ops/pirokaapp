@@ -12,7 +12,7 @@ const planDisplay = (plan: string) => (isPaid(plan) ? PAID_PLAN_NAME : plan);
 export type EmailContent = { subject: string; html: string; text: string };
 
 const GREEN = '#34d399';
-const INK = '#070707';
+const INK = '#07110D';
 
 export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -45,10 +45,10 @@ export function layout(opts: {
   const unsub = opts.unsubscribeUrl
     ? `<p style="margin:8px 0 0"><a href="${opts.unsubscribeUrl}" style="color:#888">Unsubscribe from these emails</a></p>`
     : '';
-  return `<!doctype html><html><body style="margin:0;background:#0c0c0c;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#eaeaea">
+  return `<!doctype html><html><body style="margin:0;background:#07110D;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#F2F7F4">
 <div style="max-width:520px;margin:0 auto;padding:28px 20px">
   <p style="margin:0 0 18px;font-size:18px;font-weight:700"><span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:#1b1b1b;border:1px solid #333">π</span>&nbsp; πroka</p>
-  <div style="background:#141414;border:1px solid #262626;border-radius:16px;padding:22px">
+  <div style="background:#18221E;border:1px solid #2F3734;border-radius:16px;padding:22px">
     <h1 style="margin:0 0 12px;font-size:21px;letter-spacing:-0.02em">${escapeHtml(opts.title)}</h1>
     <div style="font-size:15px;line-height:1.6;color:#d4d4d4">${opts.bodyHtml}</div>
     ${cta}

@@ -83,11 +83,11 @@ export default function AppealsPage() {
       )
       .map((a) => ({
         id: a.id,
-        dot: '#f5f5f5',
+        dot: '#F2F7F4',
         title: `${a.user} · ${a.action}`,
         meta: `${a.rule} · ${agoLabel(a.age)}`,
         tag: a.status,
-        tagCol: a.status === 'open' ? '#34d399' : '#666',
+        tagCol: a.status === 'open' ? '#34d399' : '#78847F',
       }));
   }, [appeals, filt, q]);
 

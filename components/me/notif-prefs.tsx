@@ -51,7 +51,7 @@ export function NotifPrefs() {
               disabled={!prefs || saving === row.key}
               onClick={() => toggle(row.key)}
               className={`tap-hit h-7 w-12 shrink-0 rounded-chip border transition-colors disabled:opacity-40 ${
-                on ? 'border-sel-border bg-green shadow-[0_0_16px_rgba(1,251,157,0.45)]' : 'border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.08)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+                on ? 'border-sel-border bg-green shadow-[0_0_16px_rgba(0,229,160,0.45)]' : 'border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.08)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
               }`}
             >
               <span

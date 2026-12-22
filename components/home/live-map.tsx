@@ -30,7 +30,7 @@ export function LiveMap({ geo }: { geo: Geo | null }) {
     el.appendChild(cv);
     requestAnimationFrame(() => requestAnimationFrame(() => (cv.style.opacity = '0.7')));
 
-    const G = '1,251,157';
+    const G = '0,229,160';
     const SP = 64;
     const ANG = -0.2;
     const cA = Math.cos(ANG);
@@ -118,7 +118,7 @@ export function LiveMap({ geo }: { geo: Geo | null }) {
           );
           g.filter = 'none';
           g.globalCompositeOperation = 'multiply';
-          g.fillStyle = 'rgb(190,255,228)';
+          g.fillStyle = 'rgb(184,248,228)';
           g.fillRect(0, 0, w, h);
           mask(g, mc.width, mc.height);
           map = mc;
@@ -222,7 +222,7 @@ export function LiveMap({ geo }: { geo: Geo | null }) {
       g.strokeStyle = 'rgba(255,255,255,0.06)';
       g.lineWidth = 30 * sc;
       g.stroke();
-      g.strokeStyle = '#070707';
+      g.strokeStyle = '#07110D';
       g.lineWidth = 27 * sc;
       g.stroke();
       mask(g, mc.width, mc.height);
@@ -424,7 +424,7 @@ export function LiveMap({ geo }: { geo: Geo | null }) {
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(0, 0, 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#f5f5f5';
+        ctx.fillStyle = '#F2F7F4';
         ctx.fill();
       } finally {
         ctx.restore();

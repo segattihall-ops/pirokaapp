@@ -60,19 +60,19 @@ export default async function AdminOverview() {
         label: 'Open reports',
         value: String(stats.openReports),
         delta: `${stats.openReports} to review`,
-        col: stats.openReports ? '#fbbf24' : '#999',
+        col: stats.openReports ? '#fbbf24' : '#A7B3AE',
       },
       {
         label: 'DAU / WAU / MAU',
         value: `${growth.dau} / ${growth.wau} / ${growth.mau}`,
         delta: 'distinct users',
-        col: '#999',
+        col: '#A7B3AE',
       },
       {
         label: 'Verified humans',
         value: `${verifiedPct}%`,
         delta: `${stats.verified.toLocaleString()} verified 18+`,
-        col: '#999',
+        col: '#A7B3AE',
       },
       {
         label: 'MRR',

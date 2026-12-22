@@ -58,7 +58,7 @@ export function HomeClient({
     <div
       className="relative h-dvh overflow-hidden text-fg lg:h-auto lg:min-h-dvh"
       style={{
-        background: 'radial-gradient(ellipse 80% 70% at 72% 50%, #111111 0%, #0a0a0a 45%, #070707 100%)',
+        background: 'radial-gradient(ellipse 80% 70% at 72% 50%, #202925 0%, #0F1A16 45%, #07110D 100%)',
       }}
     >
       <LiveMap geo={geo} />
@@ -67,13 +67,13 @@ export function HomeClient({
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background:
-            'linear-gradient(90deg, rgba(7,7,7,0.92) 0%, rgba(7,7,7,0.55) 38%, rgba(7,7,7,0) 62%), linear-gradient(0deg, rgba(7,7,7,0.9) 0%, rgba(7,7,7,0) 22%)',
+            'linear-gradient(90deg, rgba(7,17,13,0.92) 0%, rgba(7,17,13,0.55) 38%, rgba(7,17,13,0) 62%), linear-gradient(0deg, rgba(7,17,13,0.9) 0%, rgba(7,17,13,0) 22%)',
         }}
       />
       <div
         aria-hidden
         className="pointer-events-none fixed -bottom-[30vh] -left-[16vw] z-0 h-[65vh] w-[55vw]"
-        style={{ background: 'radial-gradient(closest-side, rgba(1,251,157,0.06), rgba(1,251,157,0) 72%)' }}
+        style={{ background: 'radial-gradient(closest-side, rgba(0,229,160,0.06), rgba(0,229,160,0) 72%)' }}
       />
 
       <div className="relative z-[1] flex h-dvh min-h-0 flex-col lg:h-auto lg:min-h-dvh">
@@ -97,7 +97,7 @@ export function HomeClient({
                     width: 'auto',
                     verticalAlign: -4,
                     marginRight: 1,
-                    filter: 'drop-shadow(0 2px 10px rgba(1,251,157,0.25))',
+                    filter: 'drop-shadow(0 2px 10px rgba(0,229,160,0.25))',
                   }}
                 />
                 <span
@@ -137,7 +137,7 @@ export function HomeClient({
               type="button"
               onClick={requestPrecise}
               title={t('locationTitle')}
-              className="flex min-h-[40px] shrink-0 items-center gap-[7px] whitespace-nowrap rounded-chip border border-line-2 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-fg-3 transition-colors hover:border-[rgba(1,251,157,0.45)] hover:text-fg"
+              className="flex min-h-[40px] shrink-0 items-center gap-[7px] whitespace-nowrap rounded-chip border border-line-2 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-fg-3 transition-colors hover:border-[rgba(0,214,143,0.45)] hover:text-fg"
             >
               <span className="text-green">
                 <PinIcon size={12} />
@@ -182,7 +182,7 @@ export function HomeClient({
             <div className="mb-5 flex animate-[piIn_.7s_ease-out_both] items-center gap-3 lg:mb-6">
               <span
                 aria-hidden
-                className="h-2.5 w-2.5 shrink-0 rounded-full bg-green shadow-[0_0_14px_rgba(1,251,157,0.8)]"
+                className="h-2.5 w-2.5 shrink-0 rounded-full bg-green shadow-[0_0_14px_rgba(0,229,160,0.8)]"
               />
               <p
                 className="font-semibold tracking-[-0.02em] text-fg"

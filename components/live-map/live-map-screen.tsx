@@ -34,11 +34,11 @@ type Center = { lat: number; lon: number };
 function VerifiedShield({ size = 17 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0">
-      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#01FB9D" />
+      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#00D68F" />
       <path
         d="M8.6 12.2l2.4 2.4 4.4-5"
         fill="none"
-        stroke="#070707"
+        stroke="#07110D"
         strokeWidth={2.2}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -289,7 +289,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
           <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-fg-2">
             <span
               className="h-[7px] w-[7px] rounded-full bg-green"
-              style={{ boxShadow: '0 0 7px rgba(1,251,157,0.9)' }}
+              style={{ boxShadow: '0 0 7px rgba(0,229,160,0.9)' }}
             />
             {t('live')}
           </span>
@@ -350,7 +350,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
                     height="26"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#666"
+                    stroke="#78847F"
                     strokeWidth="2"
                     strokeLinecap="round"
                     aria-hidden="true"
@@ -372,7 +372,7 @@ export function LiveMapScreen({ userId }: { userId: string }) {
                 {selected.intent ? (
                   <div
                     className="mt-[3px] text-[13px]"
-                    style={{ color: INTENTS[selected.intent]?.color ?? '#cccccc' }}
+                    style={{ color: INTENTS[selected.intent]?.color ?? '#C9D4CF' }}
                   >
                     {INTENTS[selected.intent]?.label ?? selected.intent}
                   </div>
@@ -384,21 +384,21 @@ export function LiveMapScreen({ userId }: { userId: string }) {
                 glass pills above the registration line. */}
             <div className="mt-3 flex flex-wrap gap-1.5">
               <span className="pill-glass">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#00D68F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
                   <circle cx="12" cy="12" r="3" />
                 </svg>
                 {t('anonymousPins')}
               </span>
               <span className="pill-glass">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#00D68F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="4" y="11" width="16" height="10" rx="2" />
                   <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                 </svg>
                 {t('noPhotos')}
               </span>
               <span className="pill-glass">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#01FB9D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#00D68F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" />
                   <path d="M8.6 12.2l2.4 2.4 4.4-5" />
                 </svg>

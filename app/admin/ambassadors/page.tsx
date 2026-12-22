@@ -58,14 +58,14 @@ export default function AmbassadorsPage() {
       )
       .map((b) => ({
         id: b.id,
-        dot: b.status === 'active' ? '#34d399' : '#f5f5f5',
+        dot: b.status === 'active' ? '#34d399' : '#F2F7F4',
         title: `${b.user} · ${b.city}`,
         meta:
           b.status === 'active'
             ? `${b.actions} actions · ${b.agree}% agree with moderators`
             : `${b.hours} / week`,
         tag: b.status,
-        tagCol: b.status === 'open' ? '#34d399' : '#666',
+        tagCol: b.status === 'open' ? '#34d399' : '#78847F',
       }));
   }, [ambs, filt, q]);
 

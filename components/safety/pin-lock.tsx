@@ -31,7 +31,7 @@ function Keypad({ onDigit, onDelete, deleteLabel }: { onDigit: (d: string) => vo
           key={d}
           type="button"
           onClick={() => onDigit(d)}
-          className="tap flex h-16 items-center justify-center rounded-btn border text-[22px] font-semibold text-fg transition-all active:scale-[0.97] border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]"
+          className="tap flex h-16 items-center justify-center rounded-btn border text-[22px] font-semibold text-fg transition-all active:scale-[0.97] border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(0,214,143,0.42)]"
         >
           {d}
         </button>
@@ -40,7 +40,7 @@ function Keypad({ onDigit, onDelete, deleteLabel }: { onDigit: (d: string) => vo
       <button
         type="button"
         onClick={() => onDigit('0')}
-        className="tap flex h-16 items-center justify-center rounded-btn border text-[22px] font-semibold text-fg transition-all active:scale-[0.97] border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(1,251,157,0.42)]"
+        className="tap flex h-16 items-center justify-center rounded-btn border text-[22px] font-semibold text-fg transition-all active:scale-[0.97] border-[rgba(255,255,255,0.13)] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-[rgba(0,214,143,0.42)]"
       >
         0
       </button>

@@ -40,7 +40,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
     const ctx = cv.getContext('2d');
     if (!ctx) return end();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const G = '1,251,157';
+    const G = '0,229,160';
     const C = (v: number) => Math.max(0, Math.min(1, v));
     const E = (t: number) => 1 - Math.pow(1 - t, 3);
     const EI = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -108,13 +108,13 @@ export function Intro({ onDone }: { onDone: () => void }) {
         const ik = C((t - 3.3) / 0.9);
         ctx.globalCompositeOperation = 'source-over';
         if (!iris) {
-          ctx.fillStyle = 'rgba(7,7,7,0.3)';
+          ctx.fillStyle = 'rgba(7,17,13,0.3)';
           ctx.fillRect(0, 0, w, h);
         } else {
           setTransparent(true);
           ctx.clearRect(0, 0, w, h);
           const rr = EI(ik) * maxR * 1.12;
-          ctx.fillStyle = '#070707';
+          ctx.fillStyle = '#07110D';
           ctx.fillRect(0, 0, w, h);
           ctx.globalCompositeOperation = 'destination-out';
           const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rr + 1);
@@ -148,7 +148,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
           ctx.fillRect(cx - 34, cy - 34, 68, 68);
           ctx.beginPath();
           ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(245,245,245,${ca})`;
+          ctx.fillStyle = `rgba(242,247,244,${ca})`;
           ctx.fill();
         }
         const formed = t > 2.3;
@@ -186,7 +186,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
           ctx.rect(x0 + wp - 2, 0, (Wd - wp) * k + 6, h);
           ctx.clip();
           ctx.font = font;
-          ctx.fillStyle = `rgba(245,245,245,${fade})`;
+          ctx.fillStyle = `rgba(242,247,244,${fade})`;
           ctx.fillText('roka', x0 + wp, by);
           ctx.restore();
           const dk = C((t - 2.8) / 0.3) * fade;
@@ -242,7 +242,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
       ref={ref}
       className="fixed inset-0 z-50"
       style={{
-        background: transparent ? 'transparent' : '#070707',
+        background: transparent ? 'transparent' : '#07110D',
         pointerEvents: transparent ? 'none' : 'auto',
       }}
       aria-hidden

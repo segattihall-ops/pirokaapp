@@ -32,8 +32,8 @@ type Detail = { photoVerified?: boolean; bio?: string | null } | null;
 function Shield({ size = 13 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#01FB9D" />
-      <path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#070707" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#00D68F" />
+      <path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#07110D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -58,7 +58,7 @@ const DiscoveryHeader = memo(function DiscoveryHeader() {
       <nav aria-label={t('viewsAria')} className="glass-liquid mr-[52px] grid grid-cols-2 rounded-full p-1 rail:mr-0">
         <span
           aria-current="page"
-          className="flex items-center justify-center gap-2 rounded-full bg-green py-2.5 text-[14px] font-bold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]"
+          className="flex items-center justify-center gap-2 rounded-full bg-green py-2.5 text-[14px] font-bold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)]"
         >
           <CompassIcon size={17} />
           {t('tabDiscovery')}
@@ -82,7 +82,7 @@ const DiscoveryHeader = memo(function DiscoveryHeader() {
         />
         <h1 className="relative text-[36px] font-extrabold leading-none tracking-[-0.03em]">
           {t('headlineIntent')}{' '}
-          <span className="text-green" style={{ textShadow: '0 0 18px rgba(1,251,157,0.55)' }}>
+          <span className="text-green" style={{ textShadow: '0 0 18px rgba(0,229,160,0.55)' }}>
             {t('headlineFirst')}
           </span>
         </h1>
@@ -148,7 +148,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
       {/* Bright edge light across the card's top edge, the mockup's signature rim. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-10 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[rgba(1,251,157,0.85)] to-transparent"
+        className="pointer-events-none absolute inset-x-10 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[rgba(0,229,160,0.85)] to-transparent"
       />
       <div className="relative aspect-[3/4] w-full bg-ink-800">
         <span className="absolute inset-0 flex items-center justify-center text-[64px] font-bold text-fg-4">π</span>
@@ -229,7 +229,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
         </span>
         {intentMeta ? (
           <>
-            <span className="inline-flex items-center gap-1.5 rounded-chip bg-green px-3 py-1.5 text-[12px] font-bold text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)] transition-all duration-200">
+            <span className="inline-flex items-center gap-1.5 rounded-chip bg-green px-3 py-1.5 text-[12px] font-bold text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)] transition-all duration-200">
               <CheckIcon size={13} />
               {intentMeta.label}
             </span>
@@ -256,8 +256,8 @@ const DiscoveryCard = memo(function DiscoveryCard({
           onClick={onFavourite}
           disabled={busy}
           aria-label={t('saveToFavourites')}
-          className="flex h-[68px] w-[68px] items-center justify-center rounded-full border border-[rgba(1,251,157,0.55)] bg-[rgba(1,251,157,0.07)] text-[30px] font-bold text-green shadow-[0_0_30px_rgba(1,251,157,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-md transition-all duration-200 hover:bg-[rgba(1,251,157,0.14)] active:scale-95 disabled:opacity-60"
-          style={{ textShadow: '0 0 14px rgba(1,251,157,0.8)' }}
+          className="flex h-[68px] w-[68px] items-center justify-center rounded-full border border-[rgba(0,214,143,0.55)] bg-[rgba(0,214,143,0.07)] text-[30px] font-bold text-green shadow-[0_0_30px_rgba(0,229,160,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-md transition-all duration-200 hover:bg-[rgba(0,214,143,0.14)] active:scale-95 disabled:opacity-60"
+          style={{ textShadow: '0 0 14px rgba(0,229,160,0.8)' }}
         >
           π
         </button>

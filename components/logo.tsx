@@ -14,7 +14,7 @@ export function LogoTile({ size = 40, className = '' }: { size?: number; classNa
       π
       <span
         className="absolute rounded-full bg-green"
-        style={{ width: 7, height: 7, top: 6, right: 6, boxShadow: '0 0 8px #01FB9D' }}
+        style={{ width: 7, height: 7, top: 6, right: 6, boxShadow: '0 0 8px #00E5A0' }}
       />
     </span>
   );
@@ -31,7 +31,7 @@ export function Wordmark({ className = '', size = 17 }: { className?: string; si
       style={{ fontSize: size, lineHeight: 1 }}
       aria-label="πroka"
     >
-      <span aria-hidden style={{ color: '#01FB9D', textShadow: '0 0 14px rgba(1,251,157,0.75)' }}>
+      <span aria-hidden style={{ color: '#00D68F', textShadow: '0 0 14px rgba(0,229,160,0.75)' }}>
         π
       </span>
       <span

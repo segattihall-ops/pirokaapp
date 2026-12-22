@@ -620,7 +620,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         id: 'neon-grid-lines',
         type: 'line',
         source: 'neon-grid',
-        paint: { 'line-color': '#01FB9D', 'line-opacity': 0.05, 'line-width': 1 },
+        paint: { 'line-color': '#00D68F', 'line-opacity': 0.05, 'line-width': 1 },
       });
       const paintGrid = () => {
         const src = map.getSource('neon-grid') as maplibregl.GeoJSONSource | undefined;
@@ -666,7 +666,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         source: 'hotspots',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['get', 'count'], 3, 26, 30, 70],
-          'circle-color': '#01FB9D',
+          'circle-color': '#00D68F',
           'circle-opacity': 0.14,
           'circle-blur': 0.6,
         },
@@ -678,7 +678,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         source: 'demand',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['get', 'weight'], 1, 30, 8, 90],
-          'circle-color': '#01FB9D',
+          'circle-color': '#00D68F',
           'circle-opacity': ['interpolate', ['linear'], ['get', 'weight'], 1, 0.06, 8, 0.4],
           'circle-blur': 1,
         },
@@ -748,7 +748,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     const left = status?.ends_at ? timeLeftLabel(status.ends_at, now) : '';
     const label = meta ? meta.label + (left ? ` · ${left}` : '') : t('you');
     updateYouElement(el, {
-      color: '#01FB9D',
+      color: '#00D68F',
       degrees,
       photo: selfCard.photo,
       desperate: Boolean(desperate?.active) || Boolean(heatMine?.active),
@@ -872,7 +872,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     clusterMarkersRef.current.clear();
     for (const c of clusters) {
       const lead = c.members.find((p) => p.intent && p.intent !== 'looking') ?? c.members[0];
-      const color = intentMeta(lead?.intent)?.color ?? '#01FB9D';
+      const color = intentMeta(lead?.intent)?.color ?? '#00D68F';
       const el = clusterElement(c.members.length, color);
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1065,7 +1065,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           type: 'line',
           source: 'free-ring',
           paint: {
-            'line-color': '#01FB9D',
+            'line-color': '#00D68F',
             'line-width': 1.5,
             'line-dasharray': [2, 2],
             'line-opacity': 0.5,
@@ -1372,7 +1372,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
                 onClick={() => setMode(m.key)}
                 className={`tap flex min-h-[40px] items-center gap-1.5 rounded-chip px-4 text-[13px] font-semibold transition-all duration-200 ${
                   active
-                    ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]'
+                    ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)]'
                     : 'text-fg-3 hover:text-fg'
                 }`}
               >
@@ -1638,7 +1638,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             aria-label={t('chatWith')}
             className="glass-liquid tap flex h-11 w-11 items-center justify-center rounded-full"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-[16px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.5)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-[16px] font-bold text-ink-950 shadow-[0_0_14px_rgba(0,229,160,0.5)]">
               π
             </span>
           </button>
@@ -1785,8 +1785,8 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             aria-label={t('readyNowAria')}
             className="glass-liquid tap pointer-events-auto flex items-center gap-3 rounded-chip py-2.5 pl-4 pr-5"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(1,251,157,0.65)]">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="#070707" aria-hidden="true">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(0,229,160,0.65)]">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="#07110D" aria-hidden="true">
                 <path d="M13 2 4.6 13.4h6L9.4 22 19 10.2h-6.2L13 2z" />
               </svg>
             </span>
@@ -1831,7 +1831,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
                       height="16"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="#666666"
+                      stroke="#78847F"
                       strokeWidth={2}
                       strokeLinecap="round"
                       aria-hidden="true"
@@ -1848,7 +1848,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             <span className="flex items-center gap-1.5">
               <span
                 className="h-[7px] w-[7px] rounded-full bg-green"
-                style={{ boxShadow: '0 0 7px rgba(1,251,157,0.9)' }}
+                style={{ boxShadow: '0 0 7px rgba(0,229,160,0.9)' }}
               />
               <span>{t('onlineNow')}</span>
             </span>
@@ -2046,7 +2046,7 @@ function HoverPreview({
             height="64"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#666666"
+            stroke="#78847F"
             strokeWidth={1.4}
             strokeLinecap="round"
           >
@@ -2057,7 +2057,7 @@ function HoverPreview({
           <span
             aria-hidden
             className="h-[7px] w-[7px] shrink-0 rounded-full"
-            style={{ background: meta?.color ?? '#666666' }}
+            style={{ background: meta?.color ?? '#78847F' }}
           />
           <span className="truncate">
             {meta?.label ?? t('onTheMap')}

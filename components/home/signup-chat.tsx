@@ -496,7 +496,7 @@ export function SignupChat({
           backdropFilter: 'blur(28px) saturate(170%)',
           WebkitBackdropFilter: 'blur(28px) saturate(170%)',
           boxShadow:
-            '0 40px 90px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.20), inset 0 -1px 0 rgba(255,255,255,0.04), 0 0 60px rgba(1,251,157,0.06)',
+            '0 40px 90px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.20), inset 0 -1px 0 rgba(255,255,255,0.04), 0 0 60px rgba(0,229,160,0.06)',
         }}
       >
         <div
@@ -504,14 +504,14 @@ export function SignupChat({
           className="pointer-events-none absolute inset-0 rounded-hero"
           style={{
             background:
-              'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 18%), radial-gradient(120% 60% at 0% 0%, rgba(1,251,157,0.07), rgba(1,251,157,0) 60%)',
+              'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 18%), radial-gradient(120% 60% at 0% 0%, rgba(0,229,160,0.07), rgba(0,229,160,0) 60%)',
           }}
         />
 
         {/* Card header */}
         <div className="flex items-center justify-between border-b border-line-1 px-5 py-[18px]">
           <div className="flex items-center gap-3">
-            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[rgba(1,251,157,0.45)] bg-ink-900 shadow-[0_0_14px_rgba(1,251,157,0.25)]">
+            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[rgba(0,214,143,0.45)] bg-ink-900 shadow-[0_0_14px_rgba(0,229,160,0.25)]">
               <img
                 src={PI_GLOSSY_SRC}
                 alt=""
@@ -534,7 +534,7 @@ export function SignupChat({
                 onClick={restart}
                 title={t('startOver')}
                 aria-label={t('startOver')}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-line-2 bg-white/5 text-fg-3 transition-colors hover:border-[rgba(1,251,157,0.45)] hover:text-fg"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-line-2 bg-white/5 text-fg-3 transition-colors hover:border-[rgba(0,214,143,0.45)] hover:text-fg"
               >
                 <svg
                   width="14"
@@ -559,7 +559,7 @@ export function SignupChat({
                   setCErr('');
                   setCBusy('');
                 }}
-                className="h-10 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(1,251,157,0.5)]"
+                className="h-10 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(0,214,143,0.5)]"
               >
                 {t('logIn')}
               </button>
@@ -567,7 +567,7 @@ export function SignupChat({
               <button
                 type="button"
                 onClick={() => setView('chat')}
-                className="flex h-10 items-center gap-1.5 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(1,251,157,0.5)]"
+                className="flex h-10 items-center gap-1.5 rounded-chip border border-line-2 bg-white/5 px-[13px] text-[12px] font-medium text-fg transition-colors hover:border-[rgba(0,214,143,0.5)]"
               >
                 <ChevronLeftIcon size={12} />
                 {t('backToChat')}
@@ -621,14 +621,14 @@ export function SignupChat({
                   <button
                     type="button"
                     onClick={() => pick('facebook')}
-                    className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn border border-[rgba(1,251,157,0.35)] bg-white/[0.05] text-[14px] font-semibold text-fg transition-colors hover:border-[rgba(1,251,157,0.55)]"
+                    className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn border border-[rgba(0,214,143,0.35)] bg-white/[0.05] text-[14px] font-semibold text-fg transition-colors hover:border-[rgba(0,214,143,0.55)]"
                   >
                     <span className="text-[16px] font-bold">f</span>{t('continueFacebook')}
                   </button>
                   <button
                     type="button"
                     onClick={() => pick('email')}
-                    className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn border border-[rgba(1,251,157,0.35)] bg-white/[0.05] text-[14px] font-semibold text-fg transition-colors hover:border-[rgba(1,251,157,0.55)]"
+                    className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn border border-[rgba(0,214,143,0.35)] bg-white/[0.05] text-[14px] font-semibold text-fg transition-colors hover:border-[rgba(0,214,143,0.55)]"
                   >
                     <svg
                       width="15"
@@ -797,7 +797,7 @@ export function SignupChat({
                 inputMode={mode === 'email' ? 'email' : 'text'}
                 autoComplete={mode === 'email' ? 'email' : 'off'}
                 aria-label={mode === 'email' ? t('emailAria') : t('messageAria')}
-                className="h-[46px] min-w-0 flex-1 rounded-btn border border-[rgba(255,255,255,0.08)] bg-black/[0.28] px-4 text-[14px] text-fg outline-none transition-colors placeholder:text-fg-4 focus:border-[rgba(1,251,157,0.5)]"
+                className="h-[46px] min-w-0 flex-1 rounded-btn border border-[rgba(255,255,255,0.08)] bg-black/[0.28] px-4 text-[14px] text-fg outline-none transition-colors placeholder:text-fg-4 focus:border-[rgba(0,214,143,0.5)]"
               />
               <button
                 type="button"
@@ -912,7 +912,7 @@ export function SignupChat({
 
 function BotAvatar() {
   return (
-    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[rgba(1,251,157,0.35)] bg-ink-900">
+    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[rgba(0,214,143,0.35)] bg-ink-900">
       <img src={PI_GLOSSY_SRC} alt="" draggable={false} className="h-6 w-6 object-contain" />
     </div>
   );
@@ -974,7 +974,7 @@ function ConsentRow({
               height="12"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#070707"
+              stroke="#07110D"
               strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"

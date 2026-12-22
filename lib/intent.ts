@@ -23,15 +23,15 @@ export const INTENT_ORDER: Intent[] = [
 
 /** Colour system: green = available people, white = later / places, grey = just looking. */
 export const INTENTS: Record<Intent, { label: string; color: string; hint: string }> = {
-  now: { label: 'Available now', color: '#01FB9D', hint: 'Free right now' },
-  next: { label: 'Next hour', color: '#01FB9D', hint: 'Free within the hour' },
-  hosting: { label: 'Hosting', color: '#01FB9D', hint: 'Can host at my place' },
-  travel: { label: 'Can travel', color: '#01FB9D', hint: 'Will come to you' },
-  tonight: { label: 'Tonight', color: '#f5f5f5', hint: 'Later today' },
-  later: { label: 'Later', color: '#f5f5f5', hint: 'This week' },
-  visiting: { label: 'Visiting', color: '#f5f5f5', hint: 'In town for a bit' },
-  looking: { label: 'Just looking', color: '#666666', hint: 'Open to chat' },
-  couchless: { label: 'Couchless', color: '#f5f5f5', hint: "Can't host or travel far" },
+  now: { label: 'Available now', color: '#00D68F', hint: 'Free right now' },
+  next: { label: 'Next hour', color: '#00D68F', hint: 'Free within the hour' },
+  hosting: { label: 'Hosting', color: '#00D68F', hint: 'Can host at my place' },
+  travel: { label: 'Can travel', color: '#00D68F', hint: 'Will come to you' },
+  tonight: { label: 'Tonight', color: '#F2F7F4', hint: 'Later today' },
+  later: { label: 'Later', color: '#F2F7F4', hint: 'This week' },
+  visiting: { label: 'Visiting', color: '#F2F7F4', hint: 'In town for a bit' },
+  looking: { label: 'Just looking', color: '#78847F', hint: 'Open to chat' },
+  couchless: { label: 'Couchless', color: '#F2F7F4', hint: "Can't host or travel far" },
 };
 
 export const isIntent = (v: unknown): v is Intent => typeof v === 'string' && v in INTENTS;
@@ -59,11 +59,11 @@ export const fmtDur = (m: number) => {
 
 export type IntentChip = 'all' | 'now' | 'tonight' | 'hosting' | 'visitors';
 export const INTENT_CHIPS: { key: IntentChip; label: string; color: string }[] = [
-  { key: 'all', label: 'Everyone', color: '#999999' },
-  { key: 'now', label: 'Now', color: '#01FB9D' },
-  { key: 'tonight', label: 'Tonight', color: '#f5f5f5' },
-  { key: 'hosting', label: 'Hosting', color: '#01FB9D' },
-  { key: 'visitors', label: 'Visitors', color: '#f5f5f5' },
+  { key: 'all', label: 'Everyone', color: '#A7B3AE' },
+  { key: 'now', label: 'Now', color: '#00D68F' },
+  { key: 'tonight', label: 'Tonight', color: '#F2F7F4' },
+  { key: 'hosting', label: 'Hosting', color: '#00D68F' },
+  { key: 'visitors', label: 'Visitors', color: '#F2F7F4' },
 ];
 
 /** Intent chips on the map. */

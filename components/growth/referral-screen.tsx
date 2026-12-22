@@ -99,7 +99,7 @@ export function ReferralScreen() {
         className="glass-hero relative mt-4 animate-in overflow-hidden rounded-hero p-6 sm:p-7"
         style={{
           background:
-            'radial-gradient(120% 90% at 50% 112%, rgba(1,251,157,0.3), rgba(1,251,157,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(1,251,157,0.07), rgba(10,10,10,0.92) 62%), rgba(10,10,10,0.94)',
+            'radial-gradient(120% 90% at 50% 112%, rgba(0,229,160,0.3), rgba(0,229,160,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(0,214,143,0.07), rgba(7,17,13,0.92) 62%), rgba(7,17,13,0.94)',
         }}
       >
         {/* The Dallas skyline band from the map, carried into this hero (Tati visual pass,
@@ -122,7 +122,7 @@ export function ReferralScreen() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            backgroundImage: 'radial-gradient(rgba(1,251,157,0.16) 1px, transparent 1.4px)',
+            backgroundImage: 'radial-gradient(rgba(0,229,160,0.16) 1px, transparent 1.4px)',
             backgroundSize: '22px 22px',
             maskImage: 'linear-gradient(180deg, transparent 30%, black 78%, transparent)',
             WebkitMaskImage: 'linear-gradient(180deg, transparent 30%, black 78%, transparent)',
@@ -147,15 +147,15 @@ export function ReferralScreen() {
         </span>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.35)]"
+          className="pointer-events-none absolute -bottom-28 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full border border-[rgba(0,214,143,0.35)]"
           style={{
-            boxShadow: '0 0 60px rgba(1,251,157,0.25), inset 0 0 40px rgba(1,251,157,0.12)',
+            boxShadow: '0 0 60px rgba(0,229,160,0.25), inset 0 0 40px rgba(0,229,160,0.12)',
             animation: 'piRingPulse 3.8s ease-in-out infinite',
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.18)]"
+          className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full border border-[rgba(0,214,143,0.18)]"
           style={{ animation: 'piRingPulse 3.8s ease-in-out 1.25s infinite' }}
         />
         <div className="relative flex flex-col items-start gap-4">
@@ -262,7 +262,7 @@ export function ReferralScreen() {
             <ol className="relative flex flex-col gap-2.5">
               <span
                 aria-hidden="true"
-                className="absolute bottom-6 left-[13px] top-6 w-px bg-[rgba(1,251,157,0.3)]"
+                className="absolute bottom-6 left-[13px] top-6 w-px bg-[rgba(0,214,143,0.3)]"
               />
               {LADDER.map((stage, i) => {
                 const reached = joined >= stage.count;
@@ -278,8 +278,8 @@ export function ReferralScreen() {
                       aria-hidden="true"
                       className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${
                         reached
-                          ? 'border-transparent bg-green shadow-[0_0_16px_rgba(1,251,157,0.6)]'
-                          : 'border-[rgba(1,251,157,0.55)] bg-ink-900'
+                          ? 'border-transparent bg-green shadow-[0_0_16px_rgba(0,229,160,0.6)]'
+                          : 'border-[rgba(0,214,143,0.55)] bg-ink-900'
                       }`}
                     >
                       {reached && (
@@ -288,7 +288,7 @@ export function ReferralScreen() {
                           height="14"
                           viewBox="0 0 24 24"
                           fill="none"
-                          stroke="#070707"
+                          stroke="#07110D"
                           strokeWidth={3.2}
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -308,7 +308,7 @@ export function ReferralScreen() {
                       height="20"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="#01FB9D"
+                      stroke="#00D68F"
                       strokeWidth={1.8}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -346,7 +346,7 @@ export function ReferralScreen() {
                   type="button"
                   onClick={() => copyText(code, 'code')}
                   aria-label={t('copyCodeAria')}
-                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-[rgba(1,251,157,0.4)] bg-white/5 px-3.5 text-[13px] font-semibold text-green shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_14px_rgba(1,251,157,0.10)] backdrop-blur-md transition-all hover:border-green active:scale-95"
+                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-[rgba(0,214,143,0.4)] bg-white/5 px-3.5 text-[13px] font-semibold text-green shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_14px_rgba(0,229,160,0.10)] backdrop-blur-md transition-all hover:border-green active:scale-95"
                 >
                   {copied === 'code' ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
                   {copied === 'code' ? t('copied') : t('copy')}
@@ -383,7 +383,7 @@ export function ReferralScreen() {
                   type="button"
                   onClick={() => copyText(message, 'message')}
                   aria-label={t('copyMessageAria')}
-                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-[rgba(1,251,157,0.4)] bg-white/5 px-3.5 py-2 text-[13px] font-semibold text-green shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_14px_rgba(1,251,157,0.10)] backdrop-blur-md transition-all hover:border-green active:scale-95"
+                  className="tap flex shrink-0 items-center gap-2 rounded-btn border border-[rgba(0,214,143,0.4)] bg-white/5 px-3.5 py-2 text-[13px] font-semibold text-green shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_14px_rgba(0,229,160,0.10)] backdrop-blur-md transition-all hover:border-green active:scale-95"
                 >
                   {copied === 'message' ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
                   {copied === 'message' ? t('copied') : t('copyMessage')}

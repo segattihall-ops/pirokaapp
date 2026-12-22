@@ -52,7 +52,7 @@ export function ActivityHeatmap({ lat, lon }: { lat: number; lon: number }) {
               </div>
               <div
                 className="h-6 w-10 rounded-input border border-line-1"
-                style={{ background: `rgba(1, 251, 157, ${Math.max(0.12, share)})` }}
+                style={{ background: `rgba(0, 214, 143, ${Math.max(0.12, share)})` }}
               />
             </div>
           );

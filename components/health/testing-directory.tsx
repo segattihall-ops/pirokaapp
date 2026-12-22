@@ -69,7 +69,7 @@ export function TestingDirectory() {
         <button
           onClick={() => setTestType('all')}
           className={`whitespace-nowrap rounded-full px-3 py-2 text-[12px] font-semibold transition-colors ${
-            testType === 'all' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
+            testType === 'all' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)]' : 'border border-[rgba(0,214,143,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
           {t('directory.allTests')}
@@ -77,7 +77,7 @@ export function TestingDirectory() {
         <button
           onClick={() => setTestType('STI')}
           className={`whitespace-nowrap rounded-full px-3 py-2 text-[12px] font-semibold transition-colors ${
-            testType === 'STI' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
+            testType === 'STI' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)]' : 'border border-[rgba(0,214,143,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
           {t('directory.stiTesting')}
@@ -85,7 +85,7 @@ export function TestingDirectory() {
         <button
           onClick={() => setTestType('HIV')}
           className={`whitespace-nowrap rounded-full px-3 py-2 text-[12px] font-semibold transition-colors ${
-            testType === 'HIV' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
+            testType === 'HIV' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)]' : 'border border-[rgba(0,214,143,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
           {t('directory.hivTesting')}
@@ -93,7 +93,7 @@ export function TestingDirectory() {
         <button
           onClick={() => setTestType('PrEP')}
           className={`whitespace-nowrap rounded-full px-3 py-2 text-[12px] font-semibold transition-colors ${
-            testType === 'PrEP' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(1,251,157,0.45)]' : 'border border-[rgba(1,251,157,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
+            testType === 'PrEP' ? 'bg-green text-ink-950 shadow-[0_0_18px_rgba(0,229,160,0.45)]' : 'border border-[rgba(0,214,143,0.28)] bg-white/5 text-fg-2 hover:bg-white/10'
           }`}
         >
           PrEP

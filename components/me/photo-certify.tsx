@@ -38,7 +38,7 @@ export function PhotoCertify({
             type="checkbox"
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 accent-[#01fb9d]"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-[#00D68F]"
             aria-label={PHOTO_CERTIFICATION_INTRO}
           />
           <span className="flex flex-col gap-2">
@@ -63,7 +63,7 @@ export function PhotoCertify({
               type="checkbox"
               checked={Boolean(explicit)}
               onChange={(e) => onExplicitChange(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-[#01fb9d]"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[#00D68F]"
               aria-label={t('certifyExplicitLabel')}
             />
             <span className="flex flex-col gap-1">

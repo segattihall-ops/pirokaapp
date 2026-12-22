@@ -32,7 +32,7 @@ const ICON: Record<string, string> = {
 };
 
 function NoticeGlyph({ kind }: { kind: string }) {
-  const color = kind === 'safety' ? '#fbbf24' : ['status', 'match'].includes(kind) ? '#01FB9D' : '#f5f5f5';
+  const color = kind === 'safety' ? '#fbbf24' : ['status', 'match'].includes(kind) ? '#00D68F' : '#F2F7F4';
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d={ICON[kind] ?? ICON.message} />
@@ -117,7 +117,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
           <span
             aria-hidden
             className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-green"
-            style={{ boxShadow: '0 0 8px rgba(1,251,157,0.9)' }}
+            style={{ boxShadow: '0 0 8px rgba(0,229,160,0.9)' }}
           />
         )}
       </button>
@@ -139,7 +139,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
                     {n.user ? (
                       <Avatar user={n.user} size={40} />
                     ) : (
-                      <span className="badge-glass h-10 w-10 shrink-0 border-[rgba(1,251,157,0.3)] text-[18px]"><NoticeGlyph kind={n.kind} /></span>
+                      <span className="badge-glass h-10 w-10 shrink-0 border-[rgba(0,214,143,0.3)] text-[18px]"><NoticeGlyph kind={n.kind} /></span>
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium">

@@ -100,8 +100,8 @@ export default function PartnersAdminPage() {
       }));
     return done.filter(hit).map((d) =>
       d.kind === 'event'
-        ? { id: `e:${d.e.id}`, dot: '#666', title: d.e.title, meta: d.e.venue, tag: d.e.status, tagCol: '#666' }
-        : { id: `c:${d.c.id}`, dot: d.c.status === 'approved' ? '#34d399' : '#666', title: d.c.listingName, meta: d.c.address, tag: d.c.status, tagCol: d.c.status === 'approved' ? '#34d399' : '#666' },
+        ? { id: `e:${d.e.id}`, dot: '#78847F', title: d.e.title, meta: d.e.venue, tag: d.e.status, tagCol: '#78847F' }
+        : { id: `c:${d.c.id}`, dot: d.c.status === 'approved' ? '#34d399' : '#78847F', title: d.c.listingName, meta: d.c.address, tag: d.c.status, tagCol: d.c.status === 'approved' ? '#34d399' : '#78847F' },
     );
   }, [filt, q, openEvents, openClaims, done]);
 

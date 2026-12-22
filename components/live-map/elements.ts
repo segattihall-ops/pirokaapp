@@ -14,13 +14,13 @@ import type { NearbyPerson } from '@/app/api/nearby/route';
  * raw coordinates never reach these elements.
  */
 
-const GREEN = '#01FB9D';
+const GREEN = '#00D68F';
 
 const SILHOUETTE =
-  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>';
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#78847F" stroke-width="2" stroke-linecap="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>';
 
 const SHIELD =
-  '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#01FB9D"/><path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#070707" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#00D68F"/><path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#07110D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 export function personPinElement(person: NearbyPerson, index: number): HTMLElement {
   const blur = pinPhotoBlur(person);
@@ -31,7 +31,7 @@ export function personPinElement(person: NearbyPerson, index: number): HTMLEleme
     'ms';
   const drop = document.createElement('div');
   drop.style.cssText =
-    'position:absolute;inset:0;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#0c0c0c;border:1px solid rgba(1,251,157,0.5);box-shadow:0 0 18px rgba(1,251,157,0.35),0 6px 16px rgba(0,0,0,0.55);overflow:hidden';
+    'position:absolute;inset:0;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#07110D;border:1px solid rgba(0,214,143,0.5);box-shadow:0 0 18px rgba(0,229,160,0.35),0 6px 16px rgba(0,0,0,0.55);overflow:hidden';
   const inner = document.createElement('div');
   inner.style.cssText =
     'position:absolute;inset:3px;border-radius:50%;overflow:hidden;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;background:#111';
@@ -55,7 +55,7 @@ export function personPinElement(person: NearbyPerson, index: number): HTMLEleme
   dot.style.cssText =
     'position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:' +
     (intent ? (INTENTS[intent]?.color ?? GREEN) : GREEN) +
-    ';border:2px solid #070707;z-index:2';
+    ';border:2px solid #07110D;z-index:2';
   root.appendChild(dot);
   if (person.verified) {
     const shield = document.createElement('div');
@@ -72,7 +72,7 @@ export function personPinElement(person: NearbyPerson, index: number): HTMLEleme
     const pill = document.createElement('div');
     pill.textContent = distanceLabel(person.distanceM);
     pill.style.cssText =
-      'position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);border-radius:999px;background:rgba(7,7,7,.85);border:1px solid rgba(1,251,157,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 10px rgba(1,251,157,.10);padding:2px 7px;font:700 9px/1.15 Geist,system-ui,sans-serif;color:#f5f5f5;white-space:nowrap;z-index:2';
+      'position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);border-radius:999px;background:rgba(7,17,13,.85);border:1px solid rgba(0,214,143,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 10px rgba(0,229,160,.10);padding:2px 7px;font:700 9px/1.15 Geist,system-ui,sans-serif;color:#F2F7F4;white-space:nowrap;z-index:2';
     root.appendChild(pill);
   }
   return root;
@@ -88,7 +88,7 @@ export function selfPinElement(radar: boolean): HTMLElement {
   const root = document.createElement('div');
   root.style.cssText = 'width:64px;height:64px;position:relative;pointer-events:none';
   const ringCss =
-    'position:absolute;inset:0;border-radius:50%;border:2px solid rgba(1,251,157,0.55);animation:piRingExpand 3.8s ease-out infinite';
+    'position:absolute;inset:0;border-radius:50%;border:2px solid rgba(0,214,143,0.55);animation:piRingExpand 3.8s ease-out infinite';
   const ring1 = document.createElement('div');
   ring1.style.cssText = ringCss;
   const ring2 = document.createElement('div');
@@ -105,7 +105,7 @@ export function selfPinElement(radar: boolean): HTMLElement {
   }
   const core = document.createElement('div');
   core.style.cssText =
-    'position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:#0c0c0c;border:1px solid rgba(1,251,157,0.5);box-shadow:0 0 22px rgba(1,251,157,0.55),0 6px 16px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;overflow:hidden';
+    'position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:#07110D;border:1px solid rgba(0,214,143,0.5);box-shadow:0 0 22px rgba(0,229,160,0.55),0 6px 16px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;overflow:hidden';
   const img = document.createElement('img');
   img.src = PI_GLOSSY_SRC;
   img.alt = '';
@@ -116,7 +116,7 @@ export function selfPinElement(radar: boolean): HTMLElement {
   const label = document.createElement('div');
   label.textContent = 'You';
   label.style.cssText =
-    'position:absolute;left:50%;top:calc(50% + 24px);transform:translateX(-50%);font:600 11px Geist,system-ui,sans-serif;color:#f5f5f5;text-shadow:0 1px 6px rgba(0,0,0,0.9)';
+    'position:absolute;left:50%;top:calc(50% + 24px);transform:translateX(-50%);font:600 11px Geist,system-ui,sans-serif;color:#F2F7F4;text-shadow:0 1px 6px rgba(0,0,0,0.9)';
   root.appendChild(label);
   return root;
 }

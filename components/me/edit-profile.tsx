@@ -500,7 +500,7 @@ export function EditProfile({
             }
             if (reorderMode) photoTap(publicPhoto.slot);
           }}
-          className={`h-full w-full select-none rounded-full border-2 object-cover shadow-[0_0_26px_rgba(1,251,157,0.38),0_14px_30px_rgba(0,0,0,0.5)] ${reorderMode && reorderPick === publicPhoto.slot ? 'border-green ring-2 ring-green' : 'border-[rgba(1,251,157,0.65)]'}`}
+          className={`h-full w-full select-none rounded-full border-2 object-cover shadow-[0_0_26px_rgba(0,229,160,0.38),0_14px_30px_rgba(0,0,0,0.5)] ${reorderMode && reorderPick === publicPhoto.slot ? 'border-green ring-2 ring-green' : 'border-[rgba(0,214,143,0.65)]'}`}
         />
         {!reorderMode && publicPhoto.slot !== 0 && (
           <button
@@ -544,7 +544,7 @@ export function EditProfile({
         className="badge-glass tap relative flex h-16 w-16 shrink-0 text-fg-3"
       >
         <ImageIcon size={24} />
-        <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_12px_rgba(1,251,157,0.45)]">
+        <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_12px_rgba(0,229,160,0.45)]">
           <PlusIcon size={13} />
         </span>
       </button>
@@ -574,7 +574,7 @@ export function EditProfile({
       <div
         className={
           hero
-            ? 'relative aspect-[4/5] w-full select-none overflow-hidden rounded-[18px] border-2 border-green bg-[rgba(255,255,255,0.03)] shadow-[0_24px_48px_rgba(0,0,0,0.55),0_0_34px_rgba(1,251,157,0.4)]'
+            ? 'relative aspect-[4/5] w-full select-none overflow-hidden rounded-[18px] border-2 border-green bg-[rgba(255,255,255,0.03)] shadow-[0_24px_48px_rgba(0,0,0,0.55),0_0_34px_rgba(0,229,160,0.4)]'
             : `relative aspect-[3/4] select-none overflow-hidden rounded-[16px] border bg-[rgba(255,255,255,0.03)] shadow-[0_12px_26px_rgba(0,0,0,0.45)] ${slot === 0 ? 'border-sel-border' : 'border-[rgba(255,255,255,0.16)]'} ${reorderMode && ph ? (reorderPick === slot ? 'ring-2 ring-green' : 'ring-1 ring-line-3') : ''}`
         }
         onPointerDown={() => ph && startHold(slot)}
@@ -631,7 +631,7 @@ export function EditProfile({
                   className="pointer-events-none absolute inset-0 bg-[linear-gradient(165deg,rgba(255,255,255,0.16),rgba(255,255,255,0)_42%)]"
                 />
                 {hero && (
-                  <span className="pointer-events-none absolute left-2 top-2 rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+                  <span className="pointer-events-none absolute left-2 top-2 rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(0,229,160,0.45)]">
                     {t('photoMain')}
                   </span>
                 )}
@@ -733,7 +733,7 @@ export function EditProfile({
             </span>
           )}
           {isPaid(p.plan) && (
-            <span className="inline-flex items-center rounded-chip bg-green px-2.5 py-1 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+            <span className="inline-flex items-center rounded-chip bg-green px-2.5 py-1 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(0,229,160,0.45)]">
               {planLabel(p.plan)}
             </span>
           )}
@@ -750,7 +750,7 @@ export function EditProfile({
           </span>
         </p>
         {photos.length > 0 && !photos.some((x) => x.isPublic) && (
-          <div className="flex flex-col gap-2 rounded-[14px] border border-[rgba(1,251,157,0.4)] bg-[rgba(1,251,157,0.07)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_0_18px_rgba(1,251,157,0.1)] backdrop-blur-md">
+          <div className="flex flex-col gap-2 rounded-[14px] border border-[rgba(0,214,143,0.4)] bg-[rgba(0,214,143,0.07)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_0_18px_rgba(0,229,160,0.1)] backdrop-blur-md">
             <p className="text-[13px] font-semibold text-fg">{t('photoChoosePublic')}</p>
             <p className="text-[12px] leading-snug text-fg-3">
               {t('photoChoosePublicBody')}
@@ -900,7 +900,7 @@ export function EditProfile({
             onClick={() =>
               document.getElementById('stats-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }
-            className="tap mt-0.5 text-[13px] font-semibold text-green drop-shadow-[0_0_10px_rgba(1,251,157,0.45)]"
+            className="tap mt-0.5 text-[13px] font-semibold text-green drop-shadow-[0_0_10px_rgba(0,229,160,0.45)]"
           >
             {t('editLink')}
           </button>
@@ -1265,7 +1265,7 @@ export function EditProfile({
               >
                 <span
                   className="h-2 w-2 rounded-full"
-                  style={{ background: on ? '#070707' : i.color }}
+                  style={{ background: on ? '#07110D' : i.color }}
                 />
                 {i.label}
               </button>
@@ -1373,7 +1373,7 @@ export function EditProfile({
                 aria-checked={on}
                 aria-label={l}
                 onClick={() => setP({ ...p, safetyPrefs: { ...p.safetyPrefs, [k]: !on } })}
-                className={`tap-hit h-7 w-12 shrink-0 rounded-chip border transition-all duration-200 ${on ? 'border-sel-border bg-green shadow-[0_0_16px_rgba(1,251,157,0.45)]' : 'border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.08)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'}`}
+                className={`tap-hit h-7 w-12 shrink-0 rounded-chip border transition-all duration-200 ${on ? 'border-sel-border bg-green shadow-[0_0_16px_rgba(0,229,160,0.45)]' : 'border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.08)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'}`}
               >
                 <span
                   className={`block h-5 w-5 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-transform duration-200 ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`}
@@ -1395,7 +1395,7 @@ export function EditProfile({
                   aria-pressed={on}
                   aria-label={name}
                   onClick={() => setP({ ...p, disguiseIcon: id })}
-                  className={`tap flex h-12 w-12 items-center justify-center rounded-[14px] border text-[20px] font-bold ${bg} ${fg} ${on ? 'border-green shadow-[0_0_16px_rgba(1,251,157,0.55)] ring-2 ring-green' : 'border-line-2'}`}
+                  className={`tap flex h-12 w-12 items-center justify-center rounded-[14px] border text-[20px] font-bold ${bg} ${fg} ${on ? 'border-green shadow-[0_0_16px_rgba(0,229,160,0.55)] ring-2 ring-green' : 'border-line-2'}`}
                 >
                   {glyph}
                 </button>

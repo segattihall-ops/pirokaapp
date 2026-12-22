@@ -140,7 +140,7 @@ export function AssistantPanel({
                   <span className="flex min-w-0 items-center gap-2">
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ background: meta?.color ?? '#666' }}
+                      style={{ background: meta?.color ?? '#78847F' }}
                     />
                     <span className="truncate">
                       {c.handle ? `@${c.handle}` : t('anonymous')} · {meta?.label ?? t('nearby')}

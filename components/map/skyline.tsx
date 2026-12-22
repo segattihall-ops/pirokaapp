@@ -24,12 +24,12 @@ export function SkylineArt({ labelled = true }: { labelled?: boolean }) {
       viewBox="0 0 1440 220"
       preserveAspectRatio="xMidYMax meet"
       className="h-full w-full"
-      style={{ filter: 'drop-shadow(0 0 16px rgba(1,251,157,0.22))' }}
+      style={{ filter: 'drop-shadow(0 0 16px rgba(0,229,160,0.22))' }}
     >
       <defs>
         <linearGradient id="piroka-sky-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="rgba(1,251,157,0.20)" />
-          <stop offset="100%" stopColor="rgba(1,251,157,0.03)" />
+          <stop offset="0%" stopColor="rgba(0,229,160,0.20)" />
+          <stop offset="100%" stopColor="rgba(0,229,160,0.03)" />
         </linearGradient>
       </defs>
 
@@ -42,8 +42,8 @@ export function SkylineArt({ labelled = true }: { labelled?: boolean }) {
             fontSize="66"
             fontWeight="700"
             letterSpacing="16"
-            fill="rgba(1,251,157,0.92)"
-            style={{ filter: 'drop-shadow(0 0 12px rgba(1,251,157,0.65))' }}
+            fill="rgba(0,214,143,0.92)"
+            style={{ filter: 'drop-shadow(0 0 12px rgba(0,229,160,0.65))' }}
           >
             DALLAS
           </text>
@@ -54,15 +54,15 @@ export function SkylineArt({ labelled = true }: { labelled?: boolean }) {
             fontSize="17"
             fontWeight="600"
             letterSpacing="11"
-            fill="rgba(1,251,157,0.8)"
-            style={{ filter: 'drop-shadow(0 0 8px rgba(1,251,157,0.55))' }}
+            fill="rgba(0,214,143,0.8)"
+            style={{ filter: 'drop-shadow(0 0 8px rgba(0,229,160,0.55))' }}
           >
             DOWNTOWN
           </text>
         </>
       )}
 
-      <g fill="url(#piroka-sky-fill)" stroke="rgba(1,251,157,0.5)" strokeWidth="1.2">
+      <g fill="url(#piroka-sky-fill)" stroke="rgba(0,214,143,0.5)" strokeWidth="1.2">
           <rect x="0" y="120" width="90" height="100" />
           <rect x="80" y="150" width="60" height="70" />
           <rect x="150" y="95" width="110" height="125" />
@@ -87,7 +87,7 @@ export function SkylineArt({ labelled = true }: { labelled?: boolean }) {
           <rect x="1380" y="105" width="60" height="115" />
         </g>
 
-        <g fill="none" stroke="rgba(1,251,157,0.75)" strokeWidth="1.4">
+        <g fill="none" stroke="rgba(0,214,143,0.75)" strokeWidth="1.4">
           <circle cx="1150" cy="92" r="37" />
           <circle cx="1150" cy="92" r="24" strokeOpacity="0.55" />
           <circle cx="1150" cy="92" r="11" strokeOpacity="0.4" />
@@ -96,7 +96,7 @@ export function SkylineArt({ labelled = true }: { labelled?: boolean }) {
           <line x1="1150" y1="55" x2="1150" y2="38" />
         </g>
 
-        <g fill="rgba(1,251,157,0.4)">
+        <g fill="rgba(0,214,143,0.4)">
           <rect x="462" y="86" width="5" height="7" />
           <rect x="486" y="104" width="5" height="7" />
           <rect x="512" y="92" width="5" height="7" />

@@ -86,20 +86,20 @@ function PaidHero({
       className="glass-hero relative mt-4 animate-in overflow-hidden rounded-hero p-6 sm:p-7"
       style={{
         background:
-          'radial-gradient(120% 90% at 50% 112%, rgba(1,251,157,0.3), rgba(1,251,157,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(1,251,157,0.07), rgba(10,10,10,0.92) 62%), rgba(10,10,10,0.94)',
+          'radial-gradient(120% 90% at 50% 112%, rgba(0,229,160,0.3), rgba(0,229,160,0.05) 55%, transparent 78%), linear-gradient(180deg, rgba(0,214,143,0.07), rgba(7,17,13,0.92) 62%), rgba(7,17,13,0.94)',
       }}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-28 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.35)]"
+        className="pointer-events-none absolute -bottom-28 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full border border-[rgba(0,214,143,0.35)]"
         style={{
-          boxShadow: '0 0 60px rgba(1,251,157,0.25), inset 0 0 40px rgba(1,251,157,0.12)',
+          boxShadow: '0 0 60px rgba(0,229,160,0.25), inset 0 0 40px rgba(0,229,160,0.12)',
           animation: 'piRingPulse 3.8s ease-in-out infinite',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full border border-[rgba(1,251,157,0.18)]"
+        className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full border border-[rgba(0,214,143,0.18)]"
         style={{ animation: 'piRingPulse 3.8s ease-in-out 1.25s infinite' }}
       />
       <div className="relative flex flex-col items-start gap-4">
@@ -286,7 +286,7 @@ export function PlanBilling({ userId }: { userId: string }) {
                   aria-pressed={selected}
                   className={`relative flex items-center justify-between gap-3 rounded-card border-2 p-5 text-left transition-all active:scale-[0.99] ${
                     selected
-                      ? 'border-transparent bg-green text-ink-950 shadow-[0_0_36px_rgba(1,251,157,0.45)]'
+                      ? 'border-transparent bg-green text-ink-950 shadow-[0_0_36px_rgba(0,229,160,0.45)]'
                       : 'border-line-2 hover:border-line-3'
                   }`}
                 >

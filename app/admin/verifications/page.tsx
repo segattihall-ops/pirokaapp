@@ -80,7 +80,7 @@ export default function VerificationsPage() {
         title: `${v.kind} · ${v.user}`,
         meta: v.detail,
         tag: v.status,
-        tagCol: v.status === 'open' ? '#34d399' : '#666',
+        tagCol: v.status === 'open' ? '#34d399' : '#78847F',
       }));
   }, [verifs, filt, q]);
 

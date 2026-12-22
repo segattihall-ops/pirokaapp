@@ -21,7 +21,7 @@ export function pirokaStyle(buildings3d: boolean): StyleSpecification {
       {
         id: 'background',
         type: 'background',
-        paint: { 'background-color': '#070707' },
+        paint: { 'background-color': '#07110D' },
       },
       {
         id: 'water',
@@ -74,7 +74,7 @@ export function pirokaStyle(buildings3d: boolean): StyleSpecification {
         'source-layer': 'transportation',
         filter: ['in', ['get', 'class'], ['literal', ['primary', 'trunk']]],
         paint: {
-          'line-color': 'rgba(1,251,157,0.16)',
+          'line-color': 'rgba(0,214,143,0.16)',
           'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.5, 16, 6],
         },
       },
@@ -85,7 +85,7 @@ export function pirokaStyle(buildings3d: boolean): StyleSpecification {
         'source-layer': 'transportation',
         filter: ['==', ['get', 'class'], 'motorway'],
         paint: {
-          'line-color': 'rgba(1,251,157,0.28)',
+          'line-color': 'rgba(0,214,143,0.28)',
           'line-width': ['interpolate', ['linear'], ['zoom'], 12, 2, 16, 8],
         },
       },
@@ -102,8 +102,8 @@ export function pirokaStyle(buildings3d: boolean): StyleSpecification {
           'text-letter-spacing': 0.08,
         },
         paint: {
-          'text-color': 'rgba(245,245,245,0.55)',
-          'text-halo-color': 'rgba(7,7,7,0.85)',
+          'text-color': 'rgba(242,247,244,0.55)',
+          'text-halo-color': 'rgba(7,17,13,0.85)',
           'text-halo-width': 1.2,
         },
       },

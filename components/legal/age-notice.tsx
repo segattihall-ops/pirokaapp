@@ -68,7 +68,7 @@ export function AgeNotice({ initiallyAcknowledged }: { initiallyAcknowledged: bo
       aria-labelledby="age-notice-title"
       className="fixed inset-0 z-[100] overflow-hidden text-fg"
       style={{
-        background: 'radial-gradient(ellipse 80% 70% at 72% 50%, #111111 0%, #0a0a0a 45%, #070707 100%)',
+        background: 'radial-gradient(ellipse 80% 70% at 72% 50%, #202925 0%, #0F1A16 45%, #07110D 100%)',
       }}
     >
       {/* Homepage background: the live map behind the same ink fade and green glow. */}
@@ -78,13 +78,13 @@ export function AgeNotice({ initiallyAcknowledged }: { initiallyAcknowledged: bo
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(0deg, rgba(7,7,7,0.94) 2%, rgba(7,7,7,0.55) 34%, rgba(7,7,7,0.25) 100%)',
+            'linear-gradient(0deg, rgba(7,17,13,0.94) 2%, rgba(7,17,13,0.55) 34%, rgba(7,17,13,0.25) 100%)',
         }}
       />
       <div
         aria-hidden
         className="pointer-events-none absolute -bottom-[25vh] -left-[12vw] h-[75vh] w-[62vw]"
-        style={{ background: 'radial-gradient(closest-side, rgba(1,251,157,0.12), rgba(1,251,157,0) 72%)' }}
+        style={{ background: 'radial-gradient(closest-side, rgba(0,229,160,0.12), rgba(0,229,160,0) 72%)' }}
       />
 
       <div className="relative z-[1] flex h-full flex-col">
@@ -93,12 +93,12 @@ export function AgeNotice({ initiallyAcknowledged }: { initiallyAcknowledged: bo
             <div
               className="relative flex h-[34px] w-[34px] items-center justify-center rounded-[11px] border border-[rgba(255,255,255,0.14)] text-[19px] font-bold leading-none text-fg"
               style={{
-                background: 'linear-gradient(160deg, #1a1a1a 0%, #070707 60%)',
+                background: 'linear-gradient(160deg, #27302C 0%, #07110D 60%)',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 18px rgba(0,0,0,0.5)',
               }}
             >
               π
-              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-green shadow-[0_0_8px_#01FB9D]" />
+              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-green shadow-[0_0_8px_#00E5A0]" />
             </div>
             <span className="text-[18px] font-bold tracking-[-0.03em]">πroka</span>
           </div>

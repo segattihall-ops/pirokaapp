@@ -18,7 +18,7 @@ export function Avatar({ user, size = 44 }: { user: Pick<CardUser, 'handle' | 'p
        surface in the app reads the same way, a round photo in a thin glowing green ring
        instead of the old rounded square. Paint only; the photo source is untouched. */
     <span
-      className="relative shrink-0 overflow-hidden rounded-full border border-[rgba(1,251,157,0.45)] bg-ink-800 shadow-[0_0_10px_rgba(1,251,157,0.22)]"
+      className="relative shrink-0 overflow-hidden rounded-full border border-[rgba(0,214,143,0.45)] bg-ink-800 shadow-[0_0_10px_rgba(0,229,160,0.22)]"
       style={{ width: size, height: size }}
     >
       {user.photo ? (
@@ -39,8 +39,8 @@ function VerifiedBadge() {
   const t = useTranslations('discovery.userRow');
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" aria-label={t('verified')} role="img" className="shrink-0">
-      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#01FB9D" />
-      <path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#070707" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#00D68F" />
+      <path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#07110D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

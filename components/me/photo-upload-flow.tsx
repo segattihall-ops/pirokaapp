@@ -64,7 +64,7 @@ const drawEdit = (
   H: number,
   st: Edit,
 ) => {
-  ctx.fillStyle = '#0a0a0a';
+  ctx.fillStyle = '#0F1A16';
   ctx.fillRect(0, 0, W, H);
   const swapped = st.rot === 90 || st.rot === 270;
   const ew = swapped ? img.naturalHeight : img.naturalWidth;
@@ -309,7 +309,7 @@ export function PhotoUploadFlow({
             type="button"
             onClick={confirmEdit}
             aria-label={t('photoUse')}
-            className="tap flex items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]"
+            className="tap flex items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_14px_rgba(0,229,160,0.45)]"
           >
             <CheckIcon size={18} />
           </button>
@@ -359,7 +359,7 @@ export function PhotoUploadFlow({
                 const { W, H } = frameSize();
                 setEdit((st) => clampOffsets(img, W, H, { ...st, zoom: Number(e.target.value) }));
               }}
-              className="flex-1 accent-[#01fb9d]"
+              className="flex-1 accent-[#00D68F]"
             />
           </div>
           <div className="flex items-center justify-center gap-8 pb-1">

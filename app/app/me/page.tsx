@@ -82,7 +82,7 @@ export default async function MePage() {
             <Link
               href="/app/me/edit"
               aria-label={t('editProfile')}
-              className="block h-[84px] w-[84px] overflow-hidden rounded-full bg-ink-800 shadow-[0_0_18px_rgba(1,251,157,0.45)] ring-2 ring-green"
+              className="block h-[84px] w-[84px] overflow-hidden rounded-full bg-ink-800 shadow-[0_0_18px_rgba(0,229,160,0.45)] ring-2 ring-green"
             >
               {mainPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -96,7 +96,7 @@ export default async function MePage() {
             {session.ageVerified && (
               <span
                 aria-hidden
-                className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_12px_rgba(1,251,157,0.6)] ring-2 ring-ink-950"
+                className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-green text-ink-950 shadow-[0_0_12px_rgba(0,229,160,0.6)] ring-2 ring-ink-950"
               >
                 <ShieldCheckIcon size={13} />
               </span>
@@ -114,7 +114,7 @@ export default async function MePage() {
                   </span>
                 )}
                 {isPaid(plan) && (
-                  <span className="inline-flex items-center rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(1,251,157,0.45)]">
+                  <span className="inline-flex items-center rounded-chip bg-green px-2.5 py-0.5 text-[11px] font-bold text-ink-950 shadow-[0_0_14px_rgba(0,229,160,0.45)]">
                     {planLabel(plan)}
                   </span>
                 )}

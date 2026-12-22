@@ -125,7 +125,7 @@ export function AdminShell({
   return (
     <RoleContext.Provider value={{ role, isAdmin, setRole: changeRole }}>
       <ToastContext.Provider value={pushToast}>
-        <div className="flex min-h-dvh bg-[#070707] text-fg">
+        <div className="flex min-h-dvh bg-[#07110D] text-fg">
           <nav
             className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line-1 bg-ink-900 p-[18px_12px] rail:flex"
             aria-label="Admin sections"
@@ -166,7 +166,7 @@ export function AdminShell({
                       className="relative min-w-[22px] rounded-full px-[7px] py-px text-center text-[11px] font-bold"
                       style={{
                         background: b.hot ? '#f87171' : 'rgba(255,255,255,0.1)',
-                        color: b.hot ? '#070707' : '#f5f5f5',
+                        color: b.hot ? '#07110D' : '#F2F7F4',
                       }}
                     >
                       {b.count}
@@ -192,7 +192,7 @@ export function AdminShell({
                       style={{
                         borderColor: role === r ? '#34d399' : 'rgba(255,255,255,0.1)',
                         background: role === r ? 'rgba(52,211,153,0.14)' : 'transparent',
-                        color: '#f5f5f5',
+                        color: '#F2F7F4',
                       }}
                     >
                       {r}

@@ -9,7 +9,7 @@ import { distanceLabel, intentMeta } from '@/lib/geo/client';
  * the immersive live map carry the identical beam.
  */
 export const RADAR_SWEEP_BACKGROUND =
-  'conic-gradient(from 0deg, rgba(1,251,157,0.45), rgba(1,251,157,0.16) 12%, transparent 30%)';
+  'conic-gradient(from 0deg, rgba(0,229,160,0.45), rgba(0,229,160,0.16) 12%, transparent 30%)';
 import { positionEmoji, positionMarkPath } from '@/lib/design/icon-paths';
 import { dur } from '@/lib/map/pin-anatomy';
 import { PI_GLOSSY_SRC } from './pi-glossy';
@@ -60,10 +60,10 @@ export function pinPhotoBlur(p: NearbyPerson): number {
 }
 
 /** Verified shield drawn on a pin: neon shield with a dark check, per the owner mockups. */
-const SHIELD = `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#01FB9D"/><path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#070707" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SHIELD = `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#00D68F"/><path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="#07110D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /** Head-and-shoulders silhouette the prototype draws when a member has no photo (never an initial). */
-const SILHOUETTE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>`;
+const SILHOUETTE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#78847F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>`;
 
 const svgPath = (d: string, stroke: string, width = 1.8) =>
   `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -102,7 +102,7 @@ export function pinElement(
   ground.dataset.pinGround = 'true';
   ground.setAttribute('aria-hidden', 'true');
   ground.style.cssText =
-    'position:absolute;left:50%;top:47px;transform:translateX(-50%);width:30px;height:12px;border-radius:999px;background:radial-gradient(ellipse at center, rgba(1,251,157,.45), rgba(1,251,157,0) 70%);pointer-events:none';
+    'position:absolute;left:50%;top:47px;transform:translateX(-50%);width:30px;height:12px;border-radius:999px;background:radial-gradient(ellipse at center, rgba(0,229,160,.45), rgba(0,229,160,0) 70%);pointer-events:none';
   shell.appendChild(ground);
 
   const desp = document.createElement('span');
@@ -125,7 +125,7 @@ export function pinElement(
   const disc = document.createElement('span');
   disc.dataset.pinDisc = 'true';
   disc.style.cssText =
-    'position:absolute;inset:3px;display:flex;border-radius:999px;border:2px solid #070707;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#1a1a1a,#0a0a0a);align-items:center;justify-content:center;transform:rotate(45deg)';
+    'position:absolute;inset:3px;display:flex;border-radius:999px;border:2px solid #07110D;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#27302C,#0F1A16);align-items:center;justify-content:center;transform:rotate(45deg)';
   const photo = document.createElement('span');
   photo.dataset.pinPhoto = 'true';
   photo.setAttribute('aria-hidden', 'true');
@@ -143,14 +143,14 @@ export function pinElement(
   online.dataset.pinOnline = 'true';
   online.setAttribute('aria-hidden', 'true');
   online.style.cssText =
-    'position:absolute;right:2px;top:0;width:12px;height:12px;border-radius:999px;background:#01FB9D;border:2px solid #070707;box-shadow:0 0 8px rgba(1,251,157,.9)';
+    'position:absolute;right:2px;top:0;width:12px;height:12px;border-radius:999px;background:#00D68F;border:2px solid #07110D;box-shadow:0 0 8px rgba(0,229,160,.9)';
   shell.appendChild(online);
 
   const verified = document.createElement('span');
   verified.dataset.pinVerified = 'true';
   verified.setAttribute('aria-hidden', 'true');
   verified.style.cssText =
-    'position:absolute;left:0;top:38px;width:19px;height:19px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 6px rgba(1,251,157,.8))';
+    'position:absolute;left:0;top:38px;width:19px;height:19px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 6px rgba(0,229,160,.8))';
   verified.innerHTML = SHIELD;
   shell.appendChild(verified);
 
@@ -158,7 +158,7 @@ export function pinElement(
   intentBadge.dataset.pinIntent = 'true';
   intentBadge.setAttribute('aria-hidden', 'true');
   intentBadge.style.cssText =
-    'position:absolute;right:0;top:38px;width:19px;height:19px;border-radius:999px;background:#f5f5f5;color:#070707;display:flex;align-items:center;justify-content:center';
+    'position:absolute;right:0;top:38px;width:19px;height:19px;border-radius:999px;background:#F2F7F4;color:#07110D;display:flex;align-items:center;justify-content:center';
   shell.appendChild(intentBadge);
 
   const pos = document.createElement('span');
@@ -167,7 +167,7 @@ export function pinElement(
   // A small pill, not a circle: it carries the position glyph AND its emoji side by
   // side (Dec 19, 2026), so it grows to fit both and never clips either.
   pos.style.cssText =
-    'position:absolute;left:0;top:0;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:#070707;border:1.5px solid #f5f5f5;color:#f5f5f5;display:flex;align-items:center;justify-content:center;gap:2px';
+    'position:absolute;left:0;top:0;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:#07110D;border:1.5px solid #F2F7F4;color:#F2F7F4;display:flex;align-items:center;justify-content:center;gap:2px';
   shell.appendChild(pos);
 
   el.appendChild(shell);
@@ -181,13 +181,13 @@ export function pinElement(
   distance.dataset.pinDistance = 'true';
   distance.setAttribute('aria-hidden', 'true');
   distance.style.cssText =
-    'border-radius:999px;background:rgba(7,7,7,.85);border:1px solid rgba(1,251,157,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 10px rgba(1,251,157,.10);padding:2px 7px;font:700 9px/1.15 Geist,ui-sans-serif,sans-serif;color:#f5f5f5;white-space:nowrap';
+    'border-radius:999px;background:rgba(7,17,13,.85);border:1px solid rgba(0,214,143,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 10px rgba(0,229,160,.10);padding:2px 7px;font:700 9px/1.15 Geist,ui-sans-serif,sans-serif;color:#F2F7F4;white-space:nowrap';
   el.appendChild(distance);
 
   const label = document.createElement('span');
   label.dataset.pinLabel = 'true';
   label.style.cssText =
-    'max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;background:rgba(7,7,7,.82);padding:3px 7px;font:700 9px/1.15 Geist,ui-sans-serif,sans-serif;text-shadow:0 1px 2px #000';
+    'max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;background:rgba(7,17,13,.82);padding:3px 7px;font:700 9px/1.15 Geist,ui-sans-serif,sans-serif;text-shadow:0 1px 2px #000';
   el.appendChild(label);
 
   updatePinElement(el, p, now, showLabels);
@@ -278,8 +278,8 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
   drop.style.background = `conic-gradient(${ringColor} ${degrees}deg,rgba(255,255,255,.12) 0deg)`;
   drop.style.boxShadow = alerting
     ? '0 0 18px rgba(239,68,68,.8), 0 6px 16px rgba(0,0,0,.55)'
-    : ringColor === '#01FB9D'
-      ? '0 0 18px rgba(1,251,157,.45), 0 6px 16px rgba(0,0,0,.55)'
+    : ringColor === '#00D68F'
+      ? '0 0 18px rgba(0,229,160,.45), 0 6px 16px rgba(0,0,0,.55)'
       : '0 6px 16px rgba(0,0,0,.55)';
 
   if (onlineDot) onlineDot.hidden = p.activity !== 'active';
@@ -327,7 +327,7 @@ export function updatePinElement(el: HTMLButtonElement, p: NearbyPerson, now: nu
       parts.groundKey = groundKey;
       ground.style.background = alerting
         ? 'radial-gradient(ellipse at center, rgba(239,68,68,.5), rgba(239,68,68,0) 70%)'
-        : 'radial-gradient(ellipse at center, rgba(1,251,157,.45), rgba(1,251,157,0) 70%)';
+        : 'radial-gradient(ellipse at center, rgba(0,229,160,.45), rgba(0,229,160,0) 70%)';
     }
   }
 
@@ -366,7 +366,7 @@ export function clusterElement(count: number, color: string): HTMLButtonElement 
   el.style.cssText =
     'background:none;border:0;padding:0;cursor:pointer;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center';
   const disc = document.createElement('span');
-  disc.style.cssText = `display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;background:rgba(9,13,11,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid ${color};color:#fff;font:700 14px/1 Geist,ui-sans-serif,sans-serif;box-shadow:0 0 16px rgba(1,251,157,.28),0 6px 16px rgba(0,0,0,.55)`;
+  disc.style.cssText = `display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;background:rgba(7,17,13,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid ${color};color:#fff;font:700 14px/1 Geist,ui-sans-serif,sans-serif;box-shadow:0 0 16px rgba(0,229,160,.28),0 6px 16px rgba(0,0,0,.55)`;
   disc.textContent = count > 99 ? '99+' : String(count);
   el.appendChild(disc);
   return el;
@@ -385,16 +385,16 @@ export function youElement(): HTMLElement {
   // label hangs below absolutely.
   el.style.cssText = 'position:relative;width:88px;height:88px';
   el.innerHTML = `
-    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:140px;height:140px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.12);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,.07),transparent 70%);pointer-events:none;animation:piRingPulse 3.8s ease-in-out 2.5s infinite"></span>
-    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:114px;height:114px;transform:translate(-50%,-50%);border:1px solid rgba(1,251,157,.22);border-radius:999px;pointer-events:none;animation:piRingPulse 3.8s ease-in-out 1.25s infinite"></span>
-    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);border:1.5px solid rgba(1,251,157,.4);border-radius:999px;box-shadow:0 0 24px rgba(1,251,157,.18);pointer-events:none;animation:piRingPulse 3.8s ease-in-out infinite"></span>
-    <span data-you-fog aria-hidden="true" style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px dashed rgba(1,251,157,0.5);border-radius:999px;background:radial-gradient(circle,rgba(1,251,157,0.06),transparent 72%);box-shadow:0 0 30px rgba(1,251,157,0.15);pointer-events:none;animation:piFogSpin 70s linear infinite"></span>
+    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:140px;height:140px;transform:translate(-50%,-50%);border:1px solid rgba(0,214,143,.12);border-radius:999px;background:radial-gradient(circle,rgba(0,229,160,.07),transparent 70%);pointer-events:none;animation:piRingPulse 3.8s ease-in-out 2.5s infinite"></span>
+    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:114px;height:114px;transform:translate(-50%,-50%);border:1px solid rgba(0,214,143,.22);border-radius:999px;pointer-events:none;animation:piRingPulse 3.8s ease-in-out 1.25s infinite"></span>
+    <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);border:1.5px solid rgba(0,214,143,.4);border-radius:999px;box-shadow:0 0 24px rgba(0,229,160,.18);pointer-events:none;animation:piRingPulse 3.8s ease-in-out infinite"></span>
+    <span data-you-fog aria-hidden="true" style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px dashed rgba(0,214,143,0.5);border-radius:999px;background:radial-gradient(circle,rgba(0,229,160,0.06),transparent 72%);box-shadow:0 0 30px rgba(0,229,160,0.15);pointer-events:none;animation:piFogSpin 70s linear infinite"></span>
     <span data-you-sweep aria-hidden="true" style="position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:999px;background:${RADAR_SWEEP_BACKGROUND};pointer-events:none;animation:piRadarSweep 5.5s linear infinite"></span>
     <span data-you-desp hidden style="position:absolute;left:50%;top:50%;width:74px;height:74px;transform:translate(-50%,-50%);border-radius:999px;border:2.5px solid #ef4444;box-shadow:0 0 18px rgba(239,68,68,.8);animation:piBlink .8s ease-in-out infinite;pointer-events:none"></span>
-    <span data-you-ring style="position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 10px;background:conic-gradient(#01FB9D 360deg,rgba(255,255,255,.12) 0deg);animation:piPulse 2.4s infinite;box-shadow:0 0 30px rgba(1,251,157,0.35),0 6px 16px rgba(0,0,0,.55)">
-      <span data-you-photo style="position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #070707;background:#151515 center/cover no-repeat;color:#fff;font:700 20px/1 Geist,ui-sans-serif,sans-serif;transform:rotate(45deg);overflow:hidden"><img data-you-pi alt="" draggable="false" src="${PI_GLOSSY_SRC}" style="display:block;width:40px;height:40px;object-fit:contain;pointer-events:none" /></span>
+    <span data-you-ring style="position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 10px;background:conic-gradient(#00D68F 360deg,rgba(255,255,255,.12) 0deg);animation:piPulse 2.4s infinite;box-shadow:0 0 30px rgba(0,229,160,0.35),0 6px 16px rgba(0,0,0,.55)">
+      <span data-you-photo style="position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #07110D;background:#151515 center/cover no-repeat;color:#fff;font:700 20px/1 Geist,ui-sans-serif,sans-serif;transform:rotate(45deg);overflow:hidden"><img data-you-pi alt="" draggable="false" src="${PI_GLOSSY_SRC}" style="display:block;width:40px;height:40px;object-fit:contain;pointer-events:none" /></span>
     </span>
-    <span data-you-label style="position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;background:#01FB9D;color:#070707;padding:2px 8px;font:700 10px/1.3 Geist,ui-sans-serif,sans-serif;box-shadow:0 0 0 2px #070707">You</span>`;
+    <span data-you-label style="position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;background:#00D68F;color:#07110D;padding:2px 8px;font:700 10px/1.3 Geist,ui-sans-serif,sans-serif;box-shadow:0 0 0 2px #07110D">You</span>`;
   return el;
 }
 
@@ -425,7 +425,7 @@ export function updateYouElement(
   desp.hidden = !opts.desperate;
   if (label) {
     label.textContent = opts.desperate ? (opts.alertLabel ?? 'Desperate') : (opts.label ?? 'You');
-    label.style.background = opts.desperate ? '#ef4444' : '#01FB9D';
-    label.style.color = opts.desperate ? '#fff' : '#070707';
+    label.style.background = opts.desperate ? '#ef4444' : '#00D68F';
+    label.style.color = opts.desperate ? '#fff' : '#07110D';
   }
 }

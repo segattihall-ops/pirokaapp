@@ -34,7 +34,7 @@ export function OpenChatEntryCard() {
       className="glass tap flex items-center gap-3 rounded-card px-4 py-3.5"
       aria-label={t('openEntry.ariaLabel', { city: city.name })}
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(1,251,157,0.45)] bg-ink-800 text-[17px] font-bold text-green shadow-[0_0_10px_rgba(1,251,157,0.22)]">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(0,214,143,0.45)] bg-ink-800 text-[17px] font-bold text-green shadow-[0_0_10px_rgba(0,229,160,0.22)]">
         π
       </span>
       <span className="min-w-0 flex-1">
