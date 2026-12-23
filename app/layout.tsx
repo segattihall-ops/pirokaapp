@@ -12,8 +12,15 @@ export const metadata: Metadata = {
   description: 'An intent-first live map for queer adults. Know who’s ready.',
   applicationName: 'πroka',
   metadataBase: new URL(appUrl()),
+  // Self referencing canonical and og:url on the app host (SEO audit,
+  // Dec 23, 2026): the app homepage previously emitted neither, while the
+  // Framer apex carried the identical title, so Google got no signal for how
+  // the two surfaces relate. The relative './' resolves against metadataBase
+  // per page, so every page that inherits these defaults points at itself.
+  alternates: { canonical: './' },
   openGraph: {
     type: 'website',
+    url: './',
     siteName: 'πroka',
     title: 'πroka — Know who’s ready.',
     description: 'An intent-first live map for queer adults. Know who’s ready.',

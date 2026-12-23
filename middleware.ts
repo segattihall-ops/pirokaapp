@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { DEMO_COOKIE, verifySession } from '@/lib/auth/demo-token';
 import { sessionFromUser } from '@/lib/auth/session-from-user';
 import { GATE_PATH } from '@/lib/auth/types';
+import { vercelHostRedirectTarget } from '@/lib/http/host-redirect';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -244,6 +245,15 @@ const apiAllowedUnverified = (p: string, method: string, consented: boolean, reg
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
+
+  // Canonical host guard (SEO audit, Dec 23, 2026): the raw *.vercel.app
+  // hostnames serve a duplicate, indexable copy of the app and were already
+  // indexed by Google. Send every such request to the same path on the
+  // canonical app host before any auth or gate work runs.
+  const hostTarget = vercelHostRedirectTarget(req.headers.get('host'), pathname, req.nextUrl.search);
+  if (hostTarget) {
+    return NextResponse.redirect(hostTarget, 308);
+  }
 
   // Supabase ignores a `redirectTo` that isn't on its Redirect URL allow-list and sends the
   // browser to the Site URL (the homepage) instead, so the OAuth/PKCE `code` lands on `/`
