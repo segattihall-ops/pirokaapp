@@ -47,6 +47,24 @@ describe('automated email sends are awaited, never fire-and-forget', () => {
     );
   });
 
+  test('routes that log against a user id ensure the users row before sending', () => {
+    // email_log.user_id references public.users: without a row, the log insert is rejected and
+    // swallowed, so the send lands but leaves no trace (proven live Dec 23, 2026 with a bare
+    // fixture account on the password-changed route). Both routes that pass a user id and can
+    // be reached by a bare account ensure the row first. The account route logs userId null
+    // and the cancel route only reaches its send with a users row already read, so neither
+    // needs it.
+    for (const file of [
+      'app/api/me/security/password-changed/route.ts',
+      'app/api/billing/subscribe/route.ts',
+    ]) {
+      const src = read(file);
+      const ensure = src.indexOf('await ensureUserRow(session)');
+      assert.ok(ensure >= 0, `${file} does not ensure the users row`);
+      assert.ok(ensure < src.indexOf('await sendEmail('), `${file} ensures the row after the send`);
+    }
+  });
+
   test('the account-deleted send completes before sign-out and the response', () => {
     const src = read('app/api/me/account/route.ts');
     const send = src.indexOf('await sendEmail(');

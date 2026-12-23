@@ -6,6 +6,7 @@ import { getPayPalSubscription, paypalConfigured, planFromPayPalPlanId } from '@
 import { parseSubscribePeriod } from '@/lib/billing/checkout-request';
 import { sendEmail } from '@/lib/email';
 import { templates } from '@/lib/email/templates';
+import { ensureUserRow } from '@/lib/db/users';
 import { track } from '@/lib/analytics/server';
 import { EVENTS } from '@/lib/analytics/events';
 import { withApi } from '@/lib/errors/server';
@@ -81,9 +82,13 @@ export const POST = withApi('/api/billing/subscribe', async (request: Request) =
     const to = session.email ?? sub.subscriber?.email_address;
     // Awaited on purpose: a fire-and-forget send can be dropped when the function freezes after
     // the response, leaving no email_log row. sendEmail never throws and logs its own outcome,
-    // so awaiting records the real result without ever failing the subscribe.
-    if (to)
+    // so awaiting records the real result without ever failing the subscribe. The row ensure
+    // comes first because email_log.user_id references public.users: a bare account's log row
+    // would be rejected and swallowed, leaving the send untraced.
+    if (to) {
+      await ensureUserRow(session);
       await sendEmail({ to, userId: session.userId, template: 'subscribed', ...templates.subscribed(plan) });
+    }
   }
 
   return NextResponse.json({ plan: active ? plan : 'free', status: sub.status, subscriptionId: sub.id });
