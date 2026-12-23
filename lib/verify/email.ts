@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash, randomInt, timingSafeEqual } from 'crypto';
 import { supabaseAdmin } from '@/lib/db/client';
 import { emailConfigured, sendEmail } from '@/lib/email';
-import { layout } from '@/lib/email/templates';
+import { officialLayout, officialTextFooter } from '@/lib/email/templates';
 
 // Email trust badge via an OTP we run ourselves: generate a 6-digit code, send it with the app's
 // mailer, and check it against a hashed copy in email_otps. Replaces the Twilio phone badge — no
@@ -53,18 +53,20 @@ export async function sendEmailCode(userId: string, email: string): Promise<Resu
     };
   }
 
+  const reason = 'You are receiving this because an email verification was requested for your πroka account.';
   const res = await sendEmail({
     to: email,
     template: 'email_verify',
     userId,
     subject: `${code} is your πroka verification code`,
-    html: layout({
-      title: 'Verify your email',
+    html: officialLayout({
+      headline: 'Verify your email',
       bodyHtml: `<p style="margin:0 0 10px">Enter this code in πroka to verify your email. It expires in 10 minutes.</p>
 <p style="margin:0;font-size:30px;font-weight:700;letter-spacing:0.3em">${code}</p>
-<p style="margin:16px 0 0;color:#888">If you didn't ask to verify an email, you can ignore this.</p>`,
+<p style="margin:16px 0 0;color:#A7B3AE">If you didn't ask to verify an email, you can ignore this.</p>`,
+      reason,
     }),
-    text: `Your πroka verification code is ${code}. It expires in 10 minutes. If you didn't ask to verify an email, ignore this.`,
+    text: `Your πroka verification code is ${code}. It expires in 10 minutes. If you didn't ask to verify an email, ignore this.${officialTextFooter(reason)}`,
   });
   if (!res.ok) return { ok: false, reason: 'Could not send the code' };
   return { ok: true };

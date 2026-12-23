@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CONTACT_EMAIL } from '@/lib/contact';
+import { officialLayout, officialTextFooter } from '@/lib/email/templates';
 
 /**
  * The consolidated ambassador form (Dec 22, 2026): one form, one submit. The tee
@@ -61,22 +62,27 @@ export function kitNotificationEmail(input: KitRequestInput, handle: string | nu
     ['Country', input.country],
     ['Phone', input.phone || 'Not provided'],
   ];
+  const reason = 'Internal notification for the πroka ambassador program.';
   const text = [
     `An ambassador ${updated ? 'updated a' : 'sent a'} tee request from the in-app ambassador form.`,
     '',
     ...lines.map(([k, v]) => `${k}: ${v}`),
     '',
     `Tracking for everything ambassador related lives in ${CONTACT_EMAIL.ambassadors}.`,
-  ].join('\n');
-  const html = [
-    `<p>An ambassador ${updated ? 'updated a' : 'sent a'} tee request from the in-app ambassador form.</p>`,
-    '<table cellpadding="6" cellspacing="0" style="border-collapse:collapse">',
-    ...lines.map(
-      ([k, v]) =>
-        `<tr><td style="border:1px solid #ddd"><strong>${esc(k)}</strong></td><td style="border:1px solid #ddd">${esc(v)}</td></tr>`,
-    ),
-    '</table>',
-    `<p>Tracking for everything ambassador related lives in ${esc(CONTACT_EMAIL.ambassadors)}.</p>`,
-  ].join('\n');
+  ].join('\n') + officialTextFooter(reason);
+  const html = officialLayout({
+    headline: 'Ambassador tee request',
+    bodyHtml: [
+      `<p style="margin:0 0 12px">An ambassador ${updated ? 'updated a' : 'sent a'} tee request from the in-app ambassador form.</p>`,
+      '<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse">',
+      ...lines.map(
+        ([k, v]) =>
+          `<tr><td style="border:1px solid #2F3734;padding:7px 10px;color:#A7B3AE;font-size:14px"><strong>${esc(k)}</strong></td><td style="border:1px solid #2F3734;padding:7px 10px;font-size:14px">${esc(v)}</td></tr>`,
+      ),
+      '</table>',
+      `<p style="margin:12px 0 0">Tracking for everything ambassador related lives in ${esc(CONTACT_EMAIL.ambassadors)}.</p>`,
+    ].join('\n'),
+    reason,
+  });
   return { subject, text, html };
 }
