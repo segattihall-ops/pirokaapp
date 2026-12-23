@@ -131,7 +131,10 @@ export const POST = withApi('/api/billing/cancel', async (request: Request) => {
     props: { from: String(user?.plan ?? ''), source: 'user' },
   });
   const to = session.email ?? (user?.email as string | null);
-  if (to) void sendEmail({ to, userId: session.userId, template: 'cancelled', ...templates.cancelled() });
+  // Awaited on purpose: a fire-and-forget send can be dropped when the function freezes after
+  // the response, leaving no email_log row. sendEmail never throws and logs its own outcome,
+  // so awaiting records the real result without ever failing the cancel.
+  if (to) await sendEmail({ to, userId: session.userId, template: 'cancelled', ...templates.cancelled() });
 
   return NextResponse.json({ ok: true, ...(await billingStatus(session.userId, true)) });
 });

@@ -79,8 +79,11 @@ export const POST = withApi('/api/billing/subscribe', async (request: Request) =
   });
   if (active) {
     const to = session.email ?? sub.subscriber?.email_address;
+    // Awaited on purpose: a fire-and-forget send can be dropped when the function freezes after
+    // the response, leaving no email_log row. sendEmail never throws and logs its own outcome,
+    // so awaiting records the real result without ever failing the subscribe.
     if (to)
-      void sendEmail({ to, userId: session.userId, template: 'subscribed', ...templates.subscribed(plan) });
+      await sendEmail({ to, userId: session.userId, template: 'subscribed', ...templates.subscribed(plan) });
   }
 
   return NextResponse.json({ plan: active ? plan : 'free', status: sub.status, subscriptionId: sub.id });

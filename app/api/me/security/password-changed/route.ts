@@ -25,7 +25,11 @@ export async function POST() {
   }
   void track({ userId: session.userId, event: EVENTS.password_changed });
   if (session.email) {
-    void sendEmail({
+    // Awaited on purpose: this is the "was this you?" security notice. A fire-and-forget send can be
+    // dropped when the function freezes after the response (proven Dec 23, 2026: one send vanished
+    // with no email_log row). sendEmail never throws and logs its own outcome, so awaiting records
+    // the real result without ever failing the route.
+    await sendEmail({
       to: session.email,
       userId: session.userId,
       template: 'passwordChanged',

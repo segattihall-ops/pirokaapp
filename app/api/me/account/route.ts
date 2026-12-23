@@ -62,8 +62,11 @@ export const DELETE = withApi('/api/me/account', async (request: Request) => {
   const { error: authErr } = await db.auth.admin.deleteUser(me);
   if (authErr) console.error('auth delete failed', authErr.message);
 
+  // Awaited on purpose: a fire-and-forget goodbye send can be dropped when the function freezes
+  // after the response (proven Dec 23, 2026: log rows landing ~50s late). sendEmail never throws
+  // and logs its own outcome, so awaiting records the real result without failing the deletion.
   if (email)
-    void sendEmail({ to: email, userId: null, template: 'accountDeleted', ...templates.accountDeleted() });
+    await sendEmail({ to: email, userId: null, template: 'accountDeleted', ...templates.accountDeleted() });
 
   await signOutServer().catch(() => {});
   return NextResponse.json({ ok: true });
