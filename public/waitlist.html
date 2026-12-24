@@ -512,7 +512,10 @@
     var stateSel = document.getElementById("state");
     var citySel = document.getElementById("city");
     if (!stateSel || !citySel) return;
-    Object.keys(data).sort(function (a, b) {
+    var codes = {};
+    Object.keys(STATE_NAMES).forEach(function (code) { codes[code] = true; });
+    Object.keys(data).forEach(function (code) { codes[code] = true; });
+    Object.keys(codes).sort(function (a, b) {
       return (STATE_NAMES[a] || a).localeCompare(STATE_NAMES[b] || b);
     }).forEach(function (code) {
       var opt = document.createElement("option");
