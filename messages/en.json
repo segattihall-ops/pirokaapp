@@ -817,7 +817,12 @@
     "pinOnMsg": "PIN lock is on.",
     "pinOffMsg": "PIN lock is off.",
     "pinMismatch": "The PINs did not match. Start again.",
-    "safemeetOpenChat": "Open the chat ›"
+    "safemeetOpenChat": "Open the chat ›",
+    "suggestions": "Personalized suggestions",
+    "suggestionsHint": "Piroka learns from the profiles you open, save interest in and talk to, then suggests people who fit your taste. Turn it off and the list returns to near and recent, and the learning stops too.",
+    "suggestionsClear": "Clear what Piroka learned about me",
+    "suggestionsClearConfirm": "Clear everything Piroka learned about your taste? Suggestions start over from your saved filters.",
+    "suggestionsCleared": "Cleared. Suggestions now start over from your saved filters."
   },
   "plan": {
     "pageTitle": "Plan and billing",
@@ -962,7 +967,8 @@
       "anonymous": "Anonymous",
       "verified": "Verified",
       "notLive": "Not live"
-    }
+    },
+    "forYou": "Pra você"
   },
   "pulse": {
     "eyebrow": "Pulse",

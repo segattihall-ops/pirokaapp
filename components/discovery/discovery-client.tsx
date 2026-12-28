@@ -24,6 +24,12 @@ const RADIUS_M = 5000; // same radius the map screen requests
 
 type Detail = { photoVerified?: boolean; bio?: string | null } | null;
 
+type SuggestionsPayload = {
+  enabled: boolean;
+  section: { id: string; score: number; bucket: string }[];
+  order: string[];
+};
+
 /**
  * Filled neon shield with a dark check: the product's verification mark, identical to the one
  * the map pins draw (components/map/pins.ts). It stays filled on purpose — like the Ready now
@@ -278,6 +284,7 @@ const DiscoveryCard = memo(function DiscoveryCard({
 export function DiscoveryClient() {
   const t = useTranslations('discovery');
   const [people, setPeople] = useState<NearbyPerson[] | null>(null);
+  const [forYou, setForYou] = useState<NearbyPerson[]>([]);
   const [idx, setIdx] = useState(0);
   const [detail, setDetail] = useState<Detail>(null);
   const [busy, setBusy] = useState(false);
@@ -302,7 +309,31 @@ export function DiscoveryClient() {
       const j = r?.ok ? await r.json().catch(() => null) : null;
       if (dead) return;
       // configured:false (no backend) and an empty result both land on the honest empty state.
-      setPeople(j?.configured ? (j.people ?? []) : []);
+      const loaded: NearbyPerson[] = j?.configured ? (j.people ?? []) : [];
+      // "Pra você" v1: when the suggestions route answers enabled, the deck
+      // follows its score order and the section becomes the rail below the
+      // header. Anonymous sessions and members who switched suggestions off
+      // get enabled:false and keep the default order, near and recent first.
+      const s = await fetch(`/api/suggestions?lat=${p.lat}&lon=${p.lon}&radius=${RADIUS_M}`, {
+        cache: 'no-store',
+      }).catch(() => null);
+      const sj = s?.ok ? ((await s.json().catch(() => null)) as SuggestionsPayload | null) : null;
+      if (dead) return;
+      if (sj?.enabled && sj.order.length) {
+        const rank = new Map(sj.order.map((id, i) => [id, i]));
+        const byId = new Map(loaded.map((person) => [person.id, person]));
+        const ordered = [...loaded].sort(
+          (a, b) => (rank.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+        );
+        setPeople(ordered);
+        setForYou(
+          sj.section
+            .map((entry) => byId.get(entry.id))
+            .filter((person): person is NearbyPerson => Boolean(person)),
+        );
+      } else {
+        setPeople(loaded);
+      }
     })();
     return () => {
       dead = true;
@@ -359,6 +390,24 @@ export function DiscoveryClient() {
     setIdx((i) => i + 1);
   }, []);
 
+  // A tap on the rail jumps the deck to that person and records the click
+  // for measurement. The rail never explains why a profile is suggested.
+  const openSuggested = useCallback(
+    (person: NearbyPerson) => {
+      if (!people) return;
+      const at = people.findIndex((p) => p.id === person.id);
+      if (at < 0) return;
+      void fetch('/api/suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId: person.id }),
+      }).catch(() => null);
+      setNotice('');
+      setIdx(at);
+    },
+    [people],
+  );
+
   // Like wires to the existing /api/interest endpoint (same one the profile sheet uses), then advances.
   const like = useCallback(async () => {
     if (!current || busy) return;
@@ -394,6 +443,39 @@ export function DiscoveryClient() {
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col gap-4 overflow-x-clip px-4 py-[calc(20px+var(--safe-top))] pb-6 animate-[piFade_.5s_ease_both]">
       <DiscoveryHeader />
+
+      {forYou.length > 0 && (
+        <section aria-label={t('forYou')} className="flex flex-col gap-2">
+          <h2 className="text-[15px] font-bold tracking-[-0.01em]">{t('forYou')}</h2>
+          <div className="flex gap-3 overflow-x-auto pb-1">
+            {forYou.map((person) => (
+              <button
+                key={person.id}
+                type="button"
+                onClick={() => openSuggested(person)}
+                className="flex w-[64px] shrink-0 flex-col items-center gap-1.5"
+              >
+                <span className="glass flex h-14 w-14 items-center justify-center overflow-hidden rounded-full">
+                  {person.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={person.photo}
+                      alt=""
+                      className="h-full w-full object-cover"
+                      style={{ filter: `blur(${pinPhotoBlur(person)}px)` }}
+                    />
+                  ) : (
+                    <span className="text-[20px] font-bold text-fg-4">π</span>
+                  )}
+                </span>
+                <span className="w-full truncate text-center text-[11px] font-medium text-fg-2">
+                  {person.handle ? `@${person.handle}` : t('anonymous')}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {people === null ? (
         <section className="glass flex flex-col items-center gap-3 rounded-hero px-6 py-16 text-center animate-[piIn_.45s_ease_both]">

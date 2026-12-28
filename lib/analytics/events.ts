@@ -16,6 +16,9 @@ export const EVENTS = {
   data_exported: 'data_exported',
   password_changed: 'password_changed',
   email_unsubscribed: 'email_unsubscribed',
+  suggestion_shown: 'suggestion_shown',
+  suggestion_clicked: 'suggestion_clicked',
+  suggestions_optout: 'suggestions_optout',
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS] | (string & {});

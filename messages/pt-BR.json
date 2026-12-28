@@ -817,7 +817,12 @@
     "pinOnMsg": "O bloqueio por PIN está ativado.",
     "pinOffMsg": "O bloqueio por PIN está desativado.",
     "pinMismatch": "Os PINs não coincidiram. Comece de novo.",
-    "safemeetOpenChat": "Abrir a conversa ›"
+    "safemeetOpenChat": "Abrir a conversa ›",
+    "suggestions": "Sugestões personalizadas",
+    "suggestionsHint": "O Piroka aprende com os perfis que você abre, demonstra interesse e conversa, e passa a sugerir pessoas que combinam com o seu gosto. Desligando, a lista volta a ser por perto e recente, e o aprendizado para também.",
+    "suggestionsClear": "Limpar o que o Piroka aprendeu de mim",
+    "suggestionsClearConfirm": "Limpar tudo que o Piroka aprendeu sobre o seu gosto? As sugestões recomeçam dos seus filtros salvos.",
+    "suggestionsCleared": "Limpo. As sugestões agora recomeçam dos seus filtros salvos."
   },
   "plan": {
     "pageTitle": "Plano e cobrança",
@@ -962,7 +967,8 @@
       "anonymous": "Anônimo",
       "verified": "Verificado",
       "notLive": "Não está ativo"
-    }
+    },
+    "forYou": "Pra você"
   },
   "pulse": {
     "eyebrow": "Pulse",
