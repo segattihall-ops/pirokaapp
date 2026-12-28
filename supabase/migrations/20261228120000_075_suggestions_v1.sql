@@ -114,7 +114,7 @@ begin
         from public.interests i
        where i.from_id = p_user_id and i.created_at >= v_cutoff
       union all
-      select i.from_id, 6
+      select i.to_id, 6
         from public.interests i
         join public.interests back
           on back.from_id = i.to_id and back.to_id = i.from_id
