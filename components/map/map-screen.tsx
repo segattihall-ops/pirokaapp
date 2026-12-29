@@ -50,7 +50,6 @@ import {
   SlidersIcon,
   TargetIcon,
 } from './icons';
-import { SkylineBackdrop } from './skyline';
 import {
   placePinElement,
   eventPinElement,
@@ -65,7 +64,7 @@ import { promosFor, type Promo } from './promos';
 
 const ESRI_STYLE = PIROKA_BASEMAP_STYLE;
 const CARTO_STYLE = CARTO_FALLBACK_STYLE;
-/** The launch market. The Dallas skyline and label are only honest while the map is on Dallas. */
+/** The launch market. The Dallas label is only honest while the map is on Dallas. */
 const DALLAS_CENTER = { lat: 32.7767, lon: -96.797 };
 const RADIUS_M = 5000;
 const FREE_M = 3219; // 2 miles — Free members open profiles within this ring (prototype FREE_M).
@@ -1153,8 +1152,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
     return counts;
   }, [searchFiltered, T, scrubbed]);
   const hovered = hoverId ? shown.find((p) => p.id === hoverId) : null;
-  // The displayed city tracks the map's real centre: the Dallas skyline only renders while the
-  // map is actually on Dallas (within ~40 km), and the pill names the viewed city, else the
+  // The displayed city tracks the map's real centre: the pill names the viewed city, else the
   // reverse-geocoded city the map is on, else Dallas only when the centre is Dallas, else a
   // neutral label. The pill never claims a city the map is not showing.
   const areaCenter = view ?? mapCenter ?? pos;
@@ -1281,7 +1279,6 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
       <div className="absolute inset-0">
         <div ref={containerRef} className="h-full w-full" />
       </div>
-      {onDallas && <SkylineBackdrop />}
       {!pos && (
         <div className="absolute inset-0 flex items-center justify-center text-[13px] text-fg-3">
           {t('findingArea')}
@@ -1600,25 +1597,27 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
       {/* Right controls: one glass cluster — zoom pair, locate, and Ask πroka as a compact round
           button (round 3: it no longer floats over the map as a wide pill). All three share the
           .glass treatment and the map icon family. Recentering and zoom ease (explicit durations)
-          instead of jumping. */}
-      <div className="pointer-events-auto absolute right-3.5 top-1/2 flex -translate-y-1/2 flex-col items-center gap-2">
-        <div className="glass-liquid flex flex-col overflow-hidden rounded-[16px]">
+          instead of jumping. Declutter pass (Dec 29, 2026): the cluster drops to 40px buttons
+          with tighter spacing and a softer π glow, so the rail reads lighter than the header's
+          44px round buttons while every control keeps its exact action. */}
+      <div className="pointer-events-auto absolute right-3 top-1/2 flex -translate-y-1/2 flex-col items-center gap-1.5">
+        <div className="glass-liquid flex flex-col overflow-hidden rounded-[14px]">
           <button
             type="button"
             aria-label={t('zoomIn')}
             onClick={() => mapRef.current?.zoomIn({ duration: 350 })}
-            className="tap flex h-11 w-11 items-center justify-center text-fg-2 hover:text-fg"
+            className="tap flex h-10 w-10 items-center justify-center text-fg-2 hover:text-fg"
           >
-            <PlusIcon size={19} />
+            <PlusIcon size={17} />
           </button>
           <span className="h-px bg-line-1" />
           <button
             type="button"
             aria-label={t('zoomOut')}
             onClick={() => mapRef.current?.zoomOut({ duration: 350 })}
-            className="tap flex h-11 w-11 items-center justify-center text-fg-2 hover:text-fg"
+            className="tap flex h-10 w-10 items-center justify-center text-fg-2 hover:text-fg"
           >
-            <MinusIcon size={19} />
+            <MinusIcon size={17} />
           </button>
         </div>
         <button
@@ -1627,18 +1626,18 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           onClick={() =>
             pos && mapRef.current?.flyTo({ center: [pos.lon, pos.lat], zoom: 14, duration: 700 })
           }
-          className="glass-liquid tap flex h-11 w-11 items-center justify-center rounded-full text-green"
+          className="glass-liquid tap flex h-10 w-10 items-center justify-center rounded-full text-green"
         >
-          <TargetIcon size={19} />
+          <TargetIcon size={17} />
         </button>
         {!aiOpen && (
           <button
             type="button"
             onClick={() => setAiOpen(true)}
             aria-label={t('chatWith')}
-            className="glass-liquid tap flex h-11 w-11 items-center justify-center rounded-full"
+            className="glass-liquid tap flex h-10 w-10 items-center justify-center rounded-full"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-[16px] font-bold text-ink-950 shadow-[0_0_14px_rgba(0,229,160,0.5)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green text-[14px] font-bold text-ink-950 shadow-[0_0_10px_rgba(0,229,160,0.35)]">
               π
             </span>
           </button>
@@ -1657,9 +1656,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         />
       )}
 
-      {/* Bottom composition: the large Ready now pill over the stacked-avatar summary card. bottom-8
-          (not bottom-5) so the summary card's lower corners clear the MapLibre attribution pill,
-          which hugs the map's bottom-left corner at ~27px tall. */}
+      {/* Bottom composition: the zero state and growth banner stack above the merged bottom
+          panel (Ready now + Nearby summary in one container, declutter pass Dec 29, 2026).
+          bottom-8 (not bottom-5) so the panel's lower corners clear the MapLibre attribution
+          pill, which hugs the map's bottom-left corner at ~27px tall. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-8 flex animate-[piIn_.5s_ease-out_.08s_both] flex-col items-center gap-2.5 px-3">
         {/* Branded zero state, in flow as the stack's first element (owner field report, 2026-12-15):
             as a free-floating card anchored above the map centre it rose into the header composition
@@ -1737,131 +1737,144 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           </div>
         )}
 
-        {scrubOpen ? (
-          <div className="glass pointer-events-auto flex w-[min(520px,100%)] flex-col gap-2 rounded-sheet px-4 py-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-semibold">{scrubbed ? t('inDuration', { duration: fmtDur(scrub) }) : t('rightNow')}</span>
-              <div className="flex items-center gap-2">
-                {scrubbed && (
+        {/* Merged bottom panel (declutter pass, Dec 29, 2026): the Ready now action and the
+            Nearby / Online now summary used to be two separate floating glass pieces stacked
+            over the map. They now share ONE glass container: Ready now stays the primary row
+            on top (same tap, opens the same time scrubber in place of the row), and the summary
+            becomes a compact single line underneath. Tapping the summary line switches to
+            Nearby mode, the same nearby list the segmented control opens. No people counts are
+            displayed here (owner rule, Tati visual pass, Dec 19, 2026): the line keeps the
+            stacked avatars and the labels and drops every number. */}
+        <div className="glass-liquid pointer-events-auto flex w-[min(520px,100%)] flex-col gap-1 rounded-sheet px-3 py-2">
+          {scrubOpen ? (
+            <div className="flex w-full flex-col gap-2 px-1 py-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-semibold">{scrubbed ? t('inDuration', { duration: fmtDur(scrub) }) : t('rightNow')}</span>
+                <div className="flex items-center gap-2">
+                  {scrubbed && (
+                    <button
+                      type="button"
+                      onClick={() => setScrub(0)}
+                      className="tap-link text-[11px] font-semibold text-green"
+                    >
+                      {t('backToNow')}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setScrub(0)}
-                    className="tap-link text-[11px] font-semibold text-green"
+                    onClick={() => setScrubOpen(false)}
+                    aria-label={t('closeScrubber')}
+                    className="tap-link text-[16px] text-fg-3"
                   >
-                    {t('backToNow')}
+                    ×
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setScrubOpen(false)}
-                  aria-label={t('closeScrubber')}
-                  className="tap-link text-[16px] text-fg-3"
-                >
-                  ×
-                </button>
+                </div>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={360}
+                step={15}
+                value={scrub}
+                onChange={(e) => setScrub(Number(e.target.value))}
+                aria-label={t('timeFromNow')}
+                className="w-full"
+              />
+              <div className="flex justify-between text-[10px] text-fg-4">
+                <span>{t('nowLabel')}</span>
+                <span>+2h</span>
+                <span>+4h</span>
+                <span>+6h</span>
               </div>
             </div>
-            <input
-              type="range"
-              min={0}
-              max={360}
-              step={15}
-              value={scrub}
-              onChange={(e) => setScrub(Number(e.target.value))}
-              aria-label={t('timeFromNow')}
-              className="w-full"
-            />
-            <div className="flex justify-between text-[10px] text-fg-4">
-              <span>{t('nowLabel')}</span>
-              <span>+2h</span>
-              <span>+4h</span>
-              <span>+6h</span>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setScrubOpen(true)}
-            aria-label={t('readyNowAria')}
-            className="glass-liquid tap pointer-events-auto flex items-center gap-3 rounded-chip py-2.5 pl-4 pr-5"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(0,229,160,0.65)]">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="#07110D" aria-hidden="true">
-                <path d="M13 2 4.6 13.4h6L9.4 22 19 10.2h-6.2L13 2z" />
-              </svg>
-            </span>
-            <span className="flex flex-col items-start leading-tight">
-              <span className="text-[15px] font-bold">{scrubbed ? t('inDuration', { duration: fmtDur(scrub) }) : t('readyNow')}</span>
-            </span>
-            <span className="text-green">
-              <ChevronUpIcon size={15} />
-            </span>
-          </button>
-        )}
-
-        {/* Summary card: stacked avatars of the people shown, with plain Nearby and Online now
-            labels. No people counts are displayed here (owner rule, Tati visual pass, Dec 19,
-            2026): the reference card carries counts, but πroka shows no public people counts,
-            so the card keeps the avatars and the labels and drops every number. */}
-        <div className="glass-liquid pointer-events-auto flex w-[min(520px,100%)] items-center gap-3 rounded-sheet px-4 py-3">
-          <span className="flex shrink-0 -space-x-2.5" aria-hidden="true">
-            {shown.length === 0 ? (
-              <span className="flex h-[38px] w-[38px] items-center justify-center rounded-full border-2 border-ink-900 bg-ink-800 text-[16px] font-bold text-green">
-                π
-              </span>
-            ) : (
-              shown.slice(0, 4).map((p) => (
-                <span
-                  key={p.id}
-                  className="flex h-[38px] w-[38px] items-center justify-center overflow-hidden rounded-full border-2 border-ink-900 bg-ink-800"
-                  style={
-                    p.photo
-                      ? {
-                          backgroundImage: `url('${p.photo.replace(/[()'"]/g, '')}')`,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center',
-                          filter: `blur(${pinPhotoBlur(p)}px)`,
-                        }
-                      : undefined
-                  }
-                >
-                  {!p.photo && (
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#78847F"
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
-                    </svg>
-                  )}
-                </span>
-              ))
-            )}
-          </span>
-          <span className="flex min-w-0 flex-1 items-center gap-3.5 text-[13px] font-semibold text-fg-2">
-            <span>{t('modes.nearby')}</span>
-            <span className="flex items-center gap-1.5">
-              <span
-                className="h-[7px] w-[7px] rounded-full bg-green"
-                style={{ boxShadow: '0 0 7px rgba(0,229,160,0.9)' }}
-              />
-              <span>{t('onlineNow')}</span>
-            </span>
-          </span>
-          {visitors.length > 0 && (
+          ) : (
             <button
               type="button"
-              onClick={() => setShowVisitors(true)}
-              className="glass tap flex shrink-0 items-center gap-1.5 rounded-chip px-3 text-[12px] font-medium"
+              onClick={() => setScrubOpen(true)}
+              aria-label={t('readyNowAria')}
+              className="tap flex w-full items-center gap-3 px-1 py-1"
             >
-              <PlaneIcon /> {t('visiting')}
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(0,229,160,0.65)]">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="#07110D" aria-hidden="true">
+                  <path d="M13 2 4.6 13.4h6L9.4 22 19 10.2h-6.2L13 2z" />
+                </svg>
+              </span>
+              <span className="flex flex-col items-start leading-tight">
+                <span className="text-[15px] font-bold">{scrubbed ? t('inDuration', { duration: fmtDur(scrub) }) : t('readyNow')}</span>
+              </span>
+              <span className="ml-auto text-green">
+                <ChevronUpIcon size={15} />
+              </span>
             </button>
           )}
+
+          <div className="flex items-center gap-2.5 border-t border-line-1 px-1 pb-0.5 pt-1.5">
+            <button
+              type="button"
+              onClick={() => setMode('nearby')}
+              aria-label={t('modes.nearby')}
+              className="tap flex min-w-0 flex-1 items-center gap-2.5"
+            >
+              <span className="flex shrink-0 -space-x-2" aria-hidden="true">
+                {shown.length === 0 ? (
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink-900 bg-ink-800 text-[13px] font-bold text-green">
+                    π
+                  </span>
+                ) : (
+                  shown.slice(0, 4).map((p) => (
+                    <span
+                      key={p.id}
+                      className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-ink-900 bg-ink-800"
+                      style={
+                        p.photo
+                          ? {
+                              backgroundImage: `url('${p.photo.replace(/[()'"]/g, '')}')`,
+                              backgroundSize: 'cover',
+                              backgroundPosition: 'center',
+                              filter: `blur(${pinPhotoBlur(p)}px)`,
+                            }
+                          : undefined
+                      }
+                    >
+                      {!p.photo && (
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#78847F"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
+                        </svg>
+                      )}
+                    </span>
+                  ))
+                )}
+              </span>
+              <span className="flex min-w-0 items-center gap-3 text-[12px] font-semibold text-fg-2">
+                <span>{t('modes.nearby')}</span>
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className="h-[7px] w-[7px] rounded-full bg-green"
+                    style={{ boxShadow: '0 0 7px rgba(0,229,160,0.9)' }}
+                  />
+                  <span>{t('onlineNow')}</span>
+                </span>
+              </span>
+            </button>
+            {visitors.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowVisitors(true)}
+                className="glass tap flex shrink-0 items-center gap-1.5 rounded-chip px-3 py-1.5 text-[12px] font-medium"
+              >
+                <PlaneIcon /> {t('visiting')}
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
