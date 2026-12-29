@@ -1199,7 +1199,15 @@
     "copyMessageAria": "Copiar mensaje de invitación",
     "copyMessage": "Copiar mensaje",
     "shareInvite": "Compartir e invitar amigos",
-    "viewWaitlist": "Ver la lista de espera"
+    "viewWaitlist": "Ver la lista de espera",
+    "cityProgressAria": "Progreso de apertura de tu ciudad",
+    "cityProgressAriaLabel": "{verified} de {goal} perfiles verificados en {city}",
+    "cityRemaining": "Faltan {remaining} perfiles verificados para abrir {city}",
+    "cityOpened": "{city} ya abrió. El mapa está activo.",
+    "cityCount": "{verified} de {goal} perfiles verificados",
+    "cityShareLabel": "Comparte tu enlace",
+    "shareWhatsApp": "WhatsApp",
+    "shareX": "Publicar en X"
   },
   "ask": {
     "greeting": "Hola. Soy tu asistente personal de búsqueda. Cuéntame qué buscas y te ayudo a encontrar la combinación perfecta.",

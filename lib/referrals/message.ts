@@ -39,3 +39,19 @@ export function countConfirmedWaitlistReferrals(
 
 /** The gift card milestone from the Ambassador Terms: confirmed referrals needed. */
 export const GIFT_CARD_MILESTONE = 10;
+
+/**
+ * The ready made city opening share text for WhatsApp and X: short, human, and
+ * built on the two frustrations members name on the other apps, fakes and ads.
+ * It carries the sender's own referral link and the city goal. Same copy rule as
+ * the invite message above: complete sentences, commas and periods only, no
+ * hyphen or dash punctuation.
+ */
+export function cityShareMessage(url: string, cityName: string): string {
+  return (
+    'Tired of the fakes and the endless ads on the other apps? I am on πroka now. ' +
+    'Every profile is ID verified, nobody can fake it, and there are no ads at all. ' +
+    `${cityName} opens at 300 verified profiles and every new signup brings the opening closer. ` +
+    `Join with my link: ${url}`
+  );
+}

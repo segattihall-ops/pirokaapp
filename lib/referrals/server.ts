@@ -1,6 +1,15 @@
 import 'server-only';
 import { createHash } from 'crypto';
 import { supabaseAdmin } from '@/lib/db/client';
+import {
+  CITY_OPEN_GOAL,
+  FALLBACK_CITY,
+  LAUNCH_CITIES,
+  launchCityByName,
+  nearestLaunchCity,
+  type LaunchCity,
+} from '@/lib/geo/cities';
+import { parseStoredPoint } from '@/lib/geo/point';
 import { countConfirmedWaitlistReferrals, type WaitlistReferralRow } from './message';
 
 /**
@@ -79,6 +88,94 @@ export async function myWaitlistReferralCount(userId: string, code: string): Pro
     code,
     (me?.email as string | null) ?? null,
   );
+}
+
+export type CityProgress = {
+  slug: string;
+  name: string;
+  verified: number;
+  goal: number;
+  remaining: number;
+};
+
+/**
+ * ID verified profiles per launch city, read from the data model exactly as it
+ * stands today. Verified is the canonical boolean on public.users, `age_verified`,
+ * the mirror every Didit grant and clear writes (migration 068 made it the one
+ * source of truth; `verified_at` is its timestamp). A profile has no city column:
+ * its city is the launch city nearest its published position in public.locations,
+ * the same resolution the open chat room uses for a member (nearestLaunchCity).
+ * Locations rows live on the 24 hour retention clock (migration 072), so the count
+ * is verified profiles with a live published position in the city right now.
+ * Deleted accounts never count. No new tables, no stored counters.
+ */
+async function verifiedCountsByCity(): Promise<Map<string, number>> {
+  const counts = new Map<string, number>(LAUNCH_CITIES.map((c) => [c.slug, 0]));
+  if (!supabaseAdmin) return counts;
+  const { data: verified } = await supabaseAdmin
+    .from('users')
+    .select('id')
+    .eq('age_verified', true)
+    .is('deleted_at', null);
+  const ids = (verified ?? []).map((u) => u.id as string);
+  if (!ids.length) return counts;
+  const { data: locs } = await supabaseAdmin
+    .from('locations')
+    .select('user_id, public_geo')
+    .in('user_id', ids);
+  for (const row of locs ?? []) {
+    const p = parseStoredPoint(row.public_geo);
+    if (!p) continue;
+    const city = nearestLaunchCity(p.lat, p.lon);
+    counts.set(city.slug, (counts.get(city.slug) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * The launch city a member's progress bar speaks for: their own published
+ * position when they have one, else the city they declared on the founding
+ * waitlist (the same row the founding ambassador association reads), else the
+ * launch market, Dallas.
+ */
+async function myLaunchCity(userId: string): Promise<LaunchCity> {
+  if (!supabaseAdmin) return FALLBACK_CITY;
+  const { data: loc } = await supabaseAdmin
+    .from('locations')
+    .select('public_geo')
+    .eq('user_id', userId)
+    .maybeSingle();
+  const p = parseStoredPoint(loc?.public_geo);
+  if (p) return nearestLaunchCity(p.lat, p.lon);
+
+  const { data: me } = await supabaseAdmin.from('users').select('email').eq('id', userId).maybeSingle();
+  const email = ((me?.email as string | null) ?? '').trim().toLowerCase();
+  if (email) {
+    const { data: wl } = await supabaseAdmin
+      .from('waitlist')
+      .select('city')
+      .ilike('email', email.replace(/[%_\\]/g, '\\$&'))
+      .not('city', 'is', null)
+      .limit(1)
+      .maybeSingle();
+    const city = launchCityByName((wl?.city as string | null) ?? null);
+    if (city) return city;
+  }
+  return FALLBACK_CITY;
+}
+
+/** The signed-in member's city opening progress: real verified count against the 300 goal. */
+export async function myCityProgress(userId: string): Promise<CityProgress | null> {
+  if (!supabaseAdmin) return null;
+  const [city, counts] = await Promise.all([myLaunchCity(userId), verifiedCountsByCity()]);
+  const verified = counts.get(city.slug) ?? 0;
+  return {
+    slug: city.slug,
+    name: city.name,
+    verified,
+    goal: CITY_OPEN_GOAL,
+    remaining: Math.max(0, CITY_OPEN_GOAL - verified),
+  };
 }
 
 /**

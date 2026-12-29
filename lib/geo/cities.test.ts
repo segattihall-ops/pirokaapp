@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { FALLBACK_CITY, LAUNCH_CITIES, launchCityBySlug, nearestLaunchCity } from './cities';
+import {
+  CITY_OPEN_GOAL,
+  FALLBACK_CITY,
+  LAUNCH_CITIES,
+  launchCityByName,
+  launchCityBySlug,
+  nearestLaunchCity,
+} from './cities';
 
 describe('launch cities', () => {
   test('the founding set is the eight waitlist cities', () => {
@@ -31,5 +38,19 @@ describe('launch cities', () => {
     assert.equal(launchCityBySlug('chicago')?.name, 'Chicago');
     assert.equal(launchCityBySlug('atlantis'), null);
     assert.equal(launchCityBySlug(null), null);
+  });
+
+  test('name lookup reads the stored waitlist form, city and state', () => {
+    assert.equal(launchCityByName('Dallas, TX')?.slug, 'dallas');
+    assert.equal(launchCityByName('Miami')?.slug, 'miami');
+    assert.equal(launchCityByName('new york')?.slug, 'new-york');
+    assert.equal(launchCityByName('Fort Worth, TX'), null);
+    assert.equal(launchCityByName('York'), null);
+    assert.equal(launchCityByName(''), null);
+    assert.equal(launchCityByName(null), null);
+  });
+
+  test('a city opens at 300 verified profiles', () => {
+    assert.equal(CITY_OPEN_GOAL, 300);
   });
 });

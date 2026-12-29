@@ -4,9 +4,16 @@ import { useEffect, useState } from 'react';
 import { CheckIcon, CopyIcon, CrownIcon, PinIcon, ShareIcon } from '@/components/map/icons';
 import { SkylineArt } from '@/components/map/skyline';
 import { GIFT_CARD_MILESTONE, referralMessage } from '@/lib/referrals/message';
+import { CityProgressShare, type CityProgressData } from './city-progress';
 import { useTranslations } from 'next-intl';
 
-type Invite = { code: string | null; url: string | null; joined: number; waitlistJoined: number };
+type Invite = {
+  code: string | null;
+  url: string | null;
+  joined: number;
+  waitlistJoined: number;
+  cityProgress: CityProgressData | null;
+};
 
 /**
  * The founding ladder, as defined in the product: referral counts unlock access and status
@@ -16,9 +23,10 @@ type Invite = { code: string | null; url: string | null; joined: number; waitlis
 /**
  * Dedicated Referrals screen (Mockup 3). Every dynamic value comes from /api/referrals/me,
  * the same source the ME card uses: the member's own code, invite URL and joined count.
- * There is no city founding goal in the codebase, so no city count, percentage or progress
- * bar is shown; the founding progress below is the member's own joined count against the
- * real ladder's final stage.
+ * The founding progress below is the member's own joined count against the real ladder's
+ * final stage. The city block (CityProgressShare) shows the separate founding city goal:
+ * the real ID verified count for the member's launch city against the 300 profiles a
+ * city needs to open, counted server side from the live data model.
  */
 export function ReferralScreen() {
   const t = useTranslations('referrals');
@@ -215,6 +223,10 @@ export function ReferralScreen() {
                 : t('unlockedStatus')}
             </p>
           </section>
+
+          {/* City opening progress: the real verified count for the member's
+              launch city against the 300 goal, with the share actions beside it */}
+          <CityProgressShare progress={data?.cityProgress ?? null} url={url} delay={75} />
 
           {/* Founding list count toward the gift card milestone */}
           <section

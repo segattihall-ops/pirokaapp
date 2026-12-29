@@ -25,6 +25,9 @@ export const LAUNCH_CITIES: LaunchCity[] = [
 
 export const FALLBACK_CITY: LaunchCity = LAUNCH_CITIES[0];
 
+/** Verified profiles a city needs before it opens (the founding rule, all eight cities). */
+export const CITY_OPEN_GOAL = 300;
+
 function haversineM(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const dLat = toRad(lat2 - lat1);
@@ -56,4 +59,17 @@ export function nearestLaunchCity(lat: number, lon: number): LaunchCity {
 export function launchCityBySlug(slug: string | null | undefined): LaunchCity | null {
   if (!slug) return null;
   return LAUNCH_CITIES.find((c) => c.slug === slug) ?? null;
+}
+
+/**
+ * A launch city from a stored city name, the way the founding waitlist records it
+ * ("Dallas, TX", "Miami", "new york"). Only the part before the first comma is the
+ * city name; the match is exact on the name, never a substring, so "York" finds
+ * nothing and "Dallas, TX" finds Dallas.
+ */
+export function launchCityByName(name: string | null | undefined): LaunchCity | null {
+  if (!name) return null;
+  const wanted = name.split(',')[0].trim().toLowerCase();
+  if (!wanted) return null;
+  return LAUNCH_CITIES.find((c) => c.name.toLowerCase() === wanted) ?? null;
 }

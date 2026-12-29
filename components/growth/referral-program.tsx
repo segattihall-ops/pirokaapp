@@ -3,15 +3,18 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { CityProgressShare, type CityProgressData } from './city-progress';
 
-type Invite = { code: string | null; url: string | null; joined: number };
+type Invite = { code: string | null; url: string | null; joined: number; cityProgress: CityProgressData | null };
 
 /**
  * ME → Invite friends teaser (FEATURES §9). Compact card linking to the dedicated Referrals
  * screen at /app/referrals. Shows the member's own referral code and how many friends have
  * joined through it, both from /api/referrals/me. The founding offer, 2 months free,
  * is separate from the referral ladder: 1, 3, 5 and 10 referrals unlock access and status
- * rewards, shown in full on the Referrals screen.
+ * rewards, shown in full on the Referrals screen. Below the card sits the city opening
+ * block (CityProgressShare): the member's launch city progress toward 300 verified
+ * profiles, with the copy, WhatsApp and X share actions for their own link.
  */
 export function ReferralProgram() {
   const t = useTranslations('me');
@@ -39,6 +42,7 @@ export function ReferralProgram() {
   };
 
   return (
+    <>
     <div className="glass flex flex-col gap-3 rounded-card px-4 py-3.5">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fg-3">{t('referralHeading')}</p>
@@ -67,5 +71,8 @@ export function ReferralProgram() {
         {t('referralSeeRewards')}
       </Link>
     </div>
+
+    <CityProgressShare progress={data.cityProgress} url={url} />
+    </>
   );
 }

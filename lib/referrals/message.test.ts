@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { countConfirmedWaitlistReferrals, referralMessage } from './message';
+import { cityShareMessage, countConfirmedWaitlistReferrals, referralMessage } from './message';
 
 describe('referral message', () => {
   test('carries the member link and the founding offer', () => {
@@ -13,6 +13,28 @@ describe('referral message', () => {
   test('uses no hyphen or dash punctuation', () => {
     const text = referralMessage('https://pirokaapp-three.vercel.app/?ref=ABCD2345');
     assert.ok(!/[-–—]/.test(text.replace('pirokaapp-three.vercel.app', '')), text);
+  });
+});
+
+describe('city share message', () => {
+  const url = 'https://app.pirokaapp.com/?ref=ABCD2345';
+
+  test('carries the sender link, the city and the 300 goal', () => {
+    const text = cityShareMessage(url, 'Dallas');
+    assert.ok(text.includes(url));
+    assert.ok(text.includes('Dallas opens at 300 verified profiles'));
+  });
+
+  test('names the fakes and ads frustration on the other apps', () => {
+    const text = cityShareMessage(url, 'Miami');
+    assert.ok(text.includes('fakes'));
+    assert.ok(text.includes('ads'));
+    assert.ok(text.includes('Miami opens at 300 verified profiles'));
+  });
+
+  test('uses no hyphen or dash punctuation', () => {
+    const text = cityShareMessage(url, 'Dallas');
+    assert.ok(!/[-–—]/.test(text), text);
   });
 });
 

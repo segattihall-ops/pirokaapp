@@ -1199,7 +1199,15 @@
     "copyMessageAria": "Copy invite message",
     "copyMessage": "Copy message",
     "shareInvite": "Share and Invite Friends",
-    "viewWaitlist": "View Waitlist"
+    "viewWaitlist": "View Waitlist",
+    "cityProgressAria": "Your city opening progress",
+    "cityProgressAriaLabel": "{verified} of {goal} verified profiles in {city}",
+    "cityRemaining": "{remaining} verified profiles to go until {city} opens",
+    "cityOpened": "{city} is open. The map is live.",
+    "cityCount": "{verified} of {goal} verified profiles",
+    "cityShareLabel": "Share your link",
+    "shareWhatsApp": "WhatsApp",
+    "shareX": "Post on X"
   },
   "ask": {
     "greeting": "Hey! I am your personal search assistant. Tell me what you are looking for and I will help you find your perfect match.",
