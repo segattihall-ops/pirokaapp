@@ -49,7 +49,7 @@ export async function PATCH(request: Request) {
   }
 
   // Section 2 of the Ambassador Terms & Rules: activation requires completed ID verification
-  // (Didit). The canonical fact is users.age_verified. Decline and remove stay ungated.
+  // (Didit). The canonical fact is users.id_verified (077). Decline and remove stay ungated.
   if (status === 'active') {
     const { data: row, error: rowError } = await supabaseAdmin
       .from('ambassadors')
@@ -59,16 +59,16 @@ export async function PATCH(request: Request) {
     if (rowError) return NextResponse.json({ error: rowError.message }, { status: 500 });
     if (!row) return NextResponse.json({ error: 'Ambassador application not found' }, { status: 404 });
 
-    let ageVerified = false;
+    let idVerified = false;
     if (row.user_id) {
       const { data: u } = await supabaseAdmin
         .from('users')
-        .select('age_verified')
+        .select('id_verified')
         .eq('id', row.user_id)
         .maybeSingle();
-      ageVerified = u?.age_verified === true;
+      idVerified = u?.id_verified === true;
     }
-    const block = activationBlock(status, ageVerified);
+    const block = activationBlock(status, idVerified);
     if (block) return NextResponse.json({ error: block }, { status: 422 });
   }
 

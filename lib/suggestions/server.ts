@@ -101,7 +101,7 @@ type TargetRow = {
   position_marks: string[] | null;
   height_in: number | null;
   birth_date: string | null;
-  age_verified: boolean | null;
+  id_verified: boolean | null;
 };
 
 function traitSourceOf(row: TargetRow, intent: string | null, hasPhoto: boolean): TraitSource {
@@ -114,7 +114,7 @@ function traitSourceOf(row: TargetRow, intent: string | null, hasPhoto: boolean)
     intent,
     age: ageFromBirthDate(row.birth_date ?? null),
     heightIn: row.height_in,
-    verified: row.age_verified,
+    verified: row.id_verified,
     hasPhoto,
   };
 }
@@ -194,7 +194,7 @@ export async function refreshTasteProfile(userId: string): Promise<TasteAggregat
     const [{ data: rows }, { data: photoRows }, { data: statusRows }] = await Promise.all([
       db
         .from('users')
-        .select('id, gender, orientation, communities, into_interests, position_marks, height_in, birth_date, age_verified')
+        .select('id, gender, orientation, communities, into_interests, position_marks, height_in, birth_date, id_verified')
         .in('id', targetIds),
       db.from('photos').select('user_id').in('user_id', targetIds),
       db
@@ -318,7 +318,7 @@ export async function getSuggestions(
     db.from('conversations').select('a_id, b_id').or(`a_id.eq.${viewerId},b_id.eq.${viewerId}`),
     db
       .from('users')
-      .select('id, gender, orientation, communities, into_interests, position_marks, height_in, birth_date, age_verified, created_at')
+      .select('id, gender, orientation, communities, into_interests, position_marks, height_in, birth_date, id_verified, created_at')
       .in('id', ids),
     db.from('photos').select('user_id').in('user_id', ids),
     db.from('statuses').select('user_id, intent').in('user_id', ids).gt('ends_at', new Date().toISOString()),

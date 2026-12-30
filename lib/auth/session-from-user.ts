@@ -26,5 +26,6 @@ export function sessionFromUser(u: User): Session {
     consentAt: typeof meta.consent_at === 'string' ? meta.consent_at : null,
     ageVerified: meta.age_verified === true,
     ageMethod: meta.age_method === 'face' || meta.age_method === 'id' ? meta.age_method : null,
+    idVerified: meta.id_verified === true,
   };
 }

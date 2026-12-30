@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { AgeCheck } from '@/components/age/age-check';
 import { HumanCheck } from '@/components/home/human-check';
 import {
   fetchSession,
@@ -23,7 +22,7 @@ import { ChevronLeftIcon } from '@/components/map/icons';
 import { PI_GLOSSY_SRC } from '@/components/map/pi-glossy';
 
 type Msg = { id: number; isBot?: boolean; isUser?: boolean; text: string; time?: string };
-type Step = 'ask' | 'action' | 'wait' | 'consent' | 'face' | 'done' | 'emailWait';
+type Step = 'ask' | 'action' | 'wait' | 'consent' | 'done' | 'emailWait';
 type Pick = Exclude<AuthProvider, 'anonymous'> | 'anon';
 type CBusy = '' | 'sending' | 'opening' | 'facebook' | 'google';
 
@@ -116,7 +115,7 @@ export function SignupChat({
     [bot, t],
   );
 
-  /** Continue from wherever a signed-in visitor is in the gate: consent, face check, or done. */
+  /** Continue from wherever a signed-in visitor is in the gate: consent, or done. */
   const resume = useCallback(
     (s: Session) => {
       setSession(s);
@@ -145,9 +144,18 @@ export function SignupChat({
           600,
         );
       } else {
+        // A registered session with consent on record is through the gate (Dec 30, 2026):
+        // consent IS the 18+ confirmation now, and /api/consent sets ageVerified with it.
+        // This branch only remains for a session that consented before that change, whose
+        // stored flag has not been rewritten yet; it lands in the same done state, and no
+        // provider ID check is ever demanded in the entry again. ID verification lives in
+        // Me, as the unlock for the features that require it.
         bot(
-          t('faceStep'),
-          () => setStep('face'),
+          gated ? t('verifiedEnter') : t('verifiedWelcomeBack'),
+          () => {
+            setStep('done');
+            setMode('done');
+          },
           400,
         );
       }
@@ -163,7 +171,7 @@ export function SignupChat({
    * page (owner report, Dec 20, 2026). Instead the picks are presented as what they are
    * for a first account, account creation: Google, Facebook or email. Picking one runs
    * the same act() flows as a first visit, and the new registered session then resumes
-   * through its own consent and age check like any new account.
+   * through its own consent like any new account.
    */
   const startSignup = useCallback(
     (s: Session) => {
@@ -342,10 +350,16 @@ export function SignupChat({
           500,
         );
       } else {
+        // Registered: the consent just recorded IS the 18+ gate (Dec 30, 2026), and
+        // /api/consent set ageVerified with it. Straight to done; no provider ID check
+        // stands between a new member and profile setup anymore.
         say(
           t('consentEcho'),
-          t('faceStep'),
-          () => setStep('face'),
+          t('consentDone'),
+          () => {
+            setStep('done');
+            setMode('done');
+          },
           500,
         );
       }
@@ -359,25 +373,6 @@ export function SignupChat({
       );
     }
   };
-
-  const handleAgeVerified = useCallback(
-    (s: Session) => {
-      setSession(s);
-      later(
-        () =>
-          bot(
-            t('agePassed'),
-            () => {
-              setStep('done');
-              setMode('done');
-            },
-            700,
-          ),
-        600,
-      );
-    },
-    [bot, later],
-  );
 
   const restart = async () => {
     timers.current.forEach(clearTimeout);
@@ -402,8 +397,8 @@ export function SignupChat({
 
   const afterSignIn = async () => {
     const s = await fetchSession();
-    if (s?.ageVerified || (s?.provider === 'anonymous' && s?.consentAt)) return router.push(destination);
-    // Not through the gate yet: hand over to the chat, which continues at consent or the age check.
+    if (s?.ageVerified || s?.consentAt) return router.push(destination);
+    // Not through the gate yet: hand over to the chat, which continues at consent.
     setCBusy('');
     setView('chat');
     if (s) resume(s);
@@ -454,13 +449,12 @@ export function SignupChat({
   };
 
   const idle = !typing;
-  const showFace = view === 'chat' && step === 'face';
   const showEnter =
     view === 'chat' &&
     step === 'done' &&
     mode !== 'email' &&
     !typing &&
-    Boolean(session?.ageVerified || (session?.provider === 'anonymous' && session?.consentAt));
+    Boolean(session?.ageVerified || session?.consentAt);
   // Enter leads straight into the app for everyone (entry simplification, Dec 19, 2026).
   // The entry keeps only the pick and the gate requirements that legally belong at the
   // gate; profile questions no longer sit in the entry path at all, they live in Me and
@@ -770,15 +764,6 @@ export function SignupChat({
                 </div>
               )}
 
-              {showFace && (
-                <div className="ml-[38px] flex animate-[piIn_.45s_ease-out_both] flex-col items-center gap-2.5 rounded-[18px] border border-line-2 bg-white/5 px-4 py-5 text-center">
-                  <span className="text-[15px] font-semibold">{t('faceTitle')}</span>
-                  <span className="max-w-[270px] text-[12px] leading-[1.5] text-fg-3">
-                    {t('faceBody')}
-                  </span>
-                  <AgeCheck onVerified={handleAgeVerified} />
-                </div>
-              )}
             </div>
 
             {showEnter && (

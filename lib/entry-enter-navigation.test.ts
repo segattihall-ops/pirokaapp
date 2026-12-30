@@ -65,7 +65,7 @@ describe('done-state Enter navigates itself, with a hard fallback', () => {
     assert.match(types, /export const APP_PATH = '\/app\/map';/);
     assert.match(
       chat,
-      /Boolean\(session\?\.ageVerified \|\| \(session\?\.provider === 'anonymous' && session\?\.consentAt\)\)/,
+      /Boolean\(session\?\.ageVerified \|\| session\?\.consentAt\)/,
     );
   });
 });

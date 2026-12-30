@@ -29,6 +29,7 @@ export const HOLD_AUDIT = {
 export const REQUIRE_ID_APP_METADATA = {
   age_verified: false,
   age_method: null,
+  id_verified: false,
   age_recheck: true,
 } as const;
 
@@ -48,6 +49,7 @@ export type HoldTarget = {
   deleted_at: string | null;
   visibility: Visibility;
   age_verified: boolean;
+  id_verified: boolean;
   safety_hold_at: string | null;
 };
 
@@ -72,10 +74,12 @@ export type HoldUserPatch = {
   safety_hold_report_id: string;
   safety_hold_prev_visibility: Visibility;
   safety_hold_prev_age_verified: boolean;
+  safety_hold_prev_id_verified: boolean;
   safety_hold_prev_gate: boolean | null;
   safety_hold_gate_written: boolean;
   visibility: 'hidden';
   age_verified: false;
+  id_verified: false;
 };
 
 /** Fields written onto users. Never a ban, a mod step, or a deletion. */
@@ -90,22 +94,26 @@ export function protectiveHoldPatch(
     safety_hold_report_id: reportId,
     safety_hold_prev_visibility: target.visibility,
     safety_hold_prev_age_verified: target.age_verified,
+    safety_hold_prev_id_verified: target.id_verified === true,
     safety_hold_prev_gate: prevGate,
     safety_hold_gate_written: false,
     visibility: 'hidden',
     age_verified: false,
+    id_verified: false,
   };
 }
 
 export type HeldRow = {
   safety_hold_prev_visibility: Visibility | null;
   safety_hold_prev_age_verified: boolean | null;
+  safety_hold_prev_id_verified: boolean | null;
   safety_hold_prev_gate: boolean | null;
   safety_hold_gate_written: boolean;
 };
 
 export type ReleaseGate =
-  { age_verified: true; age_recheck: false } | { age_verified: false; age_recheck: false; age_method: null };
+  | { age_verified: true; age_recheck: false; id_verified: boolean }
+  | { age_verified: false; age_recheck: false; age_method: null; id_verified: false };
 
 export function releaseHoldPatch(row: HeldRow): {
   users: {
@@ -113,17 +121,20 @@ export function releaseHoldPatch(row: HeldRow): {
     safety_hold_report_id: null;
     safety_hold_prev_visibility: null;
     safety_hold_prev_age_verified: null;
+    safety_hold_prev_id_verified: null;
     safety_hold_prev_gate: null;
     safety_hold_gate_written: false;
     visibility: Visibility;
     age_verified: boolean;
+    id_verified: boolean;
   };
   gate: ReleaseGate | null;
 } {
+  const prevIdVerified = row.safety_hold_prev_id_verified === true;
   const gate: ReleaseGate | null = row.safety_hold_gate_written
     ? row.safety_hold_prev_gate === true
-      ? { age_verified: true, age_recheck: false }
-      : { age_verified: false, age_recheck: false, age_method: null }
+      ? { age_verified: true, age_recheck: false, id_verified: prevIdVerified }
+      : { age_verified: false, age_recheck: false, age_method: null, id_verified: false }
     : null;
   return {
     users: {
@@ -131,10 +142,12 @@ export function releaseHoldPatch(row: HeldRow): {
       safety_hold_report_id: null,
       safety_hold_prev_visibility: null,
       safety_hold_prev_age_verified: null,
+      safety_hold_prev_id_verified: null,
       safety_hold_prev_gate: null,
       safety_hold_gate_written: false,
       visibility: row.safety_hold_prev_visibility ?? 'neighborhood',
       age_verified: row.safety_hold_prev_age_verified === true,
+      id_verified: prevIdVerified,
     },
     gate,
   };

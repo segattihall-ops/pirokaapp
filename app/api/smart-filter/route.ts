@@ -74,7 +74,7 @@ Return ONLY a JSON object using those keys. Example: {"age":[20,35],"gender":["m
     if (filters.gender?.length) q = q.overlaps('gender', filters.gender);
     if (filters.orientation?.length) q = q.overlaps('orientation', filters.orientation);
     if (filters.communities?.length) q = q.overlaps('communities', filters.communities);
-    if (filters.verified !== undefined) q = q.eq('age_verified', filters.verified);
+    if (filters.verified !== undefined) q = q.eq('id_verified', filters.verified);
 
     const { count, error } = await q;
     if (error) return Response.json({ error: 'Query failed' }, { status: 500 });

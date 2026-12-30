@@ -6,7 +6,7 @@ import { authMode } from './mode';
 import { DEMO_COOKIE, demoCookieOptions, signSession, verifySession } from './demo-token';
 import type { AuthProvider, Session } from './types';
 import { sessionFromUser } from './session-from-user';
-import { syncUserAgeVerified } from '@/lib/age/didit';
+import { syncUserAgeVerified, syncUserIdVerified } from '@/lib/age/didit';
 
 /** Current session, or null. Safe to call from Server Components and route handlers. */
 export async function getSession(): Promise<Session | null> {
@@ -25,7 +25,16 @@ export async function updateGate(
   session: Session,
   patch: Partial<Pick<Session, 'consentAt' | 'ageVerified' | 'ageMethod'>>,
 ) {
-  const next: Session = { ...session, ...patch };
+  // The ID-verified fact (077) moves only with the provider check: a grant that carries a
+  // method is a Didit pass, and any clear of the 18+ gate clears it too. The consent grant
+  // (ageVerified with no method) is the member's own 18+ confirmation and never touches it.
+  const idVerified =
+    patch.ageVerified === true && patch.ageMethod !== undefined
+      ? true
+      : patch.ageVerified === false
+        ? false
+        : undefined;
+  const next: Session = { ...session, ...patch, ...(idVerified !== undefined ? { idVerified } : {}) };
   if (authMode() === 'demo') {
     cookies().set(DEMO_COOKIE, await signSession(next), demoCookieOptions);
     return next;
@@ -39,11 +48,13 @@ export async function updateGate(
       // Granting 18+ also closes any open re-check and releases its bound session.
       ...(patch.ageVerified === true ? { age_recheck: false, age_recheck_session: null } : {}),
       ...(patch.ageMethod !== undefined ? { age_method: patch.ageMethod } : {}),
+      ...(idVerified !== undefined ? { id_verified: idVerified } : {}),
     },
   });
   if (error) throw error;
   // Keep the users-table verified columns in step with the gate so search and the badge stay correct.
   if (patch.ageVerified !== undefined) await syncUserAgeVerified(session.userId, patch.ageVerified);
+  if (idVerified !== undefined) await syncUserIdVerified(session.userId, idVerified);
   return next;
 }
 
@@ -58,6 +69,7 @@ export async function demoSignIn(provider: AuthProvider, email?: string): Promis
     consentAt: null,
     ageVerified: false,
     ageMethod: null,
+    idVerified: false,
   };
   cookies().set(DEMO_COOKIE, await signSession(s), demoCookieOptions);
   return s;

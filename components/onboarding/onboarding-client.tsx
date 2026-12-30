@@ -48,10 +48,13 @@ export function OnboardingClient() {
   useEffect(() => {
     fetchSession().then((s) => {
       if (!s) return router.push('/?gate=1');
-      // ID verification belongs to registration. An anonymous session passes this guard on its
-      // recorded 18+ self confirmation (consent) alone and never carries ageVerified.
-      const selfConfirmedAnon = s.provider === 'anonymous' && Boolean(s.consentAt);
-      if (!s.ageVerified && !selfConfirmedAnon) return router.push('/?gate=1');
+      // The 18+ gate is the member's own confirmation (Dec 30, 2026): a session with
+      // consent on record is through it, registered or anonymous. Registered sessions
+      // also carry ageVerified, set by /api/consent with the confirmation; the consent
+      // check here covers a session that consented before that change. ID verification
+      // is an overlay for specific features and never gates profile setup.
+      const selfConfirmed = Boolean(s.consentAt);
+      if (!s.ageVerified && !selfConfirmed) return router.push('/?gate=1');
       if (s.provider === 'anonymous') {
         setQuick(true);
         setMode('anon');

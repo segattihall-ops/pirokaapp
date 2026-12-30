@@ -14,6 +14,7 @@ const session = (patch: Partial<Session>): Session => ({
   consentAt: '2026-12-20T00:00:00.000Z',
   ageVerified: false,
   ageMethod: null,
+  idVerified: false,
   ...patch,
 });
 

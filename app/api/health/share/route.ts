@@ -14,6 +14,14 @@ export async function POST(request: Request) {
   const g = await requireUser();
   if (g.error) return g.error;
   const userId = g.session.userId;
+  // Sharing the card is using the health card, an ID-verification overlay feature
+  // (Dec 30, 2026): the same gate as the upload itself, here at the feature.
+  if (!g.session.idVerified) {
+    return NextResponse.json(
+      { error: 'ID verification is required to use the health card' },
+      { status: 403 },
+    );
+  }
 
   try {
     const body = await request.json();

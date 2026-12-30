@@ -100,7 +100,7 @@ export async function GET() {
     supabaseAdmin!
       .from('users')
       .select(
-        'handle, pronouns, gender, orientation, communities, show_me, bio, visibility, disguise_icon, safety_prefs, plan, auth_provider, verified_at, created_at',
+        'handle, pronouns, gender, orientation, communities, show_me, bio, visibility, disguise_icon, safety_prefs, plan, auth_provider, id_verified, created_at',
       )
       .eq('id', me)
       .maybeSingle(),
@@ -136,7 +136,7 @@ export async function GET() {
         ...((u.safety_prefs as object) ?? {}),
       },
       plan: u.plan,
-      verified: Boolean(u.verified_at),
+      verified: u.id_verified === true,
       memberSince: u.created_at,
       // My own stats, for my own editor (the birth date is only ever returned to its owner;
       // everyone else ever sees the derived age, via the nearby and profile APIs).

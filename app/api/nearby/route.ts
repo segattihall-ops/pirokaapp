@@ -140,7 +140,7 @@ export async function GET(request: Request) {
   // applied here, so this read enforces it server-side: while it is on, only
   // ID verified members are returned, on the people list (whose rows carry
   // the flag from the RPC) and on the visitors list (whose rows do not, so
-  // their age_verified is read by id further down). A failed preference read
+  // their id_verified is read by id further down). A failed preference read
   // is logged and hides nobody, the posture of the other lookups in this
   // route; the messaging gate re-reads the preference at enforcement time.
   if (viewerPrefsResult.error)
@@ -239,7 +239,7 @@ export async function GET(request: Request) {
   const tripIds: string[] = (tripRows ?? []).map((t: any) => t.user_id).filter(Boolean);
   // Visitor rows carry no verified flag, so while the composed verified only
   // rule is on (the safety preference or the filter sheet toggle) their
-  // age_verified is read by id (the same by-id batch pattern as the profiles
+  // id_verified is read by id (the same by-id batch pattern as the profiles
   // below) and unverified visitors are dropped from the response. A failed
   // lookup is logged and filters nobody, matching the people list's
   // preference-read posture above.
@@ -249,7 +249,7 @@ export async function GET(request: Request) {
       .from('users')
       .select('id')
       .in('id', tripIds)
-      .eq('age_verified', true);
+      .eq('id_verified', true);
     if (tripVerifiedError)
       console.error('nearby: visitor verified lookup failed', tripVerifiedError.code, tripVerifiedError.message);
     else verifiedTripIds = new Set((tripVerified ?? []).map((r: { id: string }) => r.id));

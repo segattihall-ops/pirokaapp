@@ -38,7 +38,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
         group_members (
           user_id,
           joined_at,
-          users:users (id, handle, photo, age, gender, verified:age_verified)
+          users:users (id, handle, photo, age, gender, verified:id_verified)
         )
       `,
     )

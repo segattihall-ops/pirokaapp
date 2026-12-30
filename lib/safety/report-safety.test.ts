@@ -155,6 +155,7 @@ const target = (): HoldTarget => ({
   deleted_at: null,
   visibility: 'neighborhood',
   age_verified: true,
+  id_verified: true,
   safety_hold_at: null,
 });
 
@@ -238,6 +239,7 @@ describe('underage protective hold', () => {
     const released = releaseHoldPatch({
       safety_hold_prev_visibility: 'area',
       safety_hold_prev_age_verified: true,
+      safety_hold_prev_id_verified: true,
       safety_hold_prev_gate: true,
       safety_hold_gate_written: true,
     });
@@ -245,8 +247,10 @@ describe('underage protective hold', () => {
     assert.equal(released.users.safety_hold_at, null);
     assert.equal(released.users.safety_hold_report_id, null);
     assert.equal(released.users.age_verified, true);
+    assert.equal(released.users.id_verified, true);
+    assert.equal(released.users.safety_hold_prev_id_verified, null);
     assert.equal(released.users.safety_hold_gate_written, false);
-    assert.deepEqual(released.gate, { age_verified: true, age_recheck: false });
+    assert.deepEqual(released.gate, { age_verified: true, age_recheck: false, id_verified: true });
     for (const key of ['deleted_at', 'mod_step', 'ban_duration']) {
       assert.equal(key in released.users, false, key);
     }
@@ -254,6 +258,7 @@ describe('underage protective hold', () => {
     const untouchedGate = releaseHoldPatch({
       safety_hold_prev_visibility: 'neighborhood',
       safety_hold_prev_age_verified: true,
+      safety_hold_prev_id_verified: false,
       safety_hold_prev_gate: null,
       safety_hold_gate_written: false,
     });

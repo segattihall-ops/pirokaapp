@@ -47,6 +47,15 @@ export async function POST(request: Request) {
   const g = await requireUser();
   if (g.error) return g.error;
   const userId = g.session.userId;
+  // The health card is an ID-verification overlay feature (Dec 30, 2026): it used to
+  // be covered implicitly because signup forced the Didit check, and now that signup
+  // no longer does, the check lives here at the feature itself.
+  if (!g.session.idVerified) {
+    return NextResponse.json(
+      { error: 'ID verification is required to use the health card' },
+      { status: 403 },
+    );
+  }
 
   try {
     const body = await request.json();

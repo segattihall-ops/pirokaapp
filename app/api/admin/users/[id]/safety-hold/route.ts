@@ -23,7 +23,7 @@ export async function POST(_request: Request, { params }: Ctx) {
   const { data, error } = await supabaseAdmin
     .from('users')
     .select(
-      'id, safety_hold_at, safety_hold_report_id, safety_hold_prev_visibility, safety_hold_prev_age_verified, safety_hold_prev_gate, safety_hold_gate_written',
+      'id, safety_hold_at, safety_hold_report_id, safety_hold_prev_visibility, safety_hold_prev_age_verified, safety_hold_prev_id_verified, safety_hold_prev_gate, safety_hold_gate_written',
     )
     .eq('id', params.id)
     .maybeSingle();
@@ -46,6 +46,7 @@ export async function POST(_request: Request, { params }: Ctx) {
   const released = releaseHoldPatch({
     safety_hold_prev_visibility: prevVisibility,
     safety_hold_prev_age_verified: data.safety_hold_prev_age_verified === true,
+    safety_hold_prev_id_verified: data.safety_hold_prev_id_verified === true,
     safety_hold_prev_gate:
       data.safety_hold_prev_gate === true ? true : data.safety_hold_prev_gate === false ? false : null,
     safety_hold_gate_written: data.safety_hold_gate_written === true,

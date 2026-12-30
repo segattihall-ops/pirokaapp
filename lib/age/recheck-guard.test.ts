@@ -10,7 +10,7 @@ import { describe, test } from 'node:test';
  * fresh ID session and nothing looked at age_recheck. These source-level pins keep every
  * half of the fix in place: the binding at start, the guard at verify, the same guard on
  * the webhook grant path, the session release on grant/revoke, and the users-table sync
- * that keeps the verified badge on the canonical age_verified column.
+ * that keeps the verified badge on the canonical column (id_verified since 077).
  */
 
 const start = readFileSync('app/api/age/start/route.ts', 'utf8');
@@ -44,16 +44,18 @@ describe('age re-check session binding (PR #57)', () => {
   });
 
   test('grant and revoke both release the bound session', () => {
-    assert.match(didit, /age_recheck: false, age_recheck_session: null/);
+    assert.match(didit, /age_method: method,\s+id_verified: true,\s+age_recheck: false,\s+age_recheck_session: null/);
     assert.match(server, /age_recheck: false, age_recheck_session: null/);
-    assert.match(recheckRoute, /age_recheck: true, age_recheck_session: null/);
+    assert.match(recheckRoute, /age_recheck: true,\s+age_recheck_session: null/);
   });
 
   test('the gate mirrors onto public.users and cards read the canonical column', () => {
     assert.match(didit, /export async function syncUserAgeVerified/);
     assert.match(server, /syncUserAgeVerified\(session\.userId, patch\.ageVerified\)/);
-    assert.match(cards, /age_verified, deleted_at/);
-    assert.match(cards, /verified: Boolean\(u\.age_verified\)/);
+    // Since 077 (Dec 30, 2026) the badge's canonical column is id_verified: age_verified
+    // is the member's own 18+ confirmation at signup, and the card badge is the ID fact.
+    assert.match(cards, /id_verified, deleted_at/);
+    assert.match(cards, /verified: Boolean\(u\.id_verified\)/);
     assert.doesNotMatch(cards, /Boolean\(u\.verified_at\)/);
   });
 

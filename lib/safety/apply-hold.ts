@@ -11,7 +11,7 @@ import {
   type Visibility,
 } from './hold';
 
-const TARGET_COLS = 'id, deleted_at, visibility, age_verified, safety_hold_at';
+const TARGET_COLS = 'id, deleted_at, visibility, age_verified, id_verified, safety_hold_at';
 
 function asVisibility(value: unknown): Visibility {
   return value === 'area' || value === 'hidden' ? value : 'neighborhood';
@@ -38,6 +38,7 @@ export function liveHoldDeps(): HoldDeps | null {
           deleted_at: (data.deleted_at as string | null) ?? null,
           visibility: asVisibility(data.visibility),
           age_verified: data.age_verified === true,
+          id_verified: data.id_verified === true,
           safety_hold_at: (data.safety_hold_at as string | null) ?? null,
         },
       };

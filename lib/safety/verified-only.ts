@@ -11,8 +11,10 @@
  * here, pure, so the chat start route, the message send route and the nearby
  * discovery read all apply the exact same rule.
  *
- * The verified state is the Didit overlay state, users.age_verified (mirrored
- * from the auth gate of record by syncUserAgeVerified, lib/age/didit.ts).
+ * The verified state is the Didit overlay state, users.id_verified (077,
+ * mirrored from the auth gate of record by syncUserIdVerified,
+ * lib/age/didit.ts) — never age_verified, which since Dec 30, 2026 is only
+ * the member's own 18+ confirmation at signup.
  * Anything that is not exactly true — false, null, a missing row — counts as
  * not verified. Anonymous sessions are never ID verified, so a member with
  * the preference on refuses anonymous senders too, by the same rule.

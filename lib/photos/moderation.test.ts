@@ -30,6 +30,7 @@ const registered: Session = {
   consentAt: '2026-12-20T00:00:00.000Z',
   ageVerified: true,
   ageMethod: 'id',
+  idVerified: true,
 };
 const anonymous: Session = { ...registered, userId: 'viewer-2', provider: 'anonymous', anonymous: true };
 

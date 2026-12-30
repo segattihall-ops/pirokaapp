@@ -32,6 +32,15 @@ export async function PATCH(request: Request) {
   if (wantExplicit === undefined && wantPublic === undefined) {
     return NextResponse.json({ error: 'nothing to update' }, { status: 400 });
   }
+  // Posting an explicit photo is an ID-verification overlay feature (Dec 30, 2026):
+  // it used to be covered implicitly because signup forced the Didit check, and now
+  // that signup no longer does, the check lives here at the feature itself.
+  if (wantExplicit === true && !g.session.idVerified) {
+    return NextResponse.json(
+      { error: 'ID verification is required to mark a photo explicit' },
+      { status: 403 },
+    );
+  }
 
   const { data: photo } = await db
     .from('photos')

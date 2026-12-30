@@ -208,24 +208,44 @@ export async function syncUserAgeVerified(userId: string, verified: boolean): Pr
   if (error) console.error('syncUserAgeVerified', error.message);
 }
 
+/**
+ * Mirror the ID-verified fact (077) onto the users table. A Didit approval is the only
+ * grant; the member's own 18+ confirmation at signup never writes here. The overlay
+ * gates that read about other members (ambassador activation, the verified-humans
+ * filter, the map's verified flag) read this column, so a grant or a clear must land
+ * here as well as in app_metadata or those gates would keep the old answer.
+ */
+export async function syncUserIdVerified(userId: string, verified: boolean): Promise<void> {
+  const admin = createAdminClient();
+  if (!admin) return;
+  const { error } = await admin.from('users').update({ id_verified: verified }).eq('id', userId);
+  if (error) console.error('syncUserIdVerified', error.message);
+}
+
 /** Writes the gate facts for a user who is not the current requester (webhook path). */
 export async function markAgeVerified(userId: string, method: AgeMethod): Promise<boolean> {
   const admin = createAdminClient();
   if (!admin) return false;
   const { error } = await admin.auth.admin.updateUserById(userId, {
-    app_metadata: { age_verified: true, age_method: method, age_recheck: false, age_recheck_session: null },
+    app_metadata: {
+      age_verified: true,
+      age_method: method,
+      id_verified: true,
+      age_recheck: false,
+      age_recheck_session: null,
+    },
   });
   if (error) {
     console.error('markAgeVerified', error.message);
     return false;
   }
-  // The ambassador activation gate reads public.users.age_verified as the canonical fact,
+  // The ambassador activation gate reads public.users.id_verified as the canonical fact,
   // so the completion must land there too, or a member who finished the check could never
-  // be activated. verified_at records when the fact was granted.
+  // be activated. verified_at records when the 18+ fact was granted.
   if (!supabaseAdmin) return false;
   const { error: rowError } = await supabaseAdmin
     .from('users')
-    .update({ age_verified: true, verified_at: new Date().toISOString() })
+    .update({ age_verified: true, id_verified: true, verified_at: new Date().toISOString() })
     .eq('id', userId);
   if (rowError) {
     console.error('markAgeVerified users row', rowError.message);

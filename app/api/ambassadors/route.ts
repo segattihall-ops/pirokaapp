@@ -26,10 +26,10 @@ export async function GET() {
     .maybeSingle();
   const { data: u } = await supabaseAdmin
     .from('users')
-    .select('age_verified')
+    .select('id_verified')
     .eq('id', g.session.userId)
     .maybeSingle();
-  return NextResponse.json({ ambassador: data ?? null, idVerified: u?.age_verified === true });
+  return NextResponse.json({ ambassador: data ?? null, idVerified: u?.id_verified === true });
 }
 
 /** POST: apply to become an ambassador. One live application/role per member. */

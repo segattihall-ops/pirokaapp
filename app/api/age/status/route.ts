@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/server';
 import { supabaseAdmin } from '@/lib/db/client';
+import { ageProvider } from '@/lib/age';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,11 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const session = await getSession();
   if (!session?.userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (!supabaseAdmin) return NextResponse.json({ status: null });
+  // The Me ID-verification card (077) reads these two alongside the label: whether the
+  // member already holds the ID-verified fact, and whether a provider is configured at
+  // all (the local prototype provider means no real check exists in this environment).
+  const extra = { idVerified: session.idVerified === true, configured: ageProvider() !== 'local' };
+  if (!supabaseAdmin) return NextResponse.json({ status: null, ...extra });
   const { data, error } = await supabaseAdmin
     .from('users')
     .select('age_check_status')
@@ -26,8 +31,8 @@ export async function GET() {
     .maybeSingle();
   if (error) {
     console.error('age status: lookup failed', error.code, error.message);
-    return NextResponse.json({ status: null });
+    return NextResponse.json({ status: null, ...extra });
   }
   const status = (data as { age_check_status?: unknown } | null)?.age_check_status;
-  return NextResponse.json({ status: typeof status === 'string' ? status : null });
+  return NextResponse.json({ status: typeof status === 'string' ? status : null, ...extra });
 }

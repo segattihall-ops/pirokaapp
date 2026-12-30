@@ -14,9 +14,10 @@ import { isPhotoRemoved } from '@/lib/photos/moderation';
  *   (non-explicit by construction: a photo can never be both), or the main
  *   photo's BLUR derivative when the member has no public photo.
  * - An EXPLICIT photo's original is signed only for its owner or for a
- *   registered, age-verified viewer (non-anonymous provider AND
- *   ageVerified). Everyone else gets the blur derivative, regardless of
- *   chats, mutual status, Meets or album grants.
+ *   registered, ID-verified viewer (non-anonymous provider AND idVerified:
+ *   a provider ID check, Didit, approved them — the 18+ self confirmation
+ *   at signup is not enough, Dec 30, 2026). Everyone else gets the blur
+ *   derivative, regardless of chats, mutual status, Meets or album grants.
  * - Non-explicit photos keep the existing relationship rules
  *   (lib/profile/photo-visibility.ts); this module only decides how the
  *   explicit/public facts interact with the caller's own clear/blur verdict.
@@ -39,11 +40,11 @@ export type ResolvedPhoto = {
   explicit: boolean;
 };
 
-/** Registered AND age-verified: the only viewer class (besides the owner) that may see an explicit photo in full. */
+/** Registered AND ID-verified: the only viewer class (besides the owner) that may see an explicit photo in full. */
 export function viewerCanSeeExplicit(session: Session | null, ownerId: string): boolean {
   if (!session) return false;
   if (session.userId === ownerId) return true;
-  return session.provider !== 'anonymous' && session.ageVerified === true;
+  return session.provider !== 'anonymous' && session.idVerified === true;
 }
 
 /**

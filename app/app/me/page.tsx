@@ -27,6 +27,7 @@ import { Admirers } from '@/components/me/admirers';
 import { PinSettings } from '@/components/safety/pin-lock';
 import { EmailVerify } from '@/components/me/email-verify';
 import { PhotoVerify } from '@/components/me/photo-verify';
+import { IdVerify } from '@/components/me/id-verify';
 import { supabaseAdmin } from '@/lib/db/client';
 import { photoUrl } from '@/lib/upload/storage';
 import { isPaid, planLabel } from '@/lib/billing/plans';
@@ -156,6 +157,8 @@ export default async function MePage() {
         <SafeMeetMe />
 
         <HealthCardMe />
+
+        <IdVerify />
 
         <PhotoVerify />
 
