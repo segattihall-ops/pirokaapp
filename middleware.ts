@@ -246,6 +246,14 @@ const apiAllowedUnverified = (p: string, method: string, consented: boolean, reg
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
+  // STAGING ONLY (landing preview copy, never merged): the next generation
+  // landing page is reviewed on a *.vercel.app preview host, which the
+  // canonical host guard below would otherwise redirect to production.
+  // Exempt only the landing preview path and its static assets.
+  if (pathname === '/landing-next' || pathname.startsWith('/landing/')) {
+    return NextResponse.next();
+  }
+
   // Canonical host guard (SEO audit, Dec 23, 2026): the raw *.vercel.app
   // hostnames serve a duplicate, indexable copy of the app and were already
   // indexed by Google. Send every such request to the same path on the
