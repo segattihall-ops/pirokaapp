@@ -173,8 +173,8 @@
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 .plx-citycard:hover { transform: translateY(-3px); border-color: var(--plx-glow-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 14px rgba(0, 214, 143, 0.08), 0 26px 54px rgba(0, 0, 0, 0.5); }
-.plx-citycard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.78; transition: transform 0.5s ease, opacity 0.3s ease; }
-.plx-citycard:hover img { transform: scale(1.05); opacity: 0.9; }
+.plx-citycard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: transform 0.5s ease, opacity 0.3s ease; }
+.plx-citycard:hover img { transform: scale(1.05); opacity: 0.97; }
 .plx-citycard span {
   position: absolute; inset: auto 0 0 0; padding: 38px 18px 14px; color: var(--plx-silver);
   font-weight: 800; font-size: 19px; letter-spacing: 0.02em;
@@ -344,16 +344,29 @@
   padding: 11px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer;
 }
 
-/* Footer: glowing hairline, official logo card with a soft bloom. */
+/* Footer: glowing hairline, brand signature rendered on the black.
+   The chrome pi icon and a silver chrome wordmark sit directly on the page
+   background, the same lockup language as the logo: silver dominant, green
+   only as the dot accent in the icon. No white card. */
 .plx-footer {
   border-top: 1px solid rgba(0, 214, 143, 0.12);
   padding: 60px 0 120px;
 }
-.plx-logocard {
-  display: inline-block; background: #ffffff; border-radius: 18px; padding: 18px 26px;
-  box-shadow: 0 0 22px rgba(0, 214, 143, 0.07), 0 24px 50px rgba(0, 0, 0, 0.45);
+.plx-brand { display: inline-flex; align-items: center; gap: 13px; }
+.plx-brand img {
+  height: 54px; width: auto; display: block;
+  filter: hue-rotate(26deg) saturate(0.94) drop-shadow(0 2px 10px rgba(0, 214, 143, 0.16));
 }
-.plx-logocard img { display: block; width: 300px; max-width: 70vw; height: auto; }
+.plx-brand span {
+  font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #ffffff 0%, #e8ecea 36%, #98a29d 54%, #dde3e0 76%, #f4f7f5 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.plx-brand-tag {
+  margin: 14px 0 0; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--plx-muted);
+}
 .plx-footer p { color: var(--plx-muted); font-size: 14px; line-height: 1.7; max-width: 68ch; }
 .plx-footer a { color: var(--plx-green); }
 
@@ -391,6 +404,19 @@
   .plx-hero-inner { padding-bottom: 118px; }
   .plx-nav-cta { display: none; }
   .plx-footer { padding-bottom: 150px; }
+  /* Phone rhythm pass: the desktop section padding stacks into oversized
+     empty dark gaps at phone size, so sections breathe tighter here.
+     Palette and glow levels are untouched. */
+  .plx-cities { padding-top: 60px; }
+  .plx-citycard { min-height: 128px; }
+  .plx-story { padding-top: 68px; }
+  .plx-dash { margin-top: 68px; }
+  .plx-price { padding-top: 68px; }
+  .plx-trust { padding-top: 60px; }
+  .plx-trustgrid { grid-template-columns: 1fr; }
+  .plx-join { padding: 72px 0 96px; }
+  .plx-brand img { height: 46px; }
+  .plx-brand span { font-size: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .plx::before { animation: none; }

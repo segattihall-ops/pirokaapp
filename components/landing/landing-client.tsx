@@ -454,9 +454,11 @@ export function LandingClient({
 
       <footer className="plx-footer">
         <div className="plx-wrap">
-          <div className="plx-logocard">
-            <img src="https://vgnqwdpsoosgatvrqvuo.supabase.co/storage/v1/object/public/teaser-assets/landing-next/logo-official.jpg" alt="πroka official logo" />
+          <div className="plx-brand" role="img" aria-label="πroka">
+            <img src="https://vgnqwdpsoosgatvrqvuo.supabase.co/storage/v1/object/public/teaser-assets/landing-next/logo-pi-glossy.png" alt="" />
+            <span aria-hidden="true">roka</span>
           </div>
+          <p className="plx-brand-tag">Know who&rsquo;s ready.</p>
           <p style={{ marginTop: 26 }}>
             πroka is operated by X RankFlow Media Group LLC, Dallas, Texas. Adults 18 and older
             only. Questions and support live at support@pirokaapp.com, and legal notices at
