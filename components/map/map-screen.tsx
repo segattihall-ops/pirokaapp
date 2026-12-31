@@ -233,6 +233,11 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [promo, setPromo] = useState<Promo | null>(null);
+  // Owner declutter, Dec 30, 2026: dismissing a promo with the X ends promos for the
+  // whole session, and the bottom panel is born collapsed as a thin Ready now bar
+  // that only opens on tap.
+  const [promoGone, setPromoGone] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [anonBannerGone, setAnonBannerGone] = useState(false);
   const promoSeenRef = useRef<Set<string>>(new Set());
   const ethnicityEnabled = useFlag('ethnicity_filter', true);
@@ -684,6 +689,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
       });
     });
     const you = youElement();
+    // The self pin and its label pill always paint above every other marker family
+    // (owner declutter, Dec 30, 2026: a place pin sat on the "your · 2h 0m" label).
+    // Markers created later in this file would otherwise win by DOM order alone.
+    you.style.zIndex = '30';
     // Painted immediately at the product-default visibility; the self-pin effect below re-applies the
     // loaded preference (an explicit Hidden choice hides it) as soon as the self profile lands.
     you.style.display = isSelfPinVisible(selfCard.visibility) ? '' : 'none';
@@ -1004,6 +1013,8 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
         continue;
       }
       const el = s.build();
+      // Place pins stay under the people pins and far under the self pin (z 30).
+      el.style.zIndex = '4';
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         s.onClick();
@@ -1093,8 +1104,9 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
   }, [alertSent]);
 
   // Growth banners: never in the first ~20s, one at a time, each shown once per session, auto-dismiss after 12s.
+  // Once the member dismisses one with the X, no promo returns this session (owner declutter, Dec 30, 2026).
   useEffect(() => {
-    if (promo || aiOpen || showStatus || filtersOpen || selected) return;
+    if (promo || promoGone || aiOpen || showStatus || filtersOpen || selected) return;
     const pool = promosFor(plan).filter((p) => !promoSeenRef.current.has(p.id));
     if (!pool.length) return;
     const t = setTimeout(() => {
@@ -1103,7 +1115,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
       setPromo(next);
     }, 20_000);
     return () => clearTimeout(t);
-  }, [promo, aiOpen, showStatus, filtersOpen, selected, plan]);
+  }, [promo, promoGone, aiOpen, showStatus, filtersOpen, selected, plan]);
 
   useEffect(() => {
     if (!promo) return;
@@ -1599,25 +1611,27 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           .glass treatment and the map icon family. Recentering and zoom ease (explicit durations)
           instead of jumping. Declutter pass (Dec 29, 2026): the cluster drops to 40px buttons
           with tighter spacing and a softer π glow, so the rail reads lighter than the header's
-          44px round buttons while every control keeps its exact action. */}
-      <div className="pointer-events-auto absolute right-3 top-1/2 flex -translate-y-1/2 flex-col items-center gap-1.5">
+          44px round buttons while every control keeps its exact action. Owner declutter
+          (Dec 30, 2026): the cluster leaves the vertical centre, where it sat on the self
+          pin's radar rings, and anchors under the header at the top right, at 36px. */}
+      <div className="pointer-events-auto absolute right-3 top-[calc(170px+var(--safe-top))] flex flex-col items-center gap-1.5">
         <div className="glass-liquid flex flex-col overflow-hidden rounded-[14px]">
           <button
             type="button"
             aria-label={t('zoomIn')}
             onClick={() => mapRef.current?.zoomIn({ duration: 350 })}
-            className="tap flex h-10 w-10 items-center justify-center text-fg-2 hover:text-fg"
+            className="tap flex h-9 w-9 items-center justify-center text-fg-2 hover:text-fg"
           >
-            <PlusIcon size={17} />
+            <PlusIcon size={16} />
           </button>
           <span className="h-px bg-line-1" />
           <button
             type="button"
             aria-label={t('zoomOut')}
             onClick={() => mapRef.current?.zoomOut({ duration: 350 })}
-            className="tap flex h-10 w-10 items-center justify-center text-fg-2 hover:text-fg"
+            className="tap flex h-9 w-9 items-center justify-center text-fg-2 hover:text-fg"
           >
-            <MinusIcon size={17} />
+            <MinusIcon size={16} />
           </button>
         </div>
         <button
@@ -1626,16 +1640,16 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           onClick={() =>
             pos && mapRef.current?.flyTo({ center: [pos.lon, pos.lat], zoom: 14, duration: 700 })
           }
-          className="glass-liquid tap flex h-10 w-10 items-center justify-center rounded-full text-green"
+          className="glass-liquid tap flex h-9 w-9 items-center justify-center rounded-full text-green"
         >
-          <TargetIcon size={17} />
+          <TargetIcon size={16} />
         </button>
         {!aiOpen && (
           <button
             type="button"
             onClick={() => setAiOpen(true)}
             aria-label={t('chatWith')}
-            className="glass-liquid tap flex h-10 w-10 items-center justify-center rounded-full"
+            className="glass-liquid tap flex h-9 w-9 items-center justify-center rounded-full"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green text-[14px] font-bold text-ink-950 shadow-[0_0_10px_rgba(0,229,160,0.35)]">
               π
@@ -1696,7 +1710,7 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             bottom offsets, where it covered the self pin's "You" label and reached the locate
             and Ask πroka buttons before disappearing. In flow it can never cover the pin or
             the right control cluster, and its auto-dismiss never shifts any control. */}
-        {promo && (
+        {!zeroVisible && promo && (
           <div
             role="status"
             className="glass pointer-events-auto flex w-[min(460px,100%)] animate-[piIn_.45s_ease-out_both] items-center gap-3 rounded-sheet border-sel-border p-3"
@@ -1728,7 +1742,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             </a>
             <button
               type="button"
-              onClick={() => setPromo(null)}
+              onClick={() => {
+                setPromo(null);
+                setPromoGone(true);
+              }}
               aria-label={t('dismiss')}
               className="tap shrink-0 text-[18px] text-fg-3"
             >
@@ -1744,7 +1761,12 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
             becomes a compact single line underneath. Tapping the summary line switches to
             Nearby mode, the same nearby list the segmented control opens. No people counts are
             displayed here (owner rule, Tati visual pass, Dec 19, 2026): the line keeps the
-            stacked avatars and the labels and drops every number. */}
+            stacked avatars and the labels and drops every number. Owner declutter
+            (Dec 30, 2026): the panel is born collapsed as one thin Ready now bar, the summary
+            line stays hidden until the bar is tapped open, and the whole panel leaves the
+            stack while a promo card or the zero state holds the slot, so the map never
+            carries two cards at once. */}
+        {!zeroVisible && !promo && (
         <div className="glass-liquid pointer-events-auto flex w-[min(520px,100%)] flex-col gap-1 rounded-sheet px-3 py-2">
           {scrubOpen ? (
             <div className="flex w-full flex-col gap-2 px-1 py-1">
@@ -1762,7 +1784,10 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
                   )}
                   <button
                     type="button"
-                    onClick={() => setScrubOpen(false)}
+                    onClick={() => {
+                      setScrubOpen(false);
+                      setPanelOpen(false);
+                    }}
                     aria-label={t('closeScrubber')}
                     className="tap-link text-[16px] text-fg-3"
                   >
@@ -1790,24 +1815,33 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
           ) : (
             <button
               type="button"
-              onClick={() => setScrubOpen(true)}
+              onClick={() => {
+                if (panelOpen) {
+                  setPanelOpen(false);
+                } else {
+                  setPanelOpen(true);
+                  setScrubOpen(true);
+                }
+              }}
               aria-label={t('readyNowAria')}
-              className="tap flex w-full items-center gap-3 px-1 py-1"
+              aria-expanded={panelOpen}
+              className="tap flex w-full items-center gap-3 px-1 py-0.5"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(0,229,160,0.65)]">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="#07110D" aria-hidden="true">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green shadow-[0_0_16px_rgba(0,229,160,0.65)]">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#07110D" aria-hidden="true">
                   <path d="M13 2 4.6 13.4h6L9.4 22 19 10.2h-6.2L13 2z" />
                 </svg>
               </span>
               <span className="flex flex-col items-start leading-tight">
-                <span className="text-[15px] font-bold">{scrubbed ? t('inDuration', { duration: fmtDur(scrub) }) : t('readyNow')}</span>
+                <span className="text-[14px] font-bold">{scrubbed ? t('inDuration', { duration: fmtDur(scrub) }) : t('readyNow')}</span>
               </span>
               <span className="ml-auto text-green">
-                <ChevronUpIcon size={15} />
+                {panelOpen ? <ChevronDownIcon size={15} /> : <ChevronUpIcon size={15} />}
               </span>
             </button>
           )}
 
+          {panelOpen && (
           <div className="flex items-center gap-2.5 border-t border-line-1 px-1 pb-0.5 pt-1.5">
             <button
               type="button"
@@ -1875,7 +1909,9 @@ export function MapScreen({ userId, anonymous = false }: { userId: string; anony
               </button>
             )}
           </div>
+          )}
         </div>
+        )}
       </div>
 
       {/* π assistant: opened from the round π button in the right control cluster. */}
