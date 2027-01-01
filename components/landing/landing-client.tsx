@@ -125,6 +125,65 @@ export function LandingClient({
     return () => io.disconnect();
   }, []);
 
+  /* Millionaire motion: hero parallax layers driven by one rAF-throttled
+     scroll listener writing a single CSS variable, plus a pointer tilt on
+     the device figures (fine pointers only). Transform and opacity only.
+     Fully disabled under prefers-reduced-motion. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const applyScroll = () => {
+      raf = 0;
+      const max = window.innerHeight * 1.05;
+      const y = Math.min(Math.max(window.scrollY, 0), max);
+      root.style.setProperty('--plx-sy', `${y.toFixed(1)}px`);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(applyScroll);
+    };
+    applyScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const cleanups: Array<() => void> = [];
+    if (window.matchMedia('(pointer: fine)').matches) {
+      root.querySelectorAll<HTMLElement>('.plx-figure-device').forEach((fig) => {
+        let resetTimer = 0;
+        const enter = () => {
+          window.clearTimeout(resetTimer);
+          fig.classList.add('plx-tilting');
+        };
+        const move = (ev: PointerEvent) => {
+          const r = fig.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const px = (ev.clientX - r.left) / r.width - 0.5;
+          const py = (ev.clientY - r.top) / r.height - 0.5;
+          fig.style.setProperty('--plx-ry', `${(px * 6).toFixed(2)}deg`);
+          fig.style.setProperty('--plx-rx', `${(-py * 6).toFixed(2)}deg`);
+        };
+        const leave = () => {
+          fig.style.setProperty('--plx-rx', '0deg');
+          fig.style.setProperty('--plx-ry', '0deg');
+          resetTimer = window.setTimeout(() => fig.classList.remove('plx-tilting'), 280);
+        };
+        fig.addEventListener('pointerenter', enter);
+        fig.addEventListener('pointermove', move);
+        fig.addEventListener('pointerleave', leave);
+        cleanups.push(() => {
+          window.clearTimeout(resetTimer);
+          fig.removeEventListener('pointerenter', enter);
+          fig.removeEventListener('pointermove', move);
+          fig.removeEventListener('pointerleave', leave);
+        });
+      });
+    }
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      cleanups.forEach((fn) => fn());
+    };
+  }, []);
+
   useEffect(() => {
     setProgress(null);
     if (!city && !isCustom) return;
@@ -218,7 +277,7 @@ export function LandingClient({
       </section>
 
       <section className="plx-cities plx-wrap" id="cities" aria-label="Choose your city">
-        <p className="plx-eyebrow plx-reveal">The founding map</p>
+        <p className="plx-eyebrow plx-reveal"><span className="plx-idx" aria-hidden="true">01</span>The founding map</p>
         <h2 className="plx-display plx-reveal" style={{ fontSize: 'clamp(30px, 4.6vw, 52px)', margin: '12px 0 8px' }}>
           Eight cities. One map.
         </h2>
@@ -231,7 +290,7 @@ export function LandingClient({
             <button
               key={c.slug}
               type="button"
-              className="plx-citycard"
+              className="plx-citycard plx-reveal"
               aria-pressed={citySlug === c.slug}
               onClick={() => setCitySlug(c.slug)}
             >
@@ -244,7 +303,7 @@ export function LandingClient({
           ))}
           <button
             type="button"
-            className="plx-citycard"
+            className="plx-citycard plx-reveal"
             aria-pressed={isCustom}
             onClick={() => setCitySlug('custom')}
           >
@@ -261,7 +320,7 @@ export function LandingClient({
       <section className="plx-story plx-wrap">
         <div className="plx-story-grid">
           <div className="plx-reveal">
-            <p className="plx-eyebrow">The map</p>
+            <p className="plx-eyebrow"><span className="plx-idx" aria-hidden="true">02</span>The map</p>
             <h2 className="plx-display">The map is only the beginning.</h2>
             <p className="plx-body">
               πroka opens on a live map of your city. You see who is around you, who is ready now,
@@ -287,7 +346,7 @@ export function LandingClient({
       <section className="plx-story plx-wrap">
         <div className="plx-story-grid flip">
           <div className="plx-reveal">
-            <p className="plx-eyebrow">Ready now</p>
+            <p className="plx-eyebrow"><span className="plx-idx" aria-hidden="true">03</span>Ready now</p>
             <h2 className="plx-display">Know who is ready.</h2>
             <p className="plx-body">
               Ready Now shows who is actually looking right now. When you want it right now, the
@@ -313,7 +372,7 @@ export function LandingClient({
       <section className="plx-story plx-wrap">
         <div className="plx-story-grid">
           <div className="plx-reveal">
-            <p className="plx-eyebrow">Privacy and safety</p>
+            <p className="plx-eyebrow"><span className="plx-idx" aria-hidden="true">04</span>Privacy and safety</p>
             <h2 className="plx-display">Your location. Your control.</h2>
             <p className="plx-body">
               The map never receives your exact position. Your pin is displaced by 250 to 800 meters
@@ -335,7 +394,7 @@ export function LandingClient({
 
       <section className="plx-wrap">
         <div className="plx-dash plx-reveal">
-          <p className="plx-eyebrow">Local founding community</p>
+          <p className="plx-eyebrow"><span className="plx-idx" aria-hidden="true">05</span>Local founding community</p>
           <h2 className="plx-display">
             {city ? `${city.name}, your first move.` : 'Your city. Your first move.'}
           </h2>
@@ -376,7 +435,7 @@ export function LandingClient({
       <section className="plx-price plx-wrap">
         <div className="plx-pricecard plx-reveal">
           <div>
-            <p className="plx-eyebrow">Pricing</p>
+            <p className="plx-eyebrow"><span className="plx-idx" aria-hidden="true">06</span>Pricing</p>
             <h2 className="plx-display">One plan. Every feature.</h2>
             <p className="plx-body">
               πroka Paid is the single plan. There are no extra tiers and no feature tolls. Your
@@ -413,7 +472,7 @@ export function LandingClient({
       </section>
 
       <section className="plx-trust plx-wrap">
-        <p className="plx-eyebrow plx-reveal">Trust</p>
+        <p className="plx-eyebrow plx-reveal"><span className="plx-idx" aria-hidden="true">07</span>Trust</p>
         <h2 className="plx-display plx-reveal" style={{ fontSize: 'clamp(30px, 4.6vw, 52px)', margin: '12px 0 8px' }}>
           Clear rules, from day one.
         </h2>
@@ -632,7 +691,7 @@ function JoinForm(props: {
 
   return (
     <div className="plx-formcard">
-      <p className="plx-eyebrow">Join the founding community</p>
+      <p className="plx-eyebrow"><span className="plx-idx" aria-hidden="true">08</span>Join the founding community</p>
       <h2 className="plx-display" style={{ fontSize: 'clamp(30px, 4.6vw, 52px)', margin: '12px 0 8px' }}>
         {city ? `${city.name} is calling.` : 'Your city is calling.'}
       </h2>
