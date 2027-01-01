@@ -246,6 +246,25 @@ const apiAllowedUnverified = (p: string, method: string, consented: boolean, reg
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
+  // Apex host routing (production switch, Jan 1, 2027): pirokaapp.com and
+  // www.pirokaapp.com resolve to this project. The root of an apex host
+  // serves the founding landing through an internal rewrite to
+  // /landing-next, so the address bar keeps the clean apex URL, and /map
+  // on an apex host sends the visitor to the live app map. Every other
+  // path on an apex host, and every path on every other host
+  // (app.pirokaapp.com included), behaves exactly as before.
+  const requestHost = (req.headers.get('host') || '').split(':')[0].trim().toLowerCase();
+  if (requestHost === 'pirokaapp.com' || requestHost === 'www.pirokaapp.com') {
+    if (pathname === '/map') {
+      return NextResponse.redirect('https://app.pirokaapp.com/map', 308);
+    }
+    if (pathname === '/') {
+      const url = req.nextUrl.clone();
+      url.pathname = '/landing-next';
+      return NextResponse.rewrite(url);
+    }
+  }
+
   // Canonical host guard (SEO audit, Dec 23, 2026): the raw *.vercel.app
   // hostnames serve a duplicate, indexable copy of the app and were already
   // indexed by Google. Send every such request to the same path on the
