@@ -265,6 +265,14 @@ export async function middleware(req: NextRequest) {
     }
   }
 
+  // App host short link (Jan 1, 2027): the map lives at /app/map, so /map on
+  // app.pirokaapp.com itself 404s without this. Send it to the real map so
+  // the short address the owner publishes (pirokaapp.com/map, which lands
+  // here through the apex block above) ends on the map, not an error page.
+  if (requestHost === 'app.pirokaapp.com' && pathname === '/map') {
+    return NextResponse.redirect('https://app.pirokaapp.com/app/map', 308);
+  }
+
   // Canonical host guard (SEO audit, Dec 23, 2026): the raw *.vercel.app
   // hostnames serve a duplicate, indexable copy of the app and were already
   // indexed by Google. Send every such request to the same path on the
