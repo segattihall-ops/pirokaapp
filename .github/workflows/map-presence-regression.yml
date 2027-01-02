@@ -22,6 +22,8 @@ on:
       - 'components/profile/**'
       - 'app/globals.css'
       - 'lib/design/**'
+      - 'components/design/**'
+      - 'components/admin/console/**'
       - 'lib/intent.ts'
 
 permissions:
@@ -40,4 +42,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run typecheck
-      - run: npx playwright test e2e/presence.spec.ts e2e/map-presence-navigation.spec.ts e2e/design-icons.spec.ts e2e/pin-anatomy.spec.ts --project=chromium
+      - run: npx playwright test e2e/presence.spec.ts e2e/map-presence-navigation.spec.ts e2e/design-icons.spec.ts e2e/pin-anatomy.spec.ts e2e/liquid-glass.spec.ts --project=chromium

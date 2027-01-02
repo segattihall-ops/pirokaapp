@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "PIROKA",
+    "slug": "piroka-mobile",
+    "version": "0.1.0",
+    "scheme": "piroka",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#07110D",
+    "ios": {
+      "bundleIdentifier": "com.pirokaapp.mobile",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "PIROKA uses your location only when you choose to find people or places nearby. Your public location is handled by PIROKA's existing privacy controls.",
+        "NSCameraUsageDescription": "PIROKA uses your camera when you choose to complete verification or add a photo.",
+        "NSPhotoLibraryUsageDescription": "PIROKA uses your selected photos when you choose to add them."
+      }
+    },
+    "android": {
+      "package": "com.pirokaapp.mobile",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "icon": "./assets/icon.png"
+  }
+}
