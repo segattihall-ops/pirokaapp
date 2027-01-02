@@ -32,3 +32,9 @@ yarn-error.log*
 # test artifacts
 test-results
 playwright-report
+
+# Expo mobile (isolated native target)
+apps/mobile/.expo/
+apps/mobile/dist/
+apps/mobile/ios/
+apps/mobile/android/

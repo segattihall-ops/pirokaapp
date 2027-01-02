@@ -39,24 +39,14 @@
     overscroll-behavior-y: none;
   }
 
-  /* Ambient stage (visual glass pass, Dec 21, 2026): the mockups read luminous because a
-     green light field sits behind the glass — top corners lit, a soft wash rising from the
-     bottom — where a flat black page gives backdrop blur nothing to refract and every panel
-     reads matte. One fixed layer on the body feeds every screen at once; shells that painted
-     their own opaque ink-950 over it dropped that paint so the field shows through. Pure
-     paint: fixed, pointer-events none, behind all content (negative z in the root stacking
-     context, above the canvas colour). Screens with their own full-bleed art (the maps)
-     cover it as before. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(560px 380px at 10% -70px, rgba(0, 229, 160, 0.14), rgba(0, 229, 160, 0) 62%),
-      radial-gradient(500px 340px at 97% -50px, rgba(0, 229, 160, 0.08), rgba(0, 229, 160, 0) 60%),
-      radial-gradient(780px 540px at 50% calc(100% + 140px), rgba(0, 229, 160, 0.07), rgba(0, 229, 160, 0) 62%);
+  /* The light field is body paint, not a negative-z overlay hidden by the body's own fill.
+     It gives shared glass real depth without changing map layers or intercepting taps. */
+  body {
+    background-image:
+      radial-gradient(ellipse at 8% 0%, rgba(0, 214, 143, 0.11), transparent 42%),
+      radial-gradient(ellipse at 100% 7%, rgba(0, 229, 160, 0.08), transparent 38%),
+      radial-gradient(ellipse at 50% 100%, rgba(0, 214, 143, 0.07), transparent 38%);
+    background-repeat: no-repeat;
   }
 
   /* Global focus ring: green outline on keyboard focus only (README → Added since v1). */
@@ -100,16 +90,17 @@
      a wider halo. The base fill keeps its dark value and its alpha, so body text contrast is unchanged. */
   .glass {
     background:
-      linear-gradient(155deg, rgba(255, 255, 255, 0.19), rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0.015) 78%),
-      linear-gradient(200deg, rgba(0, 214, 143, 0.07), rgba(0, 214, 143, 0) 55%), rgba(24, 34, 30, 0.88);
-    border: 1px solid rgba(0, 214, 143, 0.42);
+      linear-gradient(150deg, rgba(242, 247, 244, 0.18), rgba(242, 247, 244, 0.035) 37%, transparent 65%),
+      linear-gradient(215deg, rgba(0, 214, 143, 0.09), transparent 42%, rgba(0, 214, 143, 0.045)),
+      rgba(24, 34, 30, 0.91);
+    border: 1px solid rgba(232, 236, 234, 0.24);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.3),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-      0 18px 42px rgba(0, 0, 0, 0.48),
-      0 0 42px rgba(0, 229, 160, 0.18);
-    backdrop-filter: blur(24px) saturate(150%);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
+      inset 0 1px 0 rgba(242, 247, 244, 0.38),
+      inset 0 -1px 0 rgba(0, 214, 143, 0.18),
+      0 14px 36px rgba(0, 0, 0, 0.5),
+      0 0 26px rgba(0, 229, 160, 0.10);
+    backdrop-filter: blur(20px) saturate(145%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
   }
 
   /* Tap targets never fall under 44px on touch devices. */
@@ -119,7 +110,10 @@
   }
 
   .btn-primary {
-    @apply tap inline-flex items-center justify-center rounded-btn bg-white px-4.5 text-[14px] font-semibold text-ink-950 transition-colors hover:bg-fg disabled:cursor-not-allowed disabled:opacity-40;
+    @apply tap inline-flex items-center justify-center rounded-btn bg-green px-4.5 text-[14px] font-semibold text-ink-950 transition-colors hover:bg-green-hover disabled:cursor-not-allowed disabled:opacity-40;
+    background-image: linear-gradient(180deg, rgba(242, 247, 244, 0.40), transparent 38%, rgba(7, 17, 13, 0.10));
+    border: 1px solid rgba(232, 236, 234, 0.45);
+    box-shadow: inset 0 1px 0 rgba(242, 247, 244, 0.60), 0 0 20px rgba(0, 229, 160, 0.27);
   }
   .btn-secondary {
     @apply tap inline-flex items-center justify-center rounded-btn px-4.5 text-[14px] font-medium text-fg transition-all;
@@ -172,8 +166,10 @@
   }
   /* Selected state is a filled, glowing neon body with dark text — never a pale tint. */
   .chip-selected {
-    @apply border-transparent bg-green font-semibold text-ink-950;
-    box-shadow: 0 0 18px rgba(0, 229, 160, 0.45);
+    @apply border-transparent font-semibold text-ink-950;
+    background: linear-gradient(180deg, rgba(242, 247, 244, 0.29), transparent 38%, rgba(7, 17, 13, 0.09)), var(--piroka-green-action);
+    border-color: rgba(232, 236, 234, 0.47);
+    box-shadow: inset 0 1px 0 rgba(242, 247, 244, 0.6), 0 0 18px rgba(0, 229, 160, 0.32);
   }
   /* Small glass pill: the finished style for trust chips, status pills and other small
      labelled chips app-wide (finishing pass, Dec 19, 2026), so no screen hand-tunes its
@@ -254,32 +250,36 @@
      signal for chrome, not noise. Pure paint: backdrop-filter and gradients only, no layout cost. */
   .glass-liquid {
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 62%),
-      linear-gradient(200deg, rgba(0, 214, 143, 0.1), rgba(0, 214, 143, 0) 55%), rgba(7, 17, 13, 0.72);
-    border: 1px solid rgba(0, 214, 143, 0.46);
+      linear-gradient(158deg, rgba(242, 247, 244, 0.31), rgba(242, 247, 244, 0.05) 28%, transparent 55%),
+      linear-gradient(205deg, rgba(0, 214, 143, 0.14), transparent 42%, rgba(0, 214, 143, 0.06)),
+      rgba(7, 17, 13, 0.80);
+    border: 1px solid rgba(232, 236, 234, 0.37);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.42),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-      0 0 50px rgba(0, 229, 160, 0.24),
-      0 10px 28px rgba(0, 0, 0, 0.42);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
+      inset 0 1px 0 rgba(242, 247, 244, 0.58),
+      inset 0 -1px 0 rgba(0, 214, 143, 0.36),
+      inset 1px 0 0 rgba(0, 214, 143, 0.14),
+      0 0 36px rgba(0, 229, 160, 0.18),
+      0 12px 28px rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(26px) saturate(170%);
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
   }
 
   /* Hero glass: the mockups' main-card treatment — a brighter green edge light and a deeper
      outer glow than .glass, for the one card a screen is built around (Discovery's profile card). */
   .glass-hero {
     background:
-      linear-gradient(155deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 50%),
-      linear-gradient(200deg, rgba(0, 214, 143, 0.06), rgba(0, 214, 143, 0) 55%), rgba(24, 34, 30, 0.92);
-    border: 1px solid rgba(0, 214, 143, 0.52);
+      linear-gradient(150deg, rgba(242, 247, 244, 0.31), rgba(242, 247, 244, 0.055) 31%, transparent 64%),
+      linear-gradient(210deg, rgba(0, 214, 143, 0.15), transparent 41%, rgba(0, 214, 143, 0.07)),
+      rgba(24, 34, 30, 0.94);
+    border: 1px solid rgba(232, 236, 234, 0.55);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.3),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-      0 24px 54px rgba(0, 0, 0, 0.5),
-      0 0 68px rgba(0, 229, 160, 0.27);
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
+      inset 0 1px 0 rgba(242, 247, 244, 0.64),
+      inset 0 -1px 0 rgba(0, 214, 143, 0.48),
+      inset 1px 0 0 rgba(0, 214, 143, 0.28),
+      0 24px 54px rgba(0, 0, 0, 0.53),
+      0 0 48px rgba(0, 229, 160, 0.23);
+    backdrop-filter: blur(24px) saturate(155%);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
   }
 
   /* Solid glass: the hero treatment on a fully opaque base, for a card that floats directly
@@ -291,13 +291,15 @@
      wash and halo keep it in the same family. */
   .glass-solid {
     background:
-      linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 50%),
-      linear-gradient(200deg, rgba(0, 214, 143, 0.07), rgba(0, 214, 143, 0) 55%), rgb(7, 17, 13);
-    border: 1px solid rgba(0, 214, 143, 0.44);
+      linear-gradient(152deg, rgba(242, 247, 244, 0.20), rgba(242, 247, 244, 0.035) 47%, transparent),
+      linear-gradient(210deg, rgba(0, 214, 143, 0.10), transparent 55%),
+      rgb(7, 17, 13);
+    border: 1px solid rgba(232, 236, 234, 0.29);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-      0 0 56px rgba(0, 229, 160, 0.2);
+      inset 0 1px 0 rgba(242, 247, 244, 0.42),
+      inset 0 -1px 0 rgba(0, 214, 143, 0.24),
+      0 0 28px rgba(0, 229, 160, 0.13),
+      0 12px 28px rgba(0, 0, 0, 0.48);
   }
 
   /* Primary action glow: the Tati references' luminous solid pill (the Share & Invite Friends
@@ -306,11 +308,12 @@
      gradient body (bright top, saturated base), a white top edge light, a wide neon halo and a
      deep drop shadow; hover lifts the halo. Pair with text-ink-950 and font-bold at the call site. */
   .btn-primary-glow {
-    background: linear-gradient(180deg, #4DE2B1 0%, #00D68F 52%, #00B87B 100%);
+    background: linear-gradient(180deg, rgba(242, 247, 244, 0.45) 0%, transparent 30%, rgba(7, 17, 13, 0.10) 100%), var(--piroka-green-action);
+    border: 1px solid rgba(232, 236, 234, 0.62);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.6),
-      inset 0 -2px 6px rgba(0, 92, 61, 0.35),
-      0 0 34px rgba(0, 229, 160, 0.5),
+      inset 0 1px 0 rgba(242, 247, 244, 0.72),
+      inset 0 -2px 6px rgba(0, 92, 61, 0.25),
+      0 0 32px rgba(0, 229, 160, 0.42),
       0 12px 30px rgba(0, 0, 0, 0.45);
   }
   .btn-primary-glow:hover {
@@ -322,9 +325,29 @@
   }
   /* Disabled primary actions fall back to the quiet glass body: the gradient and the
      halo both go, so a gated Continue never reads as tappable (entry consent card). */
-  .btn-primary-glow:disabled {
-    background: rgba(255, 255, 255, 0.08);
+  .btn-primary:disabled,
+  .btn-primary-glow:disabled,
+  .btn-primary[aria-disabled='true'],
+  .btn-primary-glow[aria-disabled='true'] {
+    background: var(--piroka-black-elevated);
+    border-color: var(--piroka-border);
+    color: var(--piroka-text-secondary);
     box-shadow: none;
+  }
+
+  /* Use these on existing glass surfaces only. Privacy-sensitive glass-solid stays opaque.
+     Unsupported blur and reduced transparency never leave text on a translucent backdrop. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass, .glass-liquid, .glass-hero, .btn-secondary, .chip:not(.chip-selected), .pill-glass, .badge-glass, .input {
+      background-color: var(--piroka-black-surface);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass, .glass-liquid, .glass-hero, .btn-secondary, .chip:not(.chip-selected), .pill-glass, .badge-glass, .input {
+      background-color: var(--piroka-black-surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
   }
 }
 

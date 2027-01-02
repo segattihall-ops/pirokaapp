@@ -1,9 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { LiquidGlassSurface } from '@/components/design/liquid-glass';
 
-// Every value here is a design token (design_handoff/DESIGN_TOKENS.md): ink-850 cards with a line-1 hairline.
-const CARD = 'rounded-card border border-line-1 bg-ink-850';
+// Moderation data stays on opaque panels; the chrome treatment is paint only.
+const CARD = 'glass-solid rounded-card';
 
 /** Page header: title + subtitle, with an optional search box (right-aligned), matching the prototype. */
 export function ConsoleHeader({
@@ -166,10 +167,10 @@ export function Facts({ items }: { items: { k: string; v: string }[] }) {
 
 export function DetailBlock({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-input border border-line-1 bg-ink-800 px-3.5 py-3">
+    <LiquidGlassSurface tone="opaque" className="flex flex-col gap-1.5 px-3.5 py-3">
       <span className="text-[11px] text-fg-4">{label}</span>
       {children}
-    </div>
+    </LiquidGlassSurface>
   );
 }
 

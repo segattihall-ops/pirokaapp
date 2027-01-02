@@ -89,7 +89,7 @@ export function Rail({ unread = 0 }: { unread?: number }) {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-y-0 left-0 z-40 hidden w-rail animate-[piFade_.5s_ease-out_both] flex-col items-center border-r border-line-1 bg-rail pb-4 pt-4 rail:flex"
+      className="fixed inset-y-0 left-0 z-40 hidden w-rail animate-[piFade_.5s_ease-out_both] flex-col items-center glass-liquid pb-4 pt-4 rail:flex"
     >
       <Link href="/app/map" className="mb-3 rounded-logo" aria-label="πroka home">
         <LogoTile size={50} />

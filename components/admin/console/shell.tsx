@@ -125,9 +125,9 @@ export function AdminShell({
   return (
     <RoleContext.Provider value={{ role, isAdmin, setRole: changeRole }}>
       <ToastContext.Provider value={pushToast}>
-        <div className="flex min-h-dvh bg-[#07110D] text-fg">
+        <div className="flex min-h-dvh text-fg">
           <nav
-            className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line-1 bg-ink-900 p-[18px_12px] rail:flex"
+            className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col gap-0.5 overflow-y-auto glass-solid p-[18px_12px] rail:flex"
             aria-label="Admin sections"
           >
             <Link
@@ -178,7 +178,7 @@ export function AdminShell({
 
             <span className="flex-1" />
 
-            <div className="flex flex-col gap-1.5 rounded-input border border-line-1 bg-ink-800 p-3">
+            <div className="glass-solid flex flex-col gap-1.5 rounded-input p-3">
               <span className="text-[11px] text-fg-4">Signed in as</span>
               <span className="truncate text-[13px] font-semibold">{who}</span>
               {isAdmin ? (
@@ -210,7 +210,7 @@ export function AdminShell({
 
           {/* Mobile top bar with a horizontal nav, since the 232px rail is desktop-only. */}
           <div className="flex min-w-0 flex-1 flex-col">
-            <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-line-1 bg-ink-900/95 px-4 py-3 backdrop-blur-md rail:hidden">
+            <div className="sticky top-0 z-20 flex items-center gap-3 glass-solid px-4 py-3 rail:hidden">
               <Link href="/app/map" aria-label="πroka Admin home" className="flex items-center gap-2">
                 <span className="relative flex h-8 w-8 items-center justify-center rounded-logo border border-line-3 bg-logo text-[15px] font-bold">
                   π

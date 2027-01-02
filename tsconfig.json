@@ -17,5 +17,5 @@
     "paths": { "@/*": ["./*"] }
   },
   "include": ["next-env.d.ts", "app/**/*.ts", "app/**/*.tsx", "components/**/*.ts", "components/**/*.tsx", "lib/**/*.ts", "lib/**/*.tsx", "*.ts", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "design_handoff"]
+  "exclude": ["node_modules", "design_handoff", "apps/mobile"]
 }

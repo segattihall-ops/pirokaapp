@@ -1,7 +1,7 @@
 # PIROKA 2027 — Universal Liquid Glass implementation
 
 ## Scope and architecture
-PIROKA currently ships a **Next.js 14 / React 18 web app**. Expo + React Native is a separate mobile application target, **not** a styling plugin and not a drop-in replacement for Next.js. Do not change the web runtime, routes, or backend services merely to adopt the visual direction. The existing shared classes in `app/globals.css` (glass, glass-liquid, glass-hero, glass-solid, pill-glass, btn-primary-glow) already implement much of the desired treatment. This change establishes reusable typed web primitives in `components/design/liquid-glass.tsx` and a single contract for applying them consistently.
+PIROKA currently ships a **Next.js 14 / React 18 web app**. Expo + React Native is a separate mobile application target, **not** a styling plugin and not a drop-in replacement for Next.js. Do not change the web runtime, routes, or backend services merely to adopt the visual direction. The existing shared classes in `app/globals.css` (glass, glass-liquid, glass-hero, glass-solid, pill-glass, btn-primary-glow) are now updated with the unified emerald/silver chrome treatment. The typed web primitives are used in the actual admin console, and the shared application navigation uses the new chrome.
 
 ## Official brand tokens (no arbitrary neon substitutes)
 - Deep black: `#07110D`
@@ -33,8 +33,10 @@ Home / waitlist, map, nearby, discovery, profiles, chats, intent/Pulse, places, 
 - WebGL map should not receive extra global blur or permanent GPU-heavy animation.
 - Prefer existing CSS gradients/transparency. Reserve expensive compositing for floating chrome.
 
-## Expo native implementation — separate deliverable
-Build an Expo Router + React Native app in an independent `apps/mobile` or separate repo **after auditing client/server boundaries**. Port tokens into a shared data-only package, implement native surfaces using platform-appropriate blur with opaque fallbacks, handle deep links and protected navigation, and connect to existing PIROKA APIs safely. Never import Next.js server components, server-only modules, or secrets into the mobile bundle. Require age/safety checks, authentication, precise-location authorization and RLS/API parity before external testing. A web mockup does not constitute a shipped iOS/Android application.
+## Expo + React Native implementation
+The independent `apps/mobile` project uses Expo SDK 56 and React Native 0.85. It implements a native branded entry screen, gradient/blur surfaces, native toolbar, Quick Exit, and seven entry destinations. The actual protected workflows are still rendered by the existing PIROKA web application in an exact-origin HTTPS WebView, preserving the existing SSR authentication and browser-based chat implementation. Browser fallback is available for flows that fail or require third-party providers. No token capture, native credential bridge, client-side bypass of the existing age gate, or production backend changes are introduced.
+
+This is a hybrid mobile entry point, not a full native rewrite of the map, chat, payments, identity verification, or other web screens. The package and bundle identifiers are provisional. Verify physical device behavior and provider sessions, browser sign-in and location permissions, Signal key/storage behavior, deep-link callbacks, app-store eligibility and privacy before distribution. Reuse the existing 192px icon for internal builds only; prepare and approve a high-resolution asset before store submission. The mobile preview configuration uses a build-time HTTPS origin (default: app.pirokaapp.com); use the matching private preview to exercise the PR UI. No native build or store submission is implied by an Expo JavaScript bundle export.
 
 ## Acceptance gates before production
 1. `npm run typecheck`, `npm run lint`, `npm run build`, regression tests passing on PR head.

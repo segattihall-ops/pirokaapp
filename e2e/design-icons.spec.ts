@@ -62,7 +62,7 @@ test('smart parser prioritizes compound positions', () => {
 
 test('every navigation tab shows its canonical SVG stroke and green active state', async ({ page }) => {
   await page.goto('/'); // Homepage is intentionally public; protected map is covered in map E2E.
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(7, 7, 7)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(7, 17, 13)');
 });
 
 test('open-ended launch access grants five photos without altering stored billing plans', () => {

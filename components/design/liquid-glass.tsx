@@ -33,7 +33,7 @@ type GlassButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   emphasis?: 'primary' | 'secondary' | 'ghost';
 };
 const buttonClasses = {
-  primary: 'btn-primary-glow text-ink-950 font-semibold',
+  primary: 'btn-primary btn-primary-glow text-ink-950 font-semibold',
   secondary: 'btn-secondary',
   ghost: 'btn-ghost',
 };
